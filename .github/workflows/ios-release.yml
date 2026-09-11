@@ -1,0 +1,530 @@
+# بناء iOS موقّع ورفعه على TestFlight — يحتاج اشتراك Apple Developer المدفوع.
+#
+# الملفات المرتبطة بهذا الملف (لو عدّلت واحد راجع الباقي):
+#   .github/workflows/ios-build.yml  → نسخة غير موقّعة للـsideload بلا اشتراك
+#   tools/ios-signing-secrets.sh     → بيفحص ملفات التوقيع وبيطبع الأسرار الجاهزة
+#   ios_signing/README.md            → شرح كل ملف والخطوات الناقصة عند آبل
+#
+# الفرق الجوهري عن ios-build.yml: هون بيطلع تطبيق توصله إشعارات، وهذا كل سبب
+# الاشتراك المدفوع. عشان هيك في فحص صريح على aps-environment بعد البناء.
+
+name: iOS — بناء موقّع ورفع TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: "رفع على TestFlight بعد البناء (أطفئه لو بدك تفحص التوقيع بس)"
+        required: false
+        type: boolean
+        default: true
+      build_number:
+        description: "رقم البناء (فاضي = يتولّد من التاريخ والوقت)"
+        required: false
+        type: string
+      firebase_config:
+        description: "محتوى GoogleService-Info.plist بصيغة base64 (فاضي = يستعمل السر IOS_FIREBASE_PLIST_BASE64)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: بناء موقّع ورفع
+    runs-on: macos-latest
+    timeout-minutes: 60
+
+    env:
+      BUNDLE_ID: com.alhasan.thimmah
+
+    steps:
+      # ══════════════════════════════════════════════════════════════════
+      # أول خطوة: التأكد من الأسرار.
+      # سببها إنه بلا هالفحص، سرّ ناقص واحد ما بيبان إلا بعد عشر دقائق بناء
+      # على رانر macOS — وقت ضائع وحصة محروقة على غلطة بتنعرف بثانية.
+      # ══════════════════════════════════════════════════════════════════
+      - name: التأكد من وجود الأسرار
+        env:
+          IOS_CERT_P12_BASE64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          IOS_CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+          IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          IOS_PROFILE_BASE64: ${{ secrets.IOS_PROFILE_BASE64 }}
+          APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+          UPLOAD_ENABLED: ${{ inputs.upload }}
+        run: |
+          set -uo pipefail
+          MISSING=()
+          for NAME in IOS_CERT_P12_BASE64 IOS_CERT_PASSWORD IOS_TEAM_ID IOS_PROFILE_BASE64; do
+            [ -z "${!NAME:-}" ] && MISSING+=("$NAME")
+          done
+          # أسرار الرفع مطلوبة بس لو الرفع مفعّل — بناء للفحص ما بدّو مفتاح API.
+          if [ "$UPLOAD_ENABLED" = "true" ]; then
+            for NAME in APPSTORE_KEY_ID APPSTORE_ISSUER_ID APPSTORE_PRIVATE_KEY; do
+              [ -z "${!NAME:-}" ] && MISSING+=("$NAME")
+            done
+          fi
+          if [ ${#MISSING[@]} -gt 0 ]; then
+            echo "::error::أسرار ناقصة: ${MISSING[*]}"
+            echo ""
+            echo "ضيفها من: Settings ← Secrets and variables ← Actions ← New repository secret"
+            echo "وشغّل tools/ios-signing-secrets.sh محلياً — بيطبعلك قيمة كل سرّ جاهزة للّصق."
+            exit 1
+          fi
+          echo "كل الأسرار المطلوبة موجودة."
+
+      - name: سحب المستودع
+        uses: actions/checkout@v4
+
+      # ══════════════════════════════════════════════════════════════════
+      # بوابات فحص قبل البناء — كل وحدة مكتوبة من عطل صار فعلاً.
+      # ══════════════════════════════════════════════════════════════════
+
+      # بوابة ١: إعداد Firebase.
+      # هذا أخطر فحص بالملف كله، وهو بديل فحص «مفتاح وضع التطوير» بهالمشروع.
+      # المشروع بيرجع AuthStatus.disabled لو فشلت تهيئة Firebase
+      # (lib/core/firebase/firebase_bootstrap.dart)، وعندها الراوتر بيمرّر أي
+      # زيارة لـ/auth على /home مباشرة (lib/core/router/app_router.dart سطر ٢٢)
+      # — يعني تطبيق بلا تسجيل دخول نهائياً وكل البيانات محلية.
+      # وملف الـplist مستثنى من Git (شوف .gitignore)، فبناء CI بلا هالخطوة
+      # بينجح ١٠٠٪ وبيطلع نسخة مفتوحة بلا تحقق تنرفع على App Store Connect.
+      # لهيك هون فشل صريح، مش تحذير مثل ما بـios-build.yml.
+      - name: بوابة — إعداد Firebase موجود
+        env:
+          FIREBASE_PLIST_B64: ${{ inputs.firebase_config != '' && inputs.firebase_config || secrets.IOS_FIREBASE_PLIST_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${FIREBASE_PLIST_B64:-}" ]; then
+            echo "::error::ما في GoogleService-Info.plist."
+            echo ""
+            echo "المطلوب: حط محتوى الملف بصيغة base64 بالسر IOS_FIREBASE_PLIST_BASE64"
+            echo "أو بمدخل firebase_config عند التشغيل. على ويندوز:"
+            echo "  certutil -encode GoogleService-Info.plist out.txt"
+            echo ""
+            echo "ليش هذا فشل مش تحذير: بلا هالملف بتفشل تهيئة Firebase، وبيرجع"
+            echo "التطبيق لوضع AuthStatus.disabled اللي بيفوّت المستخدم على /home"
+            echo "بلا تسجيل دخول أبداً. نسخة زي هيك ما بتنرفع على App Store."
+            exit 1
+          fi
+          # tr -d لحذف أي سطر أو مسافة تسلّلت باللصق — بتفسد فكّ الbase64.
+          printf '%s' "$FIREBASE_PLIST_B64" | tr -d '[:space:]' | base64 --decode > ios/Runner/GoogleService-Info.plist
+          /usr/libexec/PlistBuddy -c "Print :BUNDLE_ID" ios/Runner/GoogleService-Info.plist >/dev/null 2>&1 || {
+            echo "::error::الملف انفكّ بس مش GoogleService-Info.plist صالح. تأكد إنك عملت base64 للملف الصح."
+            exit 1
+          }
+          PLIST_BUNDLE="$(/usr/libexec/PlistBuddy -c "Print :BUNDLE_ID" ios/Runner/GoogleService-Info.plist)"
+          if [ "$PLIST_BUNDLE" != "$BUNDLE_ID" ]; then
+            echo "::error::معرّف الحزمة بالـplist ($PLIST_BUNDLE) ما بيطابق التطبيق ($BUNDLE_ID)."
+            echo "يعني نزّلت plist تطبيق تاني من Firebase. نزّل الصح من إعدادات مشروع Firebase ← تطبيقات iOS."
+            exit 1
+          fi
+          echo "إعداد Firebase سليم ومطابق للحزمة."
+
+      # بوابة ٢: تطابق REVERSED_CLIENT_ID مع CFBundleURLSchemes.
+      # هذا عطل صامت من النوع الأسوأ: البناء بينجح، الرفع بينجح، التطبيق
+      # بيفتح — وبس المستخدم يضغط «دخول بجوجل» بينفتح سفاري وبيعلق فيه
+      # وما بيرجع للتطبيق أبداً، لأن ما في URL scheme مسجّل يرجّعه.
+      # المشروع بيستعمل google_sign_in، فالفحص إلزامي.
+      - name: بوابة — تطابق REVERSED_CLIENT_ID
+        run: |
+          set -euo pipefail
+          REVERSED="$(/usr/libexec/PlistBuddy -c "Print :REVERSED_CLIENT_ID" ios/Runner/GoogleService-Info.plist 2>/dev/null || true)"
+          if [ -z "$REVERSED" ]; then
+            echo "::warning::ما في REVERSED_CLIENT_ID بالـplist — يعني تسجيل دخول جوجل مش مفعّل بمشروع Firebase."
+            exit 0
+          fi
+          # بنقرأ كل الـschemes المسجّلة ونشوف إذا القيمة موجودة حرفياً بينها.
+          if ! plutil -extract CFBundleURLTypes json -o - ios/Runner/Info.plist | grep -qF "$REVERSED"; then
+            echo "::error::REVERSED_CLIENT_ID مش مسجّل بـInfo.plist."
+            echo ""
+            echo "المطلوب: ضيف هالقيمة داخل CFBundleURLSchemes في ios/Runner/Info.plist:"
+            echo "  $REVERSED"
+            echo ""
+            echo "ليش بيهمّ: بدونها تسجيل الدخول بجوجل بيفتح المتصفح وما بيرجع"
+            echo "للتطبيق. البناء والرفع بينجحوا عادي — العطل بيبان بس عند المستخدم."
+            exit 1
+          fi
+          echo "REVERSED_CLIENT_ID مسجّل صح."
+
+      # بوابة ٣: entitlements المصدر.
+      # التطبيق بيستعمل firebase_messaging و sign_in_with_apple، والاثنين
+      # بدهم entitlements مصرّح فيها قبل البناء. لو حدا شالهم من الملف
+      # بيصير التوقيع بلا صلاحيات والتطبيق بيطلع أعرج بلا ما يفشل البناء.
+      - name: بوابة — entitlements مصرّحة بالمصدر
+        run: |
+          set -euo pipefail
+          ENT=ios/Runner/Runner.entitlements
+          APS="$(/usr/libexec/PlistBuddy -c "Print :aps-environment" "$ENT" 2>/dev/null || true)"
+          if [ "$APS" != "production" ]; then
+            echo "::error::aps-environment في $ENT لازم تكون production، وقيمتها الحالية: '${APS:-غائبة}'."
+            echo "نسخة App Store بتستعمل خوادم الإشعارات الإنتاجية. قيمة development"
+            echo "بتعني إشعارات ما بتوصل نهائياً لمستخدمي TestFlight والمتجر."
+            exit 1
+          fi
+          /usr/libexec/PlistBuddy -c "Print :com.apple.developer.applesignin" "$ENT" >/dev/null 2>&1 || {
+            echo "::error::com.apple.developer.applesignin غائبة من $ENT."
+            echo "المشروع بيستعمل sign_in_with_apple، وآبل بترفض أي تطبيق فيه تسجيل"
+            echo "دخول اجتماعي بلا ما يوفّر Sign in with Apple كمان."
+            exit 1
+          }
+          echo "الـentitlements مصرّحة صح بالمصدر."
+
+      - name: تهيئة Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+          channel: stable
+          cache: true
+
+      - name: استرجاع كاش CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-pods-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
+
+      - name: تنزيل الاعتماديات
+        run: flutter pub get
+
+      # ══════════════════════════════════════════════════════════════════
+      # تركيب الشهادة بسلسلة مفاتيح مؤقتة.
+      # ══════════════════════════════════════════════════════════════════
+      - name: تركيب شهادة التوقيع
+        env:
+          CERT_B64: ${{ secrets.IOS_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.IOS_CERT_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # tr -d ضروري: نسخ قيمة base64 طويلة من محرر أو متصفح بيزرع فيها
+          # أسطر جديدة، و base64 --decode بيفشل عليها برسالة "invalid input"
+          # اللي بتخلّيك تشك بالشهادة وهي سليمة تماماً.
+          printf '%s' "$CERT_B64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/cert.p12"
+
+          # فحص الـp12 قبل الاستيراد حتى نعرف إذا العطل بالملف أو بكلمة المرور.
+          # OpenSSL 3 ما بيحمّل RC2-40 افتراضاً، وسلسلة مفاتيح macOS بتصدّر
+          # الـp12 بهالتشفير بالضبط — فالفحص بيفشل على ملف سليم ١٠٠٪.
+          # لهيك لو فشلت القراءة العادية منعيدها بـ-legacy قبل ما نحكم عليه.
+          if openssl pkcs12 -in "$RUNNER_TEMP/cert.p12" -noout -passin env:CERT_PASSWORD 2>/dev/null; then
+            echo "الـp12 مقروء بصيغة حديثة."
+          elif openssl pkcs12 -in "$RUNNER_TEMP/cert.p12" -noout -legacy -passin env:CERT_PASSWORD 2>/dev/null; then
+            echo "الـp12 مقروء بـ-legacy (تشفير RC2-40 القديم) — طبيعي لملف مصدَّر من macOS."
+          else
+            echo "::error::ما قدرنا نقرأ الـp12 لا بالصيغة الحديثة ولا بـ-legacy."
+            echo "يعني إما IOS_CERT_PASSWORD غلط، أو IOS_CERT_P12_BASE64 ناقص/مقصوص."
+            echo "شغّل tools/ios-signing-secrets.sh محلياً — بيفحص الملف وبيقلك وين العطل."
+            exit 1
+          fi
+
+          # سلسلة مفاتيح مؤقتة بكلمة مرور عشوائية. ما منستعمل سلسلة النظام
+          # حتى ما نخلّي أثر للشهادة على الرانر بعد ما يخلص الشغل.
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -base64 24)"
+          echo "KEYCHAIN=$KEYCHAIN" >> "$GITHUB_ENV"
+
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 7200 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+
+          # -f pkcs12 صريحة: بدونها security بيحاول يخمّن الصيغة وبيفشل
+          # بـ"Unknown format in import" على ملف p12 عادي تماماً.
+          # -T /usr/bin/codesign بيعطي codesign إذن استعمال المفتاح.
+          security import "$RUNNER_TEMP/cert.p12" \
+            -k "$KEYCHAIN" \
+            -P "$CERT_PASSWORD" \
+            -f pkcs12 \
+            -A -T /usr/bin/codesign -T /usr/bin/security
+
+          # بدون هالسطر codesign بيوقف مستني نافذة «اسمح بالوصول» — وما في
+          # نوافذ على رانر CI، فالبناء بيعلّق لحد ما يوصل الـtimeout.
+          security set-key-partition-list -S apple-tool:,apple:,codesign: \
+            -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN" >/dev/null
+
+          # login.keychain-db لازم تضل بالقائمة: شهادات Apple الوسيطة (WWDR)
+          # مخزّنة فيها، وبدونها codesign بيقول إن الشهادة مش موثوقة.
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
+          security default-keychain -s "$KEYCHAIN"
+
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+          echo "الهويات المتاحة للتوقيع:"
+          security find-identity -v -p codesigning "$KEYCHAIN"
+
+      # ══════════════════════════════════════════════════════════════════
+      # تركيب البروفايل — وقراءة بياناته من الملف نفسه.
+      # ══════════════════════════════════════════════════════════════════
+      - name: تركيب بروفايل التوفير
+        id: profile
+        env:
+          PROFILE_B64: ${{ secrets.IOS_PROFILE_BASE64 }}
+        run: |
+          set -euo pipefail
+          printf '%s' "$PROFILE_B64" | tr -d '[:space:]' | base64 --decode > "$RUNNER_TEMP/profile.mobileprovision"
+
+          # البروفايل ملف CMS موقّع، والبيانات جواته plist. منقرأ منه مباشرة
+          # بدل ما نخلّي الاسم والـUUID أسرار إضافية تتكتب باليد — حرف واحد
+          # غلط بالاسم بيفشل التصدير برسالة مبهمة عن بروفايل مش موجود.
+          security cms -D -i "$RUNNER_TEMP/profile.mobileprovision" > "$RUNNER_TEMP/profile.plist"
+
+          UUID="$(/usr/libexec/PlistBuddy -c "Print :UUID" "$RUNNER_TEMP/profile.plist")"
+          NAME="$(/usr/libexec/PlistBuddy -c "Print :Name" "$RUNNER_TEMP/profile.plist")"
+          EXPIRY="$(/usr/libexec/PlistBuddy -c "Print :ExpirationDate" "$RUNNER_TEMP/profile.plist")"
+          APP_ID="$(/usr/libexec/PlistBuddy -c "Print :Entitlements:application-identifier" "$RUNNER_TEMP/profile.plist")"
+          PROFILE_BUNDLE="${APP_ID#*.}"   # نحذف بادئة الـTeam ID
+          PROFILE_APS="$(/usr/libexec/PlistBuddy -c "Print :Entitlements:aps-environment" "$RUNNER_TEMP/profile.plist" 2>/dev/null || true)"
+
+          if [ "$PROFILE_BUNDLE" != "$BUNDLE_ID" ]; then
+            echo "::error::البروفايل لحزمة $PROFILE_BUNDLE بس التطبيق حزمته $BUNDLE_ID."
+            echo "يعني أنشأت البروفايل على App ID غلط. ارجع لـApple Developer ← Profiles"
+            echo "وأنشئ بروفايل App Store على App ID المطابق لـ$BUNDLE_ID."
+            exit 1
+          fi
+
+          # بروفايل بلا aps-environment بيوقّع تطبيق ما بتوصله إشعارات أبداً،
+          # وهذا بيصير لما تنسى تفعّل Push Notifications على الـApp ID قبل
+          # ما تنشئ البروفايل. الفحص هون بيوفر عليك دورة بناء كاملة.
+          if [ -z "$PROFILE_APS" ]; then
+            echo "::error::البروفايل ما فيه aps-environment."
+            echo "المطلوب: Apple Developer ← Identifiers ← $BUNDLE_ID ← فعّل Push Notifications،"
+            echo "بعدين أنشئ بروفايل App Store *جديد* (البروفايل القديم ما بيتحدّث لحاله)"
+            echo "وحدّث السر IOS_PROFILE_BASE64."
+            exit 1
+          fi
+
+          echo "البروفايل: $NAME — ينتهي بـ$EXPIRY — aps-environment: $PROFILE_APS"
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "uuid=$UUID" >> "$GITHUB_OUTPUT"
+          echo "expiry=$EXPIRY" >> "$GITHUB_OUTPUT"
+
+          # Xcode بيدوّر البروفايلات بهالمسار وبالاسم UUID.mobileprovision حصراً.
+          PROFILE_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PROFILE_DIR"
+          cp "$RUNNER_TEMP/profile.mobileprovision" "$PROFILE_DIR/$UUID.mobileprovision"
+
+      - name: ضبط التوقيع اليدوي
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          PROFILE_NAME: ${{ steps.profile.outputs.name }}
+        run: |
+          set -euo pipefail
+          # CODE_SIGN_IDENTITY لازم تتبدّل داخل project.pbxproj نفسه.
+          # إعداد المشروع بيغلب أي قيمة بالـxcconfig، فلو كتبتها بـRelease.xcconfig
+          # بتنهمل بصمت وبيضل يوقّع بـ"iPhone Developer" — وتوقيع developer
+          # بيرفضه App Store Connect عند الرفع.
+          PBXPROJ=ios/Runner.xcodeproj/project.pbxproj
+          perl -pi -e 's/"CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = "iPhone Developer";/"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";/g' "$PBXPROJ"
+
+          if grep -qF 'CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Developer"' "$PBXPROJ"; then
+            echo "::error::ما قدرنا نبدّل CODE_SIGN_IDENTITY بالـpbxproj — يمكن تغيّرت صيغة الملف."
+            exit 1
+          fi
+          echo "CODE_SIGN_IDENTITY صارت Apple Distribution."
+
+          # الباقي بيكفيه الـxcconfig لأن ما إله قيم متضاربة بالمشروع.
+          {
+            echo ""
+            echo "// أُضيفت آلياً من .github/workflows/ios-release.yml — لا تعدّلها يدوياً."
+            echo "CODE_SIGN_STYLE = Manual"
+            echo "DEVELOPMENT_TEAM = $TEAM_ID"
+            echo "PROVISIONING_PROFILE_SPECIFIER = $PROFILE_NAME"
+          } >> ios/Flutter/Release.xcconfig
+
+      - name: تحديد رقم البناء
+        id: build_number
+        env:
+          INPUT_BUILD_NUMBER: ${{ inputs.build_number }}
+        run: |
+          set -euo pipefail
+          # رقم البناء لازم يزيد عن كل رقم انرفع قبل، وإلا App Store Connect
+          # بيرفض الرفع برسالة عن نسخة مكرّرة. التوقيت UTC بيضمن التزايد.
+          if [ -n "$INPUT_BUILD_NUMBER" ]; then
+            NUMBER="$INPUT_BUILD_NUMBER"
+          else
+            NUMBER="$(date -u +%Y%m%d%H%M)"
+          fi
+          echo "number=$NUMBER" >> "$GITHUB_OUTPUT"
+          echo "رقم البناء: $NUMBER"
+
+      - name: توليد ExportOptions.plist
+        env:
+          TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
+          PROFILE_NAME: ${{ steps.profile.outputs.name }}
+        run: |
+          set -euo pipefail
+          # signingStyle: manual إلزامية هون — لو تركناها automatic بيحاول
+          # Xcode يتواصل مع حساب آبل لتوليد بروفايل، وما في حساب مسجّل بالرانر.
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>teamID</key>
+            <string>$TEAM_ID</string>
+            <key>uploadSymbols</key>
+            <true/>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>$BUNDLE_ID</key>
+              <string>$PROFILE_NAME</string>
+            </dict>
+          </dict>
+          </plist>
+          PLIST
+          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: بناء الـIPA الموقّع
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
+          BUILD_NUMBER: ${{ steps.build_number.outputs.number }}
+        run: |
+          set -euo pipefail
+          # القيم بتنمرّر عبر env لا داخل نص الأمر — قيمة فيها محارف shell
+          # بتنحقن بالأمر لو انحطت مباشرة بالسطر.
+          ARGS=(build ipa --release --build-number="$BUILD_NUMBER" --export-options-plist="$RUNNER_TEMP/ExportOptions.plist")
+          if [ -n "${GOOGLE_WEB_CLIENT_ID:-}" ]; then
+            ARGS+=(--dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
+          fi
+          flutter "${ARGS[@]}"
+
+      # ══════════════════════════════════════════════════════════════════
+      # الفحص الأهم بعد البناء: هل التوقيع فعلاً حمل aps-environment؟
+      # توقيع بلا هالـentitlement = تطبيق ما بتوصله إشعارات، وهذا كل سبب
+      # الاشتراك المدفوع. بينجح البناء وبينجح الرفع وبتكتشف العطل بس لما
+      # يشتكي مستخدم إنه ما بتوصله تنبيهات — فالفشل هون مقصود وصريح.
+      # ══════════════════════════════════════════════════════════════════
+      - name: فحص aps-environment بعد البناء
+        run: |
+          set -euo pipefail
+          APP="$(find build/ios/archive -path '*/Products/Applications/*.app' -maxdepth 4 | head -1)"
+          if [ -z "$APP" ]; then
+            echo "::error::ما لقينا التطبيق داخل الأرشيف."
+            exit 1
+          fi
+
+          ENTITLEMENTS="$(codesign -d --entitlements :- "$APP" 2>/dev/null || true)"
+          {
+            echo "## entitlements التوقيع النهائي"
+            echo ""
+            echo '```'
+            echo "$ENTITLEMENTS"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if ! printf '%s' "$ENTITLEMENTS" | grep -q 'aps-environment'; then
+            echo "::error::التطبيق انوقّع بلا aps-environment — الإشعارات ما رح تشتغل."
+            echo ""
+            echo "راجع بالترتيب:"
+            echo "  ١. Push Notifications مفعّلة على الـApp ID عند آبل."
+            echo "  ٢. البروفايل أُنشئ *بعد* تفعيلها (القديم ما بيتحدّث لحاله)."
+            echo "  ٣. السر IOS_PROFILE_BASE64 محدّث بالبروفايل الجديد."
+            exit 1
+          fi
+          echo "aps-environment موجودة بالتوقيع النهائي."
+
+      # الرفع كـartifact قبل خطوة الرفع على آبل — البناء أخذ عشر دقائق
+      # وما بدنا يضيع لو تعثّر الاتصال مع App Store Connect.
+      - name: رفع الـIPA كـartifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thimmah-signed-${{ steps.build_number.outputs.number || github.run_number }}
+          path: build/ios/ipa/*.ipa
+          retention-days: 30
+          if-no-files-found: warn
+
+      # ══════════════════════════════════════════════════════════════════
+      # الرفع بمفتاح App Store Connect API (.p8) مش بـApple ID:
+      # ما بدّه كلمة مرور ولا رمز 2FA ولا كلمة مرور خاصة بالتطبيق.
+      # ══════════════════════════════════════════════════════════════════
+      - name: الرفع على TestFlight
+        id: upload
+        if: ${{ inputs.upload }}
+        env:
+          KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
+          ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
+          PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+
+          # فحص شكل المفتاح قبل الاستعمال. السبب من عطل صار فعلاً: انحط
+          # مفتاح Sign in with Apple مكان مفتاح App Store Connect — الاثنين
+          # ملفات .p8 بتشبه بعض تماماً — والخطأ اللي رجع كان عن الـBundle ID،
+          # فراح وقت طويل بالتفتيش بالمكان الغلط.
+          if ! printf '%s' "$PRIVATE_KEY" | grep -q 'BEGIN PRIVATE KEY'; then
+            echo "::error::APPSTORE_PRIVATE_KEY ما فيه سطر BEGIN PRIVATE KEY."
+            echo "الصق محتوى ملف AuthKey_*.p8 كامل مع سطري BEGIN و END."
+            exit 1
+          fi
+          if ! printf '%s' "$KEY_ID" | grep -qE '^[A-Z0-9]{10}$'; then
+            echo "::error::APPSTORE_KEY_ID لازم يكون عشر محارف [A-Z0-9]، وقيمته الحالية طولها ${#KEY_ID}."
+            exit 1
+          fi
+
+          KEY_DIR="$HOME/.appstoreconnect/private_keys"
+          mkdir -p "$KEY_DIR"
+          # trap بيضمن حذف المفتاح حتى لو فشل الرفع بالنص.
+          trap 'rm -f "$KEY_DIR/AuthKey_$KEY_ID.p8"' EXIT
+          printf '%s' "$PRIVATE_KEY" > "$KEY_DIR/AuthKey_$KEY_ID.p8"
+          chmod 600 "$KEY_DIR/AuthKey_$KEY_ID.p8"
+
+          IPA="$(find build/ios/ipa -name '*.ipa' | head -1)"
+          echo "الملف: $IPA"
+
+          # التحقق قبل الرفع: بيمسك أعطال التوقيع والـentitlements بثواني
+          # بدل ما تنتظر معالجة App Store Connect وترجعلك إيميل رفض بعد ساعة.
+          if ! xcrun altool --validate-app -f "$IPA" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID" 2>&1 | tee "$RUNNER_TEMP/validate.log"; then
+            if grep -qE '401|NOT_AUTHORIZED|Unable to authenticate' "$RUNNER_TEMP/validate.log"; then
+              echo "::error::فشل التحقق من الهوية (401). راجع الثلاثة مع بعض، العطل عادةً بوحدة منهم:"
+              echo "  ١. APPSTORE_KEY_ID بيطابق اسم ملف المفتاح ومحتواه فعلاً."
+              echo "  ٢. APPSTORE_ISSUER_ID صحيح (من App Store Connect ← Users and Access ← Integrations)."
+              echo "  ٣. دور المفتاح App Manager أو Admin — دور Developer ما بيقدر يرفع."
+              echo ""
+              echo "وتأكد إنه مفتاح App Store Connect مش مفتاح Sign in with Apple —"
+              echo "الاثنين .p8 وبيشبهوا بعض، والخطأ بيطلع مضلّل."
+            fi
+            exit 1
+          fi
+
+          xcrun altool --upload-app -f "$IPA" -t ios --apiKey "$KEY_ID" --apiIssuer "$ISSUER_ID"
+          echo "انرفع بنجاح. المعالجة عند آبل بتاخد من ١٠ دقايق لساعة قبل ما تبان بـTestFlight."
+
+      # التنظيف بـalways: الشهادة والمفتاح ما بيضلوا على الرانر مهما صار.
+      - name: تنظيف ملفات التوقيع
+        if: always()
+        env:
+          PROFILE_UUID: ${{ steps.profile.outputs.uuid }}
+        run: |
+          set -uo pipefail
+          security delete-keychain "${KEYCHAIN:-}" 2>/dev/null || true
+          if [ -n "${PROFILE_UUID:-}" ]; then
+            rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision" 2>/dev/null || true
+          fi
+          rm -rf "$HOME/.appstoreconnect/private_keys" 2>/dev/null || true
+          echo "انحذفت السلسلة والبروفايل ومجلد المفاتيح."
+
+      - name: خلاصة البناء
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "## خلاصة"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| رقم البناء | \`${{ steps.build_number.outputs.number }}\` |"
+            echo "| الحزمة | \`com.alhasan.thimmah\` |"
+            echo "| البروفايل | ${{ steps.profile.outputs.name }} |"
+            echo "| انتهاء البروفايل | ${{ steps.profile.outputs.expiry }} |"
+            echo "| الكومِت | \`${{ github.sha }}\` |"
+            echo "| الخادم | Firebase (\`GoogleService-Info.plist\`) |"
+            echo "| رفع TestFlight | ${{ inputs.upload && (steps.upload.outcome == 'success' && 'تم' || 'فشل') || 'متخطّى (upload مطفي)' }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

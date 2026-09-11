@@ -1,0 +1,173 @@
+# بناء iOS غير موقّع — مسار Sideload بلا اشتراك مطوّر مدفوع.
+#
+# الملفات المرتبطة بهذا الملف (لو عدّلت واحد راجع الباقي):
+#   .github/workflows/ios-release.yml  → النسخة الموقّعة للرفع على TestFlight
+#   tools/ios-signing-secrets.sh       → سكربت فحص وتوليد أسرار التوقيع
+#   ios_signing/README.md              → شرح ملفات التوقيع والخطوات عند آبل
+#
+# هذا الملف ما بيحتاج ولا سرّ توقيع. بيطلع IPA غير موقّع بينحط على الآيفون
+# بـSideloadly بحساب Apple ID مجاني. الحدّان اللي ما فيك تتجاوزهم بهالمسار:
+# التطبيق بينتهي بعد ٧ أيام، والإشعارات ما بتشتغل. للاثنين لازم مسار TestFlight.
+
+name: iOS — بناء غير موقّع (Sideload)
+
+on:
+  # يدوي فقط. رانر macOS بيكلّف عشرة أضعاف رانر Linux بدقائق GitHub Actions،
+  # فتشغيله على كل push بيحرق الحصة بلا فايدة.
+  workflow_dispatch:
+    inputs:
+      firebase_config:
+        description: "محتوى GoogleService-Info.plist بصيغة base64 (فاضي = بناء بوضع MVP المحلي بلا Firebase)"
+        required: false
+        type: string
+      google_web_client_id:
+        description: "GOOGLE_WEB_CLIENT_ID لتسجيل الدخول بجوجل (فاضي = يعتمد على الـplist وحده)"
+        required: false
+        type: string
+
+# صلاحية القراءة بس. هذا الوركفلو ما بيكتب ولا إشي على المستودع.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: بناء IPA غير موقّع
+    runs-on: macos-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: سحب المستودع
+        uses: actions/checkout@v4
+
+      # نسخة Flutter مثبّتة بالضبط لنسخة المشروع (3.41.6 / Dart 3.11.4 حسب
+      # pubspec.yaml و.metadata). بلا تثبيت، ترقية Flutter على الرانر بتكسر
+      # البناء فجأة بلا ما يتغيّر سطر واحد بالكود.
+      - name: تهيئة Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.41.6'
+          channel: stable
+          cache: true
+
+      # الـPods بتاخد دقائق طويلة بالتنزيل. المفتاح من pubspec.lock لأن
+      # إضافات Flutter هي اللي بتحدد الـpods — تغيّر الاعتماديات يبطّل الكاش.
+      - name: استرجاع كاش CocoaPods
+        uses: actions/cache@v4
+        with:
+          path: |
+            ios/Pods
+            ~/Library/Caches/CocoaPods
+          key: ${{ runner.os }}-pods-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-pods-
+
+      - name: تنزيل الاعتماديات
+        run: flutter pub get
+
+      # ملف GoogleService-Info.plist مستثنى من Git عمداً (شوف .gitignore).
+      # بغيابه بيرجع FirebaseBootstrap.initialize() بـfalse، وعندها التطبيق
+      # بينزلق لوضع AuthStatus.disabled اللي بيمرّر المستخدم لـ/home بلا تسجيل
+      # دخول (lib/core/router/app_router.dart سطر 22). هون بمسار الـsideload
+      # هذا مقبول للتجريب، بس لازم يكون واضح بالـsummary شو انبنى فعلاً.
+      - name: تركيب إعداد Firebase
+        id: firebase
+        env:
+          FIREBASE_PLIST_B64: ${{ inputs.firebase_config }}
+        run: |
+          set -euo pipefail
+          if [ -z "$FIREBASE_PLIST_B64" ]; then
+            echo "mode=local" >> "$GITHUB_OUTPUT"
+            echo "::warning::ما في إعداد Firebase — التطبيق بينبني بوضع MVP المحلي وبيفوت على /home بلا تسجيل دخول."
+            exit 0
+          fi
+          # tr -d لحذف أي سطر أو مسافة تسلّلت باللصق — بتفسد فكّ الbase64.
+          printf '%s' "$FIREBASE_PLIST_B64" | tr -d '[:space:]' | base64 --decode > ios/Runner/GoogleService-Info.plist
+          # فحص إن الناتج plist سليم فعلاً، مش نص عشوائي انفكّ بنجاح شكلياً.
+          /usr/libexec/PlistBuddy -c "Print :BUNDLE_ID" ios/Runner/GoogleService-Info.plist >/dev/null 2>&1 || {
+            echo "::error::الملف انفكّ بس مش GoogleService-Info.plist صالح. تأكد إنك عملت base64 للملف الصح."
+            exit 1
+          }
+          echo "mode=firebase" >> "$GITHUB_OUTPUT"
+
+      # قيمة يكتبها المستخدم ما بتنحط داخل نص الأمر أبداً — بتنمرّر عبر env.
+      # لو انحطت مباشرة بالسطر، قيمة فيها ; أو $( ) بتنفّذ أوامر على الرانر.
+      - name: بناء التطبيق بلا توقيع
+        env:
+          GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
+        run: |
+          set -euo pipefail
+          ARGS=(build ios --release --no-codesign)
+          if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
+            ARGS+=(--dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
+          fi
+          flutter "${ARGS[@]}"
+
+      # تحزيم يدوي لأن flutter build ipa بدّو توقيع. الـIPA مجرد zip جواته
+      # مجلد Payload — Sideloadly بيوقّعه بحساب Apple ID المجاني وقت التثبيت.
+      - name: تحزيم IPA
+        run: |
+          set -euo pipefail
+          cd build/ios/iphoneos
+          mkdir -p Payload
+          cp -r Runner.app Payload/
+          zip -qr app-unsigned.ipa Payload
+
+      # غياب aps-environment هون متوقّع ومقصود: البناء بلا توقيع فما في
+      # entitlements أصلاً. بنطبعه للتوثيق لا للفحص — تحذير مش فشل.
+      - name: فحص الـentitlements
+        if: always()
+        run: |
+          set -uo pipefail
+          {
+            echo "## فحص الـentitlements"
+            echo ""
+            echo '```'
+            codesign -d --entitlements :- build/ios/iphoneos/Runner.app 2>&1 || echo "(ما في توقيع — متوقّع بالبناء غير الموقّع)"
+            echo '```'
+            echo ""
+            echo "> غياب \`aps-environment\` هون طبيعي. الإشعارات بدها توقيع Apple Distribution،"
+            echo "> وهذا بيجي بس من مسار TestFlight في \`ios-release.yml\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: رفع الـIPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: thimmah-unsigned-${{ github.sha }}
+          path: build/ios/iphoneos/app-unsigned.ipa
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: تعليمات التثبيت
+        if: always()
+        run: |
+          {
+            echo ""
+            echo "## خطوات التثبيت على الآيفون"
+            echo ""
+            echo "**١.** نزّل الـartifact باسم \`thimmah-unsigned-${{ github.sha }}\` من أسفل هالصفحة."
+            echo "GitHub بيغلّف الـartifacts بـzip دايماً، ففُكّ الضغط أول شي حتى يطلعلك \`app-unsigned.ipa\`."
+            echo ""
+            echo "**٢.** ثبّت [Sideloadly](https://sideloadly.io) على ويندوز ووصّل الآيفون بالكبل."
+            echo ""
+            echo "**٣.** افتح Sideloadly، اسحب ملف الـIPA عليه، وسجّل دخول بـApple ID مجاني (ما بدّو اشتراك)."
+            echo ""
+            echo "**٤.** من الآيفون بعد التثبيت: الإعدادات ← عام ← VPN وإدارة الجهاز ← اختر حسابك ← «وثوق»."
+            echo "بدون هالخطوة التطبيق بيرفض يفتح."
+            echo ""
+            echo "### حدّان لازم تعرفهم قبل ما تبدأ"
+            echo ""
+            echo "- **٧ أيام وبينتهي.** التوقيع بحساب مجاني صلاحيته أسبوع، وبعدها التطبيق بيوقف"
+            echo "  عن الفتح لحد ما تعيد تثبيته بنفس الطريقة. هذا حدّ من آبل، ما إله التفاف."
+            echo "- **الإشعارات ما بتشتغل.** الـpush بدّه entitlement \`aps-environment\` وهذا"
+            echo "  بس بتوقيع فريق مدفوع. التطبيق بيفتح ويشتغل عادي، بس ما بتوصله إشعارات."
+            echo ""
+            echo "للاثنين الحل الوحيد: اشتراك Apple Developer (99\$ بالسنة) ومسار \`ios-release.yml\`."
+            echo ""
+            echo "---"
+            echo ""
+            echo "| | |"
+            echo "|---|---|"
+            echo "| الحزمة | \`com.alhasan.thimmah\` |"
+            echo "| الكومِت | \`${{ github.sha }}\` |"
+            echo "| وضع Firebase | ${{ steps.firebase.outputs.mode == 'firebase' && 'مفعّل' || 'محلي (MVP) — بلا تسجيل دخول' }} |"
+          } >> "$GITHUB_STEP_SUMMARY"

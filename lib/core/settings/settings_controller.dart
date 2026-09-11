@@ -1,0 +1,55 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+enum ThemeChoice { system, light, dark }
+
+class SettingsState {
+  const SettingsState({this.themeChoice = ThemeChoice.system, this.hideAmounts = false, this.languageCode = 'ar'});
+  final ThemeChoice themeChoice;
+  final bool hideAmounts;
+  final String languageCode;
+
+  ThemeMode get themeMode => switch (themeChoice) {
+        ThemeChoice.system => ThemeMode.system,
+        ThemeChoice.light => ThemeMode.light,
+        ThemeChoice.dark => ThemeMode.dark,
+      };
+
+  SettingsState copyWith({ThemeChoice? themeChoice, bool? hideAmounts, String? languageCode}) => SettingsState(themeChoice: themeChoice ?? this.themeChoice, hideAmounts: hideAmounts ?? this.hideAmounts, languageCode: languageCode ?? this.languageCode);
+}
+
+final settingsControllerProvider = StateNotifierProvider<SettingsController, SettingsState>((ref) {
+  return SettingsController(ref.watch(sharedPreferencesProvider));
+});
+
+final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
+  throw UnimplementedError('SharedPreferences must be overridden');
+});
+
+class SettingsController extends StateNotifier<SettingsState> {
+  SettingsController(this.preferences) : super(_read(preferences));
+  final SharedPreferences preferences;
+
+  static SettingsState _read(SharedPreferences preferences) => SettingsState(
+        themeChoice: ThemeChoice.values.firstWhere((choice) => choice.name == preferences.getString('thimmah.theme') , orElse: () => ThemeChoice.system),
+        hideAmounts: preferences.getBool('thimmah.hideAmounts') ?? false,
+        languageCode: preferences.getString('thimmah.language') ?? 'ar',
+      );
+
+  Future<void> setTheme(ThemeChoice choice) async {
+    state = state.copyWith(themeChoice: choice);
+    await preferences.setString('thimmah.theme', choice.name);
+  }
+
+  Future<void> setHideAmounts(bool value) async {
+    state = state.copyWith(hideAmounts: value);
+    await preferences.setBool('thimmah.hideAmounts', value);
+  }
+
+  Future<void> setLanguage(String code) async {
+    if (code != 'ar' && code != 'en') return;
+    state = state.copyWith(languageCode: code);
+    await preferences.setString('thimmah.language', code);
+  }
+}
