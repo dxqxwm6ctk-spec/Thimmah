@@ -358,28 +358,27 @@ jobs:
           set -euo pipefail
           # signingStyle: manual إلزامية هون — لو تركناها automatic بيحاول
           # Xcode يتواصل مع حساب آبل لتوليد بروفايل، وما في حساب مسجّل بالرانر.
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-            <key>method</key>
-            <string>app-store</string>
-            <key>signingStyle</key>
-            <string>manual</string>
-            <key>teamID</key>
-            <string>$TEAM_ID</string>
-            <key>uploadSymbols</key>
-            <true/>
-            <key>provisioningProfiles</key>
-            <dict>
-              <key>$BUNDLE_ID</key>
-              <string>$PROFILE_NAME</string>
-            </dict>
-          </dict>
-          </plist>
-          PLIST
-          plutil -lint "$RUNNER_TEMP/ExportOptions.plist"
+          # ملاحظة للي بيعدّل: لا تستعمل here-document هون.
+          # YAML بيشيل المسافة المشتركة بس بيضل يسبق سطر النهاية بمسافات،
+          # و here-document عادي (<<PLIST) بدّو سطر النهاية بأول العمود تماماً
+          # وإلا بيبلع باقي السكربت كله وبيكتبه جوا الملف. و<<- ما بيحل المشكلة
+          # لأنه بيشيل الـtabs بس، وYAML بيعطي مسافات مش tabs.
+          # لهيك منبني الـplist بـPlistBuddy: أنضف وبيتحقق من الصيغة لحاله.
+          EXPORT_PLIST="$RUNNER_TEMP/ExportOptions.plist"
+          rm -f "$EXPORT_PLIST"
+          /usr/libexec/PlistBuddy -c "Save" "$EXPORT_PLIST" >/dev/null
+          /usr/libexec/PlistBuddy \
+            -c "Add :method string app-store" \
+            -c "Add :signingStyle string manual" \
+            -c "Add :teamID string $TEAM_ID" \
+            -c "Add :uploadSymbols bool true" \
+            -c "Add :provisioningProfiles dict" \
+            -c "Add :provisioningProfiles:$BUNDLE_ID string $PROFILE_NAME" \
+            "$EXPORT_PLIST"
+
+          plutil -lint "$EXPORT_PLIST"
+          echo "--- ExportOptions.plist ---"
+          cat "$EXPORT_PLIST"
 
       - name: بناء الـIPA الموقّع
         env:
@@ -395,6 +394,18 @@ jobs:
           fi
           flutter "${ARGS[@]}"
 
+      # الرفع كـartifact فوراً بعد البناء — قبل أي فحص ممكن يفشل.
+      # البناء أخذ عشر دقائق، وما بدنا يضيع لا لفشل فحص ولا لتعثّر
+      # الاتصال مع App Store Connect.
+      - name: رفع الـIPA كـartifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: thimmah-signed-${{ steps.build_number.outputs.number || github.run_number }}
+          path: build/ios/ipa/*.ipa
+          retention-days: 30
+          if-no-files-found: warn
+
       # ══════════════════════════════════════════════════════════════════
       # الفحص الأهم بعد البناء: هل التوقيع فعلاً حمل aps-environment؟
       # توقيع بلا هالـentitlement = تطبيق ما بتوصله إشعارات، وهذا كل سبب
@@ -404,13 +415,48 @@ jobs:
       - name: فحص aps-environment بعد البناء
         run: |
           set -euo pipefail
-          APP="$(find build/ios/archive -path '*/Products/Applications/*.app' -maxdepth 4 | head -1)"
+          # منفحص الـIPA النهائي نفسه لا الأرشيف: الأرشيف ممكن يكون بمسار
+          # مختلف حسب نسخة Flutter، بينما الـIPA هو المنتج اللي فعلاً بينرفع.
+          # (وكمان: -maxdepth بعد -path بتحذّر على find تبع macOS الأصلي.)
+          IPA="$(find build/ios/ipa -name '*.ipa' -type f | head -1)"
+          if [ -z "$IPA" ]; then
+            echo "::error::ما لقينا ملف IPA بعد البناء."
+            exit 1
+          fi
+          echo "الـIPA: $IPA"
+
+          # منفك الـIPA ونفحص التوقيع على الـ.app اللي جواه — هاد بالضبط
+          # اللي رح يوصل TestFlight، فأي entitlement ناقص هون بيوصل ناقص.
+          WORK="$RUNNER_TEMP/ipacheck"
+          rm -rf "$WORK"; mkdir -p "$WORK"
+          unzip -q "$IPA" -d "$WORK"
+          APP="$(find "$WORK/Payload" -maxdepth 1 -name '*.app' -type d | head -1)"
           if [ -z "$APP" ]; then
-            echo "::error::ما لقينا التطبيق داخل الأرشيف."
+            echo "::error::ما لقينا .app داخل الـIPA."
             exit 1
           fi
 
           ENTITLEMENTS="$(codesign -d --entitlements :- "$APP" 2>/dev/null || true)"
+
+          # فحص إضافي: هوية التوقيع لازم تكون Apple Distribution.
+          # توقيع Developer بينجح البناء وبيرفضه App Store Connect عند الرفع.
+          SIGNER="$(codesign -dvv "$APP" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
+          echo "موقّع بـ: ${SIGNER:-غير معروف}"
+          case "$SIGNER" in
+            *"Apple Distribution"*) echo "هوية التوقيع صحيحة للتوزيع." ;;
+            *"Apple Development"*|*"iPhone Developer"*)
+              echo "::error::التطبيق موقّع بهوية تطوير ($SIGNER) — App Store Connect بيرفضها."
+              exit 1 ;;
+            *) echo "::warning::ما قدرنا نتأكد من هوية التوقيع: $SIGNER" ;;
+          esac
+
+          # تأكيد معرّف الحزمة والفريق بالمنتج النهائي.
+          FINAL_BUNDLE="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist" 2>/dev/null || true)"
+          if [ "$FINAL_BUNDLE" != "$BUNDLE_ID" ]; then
+            echo "::error::معرّف الحزمة بالـIPA ($FINAL_BUNDLE) مش $BUNDLE_ID."
+            exit 1
+          fi
+          echo "معرّف الحزمة النهائي: $FINAL_BUNDLE"
           {
             echo "## entitlements التوقيع النهائي"
             echo ""
@@ -429,17 +475,6 @@ jobs:
             exit 1
           fi
           echo "aps-environment موجودة بالتوقيع النهائي."
-
-      # الرفع كـartifact قبل خطوة الرفع على آبل — البناء أخذ عشر دقائق
-      # وما بدنا يضيع لو تعثّر الاتصال مع App Store Connect.
-      - name: رفع الـIPA كـartifact
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: thimmah-signed-${{ steps.build_number.outputs.number || github.run_number }}
-          path: build/ios/ipa/*.ipa
-          retention-days: 30
-          if-no-files-found: warn
 
       # ══════════════════════════════════════════════════════════════════
       # الرفع بمفتاح App Store Connect API (.p8) مش بـApple ID:

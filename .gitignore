@@ -52,3 +52,13 @@ app.*.map.json
 # الشرح في ios_signing/README.md (الملف الوحيد المستثنى من الاستثناء).
 /ios_signing/*
 !/ios_signing/README.md
+
+# بروفايلات مفكوكة خارج ios_signing/ (ناتج security cms -D أو openssl smime).
+# فيها DeveloperCertificates وDER-Encoded-Profile — مواد توقيع ما بتنرفع.
+*.mobileprovision
+*_profile.plist
+# مفاتيح App Store Connect API — لو انفلت واحد برّا ios_signing/ بالغلط.
+*.p8
+*.p12
+ios_signing/
+ios_signing/

@@ -23,6 +23,10 @@ RED=$'\033[31m'; GREEN=$'\033[32m'; YELLOW=$'\033[33m'; BOLD=$'\033[1m'; RESET=$
 
 FAILURES=0
 TEAM_ID=""
+
+# على ويندوز الأمر اسمه python غالباً مش python3، وعلى لينكس بالعكس.
+# منحدده مرة وحدة هون بدل ما نفترض اسم ونفشل بصمت عند قراءة البروفايل.
+PYTHON_BIN="$(command -v python3 || command -v python || true)"
 P12_PASSWORD=""
 
 fail()  { echo "${RED}✗${RESET} $*" >&2; FAILURES=$((FAILURES + 1)); }
@@ -55,7 +59,7 @@ fi
 # فحص إن المجلد مستثنى من Git فعلاً. لو انرفعت الشهادة والمفتاح الخاص
 # على مستودع، أي حدا بيوصله بيقدر يوقّع تطبيقات باسمك — والحل الوحيد
 # إلغاء الشهادة وإعادة إنشاء كل شي.
-if [ -d .git ] && ! git check-ignore -q "$SIGNING_DIR" 2>/dev/null; then
+if [ -d .git ] && ! git check-ignore -q "$SIGNING_DIR/p12_password.txt" 2>/dev/null; then
   fail "$SIGNING_DIR مش مستثنى من Git. ضيف سطر '$SIGNING_DIR/' لـ.gitignore قبل أي إشي."
   fail "لو انرفع المفتاح الخاص لازم تلغي الشهادة من Apple Developer وتعيد إنشاءها."
 fi
@@ -171,19 +175,32 @@ for PROFILE in "${PROFILES[@]}"; do
     continue
   fi
 
-  # قراءة القيم: PlistBuddy على macOS، وإلا grep على الـXML.
+  # قراءة القيم: PlistBuddy على macOS، وإلا بايثون.
+  #
+  # ملاحظة مهمة للي بيعدّل هون: المسار والمفتاح لازم ينمرّروا كـargv
+  # (sys.argv) لا ينحطّوا داخل نص كود بايثون بالتنصيص.
+  # السبب إنه على Git Bash بويندوز، mktemp بيرجّع مسار MSYS شكله
+  # /tmp/tmp.XXXX، وبايثون الأصلي لويندوز ما بيعرف هالشكل — بيدوّر عليه
+  # تحت C:\tmp وما بيلاقيه. Git Bash بيترجم المسارات بالـargv بس،
+  # مش جوا نص الكود. وهاد بالضبط اللي كان مكسور: plist_get كانت
+  # بترجع فاضي دايماً، والـ2>/dev/null كانت بتبلع الخطأ، فكل القيم
+  # بتطلع فاضية وبتنقرأ وكأن البروفايل ناقص — بينما هو سليم تماماً.
   plist_get() {
     if [ -x /usr/libexec/PlistBuddy ]; then
       /usr/libexec/PlistBuddy -c "Print $1" "$PLIST_TMP" 2>/dev/null
     else
-      python3 -c "
+      "$PYTHON_BIN" -c '
 import plistlib, sys
-with open('$PLIST_TMP','rb') as f: d = plistlib.load(f)
-for k in '$1'.strip(':').split(':'):
-    d = d.get(k) if isinstance(d, dict) else None
-    if d is None: sys.exit(1)
-print(d)
-" 2>/dev/null
+path, key = sys.argv[1], sys.argv[2]
+with open(path, "rb") as f:
+    value = plistlib.load(f)
+for part in key.strip(":").split(":"):
+    if not isinstance(value, dict) or part not in value:
+        sys.exit(1)
+    value = value[part]
+# التواريخ بترجع datetime، وباقي القيم منطبعها كما هي.
+print(value.isoformat() if hasattr(value, "isoformat") else value)
+' "$PLIST_TMP" "$1" 2>/dev/null
     fi
   }
 
@@ -192,6 +209,16 @@ print(d)
   P_EXPIRY="$(plist_get ':ExpirationDate')"
   P_APS="$(plist_get ':Entitlements:aps-environment')"
   P_BUNDLE="${P_APPID#*.}"
+
+  # لو حتى الاسم وapplication-identifier ما انقرأوا، فالعطل بالقارئ نفسه
+  # مش بالبروفايل. منقولها صريحة بدل ما نتهم بروفايل سليم بإنه ناقص —
+  # هاد بالضبط اللي صار لما كان القارئ بيفشل بصمت على ويندوز.
+  if [ -z "$P_NAME" ] && [ -z "$P_APPID" ]; then
+    fail "  ما قدرنا نقرأ قيم البروفايل — العطل بأداة القراءة مش بالبروفايل."
+    [ -z "$PYTHON_BIN" ] && fail "  السبب: ما في بايثون مثبّت (مطلوب خارج macOS)."
+    rm -f "$PLIST_TMP"
+    continue
+  fi
 
   echo "    الاسم: ${P_NAME:-غير معروف}"
 
