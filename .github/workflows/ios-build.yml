@@ -57,7 +57,9 @@ jobs:
           path: |
             ios/Pods
             ~/Library/Caches/CocoaPods
-          key: ${{ runner.os }}-pods-${{ hashFiles('pubspec.lock') }}
+          # الـPodfile جزء من المفتاح: تغيير هدف النشر فيه لازم يبطّل الكاش،
+          # وإلا بينسترجع Pods مبني على الهدف القديم وبيفشل البناء من جديد.
+          key: ${{ runner.os }}-pods-${{ hashFiles('pubspec.lock', 'ios/Podfile') }}
           restore-keys: |
             ${{ runner.os }}-pods-
 
