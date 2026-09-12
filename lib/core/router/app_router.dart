@@ -12,6 +12,7 @@ import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/finance/presentation/insights_screen.dart';
 import '../../features/finance/presentation/money_screen.dart';
 import '../../features/finance/presentation/plans_screen.dart';
+import '../../features/pro/presentation/pro_screen.dart';
 import '../../l10n/app_localizations.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
@@ -22,11 +23,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (auth.status == AuthStatus.disabled) return state.uri.path == '/auth' || state.uri.path == '/register' ? '/home' : null;
       if (auth.status == AuthStatus.loading) return null;
       final isAuthRoute = state.uri.path == '/auth' || state.uri.path == '/register';
-      if (auth.status == AuthStatus.unauthenticated) return isAuthRoute ? null : '/auth';
+      if (auth.status == AuthStatus.unauthenticated) return null;
       return isAuthRoute ? '/home' : null;
     },
     routes: [
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
+      GoRoute(path: '/pro', builder: (context, state) => const ProScreen()),
       GoRoute(path: '/register', builder: (context, state) => const AuthScreen(register: true)),
       ShellRoute(
         builder: (context, state, child) => AppScaffold(child: child),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/auth/account_deletion_service.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/entitlement/entitlement_controller.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/backup/backup_service.dart';
 import '../../../l10n/app_localizations.dart';
@@ -19,18 +20,35 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final auth = ref.watch(authControllerProvider);
+    final entitlement = ref.watch(entitlementProvider);
     return ListView(padding: const EdgeInsets.fromLTRB(20, 20, 20, 100), children: [
         Text(l10n.settings, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800)),
         Text(l10n.settingsSubtitle, style: const TextStyle(color: Colors.grey)),
         const SizedBox(height: 20),
         Card(child: Column(children: [_setting(Icons.person_outline, l10n.profile, l10n.profile), _setting(Icons.notifications_none, l10n.reminders, l10n.reminders), _setting(Icons.lock_outline, l10n.privacy, l10n.hideAmounts, trailing: Switch(value: settings.hideAmounts, onChanged: (value) => ref.read(settingsControllerProvider.notifier).setHideAmounts(value))), _setting(Icons.cloud_outlined, l10n.backup, l10n.backup, onTap: () => _backupMenu(context, ref))])),
         const SizedBox(height: 16),
+        // بطاقة الاشتراك: بتبيّن الحالة وبتفتح شاشة Pro.
+        Card(
+          color: entitlement.isPro ? AppTheme.mint.withValues(alpha: 0.10) : null,
+          child: ListTile(
+            leading: Icon(entitlement.isPro ? Icons.verified_outlined : Icons.workspace_premium_outlined,
+                color: entitlement.isPro ? AppTheme.mint : AppTheme.violet),
+            title: Text(entitlement.isPro ? 'ذمّتي Pro — فعّال' : 'ترقية إلى Pro',
+                style: const TextStyle(fontWeight: FontWeight.w600)),
+            subtitle: Text(entitlement.isPro
+                ? (entitlement.isLifetime ? 'مدى الحياة' : 'إدارة اشتراكك')
+                : 'مزامنة، تقارير PDF، وتصدير'),
+            trailing: const Icon(Icons.chevron_left_rounded),
+            onTap: () => context.push('/pro'),
+          ),
+        ),
+        const SizedBox(height: 16),
         Card(child: Column(children: [_setting(Icons.dark_mode_outlined, l10n.darkMode, _themeLabel(settings.themeChoice, l10n), trailing: DropdownButton<ThemeChoice>(value: settings.themeChoice, underline: const SizedBox.shrink(), items: [DropdownMenuItem(value: ThemeChoice.system, child: Text(l10n.themeSystem)), DropdownMenuItem(value: ThemeChoice.light, child: Text(l10n.themeLight)), DropdownMenuItem(value: ThemeChoice.dark, child: Text(l10n.themeDark))], onChanged: (value) { if (value != null) ref.read(settingsControllerProvider.notifier).setTheme(value); })), _setting(Icons.language_outlined, l10n.language, settings.languageCode == 'ar' ? l10n.arabic : l10n.english, trailing: DropdownButton<String>(value: settings.languageCode, underline: const SizedBox.shrink(), items: [DropdownMenuItem(value: 'ar', child: Text(l10n.arabic)), DropdownMenuItem(value: 'en', child: Text(l10n.english))], onChanged: (value) { if (value != null) ref.read(settingsControllerProvider.notifier).setLanguage(value); }))])) ,
         Card(child: ListTile(
           leading: Icon(auth.status == AuthStatus.authenticated ? Icons.logout : Icons.login, color: AppTheme.blue),
           title: Text(auth.status == AuthStatus.authenticated ? 'تسجيل الخروج' : 'تسجيل الدخول'),
           subtitle: auth.status == AuthStatus.authenticated ? null : const Text('احفظ بياناتك على حسابك'),
-          onTap: auth.status == AuthStatus.authenticated ? () => ref.read(authControllerProvider.notifier).logout() : () => context.push('/auth'),
+          onTap: auth.status == AuthStatus.authenticated ? () => _logout(ref) : () => context.push('/auth'),
         )),
         // حذف الحساب شرط من آبل لأي تطبيق فيه تسجيل حساب
         // (App Store Review Guideline 5.1.1(v))، ولازم يكون داخل
@@ -45,6 +63,16 @@ class SettingsScreen extends ConsumerWidget {
           )),
         ],
       ]);
+  }
+
+  /// تسجيل الخروج مع فكّ ربط RevenueCat.
+  ///
+  /// ضروري: `Purchases` كائن ثابت (singleton) على مستوى التطبيق، فلو ما
+  /// فكّينا الربط بيضل المستخدم التالي على نفس الجهاز وارثاً اشتراك
+  /// السابق. الترتيب مقصود — فكّ الربط أولاً ثم الخروج.
+  Future<void> _logout(WidgetRef ref) async {
+    await ref.read(revenueCatServiceProvider).logOut();
+    await ref.read(authControllerProvider.notifier).logout();
   }
 
   String _themeLabel(ThemeChoice choice, AppLocalizations l10n) => switch (choice) { ThemeChoice.system => l10n.themeSystem, ThemeChoice.light => l10n.themeLight, ThemeChoice.dark => l10n.themeDark };

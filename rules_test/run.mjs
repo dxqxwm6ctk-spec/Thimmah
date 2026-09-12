@@ -83,6 +83,27 @@ await check('المستند المالي القديم مرفوض نهائياً 
 await check('قراءة المستند القديم مرفوضة كمان', () =>
   assertFails(getDoc(doc(alice, 'users/alice/data/finance'))));
 
+console.log('\n— الاستحقاق (الاشتراك) —');
+await check('العميل ما بيقدر يكتب مستند الاستحقاق', () =>
+  assertFails(setDoc(doc(alice, 'users/alice/entitlement/current'),
+    { status: 'active', productId: 'lifetime' })));
+await check('ولا حتى يعدّله بـmerge', () =>
+  assertFails(setDoc(doc(alice, 'users/alice/entitlement/current'),
+    { status: 'active' }, { merge: true })));
+await check('المالك بيقدر يقرأ استحقاقه', () =>
+  assertSucceeds(getDoc(doc(alice, 'users/alice/entitlement/current'))));
+await check('مستخدم آخر ما بيقرأ استحقاق غيره', () =>
+  assertFails(getDoc(doc(mallory, 'users/alice/entitlement/current'))));
+await check('ممنوع زرع isPro على مستند المستخدم', () =>
+  assertFails(setDoc(doc(alice, 'users/alice'),
+    { uid: 'alice', isPro: true }, { merge: true })));
+await check('ممنوع زرع proUntil كمان', () =>
+  assertFails(setDoc(doc(alice, 'users/alice'),
+    { uid: 'alice', proUntil: '2099-01-01' }, { merge: true })));
+await check('تحديث عادي لمستند المستخدم لسا مسموح', () =>
+  assertSucceeds(setDoc(doc(alice, 'users/alice'),
+    { uid: 'alice', displayName: 'سالم' }, { merge: true })));
+
 console.log('\n— المجموعات غير المعروفة —');
 await check('مجموعة جذرية جديدة مرفوضة', () =>
   assertFails(setDoc(doc(alice, 'entitlements/alice'), { pro: true })));

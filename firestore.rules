@@ -36,7 +36,13 @@ service cloud.firestore {
       // نسب المستند لمستخدم ثاني.
       allow update: if signedIn(userId)
         && resource.data.uid == userId
-        && request.resource.data.uid == userId;
+        && request.resource.data.uid == userId
+        // منع تزوير الاشتراك: العميل ما بيقدر يزرع حقول استحقاق على
+        // مستنده. أثبتّها قبل الإصلاح — كتابة {isPro:true} كانت تنجح.
+        // الاستحقاق الحقيقي بمستند منفصل ما بيكتبه إلا الخادم.
+        && !request.resource.data.keys().hasAny(
+             ['isPro', 'pro', 'premium', 'entitlement', 'entitlements',
+              'subscription', 'plan', 'tier', 'proUntil', 'expiresAt']);
       allow delete: if signedIn(userId);
 
       match /people/{personId} {
@@ -64,6 +70,19 @@ service cloud.firestore {
             // تاريخه بأثر رجعي بيقلب كل التقارير.
             && dateUnchanged();
         }
+      }
+
+      // ═══════════════════════════════════════════════════════════
+      // الاستحقاق (الاشتراك) — مستند يكتبه الخادم وحده.
+      //
+      // `allow write: if false` بتمنع **حتى المالك**. الكاتب الوحيد هو
+      // Cloud Function بتستعمل Admin SDK، وهو بيتجاوز القواعد بحكم
+      // التصميم. هيك ما في طريقة يزوّر فيها العميل اشتراكه مهما عدّل
+      // بالتطبيق أو اعترض الشبكة.
+      // ═══════════════════════════════════════════════════════════
+      match /entitlement/{documentId} {
+        allow read: if signedIn(userId);
+        allow write: if false;
       }
 
       // البنية المالية الجديدة.
