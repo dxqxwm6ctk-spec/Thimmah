@@ -1,0 +1,1 @@
+window.THIMMAH_CONFIG = { siteUrl: '', supportEmail: 'alhasanfarg3@gmail.com', appStoreUrl: '' };

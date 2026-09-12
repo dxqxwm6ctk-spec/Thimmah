@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+# Replace the empty siteUrl in site-config.js before publishing.

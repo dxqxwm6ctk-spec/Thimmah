@@ -1,0 +1,7 @@
+{
+  "name": "thimmah-support-site",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Static support and legal website for Thimmah.",
+  "scripts": {"build": "node scripts/build.mjs", "start": "node server.mjs", "check-links": "node scripts/check-links.mjs"}
+}
