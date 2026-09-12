@@ -149,7 +149,45 @@ jobs:
           fi
           echo "REVERSED_CLIENT_ID مسجّل صح."
 
-      # بوابة ٣: entitlements المصدر.
+      # بوابة ٣: نصوص أذونات الخصوصية (purpose strings).
+      # هاد الفحص مكتوب من رفض فعلي من آبل:
+      #   ITMS-90683: Missing purpose string in Info.plist
+      #   ... should contain a NSPhotoLibraryUsageDescription key
+      # السبب إنه file_picker بيربط PHPicker وUIImagePicker جوا
+      # FilePickerPlugin.m، وآبل بتطلب نص تبرير لأي API حساس **مربوط**،
+      # حتى لو التطبيق ما بيستعمله فعلياً (ذمّتي بيستعمله لملفات JSON بس).
+      # والمؤلم إنه الرفض بيجي بإيميل **بعد** ما يخلص البناء والرفع كامل —
+      # يعني دورة عشرين دقيقة بتضيع على مفتاح ناقص بينمسك هون بثانية.
+      - name: بوابة — نصوص أذونات الخصوصية
+        run: |
+          set -euo pipefail
+          PLIST=ios/Runner/Info.plist
+          MISSING=()
+          # كل مفتاح هون مربوط بإضافة فعلية بالمشروع:
+          #   NSPhotoLibraryUsageDescription    → file_picker (PHPicker)
+          #   NSPhotoLibraryAddUsageDescription → file_picker (حفظ ملف)
+          #   NSUserNotificationsUsageDescription → firebase_messaging
+          for KEY in NSPhotoLibraryUsageDescription                      NSPhotoLibraryAddUsageDescription                      NSUserNotificationsUsageDescription; do
+            VALUE="$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST" 2>/dev/null || true)"
+            if [ -z "$VALUE" ]; then
+              MISSING+=("$KEY")
+            elif [ "${#VALUE}" -lt 20 ]; then
+              # آبل بترفض النصوص المبهمة القصيرة زي "access photos".
+              echo "::error::$KEY نصّه قصير جداً (${#VALUE} محرف) — آبل بترفض النصوص المبهمة."
+              exit 1
+            fi
+          done
+          if [ ${#MISSING[@]} -gt 0 ]; then
+            echo "::error::مفاتيح تبرير ناقصة بـ$PLIST: ${MISSING[*]}"
+            echo ""
+            echo "ضيف لكل مفتاح نصاً يشرح ليش التطبيق بدّو هالوصول، بلغة المستخدم."
+            echo "بدون هالمفاتيح آبل بترفض الرفع بـITMS-90683 — بس بعد ما يخلص"
+            echo "البناء والرفع، فبتضيع دورة كاملة."
+            exit 1
+          fi
+          echo "كل نصوص الأذونات موجودة وكافية."
+
+      # بوابة ٤: entitlements المصدر.
       # التطبيق بيستعمل firebase_messaging و sign_in_with_apple، والاثنين
       # بدهم entitlements مصرّح فيها قبل البناء. لو حدا شالهم من الملف
       # بيصير التوقيع بلا صلاحيات والتطبيق بيطلع أعرج بلا ما يفشل البناء.

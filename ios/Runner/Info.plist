@@ -37,6 +37,10 @@
 	</array>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Thimmah uses notifications to remind you about due payments.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Thimmah only asks for this access if you choose to save or pick a backup file from your photo library. The app does not read your photos.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Thimmah can save a backup file of your records to your photo library if you choose to export it there.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>
