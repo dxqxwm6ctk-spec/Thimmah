@@ -35,6 +35,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Thimmah uses notifications to remind you about due payments.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
