@@ -1,1 +1,1 @@
-window.THIMMAH_CONFIG = { siteUrl: '', supportEmail: 'alhasanfarg3@gmail.com', appStoreUrl: '' };
+window.THIMMAH_CONFIG = { siteUrl: 'https://thimmah.netlify.app', supportEmail: 'alhasanfarg3@gmail.com', appStoreUrl: '' };
