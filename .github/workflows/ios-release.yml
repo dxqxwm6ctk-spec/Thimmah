@@ -187,7 +187,49 @@ jobs:
           fi
           echo "كل نصوص الأذونات موجودة وكافية."
 
-      # بوابة ٤: entitlements المصدر.
+      # بوابة ٤: أيقونات التطبيق.
+      # آبل بترفض أي أيقونة فيها قناة شفافية بـITMS-90717، وبترفض البناء
+      # كمان لو مقاس ناقص أو غلط (ITMS-90022/90023). والرفض بيجي بإيميل
+      # بعد ما يخلص البناء والرفع — زي رفض نصوص الأذونات بالضبط.
+      # ملاحظة: أيقونات iOS لازم تكون معتمة تماماً؛ النظام بيقص الزوايا
+      # الدائرية لحاله، فما بدها شفافية أصلاً.
+      - name: بوابة — أيقونات بلا شفافية وبالمقاسات الصحيحة
+        run: |
+          set -euo pipefail
+          python3 - <<'PYCHECK'
+          import json, os, struct, sys
+          d = 'ios/Runner/Assets.xcassets/AppIcon.appiconset'
+          problems = []
+          def head(p):
+              with open(p, 'rb') as f:
+                  b = f.read(33)
+              w, h = struct.unpack('>II', b[16:24])
+              return w, h, b[25]
+          for img in json.load(open(os.path.join(d, 'Contents.json')))['images']:
+              fn = img.get('filename')
+              if not fn:
+                  continue
+              p = os.path.join(d, fn)
+              if not os.path.exists(p):
+                  problems.append(f'{fn}: الملف مفقود')
+                  continue
+              w, h, ctype = head(p)
+              if ctype in (4, 6):
+                  problems.append(f'{fn}: فيه قناة شفافية — آبل بترفضه بـITMS-90717')
+              expected = float(img['size'].split('x')[0]) * int(img['scale'].rstrip('x'))
+              if abs(w - expected) > 0.5 or abs(h - expected) > 0.5:
+                  problems.append(f'{fn}: مقاسه {w}x{h} والمطلوب {int(expected)}')
+          if problems:
+              for x in problems:
+                  print(f'::error::{x}')
+              print('')
+              print('صلّح الأيقونات وأعد التشغيل. لتوليدها من صورة 1024x1024 معتمة:')
+              print('  master.convert("RGB").resize((size, size)).save(path)')
+              sys.exit(1)
+          print('كل الأيقونات معتمة وبالمقاسات الصحيحة.')
+          PYCHECK
+
+      # بوابة ٥: entitlements المصدر.
       # التطبيق بيستعمل firebase_messaging و sign_in_with_apple، والاثنين
       # بدهم entitlements مصرّح فيها قبل البناء. لو حدا شالهم من الملف
       # بيصير التوقيع بلا صلاحيات والتطبيق بيطلع أعرج بلا ما يفشل البناء.
