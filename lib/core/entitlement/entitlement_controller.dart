@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 
+import '../../features/pro/presentation/paywall_diagnostics.dart';
 import '../auth/auth_controller.dart';
 import 'entitlement_state.dart';
 import 'revenuecat_service.dart';
@@ -75,6 +76,10 @@ class EntitlementController extends StateNotifier<EntitlementState> {
     _service.addListener(_sdkListener!);
 
     await refresh();
+
+    // فحص الإعداد بوضع التطوير فقط: بيكشف اختلاف اسم الاستحقاق أو
+    // نقص الـOffering قبل ما نكتشفها بشراء فاشل.
+    if (kDebugMode) await printPaywallDiagnostics();
   }
 
   bool _serverConfirmedPro = false;
