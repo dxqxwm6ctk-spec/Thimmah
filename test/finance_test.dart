@@ -5,10 +5,34 @@ import 'package:thimmah/features/finance/presentation/finance_controller.dart';
 
 class MemoryFinanceRepository implements FinanceRepository {
   FinanceSnapshot snapshot = const FinanceSnapshot();
+
+  /// سجل العمليات الدقيقة — يثبت إن التحرير ما بيمرّ عبر `save` الكامل.
+  final List<String> operations = [];
+
   @override
   Future<FinanceSnapshot> load() async => snapshot;
+
   @override
-  Future<void> save(FinanceSnapshot snapshot) async => this.snapshot = snapshot;
+  Future<void> save(FinanceSnapshot snapshot) async {
+    operations.add('save');
+    this.snapshot = snapshot;
+  }
+
+  @override
+  Future<void> saveMeta(FinanceSnapshot snapshot) async {
+    operations.add('saveMeta');
+    this.snapshot = snapshot;
+  }
+
+  @override
+  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data) async {
+    operations.add('upsert:${collection.name}:$id');
+  }
+
+  @override
+  Future<void> deleteRecord(FinanceCollection collection, String id) async {
+    operations.add('delete:${collection.name}:$id');
+  }
 }
 
 void main() {

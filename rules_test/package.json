@@ -1,0 +1,7 @@
+{
+  "name": "thimmah-rules-test",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "node run.mjs" },
+  "dependencies": { "@firebase/rules-unit-testing": "^4.0.1", "firebase": "^11.0.0" }
+}

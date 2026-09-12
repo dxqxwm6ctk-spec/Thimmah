@@ -24,10 +24,63 @@ class MockReminderService implements ReminderService {
 class MemoryPeopleRepository implements PeopleRepository {
   MemoryPeopleRepository(this.people);
   List<Person> people;
+
+  /// عدّاد الكتابات لكل عملية — يثبت إن التعديل الواحد ما بيعيد كتابة الشجرة.
+  int writes = 0;
+
   @override
   Future<List<Person>> loadPeople() async => people;
+
   @override
-  Future<void> savePeople(List<Person> people) async => this.people = people;
+  Future<void> savePeople(List<Person> people) async {
+    writes++;
+    this.people = people;
+  }
+
+  @override
+  Future<void> upsertPerson(Person person) async {
+    writes++;
+    final index = people.indexWhere((item) => item.id == person.id);
+    if (index < 0) {
+      people = [...people, person];
+    } else {
+      final existing = people[index];
+      existing.name = person.name;
+      existing.initials = person.initials;
+      existing.colorValue = person.colorValue;
+      existing.updatedAt = person.updatedAt;
+      if (person.transactions.isNotEmpty) {
+        existing.transactions
+          ..clear()
+          ..addAll(person.transactions);
+      }
+    }
+  }
+
+  @override
+  Future<void> deletePerson(String personId) async {
+    writes++;
+    people = people.where((item) => item.id != personId).toList();
+  }
+
+  @override
+  Future<void> upsertTransaction(String personId, DebtTransaction transaction, {DateTime? expectedUpdatedAt}) async {
+    writes++;
+    final person = people.firstWhere((item) => item.id == personId);
+    final index = person.transactions.indexWhere((item) => item.id == transaction.id);
+    if (index < 0) {
+      person.transactions.insert(0, transaction);
+    } else {
+      person.transactions[index] = transaction;
+    }
+  }
+
+  @override
+  Future<void> deleteTransaction(String personId, String transactionId) async {
+    writes++;
+    final person = people.firstWhere((item) => item.id == personId);
+    person.transactions.removeWhere((item) => item.id == transactionId);
+  }
 }
 
 Person _person(String id, String name, double balance) => Person(

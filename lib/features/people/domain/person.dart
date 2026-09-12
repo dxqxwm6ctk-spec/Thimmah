@@ -4,6 +4,24 @@ enum DebtDirection { owedToMe, owedByMe }
 
 enum TransactionKind { debt, payment }
 
+/// يقرأ الطابع الزمني أياً كان مصدره.
+///
+/// Firestore بيرجّع `Timestamp` (وأحياناً `DateTime` من المحاكيات)، بينما
+/// التخزين المحلي والنسخ الاحتياطية بترجّع نصاً ISO. بلا هالتطبيع بينهار
+/// التحميل من السحابة بـ"type 'Timestamp' is not a subtype of type 'String'".
+DateTime? _readTimestamp(dynamic value) {
+  if (value == null) return null;
+  if (value is DateTime) return value;
+  if (value is String) return DateTime.tryParse(value);
+  // Timestamp من cloud_firestore — منتعامل معه بلا ما نستورد الحزمة
+  // حتى تضل طبقة النماذج مستقلة عن Firebase.
+  try {
+    final converted = (value as dynamic).toDate();
+    if (converted is DateTime) return converted;
+  } catch (_) {}
+  return null;
+}
+
 class DebtTransaction {
   const DebtTransaction({
     required this.id,
@@ -15,6 +33,7 @@ class DebtTransaction {
     this.dueDate,
     this.reminderAt,
     this.reminderEnabled = false,
+    this.updatedAt,
   });
 
   final String id;
@@ -26,6 +45,10 @@ class DebtTransaction {
   final DateTime? dueDate;
   final DateTime? reminderAt;
   final bool reminderEnabled;
+
+  /// وقت آخر تعديل — أساس الكشف عن التعارض عند التحرير من جهازين.
+  /// اختياري (`null`) للسجلات القديمة اللي انكتبت قبل هالحقل.
+  final DateTime? updatedAt;
 
   double get signedAmount {
     final debtSign = direction == DebtDirection.owedToMe ? 1 : -1;
@@ -44,21 +67,23 @@ class DebtTransaction {
         'dueDate': dueDate?.toIso8601String(),
         'reminderAt': reminderAt?.toIso8601String(),
         'reminderEnabled': reminderEnabled,
+        'updatedAt': updatedAt?.toIso8601String(),
       };
 
   factory DebtTransaction.fromJson(Map<String, dynamic> json) => DebtTransaction(
         id: json['id'] as String,
         note: json['note'] as String? ?? 'دين جديد',
         amount: (json['amount'] as num).toDouble(),
-        date: DateTime.parse(json['date'] as String),
+        date: _readTimestamp(json['date']) ?? DateTime.now(),
         direction: DebtDirection.values.byName(json['direction'] as String),
         kind: TransactionKind.values.byName(json['kind'] as String? ?? 'debt'),
-          dueDate: json['dueDate'] == null ? null : DateTime.parse(json['dueDate'] as String),
-          reminderAt: json['reminderAt'] == null ? null : DateTime.parse(json['reminderAt'] as String),
+          dueDate: _readTimestamp(json['dueDate']),
+          reminderAt: _readTimestamp(json['reminderAt']),
           reminderEnabled: json['reminderEnabled'] as bool? ?? false,
+          updatedAt: _readTimestamp(json['updatedAt']),
       );
 
-        DebtTransaction copyWith({DateTime? dueDate, DateTime? reminderAt, bool? reminderEnabled, bool clearDueDate = false, bool clearReminderAt = false}) => DebtTransaction(id: id, note: note, amount: amount, date: date, direction: direction, kind: kind, dueDate: clearDueDate ? null : dueDate ?? this.dueDate, reminderAt: clearReminderAt ? null : reminderAt ?? this.reminderAt, reminderEnabled: reminderEnabled ?? this.reminderEnabled);
+        DebtTransaction copyWith({String? note, double? amount, DateTime? dueDate, DateTime? reminderAt, bool? reminderEnabled, DateTime? updatedAt, bool clearDueDate = false, bool clearReminderAt = false}) => DebtTransaction(id: id, note: note ?? this.note, amount: amount ?? this.amount, date: date, direction: direction, kind: kind, dueDate: clearDueDate ? null : dueDate ?? this.dueDate, reminderAt: clearReminderAt ? null : reminderAt ?? this.reminderAt, reminderEnabled: reminderEnabled ?? this.reminderEnabled, updatedAt: updatedAt ?? this.updatedAt);
 }
 
 class Person {
@@ -68,6 +93,7 @@ class Person {
     required this.initials,
     required this.colorValue,
     required this.transactions,
+    this.updatedAt,
   });
 
   final String id;
@@ -75,6 +101,10 @@ class Person {
   String initials;
   int colorValue;
   final List<DebtTransaction> transactions;
+
+  /// وقت آخر تعديل على بيانات الشخص نفسه (لا معاملاته).
+  /// `null` للسجلات القديمة.
+  DateTime? updatedAt;
 
   Color get color => Color(colorValue);
   double get balance => transactions.fold(0, (sum, item) => sum + item.signedAmount);
@@ -89,6 +119,7 @@ class Person {
         'initials': initials,
         'colorValue': colorValue,
         'transactions': transactions.map((item) => item.toJson()).toList(),
+        'updatedAt': updatedAt?.toIso8601String(),
       };
 
   factory Person.fromJson(Map<String, dynamic> json) => Person(
@@ -99,6 +130,7 @@ class Person {
         transactions: (json['transactions'] as List<dynamic>? ?? const [])
             .map((item) => DebtTransaction.fromJson(Map<String, dynamic>.from(item as Map)))
             .toList(),
+        updatedAt: _readTimestamp(json['updatedAt']),
       );
 }
 

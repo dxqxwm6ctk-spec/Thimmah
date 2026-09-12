@@ -1,15 +1,42 @@
 rules_version = '2';
 
+// قواعد أمان ذمّتي.
+//
+// المبدأ: المستخدم يوصل لشجرته هو فقط، وأي حقل بيأثر على الملكية أو على
+// صحة الأرقام بينفحص هون — لا بالواجهة. الواجهة بتتغيّر بتحديث، والقواعد
+// هي الحد الوحيد اللي ما بيقدر العميل يتجاوزه.
+//
+// ملاحظة: ما في قواعد اشتراك/Pro هون بعد — بتنضاف بمرحلة لاحقة.
 service cloud.firestore {
   match /databases/{database}/documents {
+
     function signedIn(userId) {
       return request.auth != null && request.auth.uid == userId;
+    }
+
+    // منع تغيير حقل محمي عند **التحديث** فقط.
+    //
+    // `resource` بيكون null عند الإنشاء، فأي قراءة منه بتفشل وبترفض
+    // الإنشاء الشرعي. عشان هيك منفحص وجوده أولاً.
+    function dateUnchanged() {
+      return resource == null
+        || !('date' in request.resource.data)
+        || !('date' in resource.data)
+        || request.resource.data.date == resource.data.date;
+    }
+
+    function isTimestampOrNull(value) {
+      return value == null || value is timestamp || value is string;
     }
 
     match /users/{userId} {
       allow read: if signedIn(userId);
       allow create: if signedIn(userId) && request.resource.data.uid == userId;
-      allow update: if signedIn(userId) && resource.data.uid == userId && request.resource.data.uid == userId;
+      // `uid` ما بيتغيّر أبداً بعد الإنشاء — هذا بيمنع أي محاولة لإعادة
+      // نسب المستند لمستخدم ثاني.
+      allow update: if signedIn(userId)
+        && resource.data.uid == userId
+        && request.resource.data.uid == userId;
       allow delete: if signedIn(userId);
 
       match /people/{personId} {
@@ -18,21 +45,53 @@ service cloud.firestore {
           && request.resource.data.name is string
           && request.resource.data.name.size() > 0
           && request.resource.data.name.size() <= 120
-          && request.resource.data.colorValue is int;
+          && request.resource.data.colorValue is int
+          && isTimestampOrNull(request.resource.data.get('updatedAt', null));
 
         match /transactions/{transactionId} {
           allow read, delete: if signedIn(userId);
           allow create, update: if signedIn(userId)
             && request.resource.data.amount is number
             && request.resource.data.amount > 0
+            // سقف أعلى: بيمنع قيمة خرافية تكسر الحسابات أو العرض.
+            && request.resource.data.amount < 1000000000
             && request.resource.data.direction in ['owedToMe', 'owedByMe']
-            && request.resource.data.kind in ['debt', 'payment'];
+            && request.resource.data.kind in ['debt', 'payment']
+            && request.resource.data.note is string
+            && request.resource.data.note.size() <= 500
+            && isTimestampOrNull(request.resource.data.get('updatedAt', null))
+            // تاريخ العملية ما بيتغيّر بعد الإنشاء — سجل مالي، تغيير
+            // تاريخه بأثر رجعي بيقلب كل التقارير.
+            && dateUnchanged();
         }
       }
 
+      // البنية المالية الجديدة.
+      match /finance/{documentId} {
+        allow read: if signedIn(userId);
+        allow write: if signedIn(userId) && documentId in ['meta', 'records'];
+
+        match /{collection}/{recordId} {
+          allow read, delete: if signedIn(userId);
+          allow create, update: if signedIn(userId)
+            && collection in ['transactions', 'bills', 'subscriptions']
+            && request.resource.data.amount is number
+            && request.resource.data.amount >= 0
+            && request.resource.data.amount < 1000000000;
+        }
+      }
+
+      // المستند المالي القديم: قراءة وكتابة مسموحة مؤقتاً لأنه لسا
+      // شبكة الأمان أثناء الترقية. بينحذف بقرار لاحق بعد التحقق.
       match /data/{documentId} {
         allow read, write: if signedIn(userId) && documentId == 'finance';
       }
+    }
+
+    // كل ما عدا ذلك ممنوع صراحةً. بلا هالسطر، أي مجموعة جديدة بتنضاف
+    // مستقبلاً بتكون مكشوفة لحد ما ينتبه حدا.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

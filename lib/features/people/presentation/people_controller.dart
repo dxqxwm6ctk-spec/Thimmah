@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/data/identifiers.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../data/firebase_people_repository.dart';
@@ -40,8 +41,8 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     if (cleanName.isEmpty) throw const FormatException('اكتب اسم الشخص');
     final people = _currentPeople();
     if (people.any((person) => person.name == cleanName)) throw const FormatException('هذا الشخص موجود مسبقاً');
-    final updated = [...people, Person(id: DateTime.now().microsecondsSinceEpoch.toString(), name: cleanName, initials: String.fromCharCode(cleanName.runes.first), colorValue: 0xFFE3ECFF, transactions: [])];
-    await _save(updated);
+    final person = Person(id: newId(), name: cleanName, initials: String.fromCharCode(cleanName.runes.first), colorValue: 0xFFE3ECFF, transactions: [], updatedAt: DateTime.now());
+    await _mutate([...people, person], () => repository.upsertPerson(person));
   }
 
   Future<void> replacePeople(List<Person> people) async {
@@ -68,7 +69,8 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     if (updated.any((item) => item.id != id && item.name == cleanName)) throw const FormatException('هذا الشخص موجود مسبقاً');
     person.name = cleanName;
     person.initials = String.fromCharCode(cleanName.runes.first);
-    await _save(updated);
+    person.updatedAt = DateTime.now();
+    await _mutate(updated, () => repository.upsertPerson(person));
   }
 
   Future<void> deletePerson(String id) async {
@@ -77,16 +79,16 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     for (final transaction in person.transactions) {
       await reminderService.cancel(transaction.id);
     }
-    await _save(people.where((person) => person.id != id).toList());
+    await _mutate(people.where((item) => item.id != id).toList(), () => repository.deletePerson(id));
   }
 
   Future<void> addDebt({required String personId, required double amount, required DebtDirection direction, String note = 'دين جديد', DateTime? dueDate, DateTime? reminderAt, bool reminderEnabled = false}) async {
     if (amount <= 0) throw const FormatException('المبلغ يجب أن يكون أكبر من صفر');
     final people = _currentPeople();
     final person = _findPerson(people, personId);
-    final transaction = DebtTransaction(id: DateTime.now().microsecondsSinceEpoch.toString(), note: note.trim().isEmpty ? 'دين جديد' : note.trim(), amount: amount, date: DateTime.now(), direction: direction, dueDate: dueDate, reminderAt: reminderAt, reminderEnabled: reminderEnabled);
+    final transaction = DebtTransaction(id: newId(), note: note.trim().isEmpty ? 'دين جديد' : note.trim(), amount: amount, date: DateTime.now(), direction: direction, dueDate: dueDate, reminderAt: reminderAt, reminderEnabled: reminderEnabled, updatedAt: DateTime.now());
     person.transactions.insert(0, transaction);
-    await _save(people);
+    await _mutate(people, () => repository.upsertTransaction(personId, transaction));
     await _syncReminder(transaction);
   }
 
@@ -96,8 +98,9 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     final person = _findPerson(people, personId);
     if (amount > person.remainingBalance + 0.01) throw const FormatException('المبلغ أكبر من المتبقي');
     final direction = person.balance >= 0 ? DebtDirection.owedToMe : DebtDirection.owedByMe;
-    person.transactions.insert(0, DebtTransaction(id: DateTime.now().microsecondsSinceEpoch.toString(), note: note.trim().isEmpty ? 'دفعة' : note.trim(), amount: amount, date: DateTime.now(), direction: direction, kind: TransactionKind.payment));
-    await _save(people);
+    final payment = DebtTransaction(id: newId(), note: note.trim().isEmpty ? 'دفعة' : note.trim(), amount: amount, date: DateTime.now(), direction: direction, kind: TransactionKind.payment, updatedAt: DateTime.now());
+    person.transactions.insert(0, payment);
+    await _mutate(people, () => repository.upsertTransaction(personId, payment));
   }
 
   Future<void> updateTransactionSchedule({required String personId, required String transactionId, DateTime? dueDate, DateTime? reminderAt, bool reminderEnabled = false}) async {
@@ -106,9 +109,11 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     final index = person.transactions.indexWhere((item) => item.id == transactionId);
     if (index < 0) throw const FormatException('العملية غير موجودة');
     final current = person.transactions[index];
-    final updated = current.copyWith(dueDate: dueDate, reminderAt: reminderAt, reminderEnabled: reminderEnabled, clearDueDate: dueDate == null, clearReminderAt: reminderAt == null);
+    final updated = current.copyWith(dueDate: dueDate, reminderAt: reminderAt, reminderEnabled: reminderEnabled, clearDueDate: dueDate == null, clearReminderAt: reminderAt == null, updatedAt: DateTime.now());
     person.transactions[index] = updated;
-    await _save(people);
+    // `expectedUpdatedAt` هو شرط التزامن: لو تعدّلت العملية من جهاز آخر
+    // بعد ما قرأناها، بترتمي ConcurrentModificationConflict وما بتنكتب.
+    await _mutate(people, () => repository.upsertTransaction(personId, updated, expectedUpdatedAt: current.updatedAt));
     await _syncReminder(updated);
   }
 
@@ -129,6 +134,25 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     throw const FormatException('الشخص غير موجود');
   }
 
+  /// ينفّذ عملية مستودع دقيقة ويحدّث الحالة، ويرجّع الحالة السابقة لو فشلت.
+  ///
+  /// بديل `_save(wholeList)` اللي كان يعيد كتابة كل البيانات عند أي تعديل.
+  Future<void> _mutate(List<Person> next, Future<void> Function() operation) async {
+    final previous = state;
+    try {
+      await operation();
+      state = AsyncData(next);
+    } catch (error, stackTrace) {
+      state = previous;
+      Error.throwWithStackTrace(error, stackTrace);
+    }
+  }
+
+  /// كتابة المجموعة كاملة — **لاستعادة النسخة الاحتياطية فقط**.
+  ///
+  /// ممنوع استعمالها بالتحرير العادي: هي اللي كانت تعيد كتابة الشجرة
+  /// كلها عند أي تعديل، وتفقد تعديلات الأجهزة الأخرى. للتحرير استعمل
+  /// [_mutate] مع عملية مستودع دقيقة.
   Future<void> _save(List<Person> people) async {
     final previous = state;
     state = const AsyncLoading();

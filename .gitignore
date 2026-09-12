@@ -60,5 +60,11 @@ app.*.map.json
 # مفاتيح App Store Connect API — لو انفلت واحد برّا ios_signing/ بالغلط.
 *.p8
 *.p12
+
+# اعتماديات اختبار قواعد Firestore (Node) — تتنزّل بـnpm install.
+/rules_test/node_modules/
+/rules_test/package-lock.json
+firebase-debug.log
+firestore-debug.log
 ios_signing/
 ios_signing/
