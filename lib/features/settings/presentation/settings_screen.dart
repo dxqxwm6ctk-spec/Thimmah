@@ -1,7 +1,10 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/auth/account_deletion_service.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/backup/backup_service.dart';
@@ -23,13 +26,118 @@ class SettingsScreen extends ConsumerWidget {
         Card(child: Column(children: [_setting(Icons.person_outline, l10n.profile, l10n.profile), _setting(Icons.notifications_none, l10n.reminders, l10n.reminders), _setting(Icons.lock_outline, l10n.privacy, l10n.hideAmounts, trailing: Switch(value: settings.hideAmounts, onChanged: (value) => ref.read(settingsControllerProvider.notifier).setHideAmounts(value))), _setting(Icons.cloud_outlined, l10n.backup, l10n.backup, onTap: () => _backupMenu(context, ref))])),
         const SizedBox(height: 16),
         Card(child: Column(children: [_setting(Icons.dark_mode_outlined, l10n.darkMode, _themeLabel(settings.themeChoice, l10n), trailing: DropdownButton<ThemeChoice>(value: settings.themeChoice, underline: const SizedBox.shrink(), items: [DropdownMenuItem(value: ThemeChoice.system, child: Text(l10n.themeSystem)), DropdownMenuItem(value: ThemeChoice.light, child: Text(l10n.themeLight)), DropdownMenuItem(value: ThemeChoice.dark, child: Text(l10n.themeDark))], onChanged: (value) { if (value != null) ref.read(settingsControllerProvider.notifier).setTheme(value); })), _setting(Icons.language_outlined, l10n.language, settings.languageCode == 'ar' ? l10n.arabic : l10n.english, trailing: DropdownButton<String>(value: settings.languageCode, underline: const SizedBox.shrink(), items: [DropdownMenuItem(value: 'ar', child: Text(l10n.arabic)), DropdownMenuItem(value: 'en', child: Text(l10n.english))], onChanged: (value) { if (value != null) ref.read(settingsControllerProvider.notifier).setLanguage(value); }))])) ,
-        if (auth.status == AuthStatus.authenticated) Card(child: ListTile(leading: const Icon(Icons.logout, color: AppTheme.blue), title: const Text('تسجيل الخروج'), onTap: () => ref.read(authControllerProvider.notifier).logout())),
+        Card(child: ListTile(
+          leading: Icon(auth.status == AuthStatus.authenticated ? Icons.logout : Icons.login, color: AppTheme.blue),
+          title: Text(auth.status == AuthStatus.authenticated ? 'تسجيل الخروج' : 'تسجيل الدخول'),
+          subtitle: auth.status == AuthStatus.authenticated ? null : const Text('احفظ بياناتك على حسابك'),
+          onTap: auth.status == AuthStatus.authenticated ? () => ref.read(authControllerProvider.notifier).logout() : () => context.push('/auth'),
+        )),
+        // حذف الحساب شرط من آبل لأي تطبيق فيه تسجيل حساب
+        // (App Store Review Guideline 5.1.1(v))، ولازم يكون داخل
+        // التطبيق نفسه لا برابط لموقع خارجي.
+        if (auth.status == AuthStatus.authenticated) ...[
+          const SizedBox(height: 16),
+          Card(child: ListTile(
+            leading: const Icon(Icons.delete_forever_outlined, color: AppTheme.coral),
+            title: const Text('حذف الحساب', style: TextStyle(color: AppTheme.coral, fontWeight: FontWeight.w600)),
+            subtitle: const Text('يحذف حسابك وكل بياناتك نهائياً'),
+            onTap: () => _confirmDeleteAccount(context, ref),
+          )),
+        ],
       ]);
   }
 
   String _themeLabel(ThemeChoice choice, AppLocalizations l10n) => switch (choice) { ThemeChoice.system => l10n.themeSystem, ThemeChoice.light => l10n.themeLight, ThemeChoice.dark => l10n.themeDark };
 
   Widget _setting(IconData icon, String title, String subtitle, {Widget? trailing, VoidCallback? onTap}) => ListTile(onTap: onTap, leading: Icon(icon, color: AppTheme.blue), title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)), subtitle: Text(subtitle), trailing: trailing ?? const Icon(Icons.chevron_left_rounded));
+
+  /// تأكيد الحذف بخطوتين: تحذير أول، وبعده كتابة كلمة «حذف» باليد.
+  /// الحذف ما إله رجعة، والضغطة الواحدة بالغلط بتمسح كل بيانات المستخدم.
+  Future<void> _confirmDeleteAccount(BuildContext context, WidgetRef ref) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('حذف الحساب'),
+        content: const Text(
+          'رح ينحذف حسابك وكل الأشخاص والديون والمعاملات المرتبطة فيه نهائياً.\n\n'
+          'ما في طريقة تستعيدهم بعدها. لو بدك تحتفظ بنسخة، أطلع نسخة احتياطية أول من الإعدادات ← النسخ الاحتياطي.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppTheme.coral),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('متابعة'),
+          ),
+        ],
+      ),
+    ) ?? false;
+    if (!confirmed || !context.mounted) return;
+
+    final typed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        final controller = TextEditingController();
+        var canDelete = false;
+        return StatefulBuilder(
+          builder: (builderContext, setState) => AlertDialog(
+            title: const Text('تأكيد أخير'),
+            content: Column(mainAxisSize: MainAxisSize.min, children: [
+              const Text('اكتب كلمة «حذف» للتأكيد:'),
+              const SizedBox(height: 12),
+              TextField(
+                controller: controller,
+                autofocus: true,
+                decoration: const InputDecoration(hintText: 'حذف'),
+                onChanged: (value) => setState(() => canDelete = value.trim() == 'حذف'),
+              ),
+            ]),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+              FilledButton(
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.coral),
+                onPressed: canDelete ? () => Navigator.pop(dialogContext, true) : null,
+                child: const Text('احذف نهائياً'),
+              ),
+            ],
+          ),
+        );
+      },
+    ) ?? false;
+    if (!typed || !context.mounted) return;
+
+    showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const AlertDialog(
+        content: Row(children: [
+          CircularProgressIndicator(),
+          SizedBox(width: 20),
+          Expanded(child: Text('جاري حذف الحساب…')),
+        ]),
+      ),
+    );
+
+    try {
+      await ref.read(accountDeletionServiceProvider).deleteAccount();
+      if (!context.mounted) return;
+      Navigator.of(context).pop(); // نسكّر مؤشّر الانتظار
+      // حذف حساب المصادقة بيطلق authStateChanges، والراوتر بيرجّع
+      // المستخدم لشاشة الدخول لحاله — فما منتنقّل يدوياً.
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('انحذف حسابك وكل بياناتك')),
+      );
+    } catch (error) {
+      if (!context.mounted) return;
+      Navigator.of(context).pop();
+      final message = error is FormatException
+          ? error.message
+          : error is FirebaseAuthException
+              ? authErrorMessage(error.code)
+              : 'تعذر حذف الحساب، حاول مرة أخرى';
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+  }
 
   Future<void> _backupMenu(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);

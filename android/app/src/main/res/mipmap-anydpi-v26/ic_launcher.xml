@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- أيقونة تكيّفية: أندرويد 8 فما فوق بياخد الطبقتين وبيقصهم بشكل
+     النظام (دائرة على Pixel، مربّع بزوايا على غيره). الأجهزة الأقدم
+     بتستعمل ic_launcher.png العادية بمجلدات mipmap-* التانية. -->
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
