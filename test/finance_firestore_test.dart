@@ -13,22 +13,7 @@ void main() {
     repo = FirebaseFinanceRepository('u1', db);
   });
 
-  test('legacy finance document is still readable before migration', () async {
-    // مستخدم حالي: بياناته بالمستند القديم فقط.
-    await db.collection('users').doc('u1').collection('data').doc('finance').set({
-      'version': 1,
-      'accounts': [{'id': 'a1', 'name': 'كاش', 'type': 'cash', 'currency': 'JOD', 'openingBalance': 100.0}],
-      'transactions': [{'id': 'ft1', 'amount': 20.0, 'type': 'expense', 'categoryId': 'c',
-                        'accountId': 'a1', 'date': '2026-01-05T00:00:00.000'}],
-    });
-
-    final snapshot = await repo.load();
-    expect(snapshot.accounts.single.name, 'كاش');
-    expect(snapshot.transactions.single.amount, 20.0);
-    expect(snapshot.balanceFor('a1'), 80.0);
-  });
-
-  test('new structure takes precedence once meta exists', () async {
+  test('new schema is the only source of truth', () async {
     await repo.save(const FinanceSnapshot(
       accounts: [Account(id: 'a1', name: 'بنك', type: AccountType.bank, currency: 'JOD', openingBalance: 500)],
     ));

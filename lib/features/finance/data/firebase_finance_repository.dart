@@ -11,23 +11,16 @@ import '../domain/finance_repository.dart';
 ///   users/{uid}/finance/records/bills/{id}
 ///   users/{uid}/finance/records/subscriptions/{id}
 ///
-/// ليش انقسمت: كانت كلها بمستند واحد `users/{uid}/data/finance`. المعاملة
-/// المالية ١٦٩ بايت، وسقف مستند Firestore ١ ميغابايت — يعني المستند كان
-/// **بينكسر نهائياً عند ~٦٢٠٠ معاملة** وبيوقف الحفظ. وقبل ما ينكسر، كل
-/// «قهوة بدينارين» كانت تعيد كتابة المستند كله (مئات الكيلوبايتات)
-/// وتتحاسب كتابة كاملة.
-///
-/// المستند القديم **ما بينحذف**. بيضل موجوداً كشبكة أمان، والقراءة
-/// بتعتمد عليه لو البنية الجديدة لسا فاضية.
+/// ليش انقسمت: كانت كلها بمستند واحد. المعاملة المالية ١٦٩ بايت، وسقف
+/// مستند Firestore ١ ميغابايت — يعني المستند كان **بينكسر نهائياً عند
+/// ~٦٢٠٠ معاملة** وبيوقف الحفظ. وقبل ما ينكسر، كل «قهوة بدينارين» كانت
+/// تعيد كتابة المستند كله (مئات الكيلوبايتات) وتتحاسب كتابة كاملة.
 class FirebaseFinanceRepository implements FinanceRepository {
   FirebaseFinanceRepository(this.uid, [FirebaseFirestore? firestore]) : _firestore = firestore ?? FirebaseFirestore.instance;
   final String uid;
   final FirebaseFirestore _firestore;
 
   DocumentReference<Map<String, dynamic>> get _user => _firestore.collection('users').doc(uid);
-
-  /// المستند القديم — يُقرأ ولا يُكتب، ولا يُحذف.
-  DocumentReference<Map<String, dynamic>> get _legacyDocument => _user.collection('data').doc('finance');
 
   DocumentReference<Map<String, dynamic>> get _meta => _user.collection('finance').doc('meta');
   DocumentReference<Map<String, dynamic>> get _records => _user.collection('finance').doc('records');
@@ -37,14 +30,6 @@ class FirebaseFinanceRepository implements FinanceRepository {
   @override
   Future<FinanceSnapshot> load() async {
     final meta = await _meta.get();
-
-    // ما في بنية جديدة بعد: منقرأ من المستند القديم. هيك المستخدم
-    // الحالي ما بيفقد ولا سجل قبل ما تصير الترقية.
-    if (!meta.exists) {
-      final legacy = await _legacyDocument.get();
-      return legacy.exists ? FinanceSnapshot.fromJson(legacy.data()!) : const FinanceSnapshot();
-    }
-
     final data = meta.data() ?? const <String, dynamic>{};
     final results = await Future.wait([
       _collection(FinanceCollection.transactions).get(),

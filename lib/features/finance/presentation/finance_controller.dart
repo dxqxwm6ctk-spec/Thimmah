@@ -45,6 +45,37 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
   }
   Future<void> addBudget({required String categoryId, required double amount, DateTime? month}) async { if (amount <= 0) throw const FormatException('أدخل ميزانية أكبر من صفر'); await _saveMeta(_copy(budgets: [..._snapshot.budgets, Budget(id: _id(), categoryId: categoryId, amount: amount, month: month ?? DateTime.now())])); }
   Future<void> addGoal({required String name, required double target, required DateTime deadline}) async { if (name.trim().isEmpty || target <= 0) throw const FormatException('أدخل اسم الهدف والمبلغ'); await _saveMeta(_copy(goals: [..._snapshot.goals, Goal(id: _id(), name: name.trim(), targetAmount: target, currentAmount: 0, deadline: deadline)])); }
+  // تعديل وحذف الفواتير والاشتراكات: ما كانت موجودة قبل، وبتكمّل
+  // سطح الـCRUD حتى ما يضطر المستخدم يحذف ويعيد الإنشاء.
+
+  Future<void> updateBill(Bill bill) async {
+    final index = _snapshot.bills.indexWhere((item) => item.id == bill.id);
+    if (index < 0) throw const FormatException('الفاتورة غير موجودة');
+    final bills = [..._snapshot.bills]..[index] = bill;
+    await _upsert(_copy(bills: bills), FinanceCollection.bills, bill.id, bill.toJson());
+  }
+
+  Future<void> deleteBill(String id) async =>
+      _delete(_copy(bills: _snapshot.bills.where((item) => item.id != id).toList()), FinanceCollection.bills, id);
+
+  Future<void> updateSubscription(Subscription subscription) async {
+    final index = _snapshot.subscriptions.indexWhere((item) => item.id == subscription.id);
+    if (index < 0) throw const FormatException('الاشتراك غير موجود');
+    final subscriptions = [..._snapshot.subscriptions]..[index] = subscription;
+    await _upsert(_copy(subscriptions: subscriptions), FinanceCollection.subscriptions, subscription.id, subscription.toJson());
+  }
+
+  Future<void> deleteSubscription(String id) async =>
+      _delete(_copy(subscriptions: _snapshot.subscriptions.where((item) => item.id != id).toList()), FinanceCollection.subscriptions, id);
+
+  Future<void> updateTransaction(FinanceTransaction transaction) async {
+    final index = _snapshot.transactions.indexWhere((item) => item.id == transaction.id);
+    if (index < 0) throw const FormatException('العملية غير موجودة');
+    if (transaction.amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
+    final transactions = [..._snapshot.transactions]..[index] = transaction;
+    await _upsert(_copy(transactions: transactions), FinanceCollection.transactions, transaction.id, transaction.toJson());
+  }
+
   Future<void> deleteTransaction(String id) async => _delete(_copy(transactions: _snapshot.transactions.where((item) => item.id != id).toList()), FinanceCollection.transactions, id);
   Future<void> replaceSnapshot(FinanceSnapshot snapshot) async => _save(snapshot);
 

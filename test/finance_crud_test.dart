@@ -1,0 +1,141 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:thimmah/features/finance/domain/finance_models.dart';
+import 'package:thimmah/features/finance/domain/finance_repository.dart';
+import 'package:thimmah/features/finance/presentation/finance_controller.dart';
+
+/// يسجّل كل عملية مستودع ليثبت إنها دقيقة لا كتابة كاملة.
+class OpsFinanceRepository implements FinanceRepository {
+  FinanceSnapshot snapshot = const FinanceSnapshot();
+  final List<String> ops = [];
+
+  @override
+  Future<FinanceSnapshot> load() async => snapshot;
+  @override
+  Future<void> save(FinanceSnapshot s) async { ops.add('save'); snapshot = s; }
+  @override
+  Future<void> saveMeta(FinanceSnapshot s) async { ops.add('saveMeta'); snapshot = s; }
+  @override
+  Future<void> upsertRecord(FinanceCollection c, String id, Map<String, dynamic> d) async {
+    ops.add('upsert:${c.name}');
+  }
+  @override
+  Future<void> deleteRecord(FinanceCollection c, String id) async { ops.add('delete:${c.name}'); }
+}
+
+void main() {
+  late OpsFinanceRepository repo;
+  late FinanceController controller;
+
+  setUp(() async {
+    repo = OpsFinanceRepository();
+    controller = FinanceController(repo);
+    await controller.load();
+    repo.ops.clear();
+  });
+
+  FinanceSnapshot get() => controller.state.value!;
+
+  test('account create goes to meta only', () async {
+    await controller.addAccount(name: 'كاش', type: AccountType.cash, openingBalance: 100);
+    expect(repo.ops, ['saveMeta']);
+    expect(get().accounts.single.name, 'كاش');
+  });
+
+  test('budget and goal create go to meta only', () async {
+    await controller.addBudget(categoryId: 'food', amount: 200);
+    await controller.addGoal(name: 'سفر', target: 1000, deadline: DateTime(2027));
+    expect(repo.ops, ['saveMeta', 'saveMeta']);
+    expect(get().budgets.single.amount, 200);
+    expect(get().goals.single.name, 'سفر');
+  });
+
+  test('transaction create/update/delete each write one record', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    repo.ops.clear();
+
+    await controller.addTransaction(amount: 50, type: FinanceTransactionType.expense,
+        categoryId: 'c', accountId: get().accounts.single.id);
+    expect(repo.ops, ['upsert:transactions']);
+
+    final tx = get().transactions.single;
+    await controller.updateTransaction(FinanceTransaction(id: tx.id, amount: 75,
+        type: tx.type, categoryId: tx.categoryId, accountId: tx.accountId, date: tx.date));
+    expect(get().transactions.single.amount, 75);
+
+    await controller.deleteTransaction(tx.id);
+    expect(get().transactions, isEmpty);
+    expect(repo.ops, ['upsert:transactions', 'upsert:transactions', 'delete:transactions']);
+  });
+
+  test('bill create/update/delete each write one record', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    final accountId = get().accounts.single.id;
+    repo.ops.clear();
+
+    await controller.addBill(name: 'كهرباء', amount: 30, dueDate: DateTime(2026, 10), accountId: accountId);
+    final bill = get().bills.single;
+    expect(bill.name, 'كهرباء');
+
+    await controller.updateBill(Bill(id: bill.id, name: 'كهرباء معدّلة', amount: 45,
+        dueDate: bill.dueDate, categoryId: bill.categoryId, accountId: bill.accountId, paid: true));
+    expect(get().bills.single.amount, 45);
+    expect(get().bills.single.paid, isTrue);
+
+    await controller.deleteBill(bill.id);
+    expect(get().bills, isEmpty);
+    expect(repo.ops, ['upsert:bills', 'upsert:bills', 'delete:bills']);
+  });
+
+  test('subscription create/update/delete each write one record', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    final accountId = get().accounts.single.id;
+    repo.ops.clear();
+
+    await controller.addSubscription(name: 'نتفلكس', amount: 10,
+        nextPayment: DateTime(2026, 10), accountId: accountId);
+    final sub = get().subscriptions.single;
+
+    await controller.updateSubscription(Subscription(id: sub.id, name: 'نتفلكس',
+        amount: 15, nextPayment: sub.nextPayment, categoryId: sub.categoryId,
+        accountId: sub.accountId, recurrence: Recurrence.monthly, active: false));
+    expect(get().subscriptions.single.amount, 15);
+    expect(get().subscriptions.single.active, isFalse);
+
+    await controller.deleteSubscription(sub.id);
+    expect(get().subscriptions, isEmpty);
+    expect(repo.ops, ['upsert:subscriptions', 'upsert:subscriptions', 'delete:subscriptions']);
+  });
+
+  test('no full save() during ordinary editing', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    final accountId = get().accounts.single.id;
+    await controller.addTransaction(amount: 5, type: FinanceTransactionType.expense,
+        categoryId: 'c', accountId: accountId);
+    await controller.addBill(name: 'ماء', amount: 8, dueDate: DateTime(2026, 11), accountId: accountId);
+    await controller.addBudget(categoryId: 'c', amount: 100);
+    expect(repo.ops.contains('save'), isFalse,
+        reason: 'الكتابة الكاملة للاستعادة فقط');
+  });
+
+  test('generated ids are unique across many records', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    final accountId = get().accounts.single.id;
+    for (var i = 0; i < 200; i++) {
+      await controller.addTransaction(amount: 1, type: FinanceTransactionType.expense,
+          categoryId: 'c', accountId: accountId);
+    }
+    expect(get().transactions.map((t) => t.id).toSet().length, 200);
+  });
+
+  test('invalid input is rejected', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    final accountId = get().accounts.single.id;
+    expect(() => controller.addTransaction(amount: 0, type: FinanceTransactionType.expense,
+        categoryId: 'c', accountId: accountId), throwsA(isA<FormatException>()));
+    expect(() => controller.addBill(name: '', amount: 5, dueDate: DateTime(2026), accountId: accountId),
+        throwsA(isA<FormatException>()));
+    expect(() => controller.updateBill(Bill(id: 'ghost', name: 'x', amount: 1,
+        dueDate: DateTime(2026), categoryId: 'c', accountId: accountId)),
+        throwsA(isA<FormatException>()));
+  });
+}

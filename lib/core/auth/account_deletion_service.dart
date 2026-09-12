@@ -68,10 +68,25 @@ class AccountDeletionService {
       await batch.commit();
     }
 
-    final data = await userDocument.collection('data').get();
-    for (final document in data.docs) {
-      await document.reference.delete();
+    // البنية المالية: meta ومجموعات السجلات تحت finance/records.
+    // Firestore ما بيحذف المجموعات الفرعية مع المستند الأب، فلازم نمشي
+    // عليها وحدة وحدة وإلا بتضل بيانات المستخدم المالية بالسيرفر بعد
+    // ما يحذف حسابه.
+    final records = userDocument.collection('finance').doc('records');
+    for (final name in const ['transactions', 'bills', 'subscriptions']) {
+      while (true) {
+        final page = await records.collection(name).limit(400).get();
+        if (page.docs.isEmpty) break;
+        final batch = _firestore.batch();
+        for (final document in page.docs) {
+          batch.delete(document.reference);
+        }
+        await batch.commit();
+        if (page.docs.length < 400) break;
+      }
     }
+    await records.delete();
+    await userDocument.collection('finance').doc('meta').delete();
 
     await userDocument.delete();
   }

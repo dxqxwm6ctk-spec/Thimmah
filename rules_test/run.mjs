@@ -78,8 +78,10 @@ await check('سجل مالي بمبلغ سالب مرفوض', () =>
   assertFails(setDoc(doc(alice, 'users/alice/finance/records/transactions/f2'), { amount: -1 })));
 await check('مجموعة مالية غير معروفة مرفوضة', () =>
   assertFails(setDoc(doc(alice, 'users/alice/finance/records/secrets/f3'), { amount: 1 })));
-await check('المستند المالي القديم لسا مقروء (شبكة أمان)', () =>
-  assertSucceeds(setDoc(doc(alice, 'users/alice/data/finance'), { version: 1 })));
+await check('المستند المالي القديم مرفوض نهائياً (clean break)', () =>
+  assertFails(setDoc(doc(alice, 'users/alice/data/finance'), { version: 1 })));
+await check('قراءة المستند القديم مرفوضة كمان', () =>
+  assertFails(getDoc(doc(alice, 'users/alice/data/finance'))));
 
 console.log('\n— المجموعات غير المعروفة —');
 await check('مجموعة جذرية جديدة مرفوضة', () =>

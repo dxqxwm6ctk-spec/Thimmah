@@ -80,12 +80,6 @@ service cloud.firestore {
             && request.resource.data.amount < 1000000000;
         }
       }
-
-      // المستند المالي القديم: قراءة وكتابة مسموحة مؤقتاً لأنه لسا
-      // شبكة الأمان أثناء الترقية. بينحذف بقرار لاحق بعد التحقق.
-      match /data/{documentId} {
-        allow read, write: if signedIn(userId) && documentId == 'finance';
-      }
     }
 
     // كل ما عدا ذلك ممنوع صراحةً. بلا هالسطر، أي مجموعة جديدة بتنضاف
