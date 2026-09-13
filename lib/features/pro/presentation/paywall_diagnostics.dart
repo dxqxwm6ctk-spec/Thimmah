@@ -65,12 +65,22 @@ Future<List<DiagnosticLine>> runPaywallDiagnostics() async {
         found ? null : 'مش موجود بالـOffering الحالي'));
   }
 
-  // ٤) الـPaywall — هل مرفوع مع الـOffering؟
-  // ملاحظة: getOfferings ما بترجّع تفاصيل الـPaywall مباشرة، فالفحص
-  // الحقيقي هو إن presentPaywall تشتغل. هون بنفحص الشرط الضروري.
+  // ٤) الـPaywall — هل **منشور** ومربوط بهذا الـOffering؟
+  //
+  // ما في طريقة نقرأ الـPaywall من الـSDK مباشرة، فالفحص الحقيقي هو
+  // سجل الـSDK وقت العرض. لو التصميم مش منشور أو مربوط بـoffering
+  // ثاني، الـSDK **ما بيفشل** — بيعرض قالبه الافتراضي (وردي بالإنجليزي)
+  // وبيطبع هذا السطر:
+  //   E [Purchases]: Displaying default template because paywall is
+  //   missing for offering '<id>'. ... make sure it is published.
+  //
+  // العطل مضلّل: الشاشة بتنفتح والمنتجات بتبان، فتظن إن كل شي تمام
+  // بينما المستخدم بيشوف تصميماً مش تصميمك.
   lines.add(DiagnosticLine(current.availablePackages.isNotEmpty,
-      'الـPaywall جاهز للعرض',
-      'يحتاج offering فيه باقات — لو صمّمته باللوحة تأكد إنه مربوط بهذا الـOffering'));
+      'الـOffering فيه باقات',
+      'لو انفتح الـPaywall بتصميم وردي إنجليزي بدل تصميمك: التصميم مش '
+      'منشور (Publish) أو مربوط بـoffering غير «${current.identifier}». '
+      'راجع سجل الـSDK عن سطر "Displaying default template".'));
 
   // ٥) الـEntitlement — أهم فحص.
   try {
