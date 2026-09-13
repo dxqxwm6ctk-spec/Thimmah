@@ -94,6 +94,11 @@ Future<List<DiagnosticLine>> runPaywallDiagnostics() async {
 
   // ٦) نوع المفتاح.
   final key = RevenueCatKeys.current;
+  if (key.isEmpty) {
+    lines.add(const DiagnosticLine(false, 'مفتاح إنتاجي',
+        'لم يتم تمرير مفتاح RevenueCat للمنصة الحالية'));
+    return lines;
+  }
   final isTestKey = key.startsWith('test_');
   lines.add(DiagnosticLine(!isTestKey, 'مفتاح إنتاجي',
       isTestKey

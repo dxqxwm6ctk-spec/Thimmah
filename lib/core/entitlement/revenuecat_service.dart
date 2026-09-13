@@ -15,9 +15,9 @@ import 'entitlement_state.dart';
 ///   flutter build --dart-define=REVENUECAT_IOS_KEY=appl_xxx
 class RevenueCatKeys {
   static const ios = String.fromEnvironment('REVENUECAT_IOS_KEY',
-      defaultValue: 'test_dDXHqjgJRLDIHlSLcgeVHWjlJJO');
+    defaultValue: '');
   static const android = String.fromEnvironment('REVENUECAT_ANDROID_KEY',
-      defaultValue: 'test_dDXHqjgJRLDIHlSLcgeVHWjlJJO');
+    defaultValue: '');
 
   static String get current =>
       defaultTargetPlatform == TargetPlatform.iOS ? ios : android;
@@ -59,6 +59,10 @@ class RevenueCatService {
   /// بـ[logIn] لما يسجّل دخول.
   Future<void> configure({String? appUserId}) async {
     if (_configured) return;
+    if (RevenueCatKeys.current.isEmpty) {
+      debugPrint('RevenueCat is disabled: no platform API key was provided.');
+      return;
+    }
     try {
       if (kDebugMode) {
         await Purchases.setLogLevel(LogLevel.debug);
