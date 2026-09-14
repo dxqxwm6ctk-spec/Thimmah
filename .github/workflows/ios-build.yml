@@ -96,13 +96,39 @@ jobs:
       - name: بناء التطبيق بلا توقيع
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
+          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
         run: |
           set -euo pipefail
           ARGS=(build ios --release --no-codesign)
           if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
             ARGS+=(--dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
           fi
+          # بلا هالمفتاح `RevenueCatKeys.current` بترجع نصاً فاضياً،
+          # و`configure()` بتطبع «RevenueCat is disabled» وبترجع بصمت —
+          # التطبيق بيشتغل عادي بس الـPaywall ما بينفتح والشراء معدوم.
+          if [ -n "${REVENUECAT_IOS_KEY:-}" ]; then
+            ARGS+=(--dart-define=REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY")
+          else
+            echo "::warning::ما في REVENUECAT_IOS_KEY — الـSDK رح يكون معطّلاً والـPaywall ما بينفتح."
+          fi
           flutter "${ARGS[@]}"
+
+      # تذكير صريح بحدود هذا المسار.
+      #
+      # حتى مع المفتاح، الشراء الفعلي **ما بيشتغل** على نسخة Sideload
+      # موقّعة بحساب Apple ID مجاني: ما في إيصال من App Store فـStoreKit
+      # بيرفض المعاملة وRevenueCat ما بيوصله شي. الـPaywall بيبان
+      # والأسعار بتبان — والشراء بيفشل. للشراء الحقيقي: ios-release.yml.
+      - name: تنبيه حدود الشراء بالـSideload
+        if: always()
+        run: |
+          {
+            echo "## الاشتراكات بهذه النسخة"
+            echo ""
+            echo "- الـPaywall والأسعار: بتبان (لو المفتاح موجود)"
+            echo "- الشراء الفعلي: **ما بيشتغل** — بدّو توقيع حقيقي وTestFlight"
+            echo "- للتجربة الكاملة للدفع: شغّل \`ios-release.yml\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       # تحزيم يدوي لأن flutter build ipa بدّو توقيع. الـIPA مجرد zip جواته
       # مجلد Payload — Sideloadly بيوقّعه بحساب Apple ID المجاني وقت التثبيت.

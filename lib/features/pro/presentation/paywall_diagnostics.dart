@@ -51,18 +51,23 @@ Future<List<DiagnosticLine>> runPaywallDiagnostics() async {
 
   if (current == null) return lines;
 
-  // ٣) الباقات: لازم الثلاثة موجودة.
-  final productIds = current.availablePackages
-      .map((package) => package.storeProduct.identifier)
-      .toList();
+  // ٣) الباقات: منعرض اللي فعلاً موجود بالـOffering الحالي.
+  //
+  // ما منقارن بقائمة ثابتة بالكود: المنتجات بتتغيّر باللوحة، والقائمة
+  // الثابتة بتعطي [FAIL] لمنتجات شرعية وبتضلّل بدل ما تساعد. الفحص
+  // الصحيح هو «شو موجود فعلاً وبأي سعر».
   lines.add(DiagnosticLine(current.availablePackages.isNotEmpty,
       'الباقات متاحة (${current.availablePackages.length})',
-      productIds.isEmpty ? 'ما في منتجات — تأكد إنها approved بالمتجر' : productIds.join('، ')));
+      current.availablePackages.isEmpty
+          ? 'ما في منتجات — تأكد إنها approved بالمتجر ومربوطة بالـOffering'
+          : null));
 
-  for (final expected in [ThimmahProducts.monthly, ThimmahProducts.yearly, ThimmahProducts.lifetime]) {
-    final found = productIds.any((id) => id.contains(expected));
-    lines.add(DiagnosticLine(found, 'المنتج «$expected»',
-        found ? null : 'مش موجود بالـOffering الحالي'));
+  for (final package in current.availablePackages) {
+    final product = package.storeProduct;
+    // السعر من المتجر مباشرة — `priceString` بيجي مُنسّقاً بعملة
+    // المستخدم. أي سعر مكتوب بالكود بيصير غلطاً لنص العالم.
+    lines.add(DiagnosticLine(true, 'باقة «${package.identifier}»',
+        '${product.identifier} — ${product.priceString}'));
   }
 
   // ٤) الـPaywall — هل **منشور** ومربوط بهذا الـOffering؟

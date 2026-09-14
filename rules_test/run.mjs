@@ -104,6 +104,21 @@ await check('تحديث عادي لمستند المستخدم لسا مسموح
   assertSucceeds(setDoc(doc(alice, 'users/alice'),
     { uid: 'alice', displayName: 'سالم' }, { merge: true })));
 
+console.log('\n— الذمّة المشتركة (مقفولة لحد ما تنبني) —');
+// الميزة مخطّط لها بـdocs/shared-thimmah.md، وما خفّفنا ولا قاعدة
+// تحضيراً إلها. هدول الاختبارات بيثبّتوا إنها مقفولة فعلاً — لو انفتحت
+// بلا قواعد صلاحيات صريحة، بيصير أي مستخدم يقرأ ويكتب سجلات غيره.
+await check('كتابة سجل مشترك مرفوضة', () =>
+  assertFails(setDoc(doc(alice, 'sharedThimmah/s1'),
+    { ownerId: 'alice', members: { alice: 'owner' } })));
+await check('قراءة سجل مشترك مرفوضة', () =>
+  assertFails(getDoc(doc(alice, 'sharedThimmah/s1'))));
+await check('معاملة داخل سجل مشترك مرفوضة', () =>
+  assertFails(setDoc(doc(alice, 'sharedThimmah/s1/transactions/t1'), tx)));
+await check('ممنوع زرع نفسك عضواً بسجل غيرك', () =>
+  assertFails(setDoc(doc(mallory, 'sharedThimmah/s1'),
+    { members: { mallory: 'owner' } }, { merge: true })));
+
 console.log('\n— المجموعات غير المعروفة —');
 await check('مجموعة جذرية جديدة مرفوضة', () =>
   assertFails(setDoc(doc(alice, 'entitlements/alice'), { pro: true })));

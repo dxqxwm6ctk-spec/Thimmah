@@ -19,7 +19,11 @@ enum EntitlementStatus {
 /// لازم يطابق حرفياً الـEntitlement identifier هناك، وإلا بيرجع
 /// `customerInfo.entitlements.active` فاضي ومهما اشترى المستخدم بيضل
 /// مجاني — وهذا عطل صامت بيصعب تشخيصه.
-const String thimmahEntitlementId = 'thimmah';
+///
+/// ⚠️ هذا **معرّف الاستحقاق** (Entitlements بللوحة)، مش معرّف المنتج
+/// ولا الـOffering. المنتجات إلها معرّفات ثانية تماماً
+/// (`thimmah_monthly_pro` وغيرها) وما بتنفحص هون أبداً.
+const String thimmahEntitlementId = 'thimmah_pro';
 
 class EntitlementState {
   const EntitlementState({

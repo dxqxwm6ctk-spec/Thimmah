@@ -23,12 +23,11 @@ class RevenueCatKeys {
       defaultTargetPlatform == TargetPlatform.iOS ? ios : android;
 }
 
-/// معرّفات المنتجات كما هي في لوحة RevenueCat.
-class ThimmahProducts {
-  static const monthly = 'monthly';
-  static const yearly = 'yearly';
-  static const lifetime = 'lifetime';
-}
+// ملاحظة: ما في قائمة معرّفات منتجات بالكود — وهذا مقصود.
+//
+// الباقات والأسعار بتيجي كلها من الـOffering الحالي بلوحة RevenueCat.
+// أي قائمة ثابتة هون بتتعتّق أول ما تتغيّر المنتجات، وبتعطي فحوصات
+// كاذبة (صار فيه منتجات Test Store ومنتجات App Store بنفس الاستحقاق).
 
 /// خطأ مفهوم للمستخدم مع تمييز الإلغاء عن الفشل الحقيقي.
 class PurchaseFailure implements Exception {

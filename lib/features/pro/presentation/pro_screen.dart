@@ -4,6 +4,7 @@ import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 
 import '../../../core/entitlement/entitlement_controller.dart';
 import '../../../core/entitlement/entitlement_state.dart';
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/entitlement/revenuecat_service.dart';
 import '../../../core/theme/app_theme.dart';
 
@@ -127,14 +128,11 @@ class _Upsell extends StatelessWidget {
 
         // ملاحظة: الأسعار والخطط بتنعرض داخل الـPaywall تبع RevenueCat،
         // فما منكررها هون حتى ما تتعارض مع اللوحة لو تغيّرت.
-        const _Benefit(icon: Icons.sync, title: 'مزامنة لحظية',
-            body: 'عدّل من جهاز وشوف التعديل على الباقي فوراً'),
-        const _Benefit(icon: Icons.picture_as_pdf_outlined, title: 'تقارير PDF',
-            body: 'صدّر كشف ذممك بملف مرتب وجاهز للمشاركة'),
-        const _Benefit(icon: Icons.table_chart_outlined, title: 'تصدير CSV',
-            body: 'افتح بياناتك بأي برنامج جداول'),
-        const _Benefit(icon: Icons.insights_outlined, title: 'تقارير شهرية وسنوية',
-            body: 'اعرف وين راحت مصاريفك بالتفصيل'),
+        //
+        // القائمة بتيجي من `PremiumFeature` وبتستثني غير المبني تلقائياً:
+        // ما منقدر نعلن عن ميزة ما انبنت حتى لو انضافت للتعداد.
+        for (final feature in advertisablePremiumFeatures)
+          _Benefit(icon: feature.icon, title: feature.title, body: feature.description),
 
         const SizedBox(height: 32),
         FilledButton(

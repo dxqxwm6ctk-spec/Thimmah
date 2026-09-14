@@ -56,13 +56,17 @@ void main() {
 
   group('معرّفات', () {
     test('معرّف الاستحقاق يطابق لوحة RevenueCat', () {
-      expect(thimmahEntitlementId, 'thimmah');
+      // القيمة من لوحة RevenueCat ← Entitlements ← Identifier.
+      // لو ما طابقت، `entitlements.active[...]` بترجع null وكل شراء
+      // ناجح بيضل «مجاني» بلا أي رسالة خطأ.
+      expect(thimmahEntitlementId, 'thimmah_pro');
     });
 
-    test('معرّفات المنتجات الثلاثة', () {
-      expect(ThimmahProducts.monthly, 'monthly');
-      expect(ThimmahProducts.yearly, 'yearly');
-      expect(ThimmahProducts.lifetime, 'lifetime');
+    test('مش معرّف منتج ولا offering', () {
+      // حماية من الخلط الشائع: معرّفات المنتجات إلها شكل ثاني
+      // (`thimmah_monthly_pro`)، وحطّها هون بيكسر الاستحقاق بصمت.
+      expect(thimmahEntitlementId, isNot(contains('monthly')));
+      expect(thimmahEntitlementId, isNot(contains('annual')));
     });
   });
 
