@@ -14,12 +14,24 @@ class LocalPeopleRepository implements PeopleRepository {
   @override
   Future<List<Person>> loadPeople() async {
     final raw = preferences.getString(_storageKey);
-    if (raw == null) return _samplePeople();
+    // مستخدم جديد بيبلّش فاضي. الشاشات فيها حالة فاضية جاهزة
+    // (emptyDebts / noPeopleFound) بتوجّهه يضيف أول شخص.
+    if (raw == null) return [];
     try {
       final decoded = jsonDecode(raw) as List<dynamic>;
       return decoded.map((item) => Person.fromJson(Map<String, dynamic>.from(item as Map))).toList();
-    } catch (_) {
-      return _samplePeople();
+    } catch (error, stackTrace) {
+      // فشل التحليل **ما بيرجّع قائمة فاضية**.
+      //
+      // القائمة الفاضية بتبدو «ما في بيانات»، وأول تعديل بعدها
+      // بيستدعي `savePeople` فبيكتب فوق النص الأصلي — يعني بيانات
+      // المستخدم بتنمسح نهائياً بسبب عطل قراءة مؤقت. الرمي بيوقف
+      // كل شي وبيخلّي الـcontroller يعرض خطأ، والنص المخزّن بيضل
+      // مكانه لحد ما ننقذه.
+      Error.throwWithStackTrace(
+        const FormatException('تعذّر قراءة البيانات المحفوظة على هذا الجهاز'),
+        stackTrace,
+      );
     }
   }
 
@@ -89,16 +101,4 @@ class LocalPeopleRepository implements PeopleRepository {
     person.transactions.removeWhere((item) => item.id == transactionId);
     await savePeople(people);
   }
-
-  List<Person> _samplePeople() => [
-        Person(id: '1', name: 'حسين قديم', initials: 'ح', colorValue: 0xFFE3ECFF, transactions: [
-          DebtTransaction(id: 't1', note: 'دين جديد', amount: 150, date: DateTime(2026, 9, 9), direction: DebtDirection.owedToMe),
-        ]),
-        Person(id: '2', name: 'Dr. Hussein Farag', initials: 'H', colorValue: 0xFFE4F5EF, transactions: [
-          DebtTransaction(id: 't2', note: 'فاتورة مطعم', amount: 190, date: DateTime(2026, 9, 9), direction: DebtDirection.owedToMe),
-        ]),
-        Person(id: '3', name: 'أمي ❤️', initials: 'أ', colorValue: 0xFFFFE8E8, transactions: [
-          DebtTransaction(id: 't3', note: 'مشتريات البيت', amount: 174, date: DateTime(2026, 9, 9), direction: DebtDirection.owedByMe),
-        ]),
-      ];
 }
