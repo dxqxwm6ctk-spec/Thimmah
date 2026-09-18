@@ -21,6 +21,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get netBalance => 'صافي الرصيد';
 
   @override
+  String get netPosition => 'صافي المركز المالي';
+
+  @override
+  String get netPositionHint => 'نقدك + مستحقاتك − التزاماتك';
+
+  @override
+  String get cashBalance => 'النقد';
+
+  @override
+  String get receivables => 'مستحق لي';
+
+  @override
+  String get liabilities => 'مستحق عليّ';
+
+  @override
   String get owedToMe => 'إلي عند الناس';
 
   @override

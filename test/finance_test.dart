@@ -25,7 +25,7 @@ class MemoryFinanceRepository implements FinanceRepository {
   }
 
   @override
-  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data) async {
+  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data, {DateTime? expectedUpdatedAt}) async {
     operations.add('upsert:${collection.name}:$id');
   }
 

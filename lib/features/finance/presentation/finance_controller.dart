@@ -1,23 +1,101 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/identifiers.dart';
+import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
-import '../data/firebase_finance_repository.dart';
+import '../../../core/supabase/supabase_client.dart';
+import '../data/supabase_finance_repository.dart';
 import '../data/local_finance_repository.dart';
+import '../domain/account_reconciliation.dart';
 import '../domain/finance_models.dart';
 import '../domain/finance_repository.dart';
+import '../domain/recurring_transaction_engine.dart';
+import '../../../shared/widgets/app_page.dart' show formatDate, formatMoney;
+import '../../people/presentation/people_controller.dart' show reminderServiceProvider;
 
 final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
   final auth = ref.watch(authControllerProvider);
   final preferences = ref.watch(sharedPreferencesProvider);
-  return auth.status == AuthStatus.authenticated ? FirebaseFinanceRepository(auth.user!.uid) : LocalFinanceRepository(preferences);
+  // نفس شرط `peopleRepositoryProvider`: مستخدم مسجّل **و** Supabase مهيّأ.
+  final cloudReady = ref.watch(supabaseEnabledProvider) && isSupabaseReady;
+  return auth.status == AuthStatus.authenticated && cloudReady
+      ? SupabaseFinanceRepository(auth.user!.uid)
+      : LocalFinanceRepository(preferences);
 });
-final financeControllerProvider = StateNotifierProvider<FinanceController, AsyncValue<FinanceSnapshot>>((ref) => FinanceController(ref.watch(financeRepositoryProvider)));
+final financeControllerProvider = StateNotifierProvider<FinanceController, AsyncValue<FinanceSnapshot>>((ref) => FinanceController(ref.watch(financeRepositoryProvider), ref.watch(reminderServiceProvider)));
 
 class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
-  FinanceController(this.repository) : super(const AsyncLoading()) { load(); }
+  FinanceController(this.repository, [ReminderService? reminders])
+    : reminderService = reminders ?? NoopReminderService(),
+      super(const AsyncLoading()) {
+    load();
+  }
   final FinanceRepository repository;
-  Future<void> load() async { try { state = AsyncData(await repository.load()); } catch (error, stack) { state = AsyncError(error, stack); } }
+  final ReminderService reminderService;
+  Future<void> load() async {
+    try {
+      final snapshot = await repository.load();
+      state = AsyncData(snapshot);
+      await _materializeRecurring(snapshot);
+    } catch (error, stack) {
+      state = AsyncError(error, stack);
+    }
+  }
+
+  /// يحوّل قواعد التكرار المستحقة لعمليات فعلية — يُستدعى بعد كل تحميل.
+  /// آمن ضد التكرار: `materializeDueTransactions` بتتجاهل أي مناسبة
+  /// معرّفها موجود أصلاً بقائمة العمليات، فتشغيلها المتكرر (كل فتح تطبيق)
+  /// ما بينتج عمليات مكررة.
+  Future<void> _materializeRecurring(FinanceSnapshot snapshot) async {
+    final due = materializeDueTransactions(rules: snapshot.recurringTransactions, existingIds: snapshot.transactions.map((item) => item.id).toSet(), asOf: DateTime.now());
+    if (due.isEmpty) return;
+    final transactions = [...snapshot.transactions];
+    for (final transaction in due) {
+      try {
+        await repository.upsertRecord(FinanceCollection.transactions, transaction.id, transaction.toJson());
+        transactions.insert(0, transaction);
+      } catch (_) {
+        // فشل كتابة مناسبة واحدة ما لازم يوقف الباقي — بترجع بالتحميل
+        // التالي وتتجسّد وقتها، لأنها ما انكتبت فما رح تُحسب "موجودة".
+      }
+    }
+    if (mounted) {
+      state = AsyncData(FinanceSnapshot(accounts: snapshot.accounts, transactions: transactions, categories: snapshot.categories, bills: snapshot.bills, subscriptions: snapshot.subscriptions, budgets: snapshot.budgets, goals: snapshot.goals, templates: snapshot.templates, recurringTransactions: snapshot.recurringTransactions));
+    }
+  }
+
+  Future<void> addCategory({required String name, required FinanceCategoryType type, int iconCode = 0xe574 /* Icons.category_outlined */, String? parentId}) async {
+    if (name.trim().isEmpty) throw const FormatException('اسم التصنيف مطلوب');
+    final category = FinanceCategory(id: _id(), name: name.trim(), iconCode: iconCode, type: type, parentId: parentId);
+    await _saveMeta(_copy(categories: [..._snapshot.categories, category]));
+  }
+
+  Future<void> updateCategory(FinanceCategory category) async {
+    if (category.name.trim().isEmpty) throw const FormatException('اسم التصنيف مطلوب');
+    final index = _snapshot.categories.indexWhere((item) => item.id == category.id);
+    if (index < 0) throw const FormatException('التصنيف غير موجود');
+    final categories = [..._snapshot.categories]..[index] = category;
+    await _saveMeta(_copy(categories: categories));
+  }
+
+  /// يؤرشف تصنيفاً بدل حذفه — العمليات والفواتير والاشتراكات والميزانيات
+  /// القديمة بتضل تحمل `categoryId` القديم بمعناه الأصلي، وبس ما بيظهر
+  /// كخيار عند إضافة سجل جديد.
+  Future<void> archiveCategory(String id) async {
+    final index = _snapshot.categories.indexWhere((item) => item.id == id);
+    if (index < 0) throw const FormatException('التصنيف غير موجود');
+    final current = _snapshot.categories[index];
+    final categories = [..._snapshot.categories]..[index] = FinanceCategory(id: current.id, name: current.name, iconCode: current.iconCode, type: current.type, parentId: current.parentId, active: false);
+    await _saveMeta(_copy(categories: categories));
+  }
+
+  Future<void> unarchiveCategory(String id) async {
+    final index = _snapshot.categories.indexWhere((item) => item.id == id);
+    if (index < 0) throw const FormatException('التصنيف غير موجود');
+    final current = _snapshot.categories[index];
+    final categories = [..._snapshot.categories]..[index] = FinanceCategory(id: current.id, name: current.name, iconCode: current.iconCode, type: current.type, parentId: current.parentId, active: true);
+    await _saveMeta(_copy(categories: categories));
+  }
 
   Future<void> addAccount({required String name, required AccountType type, double openingBalance = 0}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الحساب مطلوب');
@@ -31,11 +109,13 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final transaction = FinanceTransaction(id: _id(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, date: date ?? DateTime.now(), note: note.trim(), toAccountId: toAccountId, createdAt: DateTime.now());
     await _upsert(_copy(transactions: [transaction, ..._snapshot.transactions]), FinanceCollection.transactions, transaction.id, transaction.toJson());
   }
-  Future<void> addBill({required String name, required double amount, required DateTime dueDate, required String accountId, String categoryId = 'bills'}) async {
+  Future<void> addBill({required String name, required double amount, required DateTime dueDate, required String accountId, String categoryId = 'bills', Recurrence? recurrence, bool reminderEnabled = false, DateTime? reminderAt}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الفاتورة مطلوب');
     if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
-    final bill = Bill(id: _id(), name: name.trim(), amount: amount, dueDate: dueDate, categoryId: categoryId, accountId: accountId);
+    if (reminderEnabled && reminderAt == null) throw const FormatException('اختر وقت التذكير');
+    final bill = Bill(id: _id(), name: name.trim(), amount: amount, dueDate: dueDate, categoryId: categoryId, accountId: accountId, recurrence: recurrence, reminderEnabled: reminderEnabled, reminderAt: reminderAt);
     await _upsert(_copy(bills: [..._snapshot.bills, bill]), FinanceCollection.bills, bill.id, bill.toJson());
+    await _syncBillReminder(bill);
   }
   Future<void> addSubscription({required String name, required double amount, required DateTime nextPayment, required String accountId, Recurrence recurrence = Recurrence.monthly}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الاشتراك مطلوب');
@@ -44,25 +124,78 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     await _upsert(_copy(subscriptions: [..._snapshot.subscriptions, subscription]), FinanceCollection.subscriptions, subscription.id, subscription.toJson());
   }
   Future<void> addBudget({required String categoryId, required double amount, DateTime? month}) async { if (amount <= 0) throw const FormatException('أدخل ميزانية أكبر من صفر'); await _saveMeta(_copy(budgets: [..._snapshot.budgets, Budget(id: _id(), categoryId: categoryId, amount: amount, month: month ?? DateTime.now())])); }
+
+  Future<void> updateBudget(Budget budget) async {
+    if (budget.amount <= 0) throw const FormatException('أدخل ميزانية أكبر من صفر');
+    final index = _snapshot.budgets.indexWhere((item) => item.id == budget.id);
+    if (index < 0) throw const FormatException('الميزانية غير موجودة');
+    final budgets = [..._snapshot.budgets]..[index] = budget;
+    await _saveMeta(_copy(budgets: budgets));
+  }
+
+  Future<void> deleteBudget(String id) async => _saveMeta(_copy(budgets: _snapshot.budgets.where((item) => item.id != id).toList()));
   Future<void> addGoal({required String name, required double target, required DateTime deadline}) async { if (name.trim().isEmpty || target <= 0) throw const FormatException('أدخل اسم الهدف والمبلغ'); await _saveMeta(_copy(goals: [..._snapshot.goals, Goal(id: _id(), name: name.trim(), targetAmount: target, currentAmount: 0, deadline: deadline)])); }
+
+  Future<void> updateGoal(Goal goal) async {
+    final index = _snapshot.goals.indexWhere((item) => item.id == goal.id);
+    if (index < 0) throw const FormatException('الهدف غير موجود');
+    final goals = [..._snapshot.goals]..[index] = goal;
+    await _saveMeta(_copy(goals: goals));
+  }
+
+  Future<void> deleteGoal(String id) async {
+    final goals = _snapshot.goals.where((item) => item.id != id).toList();
+    await _saveMeta(_copy(goals: goals));
+  }
+
+  Future<void> completeGoal(String id) async {
+    final index = _snapshot.goals.indexWhere((item) => item.id == id);
+    if (index < 0) throw const FormatException('الهدف غير موجود');
+    final goal = _snapshot.goals[index];
+    await updateGoal(Goal(id: goal.id, name: goal.name, targetAmount: goal.targetAmount, currentAmount: goal.targetAmount, deadline: goal.deadline, description: goal.description));
+  }
+
   // تعديل وحذف الفواتير والاشتراكات: ما كانت موجودة قبل، وبتكمّل
   // سطح الـCRUD حتى ما يضطر المستخدم يحذف ويعيد الإنشاء.
+
+  // `expectedUpdatedAt` بكل تعديل هو شرط التزامن التفاؤلي: لو تغيّر
+  // السجل من جهاز آخر بعد ما قرأناه، بترتمي ConcurrentModificationConflict
+  // وما بتنكتب — نفس نمط `PeopleController.updateTransactionSchedule`.
 
   Future<void> updateBill(Bill bill) async {
     final index = _snapshot.bills.indexWhere((item) => item.id == bill.id);
     if (index < 0) throw const FormatException('الفاتورة غير موجودة');
-    final bills = [..._snapshot.bills]..[index] = bill;
-    await _upsert(_copy(bills: bills), FinanceCollection.bills, bill.id, bill.toJson());
+    if (bill.reminderEnabled && bill.reminderAt == null) throw const FormatException('اختر وقت التذكير');
+    final current = _snapshot.bills[index];
+    final updated = Bill(id: bill.id, name: bill.name, amount: bill.amount, dueDate: bill.dueDate, categoryId: bill.categoryId, accountId: bill.accountId, recurrence: bill.recurrence, paid: bill.paid, reminderEnabled: bill.reminderEnabled, reminderAt: bill.reminderAt, note: bill.note, updatedAt: DateTime.now());
+    final bills = [..._snapshot.bills]..[index] = updated;
+    await _upsert(_copy(bills: bills), FinanceCollection.bills, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
+    await _syncBillReminder(updated);
   }
 
-  Future<void> deleteBill(String id) async =>
-      _delete(_copy(bills: _snapshot.bills.where((item) => item.id != id).toList()), FinanceCollection.bills, id);
+  Future<void> deleteBill(String id) async {
+    await _delete(_copy(bills: _snapshot.bills.where((item) => item.id != id).toList()), FinanceCollection.bills, id);
+    await reminderService.cancel(id);
+  }
+
+  /// يجدول أو يلغي تذكير الفاتورة حسب `reminderEnabled` — نفس نمط
+  /// `PeopleController._syncReminder`. بيلغي أيضاً لو الفاتورة انسددت
+  /// أو موعد التذكير صار بالماضي، حتى ما يظل إشعار قديم معلّق.
+  Future<void> _syncBillReminder(Bill bill) async {
+    if (bill.paid || !bill.reminderEnabled || bill.reminderAt == null || bill.reminderAt!.isBefore(DateTime.now())) {
+      await reminderService.cancel(bill.id);
+      return;
+    }
+    await reminderService.schedule(id: bill.id, title: 'فاتورة ${bill.name}', body: 'موعد التسديد ${formatDate(bill.dueDate)} — ${formatMoney(bill.amount)}', at: bill.reminderAt!);
+  }
 
   Future<void> updateSubscription(Subscription subscription) async {
     final index = _snapshot.subscriptions.indexWhere((item) => item.id == subscription.id);
     if (index < 0) throw const FormatException('الاشتراك غير موجود');
-    final subscriptions = [..._snapshot.subscriptions]..[index] = subscription;
-    await _upsert(_copy(subscriptions: subscriptions), FinanceCollection.subscriptions, subscription.id, subscription.toJson());
+    final current = _snapshot.subscriptions[index];
+    final updated = Subscription(id: subscription.id, name: subscription.name, amount: subscription.amount, nextPayment: subscription.nextPayment, categoryId: subscription.categoryId, accountId: subscription.accountId, recurrence: subscription.recurrence, active: subscription.active, updatedAt: DateTime.now());
+    final subscriptions = [..._snapshot.subscriptions]..[index] = updated;
+    await _upsert(_copy(subscriptions: subscriptions), FinanceCollection.subscriptions, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
   }
 
   Future<void> deleteSubscription(String id) async =>
@@ -72,21 +205,80 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final index = _snapshot.transactions.indexWhere((item) => item.id == transaction.id);
     if (index < 0) throw const FormatException('العملية غير موجودة');
     if (transaction.amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
-    final transactions = [..._snapshot.transactions]..[index] = transaction;
-    await _upsert(_copy(transactions: transactions), FinanceCollection.transactions, transaction.id, transaction.toJson());
+    final current = _snapshot.transactions[index];
+    final updated = FinanceTransaction(id: transaction.id, amount: transaction.amount, type: transaction.type, categoryId: transaction.categoryId, accountId: transaction.accountId, date: transaction.date, note: transaction.note, toAccountId: transaction.toAccountId, personId: transaction.personId, createdAt: transaction.createdAt ?? current.createdAt, updatedAt: DateTime.now());
+    final transactions = [..._snapshot.transactions]..[index] = updated;
+    await _upsert(_copy(transactions: transactions), FinanceCollection.transactions, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
   }
 
   Future<void> deleteTransaction(String id) async => _delete(_copy(transactions: _snapshot.transactions.where((item) => item.id != id).toList()), FinanceCollection.transactions, id);
+
+  /// يسوّي حساباً مع رصيده الفعلي بإنشاء عملية تصحيحية صريحة — لا يعدّل
+  /// أو يحذف أي عملية سابقة، حتى يضل السجل قابلاً للتدقيق. لو الحساب
+  /// أصلاً متوازن، ما بينشئ شي.
+  Future<void> reconcileAccount({required String accountId, required double actualBalance, String note = 'تسوية الحساب'}) async {
+    if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
+    final diff = computeReconciliationDiff(finance: _snapshot, accountId: accountId, actualBalance: actualBalance);
+    if (diff.isBalanced) return;
+    await addTransaction(amount: diff.adjustmentAmount, type: diff.adjustmentType!, categoryId: reconciliationCategoryId, accountId: accountId, note: note);
+  }
+
+  Future<void> addTemplate({required String name, required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, String note = ''}) async {
+    if (name.trim().isEmpty) throw const FormatException('اسم القالب مطلوب');
+    if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
+    final template = TransactionTemplate(id: _id(), name: name.trim(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, note: note.trim());
+    await _saveMeta(_copy(templates: [..._snapshot.templates, template]));
+  }
+
+  Future<void> deleteTemplate(String id) async => _saveMeta(_copy(templates: _snapshot.templates.where((item) => item.id != id).toList()));
+
+  /// ينشئ عملية فعلية من قالب محفوظ — نفس مسار `addTransaction` العادي،
+  /// فقط القيم معبّأة مسبقاً من القالب.
+  Future<void> addTransactionFromTemplate(TransactionTemplate template, {DateTime? date}) => addTransaction(amount: template.amount, type: template.type, categoryId: template.categoryId, accountId: template.accountId, date: date, note: template.note);
+
+  Future<void> addRecurringTransaction({required String name, required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, required Recurrence recurrence, required DateTime startDate, DateTime? endDate, String note = ''}) async {
+    if (name.trim().isEmpty) throw const FormatException('اسم قاعدة التكرار مطلوب');
+    if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
+    if (endDate != null && endDate.isBefore(startDate)) throw const FormatException('تاريخ الانتهاء يجب أن يكون بعد تاريخ البدء');
+    if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
+    final rule = RecurringTransaction(id: _id(), name: name.trim(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, recurrence: recurrence, startDate: startDate, endDate: endDate, note: note.trim());
+    await _saveMeta(_copy(recurringTransactions: [..._snapshot.recurringTransactions, rule]));
+    await _materializeRecurring(_snapshot);
+  }
+
+  Future<void> updateRecurringTransaction(RecurringTransaction rule) async {
+    if (rule.name.trim().isEmpty) throw const FormatException('اسم قاعدة التكرار مطلوب');
+    if (rule.amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
+    if (rule.endDate != null && rule.endDate!.isBefore(rule.startDate)) throw const FormatException('تاريخ الانتهاء يجب أن يكون بعد تاريخ البدء');
+    final index = _snapshot.recurringTransactions.indexWhere((item) => item.id == rule.id);
+    if (index < 0) throw const FormatException('قاعدة التكرار غير موجودة');
+    final rules = [..._snapshot.recurringTransactions]..[index] = rule;
+    await _saveMeta(_copy(recurringTransactions: rules));
+    if (rule.active) await _materializeRecurring(_snapshot);
+  }
+
+  /// يوقف قاعدة التكرار بدل حذفها — العمليات المتولّدة أصلاً بتضل بسجل
+  /// المستخدم بلا مساس، ومافي توليد جديد بعدها.
+  Future<void> deactivateRecurringTransaction(String id) async {
+    final index = _snapshot.recurringTransactions.indexWhere((item) => item.id == id);
+    if (index < 0) throw const FormatException('قاعدة التكرار غير موجودة');
+    final current = _snapshot.recurringTransactions[index];
+    final rules = [..._snapshot.recurringTransactions]..[index] = RecurringTransaction(id: current.id, name: current.name, amount: current.amount, type: current.type, categoryId: current.categoryId, accountId: current.accountId, recurrence: current.recurrence, startDate: current.startDate, endDate: current.endDate, note: current.note, active: false);
+    await _saveMeta(_copy(recurringTransactions: rules));
+  }
+
+  Future<void> deleteRecurringTransaction(String id) async => _saveMeta(_copy(recurringTransactions: _snapshot.recurringTransactions.where((item) => item.id != id).toList()));
+
   Future<void> replaceSnapshot(FinanceSnapshot snapshot) async => _save(snapshot);
 
   FinanceSnapshot get _snapshot => state.valueOrNull ?? const FinanceSnapshot();
-  FinanceSnapshot _copy({List<Account>? accounts, List<FinanceTransaction>? transactions, List<Bill>? bills, List<Subscription>? subscriptions, List<Budget>? budgets, List<Goal>? goals}) => FinanceSnapshot(accounts: accounts ?? _snapshot.accounts, transactions: transactions ?? _snapshot.transactions, categories: _snapshot.categories, bills: bills ?? _snapshot.bills, subscriptions: subscriptions ?? _snapshot.subscriptions, budgets: budgets ?? _snapshot.budgets, goals: goals ?? _snapshot.goals);
+  FinanceSnapshot _copy({List<Account>? accounts, List<FinanceTransaction>? transactions, List<FinanceCategory>? categories, List<Bill>? bills, List<Subscription>? subscriptions, List<Budget>? budgets, List<Goal>? goals, List<TransactionTemplate>? templates, List<RecurringTransaction>? recurringTransactions}) => FinanceSnapshot(accounts: accounts ?? _snapshot.accounts, transactions: transactions ?? _snapshot.transactions, categories: categories ?? _snapshot.categories, bills: bills ?? _snapshot.bills, subscriptions: subscriptions ?? _snapshot.subscriptions, budgets: budgets ?? _snapshot.budgets, goals: goals ?? _snapshot.goals, templates: templates ?? _snapshot.templates, recurringTransactions: recurringTransactions ?? _snapshot.recurringTransactions);
   /// كتابة مستند meta فقط (حسابات/تصنيفات/ميزانيات/أهداف).
   Future<void> _saveMeta(FinanceSnapshot snapshot) => _apply(snapshot, () => repository.saveMeta(snapshot));
 
   /// كتابة سجل واحد بلا لمس باقي السجلات.
-  Future<void> _upsert(FinanceSnapshot snapshot, FinanceCollection collection, String id, Map<String, dynamic> data) =>
-      _apply(snapshot, () => repository.upsertRecord(collection, id, data));
+  Future<void> _upsert(FinanceSnapshot snapshot, FinanceCollection collection, String id, Map<String, dynamic> data, {DateTime? expectedUpdatedAt}) =>
+      _apply(snapshot, () => repository.upsertRecord(collection, id, data, expectedUpdatedAt: expectedUpdatedAt));
 
   Future<void> _delete(FinanceSnapshot snapshot, FinanceCollection collection, String id) =>
       _apply(snapshot, () => repository.deleteRecord(collection, id));

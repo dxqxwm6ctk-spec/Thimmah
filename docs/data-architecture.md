@@ -1,51 +1,43 @@
 # بنية بيانات ذمّتي
 
-## Firestore
+## Supabase PostgreSQL
 
+المصادقة تتم عبر Supabase Auth، لذلك يحصل تطبيق Flutter على JWT صالح وتستخدم
+سياسات RLS الدالة `auth.uid()` لحصر كل سجل بالمستخدم الحالي. لا توجد بوابة
+خادمية ولا service-role key داخل التطبيق.
+
+المخطط الكامل موجود في `supabase/migrations/001_initial_schema.sql`:
+
+```text
+profiles
+people
+transactions                 -- ديون ودفعات الأشخاص
+accounts
+finance_categories
+finance_transactions         -- الدخل والمصروف والتحويلات
+bills
+subscriptions
+budgets
+goals
+entitlements
 ```
-users/{uid}
-├── (المستند)                  uid, displayName, email
-│
-├── people/{personId}          name, initials, colorValue, updatedAt
-│   └── transactions/{txId}    note, amount, date, direction, kind,
-│                              dueDate, reminderAt, reminderEnabled, updatedAt
-│
-└── finance/
-    ├── meta                   accounts[], categories[], budgets[], goals[],
-    │                          schemaVersion, updatedAt
-    └── records/
-        ├── transactions/{id}
-        ├── bills/{id}
-        └── subscriptions/{id}
+
+كل سجل مملوك للمستخدم عبر `user_id`، وكل الجداول مفعّل عليها Row Level Security. العلاقات تستخدم مفاتيح مركّبة تشمل `user_id` لمنع ربط سجل بمستخدم آخر. ملف `entitlements` قابل للقراءة من المستخدم فقط.
+
+## الكتابات
+
+المستودعات تحافظ على الواجهات الحالية:
+
+```text
+UI -> Riverpod Controller -> Repository Interface -> Supabase/PostgreSQL
 ```
 
-**ما في بنية قديمة.** `users/{uid}/data/finance` انحذف من الكود ومن القواعد
-(clean break بقرار صريح) — ما في fallback ولا dual-read ولا طبقة توافق.
-
-## قواعد الكتابة
-
-| العملية | الكتابات |
-|---|---|
-| إضافة/تعديل شخص | مستند واحد |
-| إضافة/تعديل/حذف معاملة | مستند واحد |
-| حساب/تصنيف/ميزانية/هدف | `finance/meta` فقط |
-| معاملة مالية/فاتورة/اشتراك | مستند واحد |
-
-الكتابة الكاملة (`savePeople` / `save`) **لاستعادة النسخة الاحتياطية فقط**.
-
-## التزامن
-
-- **أشخاص مختلفون** → مستندات منفصلة، لا تعارض.
-- **تعديل معاملة** → تزامن تفاؤلي: `runTransaction` مع شرط `updatedAt`.
-  عند التعارض تُرمى `ConcurrentModificationConflict` ولا يُكتب شيء.
-- **سجل قديم بلا `updatedAt`** → يمرّ بلا شرط (`expectedUpdatedAt == null`).
+الأشخاص ومعاملاتهم والسجلات المالية تُكتب كسجلات مستقلة. `savePeople` و`save` مخصّصتان لاستعادة النسخ الاحتياطية، بينما التحرير العادي يستخدم عمليات دقيقة. تعديل معاملة دين يستخدم `updated_at` للكشف عن تعارض جهازين.
 
 ## التخزين المحلي
 
-SharedPreferences (نص JSON). كافٍ للحجم الحالي: عملية واحدة بلا تزامن
-بين أجهزة. يُعاد النظر فيه إن ظهر تلعثم فعلي عند آلاف السجلات.
+يبقى SharedPreferences لتجربة الضيف والعمل المحلي. اختيار التخزين يعتمد على حالة تسجيل الدخول فقط؛ لا توجد مزامنة صامتة أو ترحيل تلقائي لبيانات محلية إلى الحساب.
 
 ## النسخ الاحتياطي
 
-`backupVersion: 2`، ويقرأ الإصدار ١ أيضاً. يُرفض أي ملف من إصدار أحدث،
-ويُتحقق من كامل المحتوى (معرّفات فريدة، مبالغ موجبة) **قبل** أي كتابة.
+النسخ الاحتياطي المحلي مستقل عن قاعدة البيانات، ويقرأ الإصدار ١ أيضاً. يُرفض الملف الأحدث أو غير الصالح قبل أي كتابة.

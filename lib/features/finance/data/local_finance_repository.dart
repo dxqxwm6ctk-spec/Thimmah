@@ -18,13 +18,15 @@ class LocalFinanceRepository implements FinanceRepository {
 
   // محلياً كل شي نص JSON واحد، فالعمليات الدقيقة بتنعكس على نفس النص.
   // الفايدة إن الـcontroller بيستعمل نفس الواجهة محلياً وسحابياً، والفرق
-  // الحقيقي بيبان بـFirestore حيث كل سجل مستند مستقل.
+  // الحقيقي بيبان مع Supabase حيث كل سجل صف مستقل.
 
   @override
   Future<void> saveMeta(FinanceSnapshot snapshot) async => save(snapshot);
 
   @override
-  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data) async {
+  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data, {DateTime? expectedUpdatedAt}) async {
+    // لا تعارض ممكن محلياً — جهاز واحد فقط. الحقل موجود بالعقد حتى
+    // يبقى نفسه محلياً وسحابياً؛ التحقق الفعلي بـSupabaseFinanceRepository فقط.
     final current = await load();
     await save(_replace(current, collection, id, data));
   }

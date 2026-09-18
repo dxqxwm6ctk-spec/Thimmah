@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
 import '../../../core/errors/user_facing_error.dart';
+import '../../../core/export/export_service.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/people_filters.dart';
@@ -34,7 +35,19 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     return AppPage(
       title: l10n.people,
       subtitle: l10n.peopleSubtitle,
-      actions: [IconButton(onPressed: () => context.push('/people/new'), icon: const Icon(Icons.person_add_alt_1_outlined))],
+      actions: [
+        IconButton(onPressed: () => context.push('/repayment-plan'), icon: const Icon(Icons.route_outlined), tooltip: 'خطة سداد الديون'),
+        Builder(builder: (context) => PopupMenuButton<String>(
+          icon: const Icon(Icons.ios_share_outlined),
+          tooltip: 'تصدير',
+          onSelected: (value) => _export(context, value),
+          itemBuilder: (context) => const [
+            PopupMenuItem(value: 'pdf', child: Text('تصدير PDF')),
+            PopupMenuItem(value: 'csv', child: Text('تصدير CSV')),
+          ],
+        )),
+        IconButton(onPressed: () => context.push('/people/new'), icon: const Icon(Icons.person_add_alt_1_outlined)),
+      ],
       child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(userFacingError(error))),
@@ -51,6 +64,21 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _export(BuildContext context, String format) async {
+    final people = ref.read(peopleControllerProvider).valueOrNull;
+    if (people == null) return;
+    try {
+      final service = ref.read(exportServiceProvider);
+      if (format == 'pdf') {
+        await service.shareDebtStatementPdf(people);
+      } else {
+        await service.shareDebtStatementCsv(people);
+      }
+    } catch (error) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userFacingError(error))));
+    }
   }
 
   Widget _personTile(Person person) => Card(margin: const EdgeInsets.only(bottom: 10), child: ListTile(

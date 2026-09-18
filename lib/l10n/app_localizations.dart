@@ -122,6 +122,36 @@ abstract class AppLocalizations {
   /// **'صافي الرصيد'**
   String get netBalance;
 
+  /// No description provided for @netPosition.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي المركز المالي'**
+  String get netPosition;
+
+  /// No description provided for @netPositionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقدك + مستحقاتك − التزاماتك'**
+  String get netPositionHint;
+
+  /// No description provided for @cashBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'النقد'**
+  String get cashBalance;
+
+  /// No description provided for @receivables.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق لي'**
+  String get receivables;
+
+  /// No description provided for @liabilities.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق عليّ'**
+  String get liabilities;
+
   /// No description provided for @owedToMe.
   ///
   /// In ar, this message translates to:

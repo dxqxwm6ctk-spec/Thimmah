@@ -44,6 +44,12 @@ class _ProScreenState extends ConsumerState<ProScreen> {
   /// `presentPaywallIfNeeded` بتتحقق من الاستحقاق أولاً وما بتعرض شي
   /// للمشترك أصلاً — أنضف من فحص يدوي قبل العرض.
   Future<void> _openPaywall() async {
+    final revenueCat = ref.read(revenueCatServiceProvider);
+    if (!revenueCat.isConfigured) {
+      _show('الاشتراكات غير متاحة حالياً. تأكد من إعداد RevenueCat وإعادة بناء التطبيق.');
+      return;
+    }
+
     setState(() => _busy = true);
     try {
       final result = await RevenueCatUI.presentPaywallIfNeeded(

@@ -19,9 +19,9 @@ RevenueCat SDK          استجابة فورية بعد الشراء
       ↓                 (بيشتغل كمان للضيف بلا حساب)
 EntitlementController   بيوفّق بين المصدرين
       ↑
-users/{uid}/entitlement/current    مصدر الحقيقة النهائي
+entitlements.user_id               مصدر الحقيقة النهائي
       ↑                            (ما بيكتبه إلا الخادم)
-قواعد Firestore         allow write: if false
+سياسات Supabase RLS      تمنع كتابة العميل غير المصرّح بها
 ```
 
 **ليش مصدرين؟** الـSDK بيعرف بالشراء فوراً، فالمستخدم بيشوف نتيجة
@@ -92,13 +92,13 @@ users/{uid}/entitlement/current    مصدر الحقيقة النهائي
 - [x] مستند استحقاق يكتبه الخادم + قواعد بتمنع كتابة العميل
 - [x] شاشة Pro والـPaywall
 - [x] استعادة المشتريات
-- [x] ربط هوية RevenueCat بحساب Firebase
+- [x] ربط هوية RevenueCat بحساب Supabase
 - [x] بوابة الميزات المركزية (`PremiumFeature` / `FeatureGate`)
 - [x] سياسة التخزين والمزامنة (`SyncPolicy`)
 - [ ] **Cloud Function لاستقبال webhook من RevenueCat** ← مطلوب خارجياً
 
 ### P1 — التالي
-- [ ] المزامنة اللحظية (مستمعات Firestore + حلّ التعارضات)
+- [ ] المزامنة اللحظية (مستمعات Supabase + حلّ التعارضات)
 - [ ] ترحيل المحلي → السحابي (`LocalDataMigration`)
 - [ ] تقارير PDF
 - [ ] تصدير CSV/Excel
@@ -110,10 +110,10 @@ users/{uid}/entitlement/current    مصدر الحقيقة النهائي
 
 ## الحالة الفعلية للاشتراكات
 
-مستند `users/{uid}/entitlement/current` **ما بيكتبه ولا أحد اليوم** —
+سجل `entitlements` **ما بيكتبه ولا أحد اليوم** —
 الـCloud Function ما انبنت. يعني فرع «الخادم» بالمتحكّم كود جاهز
 بانتظار خادم.
 
 اليوم الاستحقاق بيجي من الـSDK وحده. هذا **كافٍ للتشغيل** بس **مش
 كافٍ كحماية** — لحد ما ينبني الـwebhook، أي حماية فعلية لازم تعتمد
-على قواعد Firestore لا على `isPro`.
+على سياسات Supabase لا على `isPro`.

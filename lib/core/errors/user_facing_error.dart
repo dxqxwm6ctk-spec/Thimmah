@@ -1,15 +1,14 @@
-import 'package:firebase_core/firebase_core.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+import '../../features/people/domain/people_repository.dart' show ConcurrentModificationConflict;
 
 String userFacingError(Object error) {
   if (error is FormatException) return error.message;
-  if (error is FirebaseException) {
-    return switch (error.code) {
-      'permission-denied' => 'ليس لديك صلاحية لتنفيذ هذه العملية',
-      'unavailable' || 'network-request-failed' => 'تعذر الاتصال بالخدمة، تحقق من الإنترنت وحاول مرة أخرى',
-      'deadline-exceeded' => 'استغرقت العملية وقتاً أطول من المتوقع، حاول مرة أخرى',
-      'failed-precondition' => 'تعذر تنفيذ العملية حالياً',
-      _ => 'تعذر تحميل البيانات أو حفظها، حاول مرة أخرى',
-    };
+  if (error is ConcurrentModificationConflict) return error.message;
+  if (error is AuthException) return error.message;
+  if (error is PostgrestException) {
+    if (error.code == '42501') return 'ليس لديك صلاحية لتنفيذ هذه العملية';
+    return error.message;
   }
   return 'تعذر تحميل البيانات أو حفظها، حاول مرة أخرى';
 }

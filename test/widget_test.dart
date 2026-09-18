@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(ProviderScope(overrides: [peopleRepositoryProvider.overrideWithValue(LocalPeopleRepository(preferences)), financeRepositoryProvider.overrideWithValue(LocalFinanceRepository(preferences)), sharedPreferencesProvider.overrideWithValue(preferences)], child: const ThimmahApp()));
     await tester.pumpAndSettle();
     expect(find.text('ذمّتي'), findsWidgets);
-    expect(find.text('صافي الرصيد'), findsWidgets);
+    expect(find.text('صافي المركز المالي'), findsWidgets);
     expect(find.text('إضافة عملية'), findsNothing);
   });
 }

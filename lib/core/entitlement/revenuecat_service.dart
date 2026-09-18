@@ -52,7 +52,7 @@ class RevenueCatService {
 
   /// تهيئة الـSDK مرة واحدة.
   ///
-  /// [appUserId] لازم يكون uid تبع Firebase حتى يوصل الـwebhook حامل
+  /// [appUserId] هو معرّف مستخدم Supabase حتى يوصل الـwebhook حامل
   /// نفس المعرّف ويكتب الاستحقاق بالمسار الصح. لو المستخدم ضيف
   /// بنمرّر null وRevenueCat بيولّد معرّفاً مجهولاً، وبنربطه لاحقاً
   /// بـ[logIn] لما يسجّل دخول.
@@ -76,7 +76,7 @@ class RevenueCatService {
     }
   }
 
-  /// ربط مشتريات RevenueCat بحساب Firebase.
+  /// ربط مشتريات RevenueCat بحساب Supabase.
   Future<CustomerInfo?> logIn(String uid) async {
     if (!_configured) return null;
     try {

@@ -10,7 +10,28 @@ class AppTheme {
   static ThemeData get dark => _theme(Brightness.dark);
   static ThemeData _theme(Brightness brightness) {
     final dark = brightness == Brightness.dark;
-    final scheme = ColorScheme.fromSeed(seedColor: blue, brightness: brightness, primary: dark ? const Color(0xFF9EB2FF) : navy, surface: dark ? const Color(0xFF111827) : const Color(0xFFF6F7FB));
-    return ThemeData(useMaterial3: true, brightness: brightness, colorScheme: scheme, scaffoldBackgroundColor: scheme.surface, fontFamily: 'Arial', appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0), inputDecorationTheme: InputDecorationTheme(filled: true, fillColor: dark ? const Color(0xFF1B2638) : Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none), contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16)), cardTheme: CardThemeData(color: dark ? const Color(0xFF1B2638) : Colors.white, elevation: 0, margin: EdgeInsets.zero, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22))));
+    const darkBase = Color(0xFF242424);
+    const darkSecondary = Color(0xFF2D2D2D);
+    final scheme = ColorScheme.fromSeed(seedColor: blue, brightness: brightness, primary: dark ? const Color(0xFF9EB2FF) : navy, surface: dark ? darkBase : const Color(0xFFF6F7FB));
+    return ThemeData(
+      useMaterial3: true,
+      brightness: brightness,
+      colorScheme: scheme,
+      scaffoldBackgroundColor: scheme.surface,
+      fontFamily: 'Arial',
+      appBarTheme: const AppBarTheme(centerTitle: false, elevation: 0),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: dark ? darkSecondary : Colors.white,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: BorderSide.none),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+      cardTheme: CardThemeData(
+        color: dark ? darkSecondary : Colors.white,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+      ),
+    );
   }
 }

@@ -52,11 +52,34 @@ enum PremiumFeature {
     icon: Icons.table_chart_outlined,
   ),
 
-  /// وسوم وفلاتر متقدمة.
+  /// وسوم وفلاتر متقدمة — **مش مبنية بعد** (البحث والفلترة الحالية
+  /// بشاشات المال أساسية ومجانية؛ هذي لفلاتر مركّبة إضافية لاحقاً).
   advancedFilters(
     title: 'الوسوم والفلاتر المتقدمة',
     description: 'صنّف ذممك بوسوم وابحث فيها بدقة',
     icon: Icons.sell_outlined,
+    implemented: false,
+  ),
+
+  /// خطة سداد الديون (الأصغر أولاً / الأكبر أولاً).
+  debtPlanner(
+    title: 'خطة سداد الديون',
+    description: 'رتّب سداد ديونك واعرف كم شهر يلزمك تتخلّص منها',
+    icon: Icons.route_outlined,
+  ),
+
+  /// توقّع التدفق النقدي 30/60/90 يوم.
+  forecasting(
+    title: 'توقّع التدفق النقدي',
+    description: 'شوف رصيدك المتوقَّع قدّام بناءً على التزاماتك المعروفة',
+    icon: Icons.trending_up_rounded,
+  ),
+
+  /// اتجاه صافي المركز المالي عبر الزمن.
+  netWorthHistory(
+    title: 'اتجاه صافي المركز',
+    description: 'تابع تطوّر صافي مركزك المالي شهراً بعد شهر',
+    icon: Icons.show_chart_rounded,
   ),
 
   /// ذمّة مشتركة بين مستخدمين — **مش مبنية بعد** (مرحلة لاحقة).
@@ -96,7 +119,7 @@ List<PremiumFeature> get advertisablePremiumFeatures =>
 /// بتسأل هون، فما بينتشر `isPro` بالواجهات.
 ///
 /// ملاحظة أمنية: هذا فحص واجهة — بيقرر شو بينعرض، مش شو بينحمى.
-/// الحماية الحقيقية بقواعد Firestore وبالتحقق من الخادم. مستخدم عدّل
+/// الحماية الحقيقية بـSupabase RLS وبالتحقق من الخادم. مستخدم عدّل
 /// التطبيق بيقدر يتجاوز هالفحص، بس ما بيقدر يكتب ولا بايت بالسحابة.
 final featureAccessProvider = Provider.family<bool, PremiumFeature>((ref, feature) {
   if (!feature.implemented) return false;
@@ -182,4 +205,21 @@ class LockedFeatureCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// يفحص الوصول لميزة قبل تنفيذ فعل (تصدير، فتح شاشة...) بدل غلاف
+/// [FeatureGate] حول ودجت كامل — مناسب لأزرار وقوائم منبثقة بسيطة ما
+/// بتستاهل شاشة قفل كاملة. لو الوصول مرفوض، بيعرض [LockedFeatureCard]
+/// بورقة سفلية وبيرجّع `false`؛ المستدعي يقدر يتحقق قبل ما ينفّذ الفعل.
+Future<bool> requireFeature(BuildContext context, WidgetRef ref, PremiumFeature feature) async {
+  if (ref.read(featureAccessProvider(feature))) return true;
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: LockedFeatureCard(feature: feature),
+    ),
+  );
+  return false;
 }

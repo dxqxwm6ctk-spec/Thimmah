@@ -6,15 +6,15 @@ enum TransactionKind { debt, payment }
 
 /// يقرأ الطابع الزمني أياً كان مصدره.
 ///
-/// Firestore بيرجّع `Timestamp` (وأحياناً `DateTime` من المحاكيات)، بينما
+/// مصدر البيانات قد يرجّع نصاً أو `DateTime`، بينما
 /// التخزين المحلي والنسخ الاحتياطية بترجّع نصاً ISO. بلا هالتطبيع بينهار
 /// التحميل من السحابة بـ"type 'Timestamp' is not a subtype of type 'String'".
 DateTime? _readTimestamp(dynamic value) {
   if (value == null) return null;
   if (value is DateTime) return value;
   if (value is String) return DateTime.tryParse(value);
-  // Timestamp من cloud_firestore — منتعامل معه بلا ما نستورد الحزمة
-  // حتى تضل طبقة النماذج مستقلة عن Firebase.
+  // Supports timestamp-like values without coupling the domain model to a backend SDK.
+  // حتى تظل طبقة النماذج مستقلة عن مزود التخزين.
   try {
     final converted = (value as dynamic).toDate();
     if (converted is DateTime) return converted;

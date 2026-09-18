@@ -21,6 +21,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get netBalance => 'Net balance';
 
   @override
+  String get netPosition => 'Net financial position';
+
+  @override
+  String get netPositionHint => 'Cash + receivables − liabilities';
+
+  @override
+  String get cashBalance => 'Cash';
+
+  @override
+  String get receivables => 'Owed to me';
+
+  @override
+  String get liabilities => 'Owed by me';
+
+  @override
   String get owedToMe => 'Owed to me';
 
   @override

@@ -1,6 +1,7 @@
 # Thimmah support site
 
-Static Arabic-first support and legal pages for Thimmah. The site is isolated from the Flutter app and has no backend or secrets.
+Static Arabic-first support and legal pages for Thimmah. Application data is
+handled directly by the Flutter app through Supabase Auth, Postgres, and RLS.
 
 ## Configure before publishing
 
@@ -21,7 +22,7 @@ From this directory run `npm run build`, then `npx --yes serve dist`. The output
 5. Deploy the site. Netlify provides HTTPS automatically.
 6. After attaching the final Netlify domain, set `siteUrl` in `site-config.js`, run `npm run build`, and redeploy so canonical URLs use the final domain.
 
-No environment variables or secrets are required. The `server.mjs` and `railway.toml` files are retained only for optional non-Netlify hosting and are not used by Netlify.
+The static Netlify site does not need secrets.
 
 Use these public paths in App Store Connect:
 
@@ -32,6 +33,5 @@ Use these public paths in App Store Connect:
 
 A custom domain can be attached later from Netlify's domain settings. Update `siteUrl` after the domain is final.
 
-## Release blocker
-
-The current Flutter app has no account deletion flow. `deletion.html` intentionally documents this instead of claiming that deletion works. Implement and test deletion in the app before App Store submission, then update the page with the exact steps.
+Account deletion is available in the authenticated app Settings screen. It
+deletes the user's Supabase data through RLS and signs out of Supabase Auth.

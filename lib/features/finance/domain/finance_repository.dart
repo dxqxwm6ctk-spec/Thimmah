@@ -22,7 +22,13 @@ abstract interface class FinanceRepository {
   Future<void> saveMeta(FinanceSnapshot snapshot);
 
   /// إنشاء أو تحديث سجل واحد بلا لمس غيره.
-  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data);
+  ///
+  /// [expectedUpdatedAt] شرط التزامن التفاؤلي — نفس نمط
+  /// `PeopleRepository.upsertTransaction`: لو انبعت وما طابق المخزّن،
+  /// بترتمي `ConcurrentModificationConflict` (من `people/domain`) وما
+  /// بتنكتب ولا بايت. تُترك `null` عند الإنشاء أو عند سجل قديم بلا طابع
+  /// زمني.
+  Future<void> upsertRecord(FinanceCollection collection, String id, Map<String, dynamic> data, {DateTime? expectedUpdatedAt});
 
   Future<void> deleteRecord(FinanceCollection collection, String id);
 }

@@ -2,9 +2,9 @@
 #
 # ليش هذا الملف موجود أصلاً: بدونه CocoaPods بيفترض iOS 13.0 لهدف Runner
 # ("Automatically assigning platform iOS with version 13.0")، وإضافات
-# Firebase (cloud_firestore, firebase_auth, firebase_core, firebase_messaging)
+# Firebase Messaging and Core remain for remote notifications.
 # كلها بدها 15.0 كحد أدنى — فبيفشل pod install برسالة:
-#   "The plugin cloud_firestore requires a higher minimum iOS deployment version"
+#   A Firebase plugin requires a higher minimum iOS deployment version
 # وهذا بيوقف البناء على الرانر بعد ما ينزّل كل الاعتماديات.
 #
 # الرقم هون لازم يضل مطابق لـIPHONEOS_DEPLOYMENT_TARGET في

@@ -9,7 +9,7 @@ enum StorageMode {
   /// SharedPreferences على الجهاز — بلا حساب.
   local,
 
-  /// Firestore — مسجّل دخول.
+  /// Supabase — مسجّل دخول.
   cloud,
 }
 

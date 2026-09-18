@@ -60,7 +60,7 @@ sharedThimmah/{recordId}
 
 ## الوضع الحالي بالقواعد
 
-القاعدة الأخيرة بـ`firestore.rules`:
+سياسات RLS في Supabase هي الحاجز الأخير:
 
 ```
 match /{document=**} {

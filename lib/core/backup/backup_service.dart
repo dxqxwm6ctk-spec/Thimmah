@@ -23,9 +23,34 @@ abstract interface class BackupService {
 }
 
 class BackupData {
-  const BackupData({required this.people, required this.finance});
+  const BackupData({required this.people, required this.finance, required this.exportedAt});
   final List<Person> people;
   final FinanceSnapshot finance;
+
+  /// وقت تصدير النسخة — `null` لنسخ قديمة ما كانت تسجّله. يُعرض للمستخدم
+  /// قبل الاستيراد حتى يعرف أي نسخة رح يستعيد، بدل ما يوافق على استبدال
+  /// بياناته بلا معرفة محتوى الملف.
+  final DateTime? exportedAt;
+
+  /// ملخّص سريع لمحتوى النسخة — يُعرض بشاشة تأكيد الاستيراد قبل الاستبدال.
+  BackupSummary get summary => BackupSummary(
+    peopleCount: people.length,
+    debtTransactionCount: people.fold(0, (sum, person) => sum + person.transactions.length),
+    accountCount: finance.accounts.length,
+    financeTransactionCount: finance.transactions.length,
+    exportedAt: exportedAt,
+  );
+}
+
+/// ملخّص محتوى نسخة احتياطية — يُبنى من بيانات انفحصت وصحّت أصلاً،
+/// فعرضه للمستخدم قبل التأكيد آمن (مش افتراضات على ملف غير مقروء بعد).
+class BackupSummary {
+  const BackupSummary({required this.peopleCount, required this.debtTransactionCount, required this.accountCount, required this.financeTransactionCount, required this.exportedAt});
+  final int peopleCount;
+  final int debtTransactionCount;
+  final int accountCount;
+  final int financeTransactionCount;
+  final DateTime? exportedAt;
 }
 
 class LocalBackupService implements BackupService {
@@ -87,10 +112,20 @@ class LocalBackupService implements BackupService {
         }
       }
 
-      _validate(people);
+      _validatePeople(people);
 
-      final finance = FinanceSnapshot.fromJson(Map<String, dynamic>.from(rawFinance));
-      return BackupData(people: people, finance: finance);
+      final FinanceSnapshot finance;
+      try {
+        finance = FinanceSnapshot.fromJson(Map<String, dynamic>.from(rawFinance));
+      } catch (_) {
+        throw const BackupException('قسم البيانات المالية بالنسخة غير صالح');
+      }
+      _validateFinance(finance);
+
+      final rawExportedAt = decoded['exportedAt'];
+      final exportedAt = rawExportedAt is String ? DateTime.tryParse(rawExportedAt) : null;
+
+      return BackupData(people: people, finance: finance, exportedAt: exportedAt);
     } on BackupException {
       rethrow;
     } catch (_) {
@@ -104,7 +139,7 @@ class LocalBackupService implements BackupService {
   /// الزمني وبيتصادم بكثرة داخل الحلقات السريعة، فممكن تكون في نسخ
   /// قديمة عند المستخدمين فيها معرّفات مكرّرة. استيرادها بلا فحص
   /// بيخلّي سجلاً يكتب فوق الثاني ويختفي دَين.
-  void _validate(List<Person> people) {
+  void _validatePeople(List<Person> people) {
     final personIds = <String>{};
     for (final person in people) {
       if (person.id.isEmpty) throw const BackupException('ملف النسخة الاحتياطية غير صالح');
@@ -121,6 +156,49 @@ class LocalBackupService implements BackupService {
           throw BackupException('النسخة فيها مبلغ غير صالح عند ${person.name}');
         }
       }
+    }
+  }
+
+  /// نفس فكرة `_validatePeople` بس للجانب المالي: معرّفات مكرّرة داخل كل
+  /// مجموعة على حدة (حساب مع نفسه، عملية مع نفسها...) ومبالغ غير صالحة.
+  /// لا نتحقق من ترابط `categoryId`/`accountId` بين المجموعات — سجل
+  /// بمرجع معلّق (orphaned) أضعف من سجل مكرّر أو بمبلغ سالب، ورفضه بيمنع
+  /// استيراد نسخ قديمة كانت تحذف تصنيفاً أو حساباً بمرونة.
+  void _validateFinance(FinanceSnapshot finance) {
+    _checkUniqueIds(finance.accounts.map((item) => item.id), 'الحسابات');
+    _checkUniqueIds(finance.categories.map((item) => item.id), 'التصنيفات');
+    _checkUniqueIds(finance.bills.map((item) => item.id), 'الفواتير');
+    _checkUniqueIds(finance.subscriptions.map((item) => item.id), 'الاشتراكات');
+    _checkUniqueIds(finance.budgets.map((item) => item.id), 'الميزانيات');
+    _checkUniqueIds(finance.goals.map((item) => item.id), 'الأهداف');
+    _checkUniqueIds(finance.templates.map((item) => item.id), 'القوالب');
+    _checkUniqueIds(finance.transactions.map((item) => item.id), 'العمليات المالية');
+
+    for (final transaction in finance.transactions) {
+      if (transaction.amount <= 0) throw const BackupException('النسخة فيها عملية مالية بمبلغ غير صالح');
+    }
+    for (final bill in finance.bills) {
+      if (bill.amount <= 0) throw const BackupException('النسخة فيها فاتورة بمبلغ غير صالح');
+    }
+    for (final subscription in finance.subscriptions) {
+      if (subscription.amount <= 0) throw const BackupException('النسخة فيها اشتراك بمبلغ غير صالح');
+    }
+    for (final budget in finance.budgets) {
+      if (budget.amount <= 0) throw const BackupException('النسخة فيها ميزانية بمبلغ غير صالح');
+    }
+    for (final goal in finance.goals) {
+      if (goal.targetAmount <= 0) throw const BackupException('النسخة فيها هدف بمبلغ مستهدف غير صالح');
+    }
+    for (final template in finance.templates) {
+      if (template.amount <= 0) throw const BackupException('النسخة فيها قالب بمبلغ غير صالح');
+    }
+  }
+
+  void _checkUniqueIds(Iterable<String> ids, String label) {
+    final seen = <String>{};
+    for (final id in ids) {
+      if (id.isEmpty) throw const BackupException('ملف النسخة الاحتياطية غير صالح');
+      if (!seen.add(id)) throw BackupException('النسخة فيها $label بمعرّف مكرّر');
     }
   }
 }

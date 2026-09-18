@@ -1,34 +1,66 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/supabase/supabase_client.dart';
+
+/// ملف المستخدم المخزّن بـSupabase.
+///
+/// الهوية نفسها عند Firebase — هذا بس سجل مرافق بيخلّي الاسم والبريد
+/// متاحين للاستعلامات بلا ما نسأل Firebase مع كل قراءة.
 class UserProfile {
-  const UserProfile({required this.uid, required this.displayName, required this.email, required this.createdAt, required this.updatedAt});
+  const UserProfile({
+    required this.uid,
+    required this.displayName,
+    required this.email,
+  });
+
   final String uid;
   final String displayName;
   final String email;
-  final DateTime createdAt;
-  final DateTime updatedAt;
-  Map<String, dynamic> toJson() => {'uid': uid, 'displayName': displayName, 'email': email, 'createdAt': Timestamp.fromDate(createdAt), 'updatedAt': Timestamp.fromDate(updatedAt)};
+
+  Map<String, dynamic> toJson() => {
+        'id': uid,
+        'display_name': displayName,
+        'email': email,
+      };
 }
 
-class FirebaseUserProfileRepository {
-  FirebaseUserProfileRepository([FirebaseFirestore? firestore]) : firestore = firestore ?? FirebaseFirestore.instance;
-  final FirebaseFirestore firestore;
+class SupabaseUserProfileRepository {
+  SupabaseUserProfileRepository([SupabaseClient? client]) : _client = client;
 
-  Future<void> upsert({required String uid, required String displayName, required String email, DateTime? createdAt}) async {
-    final reference = firestore.collection('users').doc(uid);
-    final existing = await reference.get();
-    final now = DateTime.now();
-    final previousCreatedAt = (existing.data()?['createdAt'] as Timestamp?)?.toDate();
-    await reference.set(UserProfile(uid: uid, displayName: displayName, email: email, createdAt: previousCreatedAt ?? createdAt ?? now, updatedAt: now).toJson(), SetOptions(merge: true));
+  final SupabaseClient? _client;
+
+  SupabaseClient get _db => _client ?? supabaseClient;
+
+  /// إنشاء أو تحديث الملف.
+  ///
+  /// `upsert` بمفتاح `id` بتغني عن قراءة-ثم-كتابة، وبتتجنّب سباقاً
+  /// لو انفتح التطبيق على جهازين بنفس اللحظة.
+  Future<void> upsert({
+    required String uid,
+    required String displayName,
+    required String email,
+  }) async {
+    await _db.from('profiles').upsert(
+          UserProfile(uid: uid, displayName: displayName, email: email).toJson(),
+        );
   }
 
-  Future<void> ensure({required String uid, required String displayName, required String email}) async {
-    final reference = firestore.collection('users').doc(uid);
-    final existing = await reference.get();
-    if (!existing.exists) {
+  /// يتأكد إنه في ملف للمستخدم، وبينشئه لو ما كان موجوداً.
+  ///
+  /// بينستدعى عند كل تسجيل دخول. الفشل هون **ما بيوقف الدخول**:
+  /// المستخدم دخل فعلاً عند Firebase، وتعذّر كتابة سجل مرافق ما
+  /// بيستاهل نمنعه من التطبيق.
+  Future<void> ensure({
+    required String uid,
+    required String displayName,
+    required String email,
+  }) async {
+    if (!isSupabaseReady) return;
+    try {
       await upsert(uid: uid, displayName: displayName, email: email);
-      return;
+    } on PostgrestException {
+      // غالباً RLS: المزوّد الخارجي مش مربوط باللوحة بعد.
+      // شوف supabase/README.md.
     }
-    await reference.update({'updatedAt': Timestamp.now()});
   }
 }

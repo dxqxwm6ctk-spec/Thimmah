@@ -170,7 +170,7 @@ jobs:
           # كل مفتاح هون مربوط بإضافة فعلية بالمشروع:
           #   NSPhotoLibraryUsageDescription    → file_picker (PHPicker)
           #   NSPhotoLibraryAddUsageDescription → file_picker (حفظ ملف)
-          #   NSUserNotificationsUsageDescription → firebase_messaging
+          #   NSUserNotificationsUsageDescription → local notifications
           for KEY in NSPhotoLibraryUsageDescription                      NSPhotoLibraryAddUsageDescription                      NSUserNotificationsUsageDescription; do
             VALUE="$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST" 2>/dev/null || true)"
             if [ -z "$VALUE" ]; then
@@ -234,7 +234,7 @@ jobs:
           PYCHECK
 
       # بوابة ٥: entitlements المصدر.
-      # التطبيق بيستعمل firebase_messaging و sign_in_with_apple، والاثنين
+      # التطبيق يستعمل صلاحيات الإشعارات المحلية وتسجيل الدخول المدعوم،
       # بدهم entitlements مصرّح فيها قبل البناء. لو حدا شالهم من الملف
       # بيصير التوقيع بلا صلاحيات والتطبيق بيطلع أعرج بلا ما يفشل البناء.
       - name: بوابة — entitlements مصرّحة بالمصدر
