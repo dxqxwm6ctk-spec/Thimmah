@@ -9,6 +9,7 @@ import '../../features/people/presentation/person_details_screen.dart';
 import '../../features/people/presentation/person_form_screen.dart';
 import '../../features/people/presentation/people_screen.dart';
 import '../../features/people/presentation/repayment_planner_screen.dart';
+import '../../features/settings/presentation/audit_history_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/finance/presentation/cash_flow_forecast_screen.dart';
 import '../../features/finance/presentation/categories_screen.dart';
@@ -21,28 +22,56 @@ import '../../features/finance/presentation/recurring_transactions_screen.dart';
 import '../../features/finance/presentation/templates_screen.dart';
 import '../../l10n/app_localizations.dart';
 
+/// يجسّر تغييرات `authControllerProvider` لـ`GoRouter.refreshListenable`
+/// بلا ما يعيد بناء `GoRouter` نفسه.
+///
+/// **العطل اللي هاد بيصلّحه**: `appRouterProvider` كان `Provider<GoRouter>`
+/// بيسوي `ref.watch(authControllerProvider)` مباشرة — يعني أي تغيير
+/// بحالة تسجيل الدخول (حتى `loading` بمنتصف عملية Google/Apple) كان
+/// بيولّد كائن `GoRouter` **جديد بالكامل**، وبما إنه `initialLocation:
+/// '/home'`، الراوتر الجديد كان بيبلش من `/home` فوراً — بغض النظر
+/// وين كان المستخدم واقف (شاشة الدخول) وبغض النظر عن منطق `redirect`
+/// نفسه. هيك كان المستخدم "بيدخل عالتطبيق قبل ما تكمل عملية التسجيل"
+/// فعلياً — مو مشكلة بمنطق `redirect`، مشكلة إنه كان بينبني راوتر
+/// جديد بمنتصف العملية.
+///
+/// الحل: `GoRouter` واحد يتبنى مرة وحدة، و`redirect` بيقرأ الحالة
+/// الحيّة وقت كل استدعاء (`ref.read`، لا قيمة ملتقطة)، و`refreshListenable`
+/// بيخلي `GoRouter` يعيد تقييم `redirect` لحاله مع كل تغيير — بلا ما
+/// يفقد مكان المستخدم الحالي بالشجرة.
+class _AuthRouterRefresh extends ChangeNotifier {
+  _AuthRouterRefresh(this._ref) {
+    _subscription = _ref.listen<AuthState>(authControllerProvider, (_, _) => notifyListeners());
+  }
+  final Ref _ref;
+  late final ProviderSubscription<AuthState> _subscription;
+
+  @override
+  void dispose() {
+    _subscription.close();
+    super.dispose();
+  }
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final auth = ref.watch(authControllerProvider);
+  final refresh = _AuthRouterRefresh(ref);
+  ref.onDispose(refresh.dispose);
+
   return GoRouter(
     initialLocation: '/home',
+    refreshListenable: refresh,
     redirect: (context, state) {
+      final auth = ref.read(authControllerProvider);
       if (auth.status == AuthStatus.disabled) {
-        return state.uri.path == '/auth' || state.uri.path == '/register'
-            ? '/home'
-            : null;
+        return state.uri.path == '/auth' ? '/home' : null;
       }
       if (auth.status == AuthStatus.loading) return null;
-      final isAuthRoute =
-          state.uri.path == '/auth' || state.uri.path == '/register';
+      final isAuthRoute = state.uri.path == '/auth';
       if (auth.status == AuthStatus.unauthenticated) return null;
       return isAuthRoute ? '/home' : null;
     },
     routes: [
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
-      GoRoute(
-        path: '/register',
-        builder: (context, state) => const AuthScreen(register: true),
-      ),
       ShellRoute(
         builder: (context, state, child) => AppScaffold(child: child),
         routes: [
@@ -84,6 +113,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/settings',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: SettingsScreen()),
+          ),
+          GoRoute(
+            path: '/audit-history',
+            builder: (context, state) => const AuditHistoryScreen(),
           ),
           GoRoute(
             path: '/calendar',

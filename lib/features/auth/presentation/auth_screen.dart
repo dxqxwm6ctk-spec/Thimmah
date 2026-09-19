@@ -6,34 +6,20 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/theme/app_theme.dart';
 
+/// شاشة تسجيل الدخول — Google وApple حصراً، بلا بريد إلكتروني/كلمة مرور.
+///
+/// **قرار مقصود**: التطبيق ما بيحتاج نظام حسابات خاص فيه — الهوية
+/// بالكامل عند مزوّدين خارجيين موثوقين (Google/Apple)، فأبسط وأأمن
+/// من إدارة كلمات مرور. Apple يظهر بس على iOS (شرط آبل نفسها لأي
+/// تطبيق فيه Google Sign-In).
 class AuthScreen extends ConsumerStatefulWidget {
-  const AuthScreen({super.key, this.register = false});
-  final bool register;
+  const AuthScreen({super.key});
 
   @override
   ConsumerState<AuthScreen> createState() => _AuthScreenState();
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
-  late bool _register;
-  final _email = TextEditingController();
-  final _password = TextEditingController();
-  final _name = TextEditingController();
-
-  @override
-  void initState() {
-    super.initState();
-    _register = widget.register;
-  }
-
-  @override
-  void dispose() {
-    _email.dispose();
-    _password.dispose();
-    _name.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authControllerProvider);
@@ -56,83 +42,35 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    _register
-                        ? 'أنشئ حسابك لحفظ بياناتك'
-                        : 'سجّل دخولك لحفظ بياناتك',
+                    'سجّل دخولك لحفظ بياناتك',
                     textAlign: TextAlign.center,
                     style: Theme.of(
                       context,
                     ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
                   ),
                   const SizedBox(height: 32),
-                  if (_register) ...[
-                    TextField(
-                      controller: _name,
-                      textInputAction: TextInputAction.next,
-                      decoration: const InputDecoration(
-                        labelText: 'الاسم الأول',
-                        prefixIcon: Icon(Icons.person_outline),
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                  ],
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(
-                      labelText: 'البريد الإلكتروني',
-                      prefixIcon: Icon(Icons.email_outlined),
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    onSubmitted: (_) => _submit(),
-                    decoration: const InputDecoration(
-                      labelText: 'كلمة المرور',
-                      prefixIcon: Icon(Icons.lock_outline),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  if (!_register) ...[
-                    FilledButton.icon(
-                      onPressed: busy ? null : _googleLogin,
-                      icon: const Icon(Icons.account_circle_outlined),
-                      label: const Text('المتابعة باستخدام Google'),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        backgroundColor: AppTheme.navy,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    if (showApple)
-                      OutlinedButton.icon(
-                        onPressed: busy ? null : _appleLogin,
-                        icon: const Icon(Icons.apple),
-                        label: const Text('المتابعة باستخدام Apple'),
-                        style: OutlinedButton.styleFrom(
-                          minimumSize: const Size.fromHeight(52),
-                        ),
-                      ),
-                    if (showApple) const SizedBox(height: 12),
-                  ],
-                  FilledButton(
-                    onPressed: busy ? null : _submit,
+                  FilledButton.icon(
+                    onPressed: busy ? null : _googleLogin,
+                    icon: const Icon(Icons.account_circle_outlined),
+                    label: const Text('المتابعة باستخدام Google'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: AppTheme.navy,
                     ),
-                    child: Text(_register ? 'إنشاء الحساب' : 'تسجيل الدخول'),
                   ),
-                  if (!_register)
-                    TextButton(
-                      onPressed: busy ? null : _resetPassword,
-                      child: const Text('نسيت كلمة المرور؟'),
+                  if (showApple) ...[
+                    const SizedBox(height: 12),
+                    OutlinedButton.icon(
+                      onPressed: busy ? null : _appleLogin,
+                      icon: const Icon(Icons.apple),
+                      label: const Text('المتابعة باستخدام Apple'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(52),
+                      ),
                     ),
+                  ],
                   if (state.error != null) ...[
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 16),
                     Text(
                       state.error!,
                       textAlign: TextAlign.center,
@@ -144,14 +82,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const Center(child: CircularProgressIndicator()),
                   ],
                   const SizedBox(height: 18),
-                  TextButton(
-                    onPressed: busy
-                        ? null
-                        : () => setState(() => _register = !_register),
-                    child: Text(
-                      _register ? 'لدي حساب بالفعل' : 'إنشاء حساب جديد',
-                    ),
-                  ),
                   TextButton(
                     onPressed: busy ? null : () => context.go('/home'),
                     child: const Text('المتابعة بدون حساب'),
@@ -165,24 +95,16 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     );
   }
 
-  Future<void> _submit() async {
-    try {
-      final controller = ref.read(authControllerProvider.notifier);
-      if (_register) {
-        await controller.register(_email.text, _password.text, _name.text);
-      } else {
-        await controller.login(_email.text, _password.text);
-      }
-      if (mounted) context.go('/home');
-    } on FormatException catch (error) {
-      _show(error.message);
-    }
-  }
-
+  // ما منستدعي context.go('/home') هون يدوياً بعد النجاح — الراوتر
+  // (app_router.dart) عنده redirect بيراقب authControllerProvider
+  // ويرجّع null طول ما الحالة loading، وينقل لـ/home تلقائياً بس
+  // توصل لـauthenticated فعلياً. نداء يدوي هون كان بيتسابق مع هالـredirect
+  // (خصوصاً بتسجيل Google/Apple اللي authStateChanges بتنطلق فيه فوراً)
+  // وممكن يدخل المستخدم عالتطبيق قبل ما تخلص إعادة بناء شجرة المزوّدات
+  // بشكل كامل — نفس عطل "بيدخل دغري قبل ما تكمل العملية".
   Future<void> _googleLogin() async {
     try {
       await ref.read(authControllerProvider.notifier).loginWithGoogle();
-      if (mounted) context.go('/home');
     } on FormatException catch (error) {
       _show(error.message);
     }
@@ -191,18 +113,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   Future<void> _appleLogin() async {
     try {
       await ref.read(authControllerProvider.notifier).loginWithApple();
-      if (mounted) context.go('/home');
-    } on FormatException catch (error) {
-      _show(error.message);
-    }
-  }
-
-  Future<void> _resetPassword() async {
-    try {
-      await ref
-          .read(authControllerProvider.notifier)
-          .resetPassword(_email.text);
-      _show('تم إرسال رابط إعادة ضبط كلمة المرور');
     } on FormatException catch (error) {
       _show(error.message);
     }

@@ -1,31 +1,109 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../supabase/supabase_client.dart';
 
-class AccountDeletionService {
-  AccountDeletionService({SupabaseClient? client})
-    : _client = client ?? supabaseClient;
+/// طبقة رفيعة فوق هوية Firebase الحالية — موجودة حتى نقدر نختبر
+/// [AccountDeletionService] (ترتيب حذف الجداول، معالجة الفشل) بلا
+/// حساب Firebase حقيقي، عبر تعويضها بتطبيق وهمي بالاختبار.
+abstract interface class CurrentIdentity {
+  /// uid تبع المستخدم الحالي، أو null لو ما في حدا مسجّل دخوله.
+  String? get uid;
+
+  /// يحذف حساب المصادقة نفسه. بيرمي [FirebaseAuthException] لو رفضت
+  /// Firebase الحذف (مثلاً `requires-recent-login`).
+  Future<void> deleteCurrentUser();
+}
+
+class FirebaseCurrentIdentity implements CurrentIdentity {
+  FirebaseCurrentIdentity([FirebaseAuth? auth]) : _auth = auth ?? FirebaseAuth.instance;
+  final FirebaseAuth _auth;
+
+  @override
+  String? get uid => _auth.currentUser?.uid;
+
+  @override
+  Future<void> deleteCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user == null) throw const FormatException('ما في حساب مسجّل دخول');
+    await user.delete();
+  }
+}
+
+/// يحذف كل صفوف جدول تطابق قيمة عمود معيّن — طبقة رفيعة فوق
+/// `SupabaseClient.from(table).delete().eq(column, value)`، موجودة حتى
+/// نقدر نختبر ترتيب حذف [AccountDeletionService] للجداول ومعالجتها
+/// للفشل بلا تقليد بروتوكول `Future` تبع `PostgrestFilterBuilder`
+/// الحقيقي (معقّد وهش بالاختبار).
+abstract interface class RowDeleter {
+  Future<void> deleteWhere({required String table, required String column, required String value});
+}
+
+class SupabaseRowDeleter implements RowDeleter {
+  SupabaseRowDeleter([SupabaseClient? client]) : _client = client ?? supabaseClient;
   final SupabaseClient _client;
 
+  @override
+  Future<void> deleteWhere({required String table, required String column, required String value}) =>
+      _client.from(table).delete().eq(column, value);
+}
+
+/// يحذف كل بيانات المستخدم السحابية وهويّته عند Firebase.
+///
+/// **الهوية عند Firebase حصراً** — Supabase Auth ما بينستعمل إطلاقاً
+/// بهالمشروع (`auth.jwt()->>'sub'` هو uid تبع Firebase، مو
+/// `supabaseClient.auth.currentUser` اللي بيضل `null` دايماً لأنه ما في
+/// جلسة Supabase Auth حقيقية). أي كود هون لازم ياخد الـuid من
+/// [CurrentIdentity]، لا من `_client.auth`.
+class AccountDeletionService {
+  AccountDeletionService({RowDeleter? rowDeleter, CurrentIdentity? identity})
+    : _rows = rowDeleter ?? SupabaseRowDeleter(),
+      _identity = identity ?? FirebaseCurrentIdentity();
+  final RowDeleter _rows;
+  final CurrentIdentity _identity;
+
+  /// كل الجداول اللي RLS بيسمح للعميل يحذف منها (سياسة `for all`).
+  ///
+  /// **مرتّبة بترتيب الاعتماديات**: الجداول اللي عندها foreign key بلا
+  /// `on delete cascade`/`set null` نحو `finance_categories`/`accounts`
+  /// (`finance_transactions`, `bills`, `subscriptions`, `budgets`,
+  /// `templates`, `recurring_transactions`) لازم تنحذف **قبل** الجدولين
+  /// المرجوعين، وإلا بترمي foreign key violation. `people` بالآخر لأن
+  /// حذفها بيكسّح `transactions` تلقائياً (`on delete cascade`).
+  ///
+  /// **`entitlements` و`audit_log` مش هون عمداً**: RLS بيسمح لهم بالقراءة
+  /// فقط للعميل (استحقاق يُكتب من الخادم حصراً، وسجل تدقيق إضافة-فقط) —
+  /// حذفهم يحتاج مسار خادم بمفتاح service_role، غير موجود بعد. هالصفوف
+  /// بتضل يتيمة بعد حذف الحساب لحد ما ينبنى هالمسار.
+  static const _clientDeletableTables = [
+    'finance_transactions',
+    'bills',
+    'subscriptions',
+    'budgets',
+    'templates',
+    'recurring_transactions',
+    'finance_categories',
+    'accounts',
+    'goals',
+    'people',
+  ];
+
   Future<void> deleteAccount() async {
-    final user = _client.auth.currentUser;
-    if (user == null) throw const FormatException('ما في حساب مسجّل دخول');
-    for (final table in [
-      'finance_transactions',
-      'transactions',
-      'people',
-      'accounts',
-      'finance_categories',
-      'bills',
-      'subscriptions',
-      'budgets',
-      'goals',
-    ]) {
-      await _client.from(table).delete().eq('user_id', user.id);
+    final uid = _identity.uid;
+    if (uid == null) throw const FormatException('ما في حساب مسجّل دخول');
+
+    for (final table in _clientDeletableTables) {
+      await _rows.deleteWhere(table: table, column: 'user_id', value: uid);
     }
-    await _client.from('profiles').delete().eq('id', user.id);
-    await _client.auth.signOut();
+    await _rows.deleteWhere(table: 'profiles', column: 'id', value: uid);
+
+    // حذف الهوية نفسها — بلا هالسطر الحساب يضل قابلاً لتسجيل الدخول
+    // بعد "حذفه". لو رفضت Firebase الحذف (`requires-recent-login` بعد
+    // جلسة قديمة)، بترمي FirebaseAuthException والبيانات السحابية
+    // أصلاً انمسحت فوق — ما منعيد المحاولة تلقائياً، المستخدم بيرجع
+    // يسجّل دخول ويجرّب الحذف مرة ثانية.
+    await _identity.deleteCurrentUser();
   }
 }
 

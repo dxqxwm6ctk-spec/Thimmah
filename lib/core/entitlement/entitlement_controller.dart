@@ -49,6 +49,12 @@ class EntitlementController extends StateNotifier<EntitlementState> {
 
     if (uid != null) {
       await _service.logIn(uid);
+    } else {
+      // تسجيل خروج (أو ضيف بلا حساب) — لازم نفكّ ربط RevenueCat عن آخر
+      // مستخدم، وإلا لو دخل مستخدم تاني على نفس الجهاز بلا تسجيل دخول
+      // فوري، بيضل يشوف CustomerInfo المخزّن مؤقتاً تبع المستخدم
+      // السابق لحد ما يسجّل دخوله هو ويستدعي logIn الخاص فيه.
+      await _service.logOut();
     }
 
     _sdkListener = (info) {

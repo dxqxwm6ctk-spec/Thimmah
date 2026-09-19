@@ -1,10 +1,26 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     id("com.google.gms.google-services")
+    id("com.google.firebase.crashlytics")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// توقيع الإصدار — القيم الحقيقية بملف `android/key.properties` (مستثنى من
+// Git، نفس نمط `ios_signing/`)، أو من متغيرات بيئة عند البناء بـCI.
+// الشرح الكامل وأمر توليد الـkeystore بـ`android/RELEASE_SIGNING.md`.
+val keystorePropertiesFile = rootProject.file("key.properties")
+val keystoreProperties = Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(FileInputStream(keystorePropertiesFile))
+}
+
+fun signingProperty(propertyKey: String, envVar: String): String? =
+    keystoreProperties.getProperty(propertyKey) ?: System.getenv(envVar)
 
 android {
     namespace = "com.alhasan.thimmah"
@@ -32,11 +48,29 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        create("release") {
+            val storeFilePath = signingProperty("storeFile", "ANDROID_KEYSTORE_PATH")
+            if (storeFilePath != null) {
+                storeFile = file(storeFilePath)
+                storePassword = signingProperty("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = signingProperty("keyAlias", "ANDROID_KEY_ALIAS")
+                keyPassword = signingProperty("keyPassword", "ANDROID_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            // بيستعمل توقيع الإصدار الحقيقي لو `key.properties` موجود أو
+            // متغيرات البيئة معرّفة (CI)؛ غير هيك بيرجع لمفتاح التطوير حتى
+            // يضل `flutter run --release` شغّال محلياً بلا إعداد إضافي —
+            // **هذا المسار الاحتياطي غير صالح للنشر على المتجر إطلاقاً**.
+            signingConfig = if (signingProperty("storeFile", "ANDROID_KEYSTORE_PATH") != null) {
+                signingConfigs.getByName("release")
+            } else {
+                signingConfigs.getByName("debug")
+            }
         }
     }
 }

@@ -1,0 +1,154 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:thimmah/core/security/app_lock_gate.dart';
+import 'package:thimmah/core/security/biometric_lock_service.dart';
+import 'package:thimmah/core/settings/settings_controller.dart';
+
+class _FakeBiometricLockService implements BiometricLockService {
+  _FakeBiometricLockService({this.available = true, this.authenticateResult = true});
+  bool available;
+  bool authenticateResult;
+  int authenticateCalls = 0;
+
+  @override
+  Future<bool> isAvailable() async => available;
+
+  @override
+  Future<bool> authenticate({required String reason}) async {
+    authenticateCalls++;
+    return authenticateResult;
+  }
+}
+
+void main() {
+  group('AppLockGate', () {
+    testWidgets('does not show a lock screen when biometric lock is disabled', (tester) async {
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': false});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService();
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: const MaterialApp(home: AppLockGate(child: Text('المحتوى'))),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(find.text('ذمّتي مقفولة'), findsNothing);
+      expect(fakeService.authenticateCalls, 0,
+          reason: 'ما لازم نطلب مصادقة أصلاً لو القفل مطفّى');
+    });
+
+    testWidgets('shows the lock screen then unlocks after successful authentication', (tester) async {
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': true});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService(available: true, authenticateResult: true);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: const MaterialApp(home: AppLockGate(child: Text('المحتوى'))),
+      ));
+
+      // المصادقة التلقائية بتنطلق بعد أول فريم عبر postFrameCallback
+      // وتكتمل خلال pumpAndSettle — القفل يظهر وينفتح بلا تدخّل يدوي.
+      await tester.pumpAndSettle();
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(find.text('ذمّتي مقفولة'), findsNothing);
+      expect(fakeService.authenticateCalls, 1);
+    });
+
+    testWidgets('stays locked and lets the user retry after a failed authentication', (tester) async {
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': true});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService(available: true, authenticateResult: false);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: const MaterialApp(home: AppLockGate(child: Text('المحتوى'))),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('ذمّتي مقفولة'), findsOneWidget);
+      expect(find.text('المحتوى'), findsNothing);
+      expect(fakeService.authenticateCalls, 1);
+
+      // المستخدم يعيد المحاولة، هذه المرة بنجاح.
+      fakeService.authenticateResult = true;
+      await tester.tap(find.text('فتح القفل'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(fakeService.authenticateCalls, 2);
+    });
+
+    testWidgets('unlocks automatically when the platform reports no biometrics enrolled', (tester) async {
+      // القرار المتعمّد: لو المستخدم فعّل القفل لكن ما سجّل بصمة على
+      // الجهاز، ما نحبسه بره — نفتح بدل ما نمنعه عن بياناته بلا مخرج.
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': true});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService(available: false);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: const MaterialApp(home: AppLockGate(child: Text('المحتوى'))),
+      ));
+      await tester.pumpAndSettle();
+
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(fakeService.authenticateCalls, 0,
+          reason: 'ما لازم نطلب مصادقة أصلاً لو الجهاز ما فيه قياس حيوي متاح');
+    });
+
+    testWidgets('re-locks when the app is backgrounded and unlocked state resets', (tester) async {
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': true});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService(available: true, authenticateResult: true);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: const MaterialApp(home: AppLockGate(child: Text('المحتوى'))),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('المحتوى'), findsOneWidget);
+
+      // التطبيق يروح للخلفية — `_unlocked` بيرجع `false` فوراً (setState
+      // متزامن)، لكن الفريمات نفسها معطّلة وقت الإيقاف (سلوك حقيقي مطابق
+      // لنظام التشغيل)، فما في فريم جديد يترسم لحد ما يرجع التطبيق.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+
+      // ويرجع — لازم يطلب مصادقة من جديد بدل ما يضل مفتوحاً، وشاشة
+      // القفل تظهر خلال إعادة المصادقة بدل المحتوى المالي مباشرة.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(fakeService.authenticateCalls, 2, reason: 'مرة عند أول فتح، ومرة عند الرجوع من الخلفية');
+    });
+  });
+
+  group('NoopBiometricLockService', () {
+    test('is unavailable and always authenticates (safe default before override)', () async {
+      final service = NoopBiometricLockService();
+      expect(await service.isAvailable(), isFalse);
+      expect(await service.authenticate(reason: 'test'), isTrue);
+    });
+  });
+}

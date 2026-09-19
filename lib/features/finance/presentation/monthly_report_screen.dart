@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/errors/user_facing_error.dart';
 import '../../../core/export/export_service.dart';
 import '../../../core/theme/app_theme.dart';
@@ -36,7 +37,9 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
           tooltip: 'تصدير PDF',
         ),
       ]),
-      body: financeState.when(
+      body: FeatureGate(
+        feature: PremiumFeature.advancedReports,
+        child: financeState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => const Center(child: Text('تعذر تحميل التقرير')),
         data: (finance) {
@@ -98,6 +101,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
               const Padding(padding: EdgeInsets.only(top: 24), child: Center(child: Text('لا توجد بيانات لهذا الشهر.', style: TextStyle(color: Colors.grey)))),
           ]);
         },
+        ),
       ),
     );
   }
@@ -113,6 +117,8 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
 
   Future<void> _export(FinanceSnapshot? finance, List<Person> people) async {
     if (finance == null) return;
+    if (!await requireFeature(context, ref, PremiumFeature.pdfExport)) return;
+    if (!mounted) return;
     setState(() => exporting = true);
     try {
       final report = MonthlyReport.build(finance: finance, people: people, month: selectedMonth);

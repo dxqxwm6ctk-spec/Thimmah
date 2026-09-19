@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/errors/user_facing_error.dart';
 import '../../../core/export/export_service.dart';
 import '../../../shared/widgets/app_page.dart';
@@ -36,7 +37,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
       title: l10n.people,
       subtitle: l10n.peopleSubtitle,
       actions: [
-        IconButton(onPressed: () => context.push('/repayment-plan'), icon: const Icon(Icons.route_outlined), tooltip: 'خطة سداد الديون'),
+        IconButton(onPressed: () => _openRepaymentPlan(context), icon: const Icon(Icons.route_outlined), tooltip: 'خطة سداد الديون'),
         Builder(builder: (context) => PopupMenuButton<String>(
           icon: const Icon(Icons.ios_share_outlined),
           tooltip: 'تصدير',
@@ -56,7 +57,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
           return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
             TextField(controller: _searchController, onChanged: (value) => setState(() => _query = value), decoration: InputDecoration(hintText: l10n.searchPeople, prefixIcon: const Icon(Icons.search_rounded), suffixIcon: const Icon(Icons.tune_rounded))),
             const SizedBox(height: 14),
-            SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [(PeopleFilter.all, l10n.all), (PeopleFilter.owedToMe, l10n.owedToThemFilter), (PeopleFilter.owedByMe, l10n.owedByThemFilter)].map((item) => Padding(padding: const EdgeInsets.only(left: 8), child: ChoiceChip(label: Text(item.$2), selected: _filter == item.$1, onSelected: (_) => setState(() => _filter = item.$1)))).toList())),
+            SingleChildScrollView(scrollDirection: Axis.horizontal, child: Row(children: [(PeopleFilter.all, l10n.all), (PeopleFilter.owedToMe, l10n.owedToThemFilter), (PeopleFilter.owedByMe, l10n.owedByThemFilter)].map((item) => Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: ChoiceChip(label: Text(item.$2), selected: _filter == item.$1, onSelected: (_) => setState(() => _filter = item.$1)))).toList())),
             const SizedBox(height: 18),
             if (visible.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(l10n.noPeopleFound))),
             ...visible.map(_personTile),
@@ -67,6 +68,9 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
   }
 
   Future<void> _export(BuildContext context, String format) async {
+    final feature = format == 'pdf' ? PremiumFeature.pdfExport : PremiumFeature.csvExport;
+    if (!await requireFeature(context, ref, feature)) return;
+    if (!context.mounted) return;
     final people = ref.read(peopleControllerProvider).valueOrNull;
     if (people == null) return;
     try {
@@ -79,6 +83,11 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userFacingError(error))));
     }
+  }
+
+  Future<void> _openRepaymentPlan(BuildContext context) async {
+    if (!await requireFeature(context, ref, PremiumFeature.debtPlanner)) return;
+    if (context.mounted) context.push('/repayment-plan');
   }
 
   Widget _personTile(Person person) => Card(margin: const EdgeInsets.only(bottom: 10), child: ListTile(

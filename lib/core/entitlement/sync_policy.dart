@@ -48,13 +48,12 @@ class SyncPolicy {
 
 /// هل انبنت المزامنة اللحظية؟
 ///
-/// `false` لحد ما تنبني (P1 بـdocs/premium-roadmap.md). لما تنبني،
-/// بترجع `true` وبتشتغل البوابة تحت لحالها — نقطة تبديل وحدة بدل
-/// ملاحقة شروط متفرقة.
+/// `true` بعد بناء [RealtimeSyncController] (Sprint 8) — بترجع البوابة
+/// تشتغل لحالها لمستخدمي Pro المسجّلين دخولهم فقط.
 ///
 /// مش `const` عمداً: خلّيها قابلة للتبديل بالاختبار، وحتى ما يطوي
 /// المحلّل باقي الشرط ككود ميت.
-bool realtimeSyncImplemented = false;
+bool realtimeSyncImplemented = true;
 
 /// السياسة الحالية.
 final syncPolicyProvider = Provider<SyncPolicy>((ref) {

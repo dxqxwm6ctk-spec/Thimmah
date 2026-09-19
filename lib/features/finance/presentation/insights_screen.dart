@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../people/domain/person.dart';
@@ -24,8 +25,8 @@ class InsightsScreen extends ConsumerWidget {
       title: 'الرؤى',
       subtitle: 'افهم اتجاه أموالك',
       actions: [
-        IconButton(onPressed: () => context.push('/forecast'), icon: const Icon(Icons.trending_up_rounded), tooltip: 'توقّع التدفق النقدي'),
-        IconButton(onPressed: () => context.push('/reports'), icon: const Icon(Icons.summarize_outlined), tooltip: 'التقرير الشهري'),
+        IconButton(onPressed: () => _openForecast(context, ref), icon: const Icon(Icons.trending_up_rounded), tooltip: 'توقّع التدفق النقدي'),
+        IconButton(onPressed: () => _openMonthlyReport(context, ref), icon: const Icon(Icons.summarize_outlined), tooltip: 'التقرير الشهري'),
       ],
       child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (_, _) => const Center(child: Text('تعذر تحميل الرؤى')), data: (snapshot) {
         final income = snapshot.currentMonthIncome;
@@ -43,23 +44,29 @@ class InsightsScreen extends ConsumerWidget {
           Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('صافي المركز المالي', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), const SizedBox(height: 16), _row('النقد', financial.cashBalance, AppTheme.blue), _row('مستحق لي', financial.receivables, AppTheme.mint), _row('مستحق عليّ', financial.liabilities, AppTheme.coral), const Divider(height: 24), _row('الصافي', financial.netPosition, financial.netPosition >= 0 ? AppTheme.mint : AppTheme.coral)]))),
           const SizedBox(height: 16),
           if (history.length >= 2) ...[
-            Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('اتجاه صافي المركز', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 4),
-              Text('آخر ${history.length} أشهر', style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              const SizedBox(height: 16),
-              TrendLineChart(points: history.map((point) => point.netPosition).toList(), color: history.last.netPosition >= history.first.netPosition ? AppTheme.mint : AppTheme.coral),
-            ]))),
+            FeatureGate(
+              feature: PremiumFeature.netWorthHistory,
+              child: Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('اتجاه صافي المركز', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 4),
+                Text('آخر ${history.length} أشهر', style: const TextStyle(fontSize: 12, color: Colors.grey)),
+                const SizedBox(height: 16),
+                TrendLineChart(points: history.map((point) => point.netPosition).toList(), color: history.last.netPosition >= history.first.netPosition ? AppTheme.mint : AppTheme.coral),
+              ]))),
+            ),
             const SizedBox(height: 16),
           ],
           Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('هذا الشهر', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), const SizedBox(height: 16), _row('الدخل', income, AppTheme.mint), _row('المصروفات', expenses, AppTheme.coral), _row('الصافي', snapshot.netCashFlow, snapshot.netCashFlow >= 0 ? AppTheme.mint : AppTheme.coral)]))),
           if (categorySpending.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('المصروفات حسب التصنيف', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 16),
-              ..._topCategoryRows(snapshot, categorySpending),
-            ]))),
+            FeatureGate(
+              feature: PremiumFeature.advancedReports,
+              child: Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Text('المصروفات حسب التصنيف', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                ..._topCategoryRows(snapshot, categorySpending),
+              ]))),
+            ),
           ],
           if (subscriptionAudit.subscriptions.isNotEmpty) ...[
             const SizedBox(height: 16),
@@ -68,7 +75,11 @@ class InsightsScreen extends ConsumerWidget {
               const SizedBox(height: 6),
               Text('${formatMoney(subscriptionAudit.totalMonthlyCost)} شهرياً • ${formatMoney(subscriptionAudit.totalYearlyCost)} سنوياً', style: const TextStyle(color: Colors.grey, fontSize: 12)),
               const SizedBox(height: 16),
-              ...subscriptionAudit.largest().map((item) => HorizontalBarRow(label: item.name, value: item.monthlyCost, total: subscriptionAudit.totalMonthlyCost, color: AppTheme.violet)),
+              FeatureGate(
+                feature: PremiumFeature.advancedReports,
+                locked: const LockedFeatureCard(feature: PremiumFeature.advancedReports, compact: true),
+                child: Column(children: subscriptionAudit.largest().map((item) => HorizontalBarRow(label: item.name, value: item.monthlyCost, total: subscriptionAudit.totalMonthlyCost, color: AppTheme.violet)).toList()),
+              ),
             ]))),
           ],
           const SizedBox(height: 16),
@@ -78,6 +89,16 @@ class InsightsScreen extends ConsumerWidget {
         ]);
       }),
     );
+  }
+
+  Future<void> _openForecast(BuildContext context, WidgetRef ref) async {
+    if (!await requireFeature(context, ref, PremiumFeature.forecasting)) return;
+    if (context.mounted) context.push('/forecast');
+  }
+
+  Future<void> _openMonthlyReport(BuildContext context, WidgetRef ref) async {
+    if (!await requireFeature(context, ref, PremiumFeature.advancedReports)) return;
+    if (context.mounted) context.push('/reports');
   }
 
   Widget _healthCard(FinancialHealth health) => Card(child: Padding(padding: const EdgeInsets.all(22), child: Column(children: [

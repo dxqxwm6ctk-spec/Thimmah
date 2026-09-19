@@ -5,12 +5,15 @@ import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/auth/account_deletion_service.dart';
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/security/app_lock_gate.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/backup/backup_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart' show formatDate;
 import '../../people/presentation/people_controller.dart';
 import '../../finance/presentation/finance_controller.dart';
+
+final biometricAvailableProvider = FutureProvider<bool>((ref) => ref.watch(biometricLockServiceProvider).isAvailable());
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -20,8 +23,9 @@ class SettingsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final settings = ref.watch(settingsControllerProvider);
     final auth = ref.watch(authControllerProvider);
+    final biometricAvailable = ref.watch(biometricAvailableProvider).valueOrNull ?? false;
     final accountLabel =
-        auth.user?.email ?? auth.user?.displayName ?? 'حساب مسجل';
+        auth.user?.email ?? auth.user?.displayName ?? l10n.registeredAccountFallback;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
@@ -52,10 +56,27 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               _setting(
+                Icons.fingerprint_rounded,
+                l10n.privacy,
+                biometricAvailable ? l10n.biometricLockOn : l10n.biometricLockUnavailable,
+                trailing: Switch(
+                  value: settings.biometricLockEnabled && biometricAvailable,
+                  onChanged: biometricAvailable
+                      ? (value) => ref.read(settingsControllerProvider.notifier).setBiometricLockEnabled(value)
+                      : null,
+                ),
+              ),
+              _setting(
                 Icons.cloud_outlined,
                 l10n.backup,
                 l10n.backup,
                 onTap: () => _backupMenu(context, ref),
+              ),
+              _setting(
+                Icons.history_rounded,
+                l10n.auditHistory,
+                l10n.auditHistorySubtitle,
+                onTap: () => context.push('/audit-history'),
               ),
             ],
           ),
@@ -69,9 +90,9 @@ class SettingsScreen extends ConsumerWidget {
                 Icons.account_circle_outlined,
                 color: AppTheme.mint,
               ),
-              title: const Text(
-                'الحساب المسجّل',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              title: Text(
+                l10n.registeredAccount,
+                style: const TextStyle(fontWeight: FontWeight.w600),
               ),
               subtitle: Text(accountLabel),
             ),
@@ -144,15 +165,18 @@ class SettingsScreen extends ConsumerWidget {
             ),
             title: Text(
               auth.status == AuthStatus.authenticated
-                  ? 'تسجيل الخروج'
-                  : 'تسجيل الدخول',
+                  ? l10n.logout
+                  : l10n.login,
             ),
             subtitle: auth.status == AuthStatus.authenticated
                 ? null
-                : const Text('احفظ بياناتك على حسابك'),
+                : Text(l10n.loginHint),
+            // go() لا push(): شوف نفس الملاحظة بـdashboard_screen.dart —
+            // push() كان بيمنع الـredirect التلقائي من إخراج المستخدم
+            // من شاشة الدخول بعد نجاح المصادقة.
             onTap: auth.status == AuthStatus.authenticated
                 ? () => _logout(ref)
-                : () => context.push('/auth'),
+                : () => context.go('/auth'),
           ),
         ),
         // حذف الحساب شرط من آبل لأي تطبيق فيه تسجيل حساب
@@ -172,14 +196,14 @@ class SettingsScreen extends ConsumerWidget {
                 backgroundColor: AppTheme.coral,
                 child: Icon(Icons.delete_forever_outlined, color: Colors.white),
               ),
-              title: const Text(
-                'حذف الحساب نهائياً',
-                style: TextStyle(
+              title: Text(
+                l10n.deleteAccountPermanently,
+                style: const TextStyle(
                   color: AppTheme.coral,
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              subtitle: const Text('يحذف كل بياناتك من التطبيق ويسجّل خروجك'),
+              subtitle: Text(l10n.deleteAccountHint),
               trailing: const Icon(
                 Icons.chevron_left_rounded,
                 color: AppTheme.coral,
@@ -228,24 +252,22 @@ class SettingsScreen extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    final l10n = AppLocalizations.of(context);
     final confirmed =
         await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
-            title: const Text('حذف الحساب'),
-            content: const Text(
-              'رح تنحذف كل بياناتك والأشخاص والديون والمعاملات المرتبطة فيها نهائياً، وبعدها رح يتم تسجيل خروجك.\n\n'
-              'ما في طريقة تستعيدهم بعدها. لو بدك تحتفظ بنسخة، أطلع نسخة احتياطية أول من الإعدادات ← النسخ الاحتياطي.',
-            ),
+            title: Text(l10n.deleteAccountTitle),
+            content: Text(l10n.deleteAccountWarning),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext, false),
-                child: const Text('إلغاء'),
+                child: Text(l10n.cancel),
               ),
               FilledButton(
                 style: FilledButton.styleFrom(backgroundColor: AppTheme.coral),
                 onPressed: () => Navigator.pop(dialogContext, true),
-                child: const Text('متابعة'),
+                child: Text(l10n.continueAction),
               ),
             ],
           ),
@@ -261,25 +283,25 @@ class SettingsScreen extends ConsumerWidget {
             var canDelete = false;
             return StatefulBuilder(
               builder: (builderContext, setState) => AlertDialog(
-                title: const Text('تأكيد أخير'),
+                title: Text(l10n.finalConfirmationTitle),
                 content: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Text('اكتب كلمة «حذف» للتأكيد:'),
+                    Text(l10n.typeDeleteToConfirm),
                     const SizedBox(height: 12),
                     TextField(
                       controller: controller,
                       autofocus: true,
-                      decoration: const InputDecoration(hintText: 'حذف'),
+                      decoration: InputDecoration(hintText: l10n.deleteConfirmationWord),
                       onChanged: (value) =>
-                          setState(() => canDelete = value.trim() == 'حذف'),
+                          setState(() => canDelete = value.trim() == l10n.deleteConfirmationWord),
                     ),
                   ],
                 ),
                 actions: [
                   TextButton(
                     onPressed: () => Navigator.pop(dialogContext, false),
-                    child: const Text('إلغاء'),
+                    child: Text(l10n.cancel),
                   ),
                   FilledButton(
                     style: FilledButton.styleFrom(
@@ -288,7 +310,7 @@ class SettingsScreen extends ConsumerWidget {
                     onPressed: canDelete
                         ? () => Navigator.pop(dialogContext, true)
                         : null,
-                    child: const Text('احذف نهائياً'),
+                    child: Text(l10n.deleteForever),
                   ),
                 ],
               ),
@@ -301,12 +323,12 @@ class SettingsScreen extends ConsumerWidget {
     showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => const AlertDialog(
+      builder: (_) => AlertDialog(
         content: Row(
           children: [
-            CircularProgressIndicator(),
-            SizedBox(width: 20),
-            Expanded(child: Text('جاري حذف الحساب…')),
+            const CircularProgressIndicator(),
+            const SizedBox(width: 20),
+            Expanded(child: Text(l10n.deletingAccount)),
           ],
         ),
       ),
@@ -319,14 +341,14 @@ class SettingsScreen extends ConsumerWidget {
       // حذف حساب المصادقة بيطلق authStateChanges، والراوتر بيرجّع
       // المستخدم لشاشة الدخول لحاله — فما منتنقّل يدوياً.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('انحذفت بياناتك وتم تسجيل الخروج')),
+        SnackBar(content: Text(l10n.accountDeleted)),
       );
     } catch (error) {
       if (!context.mounted) return;
       Navigator.of(context).pop();
       final message = error is FormatException
           ? error.message
-          : 'تعذر حذف الحساب، حاول مرة أخرى';
+          : l10n.accountDeleteFailed;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
@@ -407,13 +429,13 @@ class SettingsScreen extends ConsumerWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (summary.exportedAt != null) ...[
-                              Text('تاريخ التصدير: ${formatDate(summary.exportedAt!)}'),
+                              Text(l10n.exportedAtLabel(formatDate(summary.exportedAt!))),
                               const SizedBox(height: 8),
                             ],
-                            Text('الأشخاص: ${summary.peopleCount}'),
-                            Text('معاملات الديون: ${summary.debtTransactionCount}'),
-                            Text('الحسابات: ${summary.accountCount}'),
-                            Text('العمليات المالية: ${summary.financeTransactionCount}'),
+                            Text(l10n.peopleCountLabel(summary.peopleCount)),
+                            Text(l10n.debtTransactionsCountLabel(summary.debtTransactionCount)),
+                            Text(l10n.accountsCountLabel(summary.accountCount)),
+                            Text(l10n.financeTransactionsCountLabel(summary.financeTransactionCount)),
                             const SizedBox(height: 12),
                             Text(l10n.backupReplaceWarning, style: const TextStyle(fontWeight: FontWeight.bold)),
                           ],

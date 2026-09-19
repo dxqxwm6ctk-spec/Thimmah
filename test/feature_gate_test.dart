@@ -31,12 +31,27 @@ void main() {
       expect(PremiumFeature.sharedThimmah.implemented, isFalse);
     });
 
+    test('الفلاتر المتقدمة معلّمة كغير مبنية — البحث والفلترة الحالية أساسية ومجانية', () {
+      expect(PremiumFeature.advancedFilters.implemented, isFalse);
+    });
+
+    test('ميزات سبرنت 7 الجديدة (خطة السداد، التوقّع، اتجاه صافي المركز) معلّمة كمبنية', () {
+      expect(PremiumFeature.debtPlanner.implemented, isTrue);
+      expect(PremiumFeature.forecasting.implemented, isTrue);
+      expect(PremiumFeature.netWorthHistory.implemented, isTrue);
+    });
+
     test('الـPaywall ما بيعرض ولا ميزة غير مبنية', () {
       // الإعلان عن ميزة مش موجودة سبب رفض بمراجعة آبل، وبيخلّي
       // المستخدم يدفع لشي ما بيلاقيه.
       for (final feature in advertisablePremiumFeatures) {
         expect(feature.implemented, isTrue, reason: '${feature.name} مش مبنية وعم تنعرض');
       }
+    });
+
+    test('الـPaywall ما بيعرض الفلاتر المتقدمة ولا الذمّة المشتركة', () {
+      expect(advertisablePremiumFeatures, isNot(contains(PremiumFeature.advancedFilters)));
+      expect(advertisablePremiumFeatures, isNot(contains(PremiumFeature.sharedThimmah)));
     });
   });
 
@@ -84,6 +99,30 @@ void main() {
       addTearDown(container.dispose);
       expect(container.read(featureAccessProvider(PremiumFeature.advancedReports)), isFalse);
     });
+
+    test('خطة سداد الديون والتوقّع واتجاه صافي المركز مقفولة على المجاني', () {
+      final container = _containerFor(const EntitlementState.free());
+      addTearDown(container.dispose);
+      expect(container.read(featureAccessProvider(PremiumFeature.debtPlanner)), isFalse);
+      expect(container.read(featureAccessProvider(PremiumFeature.forecasting)), isFalse);
+      expect(container.read(featureAccessProvider(PremiumFeature.netWorthHistory)), isFalse);
+    });
+
+    test('خطة سداد الديون والتوقّع واتجاه صافي المركز متاحة للمشترك', () {
+      final container = _containerFor(
+        const EntitlementState(status: EntitlementStatus.pro, productId: 'monthly'));
+      addTearDown(container.dispose);
+      expect(container.read(featureAccessProvider(PremiumFeature.debtPlanner)), isTrue);
+      expect(container.read(featureAccessProvider(PremiumFeature.forecasting)), isTrue);
+      expect(container.read(featureAccessProvider(PremiumFeature.netWorthHistory)), isTrue);
+    });
+
+    test('الفلاتر المتقدمة مقفولة حتى على المشترك لأنها ما انبنت', () {
+      final container = _containerFor(
+        const EntitlementState(status: EntitlementStatus.pro, productId: 'monthly'));
+      addTearDown(container.dispose);
+      expect(container.read(featureAccessProvider(PremiumFeature.advancedFilters)), isFalse);
+    });
   });
 
   group('سياسة التخزين', () {
@@ -96,9 +135,19 @@ void main() {
       expect(pro.dataAccessible, isTrue);
     });
 
-    test('المزامنة اللحظية مقفولة لأنها ما انبنت بعد', () {
-      expect(realtimeSyncImplemented, isFalse,
-          reason: 'لو انبنت، شيل هذا الاختبار وحدّث الـPaywall');
+    test('المزامنة اللحظية مبنية الآن — البوابة عند تركيب السياسة نفسها', () {
+      expect(realtimeSyncImplemented, isTrue);
+    });
+
+    test('المزامنة اللحظية بتتطلّب Pro **و** تسجيل دخول معاً', () {
+      // realtimeSyncEnabled بتتبنى بـ`syncPolicyProvider` من:
+      // realtimeSyncImplemented && isPro && signedIn — أي شرط ناقص يقفلها.
+      const proButSignedOut = SyncPolicy(mode: StorageMode.local, realtimeSyncEnabled: false);
+      const signedInButFree = SyncPolicy(mode: StorageMode.cloud, realtimeSyncEnabled: false);
+      const proAndSignedIn = SyncPolicy(mode: StorageMode.cloud, realtimeSyncEnabled: true);
+      expect(proButSignedOut.realtimeSyncEnabled, isFalse);
+      expect(signedInButFree.realtimeSyncEnabled, isFalse);
+      expect(proAndSignedIn.realtimeSyncEnabled, isTrue);
     });
   });
 

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/people_controller.dart';
@@ -18,7 +19,7 @@ class FinancialCalendarScreen extends ConsumerWidget {
     final finance = ref.watch(financeControllerProvider).valueOrNull;
     final people = ref.watch(peopleControllerProvider).valueOrNull ?? const [];
     return Scaffold(
-      appBar: AppBar(title: const Text('التقويم المالي')),
+      appBar: AppBar(title: Text(AppLocalizations.of(context).financialCalendar)),
       body: finance == null
           ? const Center(child: CircularProgressIndicator())
           : _CalendarBody(finance: finance, people: people),
@@ -33,11 +34,12 @@ class _CalendarBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final events = buildFinancialCalendar(finance: finance, people: people);
     if (events.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.all(32),
-        child: Center(child: Text('لا توجد التزامات مالية قادمة حالياً.')),
+      return Padding(
+        padding: const EdgeInsets.all(32),
+        child: Center(child: Text(l10n.noUpcomingCommitments)),
       );
     }
     final grouped = groupFinancialEventsByDay(events);
@@ -57,15 +59,15 @@ class _CalendarBody extends StatelessWidget {
             children: [
               Row(children: [
                 Text(formatDate(day), style: TextStyle(fontWeight: FontWeight.bold, color: isOverdue ? AppTheme.coral : (isToday ? AppTheme.blue : null))),
-                if (isOverdue) const Padding(padding: EdgeInsets.only(right: 8), child: _Badge(label: 'متأخر', color: AppTheme.coral)),
-                if (isToday) const Padding(padding: EdgeInsets.only(right: 8), child: _Badge(label: 'اليوم', color: AppTheme.blue)),
+                if (isOverdue) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: _Badge(label: l10n.overdueBadge, color: AppTheme.coral)),
+                if (isToday) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: _Badge(label: l10n.todayBadge, color: AppTheme.blue)),
               ]),
               const SizedBox(height: 6),
               ...dayEvents.map((event) => Card(
                 child: ListTile(
                   leading: Icon(_iconFor(event.kind), color: _colorFor(event.kind)),
                   title: Text(event.title),
-                  subtitle: event.subtitle.isEmpty ? Text(_labelFor(event.kind)) : Text('${_labelFor(event.kind)} • ${event.subtitle}'),
+                  subtitle: event.subtitle.isEmpty ? Text(_labelFor(l10n, event.kind)) : Text('${_labelFor(l10n, event.kind)} • ${event.subtitle}'),
                   trailing: Text(formatMoney(event.amount), style: TextStyle(fontWeight: FontWeight.bold, color: _colorFor(event.kind))),
                   onTap: () => _navigate(context, event),
                 ),
@@ -99,10 +101,10 @@ class _CalendarBody extends StatelessWidget {
     FinancialEventKind.debtDue => AppTheme.mint,
   };
 
-  String _labelFor(FinancialEventKind kind) => switch (kind) {
-    FinancialEventKind.bill => 'فاتورة',
-    FinancialEventKind.subscription => 'اشتراك',
-    FinancialEventKind.debtDue => 'موعد استحقاق دَين',
+  String _labelFor(AppLocalizations l10n, FinancialEventKind kind) => switch (kind) {
+    FinancialEventKind.bill => l10n.billLabel,
+    FinancialEventKind.subscription => l10n.subscriptionLabel,
+    FinancialEventKind.debtDue => l10n.debtDueLabel,
   };
 }
 

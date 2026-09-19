@@ -39,6 +39,8 @@
 	<false/>
 	<key>NSUserNotificationsUsageDescription</key>
 	<string>Thimmah uses notifications to remind you about due payments.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Thimmah can use Face ID to lock the app and protect your financial data when you choose to enable it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Thimmah only asks for this access if you choose to save or pick a backup file from your photo library. The app does not read your photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>

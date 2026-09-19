@@ -78,32 +78,6 @@ class AuthController extends StateNotifier<AuthState> {
     }
   }
 
-  Future<void> login(String email, String password) async => _run(
-    () => FirebaseAuth.instance.signInWithEmailAndPassword(
-      email: email.trim(),
-      password: password,
-    ),
-  );
-
-  Future<void> register(
-    String email,
-    String password,
-    String displayName,
-  ) async {
-    await _run(() async {
-      final credential = await FirebaseAuth.instance
-          .createUserWithEmailAndPassword(
-            email: email.trim(),
-            password: password,
-          );
-      await credential.user?.updateDisplayName(displayName.trim());
-    });
-  }
-
-  Future<void> resetPassword(String email) async => _run(
-    () => FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim()),
-  );
-
   Future<void> loginWithGoogle() async {
     await _run(() async {
       await _googleInitialization;
@@ -198,13 +172,12 @@ String _randomNonce([int length = 32]) {
 String _sha256Nonce(String input) =>
     sha256.convert(utf8.encode(input)).toString();
 
+/// رسائل أخطاء Firebase Auth — محصورة بأكواد ممكن توصل فعلياً من
+/// Google/Apple Sign-In (بلا بريد إلكتروني/كلمة مرور بالتطبيق).
 String authErrorMessage(String code) => switch (code) {
-  'invalid-email' => 'البريد الإلكتروني غير صالح',
-  'user-not-found' ||
-  'wrong-password' ||
-  'invalid-credential' => 'البريد الإلكتروني أو كلمة المرور غير صحيحة',
-  'email-already-in-use' => 'هذا البريد مستخدم مسبقاً',
-  'weak-password' => 'كلمة المرور ضعيفة، استخدم 6 أحرف على الأقل',
+  'account-exists-with-different-credential' =>
+    'هذا الحساب مرتبط بطريقة دخول تانية على نفس البريد الإلكتروني',
+  'user-disabled' => 'هذا الحساب معطّل',
   'too-many-requests' => 'محاولات كثيرة، حاول لاحقاً',
   'network-request-failed' => 'تعذر الاتصال بالإنترنت',
   'operation-not-allowed' => 'طريقة تسجيل الدخول هذه غير مفعلة حالياً',

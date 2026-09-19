@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/audit/audit_entry.dart';
+import '../../../core/audit/audit_providers.dart';
+import '../../../core/audit/audit_repository.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/identifiers.dart';
 import '../../../core/notifications/reminder_service.dart';
@@ -29,23 +32,50 @@ final peopleControllerProvider =
       return PeopleController(
         ref.watch(peopleRepositoryProvider),
         ref.watch(reminderServiceProvider),
+        ref.watch(auditRepositoryProvider),
       );
     });
 
 class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
-  PeopleController(this.repository, [ReminderService? reminders])
+  PeopleController(this.repository, [ReminderService? reminders, AuditRepository? audit])
     : reminderService = reminders ?? NoopReminderService(),
+      auditRepository = audit,
       super(const AsyncLoading()) {
     load();
   }
 
   final PeopleRepository repository;
   final ReminderService reminderService;
+  final AuditRepository? auditRepository;
+
+  /// عدّاد يتزايد مع كل عملية بتكتب `state` — الحماية من سباق التزامن
+  /// اللي دخل مع المزامنة اللحظية (Sprint 8): `load()` ممكن ينطلق من
+  /// حدث Realtime بالتوازي مع كتابة متفائلة محلية جارية (`addPerson`
+  /// إلخ). بلا هالحماية، لو رجعت `load()` القديمة بعد ما الكتابة
+  /// المحلية الأحدث خلّصت، بتكتب فوقها ببيانات قديمة بصمت.
+  ///
+  /// كل عملية بتاخد رقم جيلها عند البدء، وقبل ما تكتب `state` بتتأكد
+  /// إنها لسا أحدث عملية انطلقت — غير هيك بتتجاهل نتيجتها (مش خطأ،
+  /// عملية أحدث فازت وهاد المتوقّع).
+  int _generation = 0;
+
+  /// يسجّل فعلاً بسجل التدقيق — بلا ما يوقف العملية الأصلية لو فشل.
+  /// سجل التدقيق مساعد لفهم تاريخ التعديلات، مش شرطاً لنجاح أي عملية
+  /// مالية؛ فشل شبكة هون ما لازم يمنع المستخدم من تسجيل دَين.
+  void _recordAudit(AuditAction action, {required String entityType, required String entityId, required String summary, Map<String, dynamic>? metadata}) {
+    final repository = auditRepository;
+    if (repository == null) return;
+    repository.record(AuditEntry(id: newId(), action: action, entityType: entityType, entityId: entityId, summary: summary, metadata: metadata, createdAt: DateTime.now())).catchError((_) {});
+  }
 
   Future<void> load() async {
+    final generation = ++_generation;
     try {
-      state = AsyncData(await repository.loadPeople());
+      final people = await repository.loadPeople();
+      if (generation != _generation) return;
+      state = AsyncData(people);
     } catch (error, stackTrace) {
+      if (generation != _generation) return;
       state = AsyncError(error, stackTrace);
     }
   }
@@ -66,6 +96,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       updatedAt: DateTime.now(),
     );
     await _mutate([...people, person], () => repository.upsertPerson(person));
+    _recordAudit(AuditAction.created, entityType: 'person', entityId: person.id, summary: 'إضافة شخص: ${person.name}');
   }
 
   Future<void> replacePeople(List<Person> people) async {
@@ -104,10 +135,12 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     if (updated.any((item) => item.id != id && item.name == cleanName)) {
       throw const FormatException('هذا الشخص موجود مسبقاً');
     }
+    final previousName = person.name;
     person.name = cleanName;
     person.initials = String.fromCharCode(cleanName.runes.first);
     person.updatedAt = DateTime.now();
     await _mutate(updated, () => repository.upsertPerson(person));
+    _recordAudit(AuditAction.updated, entityType: 'person', entityId: person.id, summary: 'تعديل اسم شخص: $previousName ← $cleanName');
   }
 
   Future<void> deletePerson(String id) async {
@@ -120,6 +153,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       people.where((item) => item.id != id).toList(),
       () => repository.deletePerson(id),
     );
+    _recordAudit(AuditAction.deleted, entityType: 'person', entityId: id, summary: 'حذف شخص: ${person.name}', metadata: {'transactionCount': person.transactions.length});
   }
 
   Future<void> addDebt({
@@ -153,6 +187,8 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       () => repository.upsertTransaction(personId, transaction),
     );
     await _syncReminder(transaction);
+    final directionLabel = direction == DebtDirection.owedToMe ? 'له' : 'عليه';
+    _recordAudit(AuditAction.created, entityType: 'debtTransaction', entityId: transaction.id, summary: 'دَين جديد $directionLabel: ${person.name}', metadata: {'amount': amount, 'personId': personId});
   }
 
   Future<void> addPayment({
@@ -184,6 +220,14 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     await _mutate(
       people,
       () => repository.upsertTransaction(personId, payment),
+    );
+    final settled = person.isSettled;
+    _recordAudit(
+      settled ? AuditAction.settled : AuditAction.created,
+      entityType: 'debtTransaction',
+      entityId: payment.id,
+      summary: settled ? 'تسوية كاملة: ${person.name}' : 'دفعة: ${person.name}',
+      metadata: {'amount': amount, 'personId': personId},
     );
   }
 
@@ -258,12 +302,17 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     List<Person> next,
     Future<void> Function() operation,
   ) async {
+    final generation = ++_generation;
     final previous = state;
     try {
       await operation();
+      // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت
+      // وخلصت أثناء ما كنا ننتظر — هالنتيجة صارت قديمة، منتجاهلها بلا
+      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث.
+      if (generation != _generation) return;
       state = AsyncData(next);
     } catch (error, stackTrace) {
-      state = previous;
+      if (generation == _generation) state = previous;
       Error.throwWithStackTrace(error, stackTrace);
     }
   }
@@ -274,13 +323,15 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
   /// كلها عند أي تعديل، وتفقد تعديلات الأجهزة الأخرى. للتحرير استعمل
   /// [_mutate] مع عملية مستودع دقيقة.
   Future<void> _save(List<Person> people) async {
+    final generation = ++_generation;
     final previous = state;
     state = const AsyncLoading();
     try {
       await repository.savePeople(people);
+      if (generation != _generation) return;
       state = AsyncData(people);
     } catch (error, stackTrace) {
-      state = previous;
+      if (generation == _generation) state = previous;
       Error.throwWithStackTrace(error, stackTrace);
     }
   }

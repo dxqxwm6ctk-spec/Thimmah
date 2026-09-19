@@ -5,10 +5,15 @@ import 'package:shared_preferences/shared_preferences.dart';
 enum ThemeChoice { system, light, dark }
 
 class SettingsState {
-  const SettingsState({this.themeChoice = ThemeChoice.system, this.hideAmounts = false, this.languageCode = 'ar'});
+  const SettingsState({this.themeChoice = ThemeChoice.system, this.hideAmounts = false, this.languageCode = 'ar', this.biometricLockEnabled = false});
   final ThemeChoice themeChoice;
   final bool hideAmounts;
   final String languageCode;
+
+  /// قفل التطبيق ببصمة/وجه — اختياري ومطفّى افتراضياً، وقرار محلي بحت
+  /// بلا علاقة بالحساب أو الاشتراك. الحفاظ على بيانات اعتماد بيومترية
+  /// نفسها من مسؤولية نظام التشغيل، لا هالتطبيق.
+  final bool biometricLockEnabled;
 
   ThemeMode get themeMode => switch (themeChoice) {
         ThemeChoice.system => ThemeMode.system,
@@ -16,7 +21,7 @@ class SettingsState {
         ThemeChoice.dark => ThemeMode.dark,
       };
 
-  SettingsState copyWith({ThemeChoice? themeChoice, bool? hideAmounts, String? languageCode}) => SettingsState(themeChoice: themeChoice ?? this.themeChoice, hideAmounts: hideAmounts ?? this.hideAmounts, languageCode: languageCode ?? this.languageCode);
+  SettingsState copyWith({ThemeChoice? themeChoice, bool? hideAmounts, String? languageCode, bool? biometricLockEnabled}) => SettingsState(themeChoice: themeChoice ?? this.themeChoice, hideAmounts: hideAmounts ?? this.hideAmounts, languageCode: languageCode ?? this.languageCode, biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled);
 }
 
 final settingsControllerProvider = StateNotifierProvider<SettingsController, SettingsState>((ref) {
@@ -35,6 +40,7 @@ class SettingsController extends StateNotifier<SettingsState> {
         themeChoice: ThemeChoice.values.firstWhere((choice) => choice.name == preferences.getString('thimmah.theme') , orElse: () => ThemeChoice.system),
         hideAmounts: preferences.getBool('thimmah.hideAmounts') ?? false,
         languageCode: preferences.getString('thimmah.language') ?? 'ar',
+        biometricLockEnabled: preferences.getBool('thimmah.biometricLock') ?? false,
       );
 
   Future<void> setTheme(ThemeChoice choice) async {
@@ -45,6 +51,11 @@ class SettingsController extends StateNotifier<SettingsState> {
   Future<void> setHideAmounts(bool value) async {
     state = state.copyWith(hideAmounts: value);
     await preferences.setBool('thimmah.hideAmounts', value);
+  }
+
+  Future<void> setBiometricLockEnabled(bool value) async {
+    state = state.copyWith(biometricLockEnabled: value);
+    await preferences.setBool('thimmah.biometricLock', value);
   }
 
   Future<void> setLanguage(String code) async {

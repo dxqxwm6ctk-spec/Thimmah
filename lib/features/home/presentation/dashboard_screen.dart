@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -41,6 +43,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           subtitle: l10n.homeSubtitle,
           actions: [IconButton(onPressed: () => ref.read(settingsControllerProvider.notifier).setHideAmounts(!hideAmounts), icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined))],
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
+            if (auth.status == AuthStatus.unauthenticated) ...[
+              _GuestReminderBanner(l10n: l10n),
+              const SizedBox(height: 16),
+            ],
             _balanceCard(financial, hideAmounts, l10n),
             const SizedBox(height: 16),
             _positionBreakdownCard(financial, hideAmounts, l10n),
@@ -109,4 +115,88 @@ class _EmptyView extends StatelessWidget {
   const _EmptyView();
   @override
   Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return Padding(padding: const EdgeInsets.all(24), child: Column(children: [const Icon(Icons.receipt_long_outlined, size: 42, color: Colors.grey), const SizedBox(height: 8), Text(l10n.emptyDebts), Text(l10n.emptyDebtsHint)])); }
+}
+
+/// تذكير للضيف (بلا حساب) إنه بياناته محلية فقط على هالجهاز.
+///
+/// **يظهر ويختفي لحاله** — مو عنصر ثابت بالشاشة: بيبان لمدة قصيرة
+/// (`_visibleDuration`) كل ما المستخدم يفتح الشاشة الرئيسية وهو ضيف،
+/// وبعدين يختفي بتلاشي (fade) بلا تدخّل. القرار المقصود: بيانات مالية
+/// عرضة للضياع لو ضاع الجهاز، فالتذكير المتكرر بكل فتحة أهم من راحة
+/// إخفائه نهائياً — بس بلا ما يبقى ثابت يزاحم محتوى الشاشة طول الوقت.
+class _GuestReminderBanner extends StatefulWidget {
+  const _GuestReminderBanner({required this.l10n});
+  final AppLocalizations l10n;
+
+  @override
+  State<_GuestReminderBanner> createState() => _GuestReminderBannerState();
+}
+
+class _GuestReminderBannerState extends State<_GuestReminderBanner> {
+  static const _visibleDuration = Duration(seconds: 5);
+  static const _fadeDuration = Duration(milliseconds: 500);
+  bool _visible = true;
+  Timer? _hideTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _hideTimer = Timer(_visibleDuration, () {
+      if (mounted) setState(() => _visible = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _hideTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedSwitcher(
+    duration: _fadeDuration,
+    // بعد ما يختفي، ما منحجز مساحته — SizedBox.shrink بدل إبقاء الكارت
+    // فاضي يشغل مكانه بالقائمة.
+    child: _visible ? _bannerCard(context) : const SizedBox.shrink(),
+  );
+
+  Widget _bannerCard(BuildContext context) {
+    final l10n = widget.l10n;
+    return Card(
+      key: const ValueKey('guest-reminder-visible'),
+      color: AppTheme.blue.withValues(alpha: 0.08),
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: AppTheme.blue.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(children: [
+          const Icon(Icons.cloud_off_outlined, color: AppTheme.blue),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.guestReminderTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(l10n.guestReminderBody, style: const TextStyle(fontSize: 12, color: Colors.grey)),
+              const SizedBox(height: 10),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton(
+                  // go() لا push(): شاشة الدخول حالة تطبيق كاملة لا خطوة
+                  // فرعية — push() كان بيحطها فوق /home بمكدّس التنقّل،
+                  // وredirect بعد نجاح المصادقة ما كان يرجّع يطلع منها
+                  // (المستخدم يضل عالق بشاشة الدخول رغم نجاح تسجيل الدخول
+                  // فعلياً). شوف app_router.dart للتفصيل الكامل.
+                  onPressed: () => context.go('/auth'),
+                  style: FilledButton.styleFrom(backgroundColor: AppTheme.blue, minimumSize: const Size(0, 36)),
+                  child: Text(l10n.guestReminderAction),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+    );
+  }
 }

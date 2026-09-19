@@ -171,8 +171,9 @@ void main() {
   });
 
   test('auth errors are mapped to Arabic messages and disabled auth stays local', () {
-    expect(authErrorMessage('invalid-email'), 'البريد الإلكتروني غير صالح');
-    expect(authErrorMessage('wrong-password'), 'البريد الإلكتروني أو كلمة المرور غير صحيحة');
+    expect(authErrorMessage('account-exists-with-different-credential'),
+        'هذا الحساب مرتبط بطريقة دخول تانية على نفس البريد الإلكتروني');
+    expect(authErrorMessage('too-many-requests'), 'محاولات كثيرة، حاول لاحقاً');
     expect(authErrorMessage('network-request-failed'), 'تعذر الاتصال بالإنترنت');
     expect(AuthController(false).state.status, AuthStatus.disabled);
   });

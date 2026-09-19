@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../core/errors/user_facing_error.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/finance_filters.dart';
 import '../domain/finance_models.dart';
 import 'finance_controller.dart';
@@ -22,37 +23,38 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(financeControllerProvider);
-    return AppPage(title: 'الخطط', subtitle: 'خطط لالتزاماتك وأهدافك', actions: [IconButton(onPressed: () => context.push('/calendar'), icon: const Icon(Icons.calendar_month_outlined), tooltip: 'التقويم المالي')], child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (error, _) => Center(child: Text(userFacingError(error))), data: (snapshot) => ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
-      SegmentedButton<int>(segments: const [ButtonSegment(value: 0, label: Text('الفواتير')), ButtonSegment(value: 1, label: Text('الاشتراكات')), ButtonSegment(value: 2, label: Text('الميزانيات')), ButtonSegment(value: 3, label: Text('الأهداف'))], selected: {tab}, onSelectionChanged: (value) => setState(() => tab = value.first)),
+    return AppPage(title: l10n.plans, subtitle: l10n.plansSubtitle, actions: [IconButton(onPressed: () => context.push('/calendar'), icon: const Icon(Icons.calendar_month_outlined), tooltip: l10n.financialCalendar)], child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (error, _) => Center(child: Text(userFacingError(error))), data: (snapshot) => ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
+      SegmentedButton<int>(segments: [ButtonSegment(value: 0, label: Text(l10n.billsTab)), ButtonSegment(value: 1, label: Text(l10n.subscriptionsTab)), ButtonSegment(value: 2, label: Text(l10n.budgetsTab)), ButtonSegment(value: 3, label: Text(l10n.goalsTab))], selected: {tab}, onSelectionChanged: (value) => setState(() => tab = value.first)),
       const SizedBox(height: 16),
       if (tab == 0) ...[
-        _addButton('إضافة فاتورة', () => _addBill(snapshot)),
+        _addButton(l10n.addBill, () => _addBill(snapshot)),
         const SizedBox(height: 12),
-        _searchField('ابحث باسم الفاتورة...', (value) => setState(() => billQuery = value)),
+        _searchField(l10n.searchByBillName, (value) => setState(() => billQuery = value)),
         const SizedBox(height: 8),
-        SegmentedButton<BillStatus>(segments: const [ButtonSegment(value: BillStatus.all, label: Text('الكل')), ButtonSegment(value: BillStatus.unpaid, label: Text('غير مدفوعة')), ButtonSegment(value: BillStatus.overdue, label: Text('متأخرة')), ButtonSegment(value: BillStatus.paid, label: Text('مدفوعة'))], selected: {billStatus}, onSelectionChanged: (value) => setState(() => billStatus = value.first)),
+        SegmentedButton<BillStatus>(segments: [ButtonSegment(value: BillStatus.all, label: Text(l10n.billStatusAll)), ButtonSegment(value: BillStatus.unpaid, label: Text(l10n.billStatusUnpaid)), ButtonSegment(value: BillStatus.overdue, label: Text(l10n.billStatusOverdue)), ButtonSegment(value: BillStatus.paid, label: Text(l10n.billStatusPaid))], selected: {billStatus}, onSelectionChanged: (value) => setState(() => billStatus = value.first)),
         const SizedBox(height: 12),
-        ..._filteredBills(snapshot).map((bill) => ListTile(onTap: () => _editBill(snapshot, bill), leading: Icon(bill.reminderEnabled ? Icons.notifications_active_outlined : Icons.receipt_long_outlined), title: Text(bill.name), subtitle: Text('موعد التسديد: ${formatDate(bill.dueDate)}'), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(bill.amount), style: const TextStyle(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBill(bill.id), tooltip: 'حذف الفاتورة')]))),
-        if (_filteredBills(snapshot).isEmpty) _emptyState('لا توجد فواتير مطابقة', 'جرّب تغيير البحث أو الفلتر.'),
+        ..._filteredBills(snapshot).map((bill) => ListTile(onTap: () => _editBill(snapshot, bill), leading: Icon(bill.reminderEnabled ? Icons.notifications_active_outlined : Icons.receipt_long_outlined), title: Text(bill.name), subtitle: Text(l10n.billDueDateLabel(formatDate(bill.dueDate))), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(bill.amount), style: const TextStyle(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBill(bill.id), tooltip: l10n.deleteBillTooltip)]))),
+        if (_filteredBills(snapshot).isEmpty) _emptyState(l10n.noMatchingBills, l10n.tryChangingSearchOrFilter),
       ],
       if (tab == 1) ...[
-        _addButton('إضافة اشتراك', () => _addSubscription(snapshot)),
+        _addButton(l10n.addSubscription, () => _addSubscription(snapshot)),
         const SizedBox(height: 12),
-        _searchField('ابحث باسم الاشتراك...', (value) => setState(() => subscriptionQuery = value)),
+        _searchField(l10n.searchBySubscriptionName, (value) => setState(() => subscriptionQuery = value)),
         const SizedBox(height: 8),
-        SegmentedButton<SubscriptionStatus>(segments: const [ButtonSegment(value: SubscriptionStatus.all, label: Text('الكل')), ButtonSegment(value: SubscriptionStatus.active, label: Text('نشطة')), ButtonSegment(value: SubscriptionStatus.inactive, label: Text('موقوفة'))], selected: {subscriptionStatus}, onSelectionChanged: (value) => setState(() => subscriptionStatus = value.first)),
+        SegmentedButton<SubscriptionStatus>(segments: [ButtonSegment(value: SubscriptionStatus.all, label: Text(l10n.subscriptionStatusAll)), ButtonSegment(value: SubscriptionStatus.active, label: Text(l10n.subscriptionStatusActive)), ButtonSegment(value: SubscriptionStatus.inactive, label: Text(l10n.subscriptionStatusInactive))], selected: {subscriptionStatus}, onSelectionChanged: (value) => setState(() => subscriptionStatus = value.first)),
         const SizedBox(height: 12),
-        ..._filteredSubscriptions(snapshot).map((item) => ListTile(leading: const Icon(Icons.autorenew_rounded), title: Text(item.name), subtitle: Text('القادم: ${formatDate(item.nextPayment)}'), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(item.monthlyCost), style: const TextStyle(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteSubscription(item.id), tooltip: 'حذف الاشتراك')]))),
-        if (_filteredSubscriptions(snapshot).isEmpty) _emptyState('لا توجد اشتراكات مطابقة', 'جرّب تغيير البحث أو الفلتر.'),
+        ..._filteredSubscriptions(snapshot).map((item) => ListTile(leading: const Icon(Icons.autorenew_rounded), title: Text(item.name), subtitle: Text(l10n.nextPaymentLabel(formatDate(item.nextPayment))), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(item.monthlyCost), style: const TextStyle(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteSubscription(item.id), tooltip: l10n.deleteSubscriptionTooltip)]))),
+        if (_filteredSubscriptions(snapshot).isEmpty) _emptyState(l10n.noMatchingSubscriptions, l10n.tryChangingSearchOrFilter),
       ],
       if (tab == 2) ...[
-        _addButton('إضافة ميزانية', () => _addBudget()),
+        _addButton(l10n.addBudget, () => _addBudget()),
         const SizedBox(height: 8),
-        if (snapshot.budgets.isEmpty) _emptyState('لا توجد ميزانيات بعد', 'أضف ميزانية لتصنيف لمتابعة إنفاقك الشهري عليه.'),
+        if (snapshot.budgets.isEmpty) _emptyState(l10n.noBudgetsYet, l10n.addBudgetHint),
         ...snapshot.budgets.map((budget) => _budgetCard(snapshot, budget)),
       ],
-      if (tab == 3) ...[_addButton('إضافة هدف', () => _addGoal()), ...snapshot.goals.map((goal) => _goalCard(goal))],
+      if (tab == 3) ...[_addButton(l10n.addGoal, () => _addGoal()), ...snapshot.goals.map((goal) => _goalCard(goal))],
     ])));
   }
 
@@ -75,6 +77,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     ]),
   );
   Widget _budgetCard(FinanceSnapshot snapshot, Budget budget) {
+    final l10n = AppLocalizations.of(context);
     final spent = snapshot.spentFor(budget);
     final percent = snapshot.percentUsedFor(budget);
     final over = snapshot.isOverBudget(budget);
@@ -89,22 +92,24 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(child: Text(budget.categoryId, style: const TextStyle(fontWeight: FontWeight.bold))),
-                IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editBudget(budget), tooltip: 'تعديل الميزانية'),
-                IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBudget(budget.id), tooltip: 'حذف الميزانية'),
+                IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editBudget(budget), tooltip: l10n.editBudgetTooltip),
+                IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBudget(budget.id), tooltip: l10n.deleteBudgetTooltip),
               ],
             ),
             const SizedBox(height: 4),
-            Text('${formatMoney(spent)} من ${formatMoney(budget.amount)}', style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+            Text(l10n.spentOfBudget(formatMoney(spent), formatMoney(budget.amount)), style: TextStyle(color: color, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             LinearProgressIndicator(value: percent.clamp(0, 1), minHeight: 8, borderRadius: BorderRadius.circular(6), color: color, backgroundColor: color.withValues(alpha: .12)),
             const SizedBox(height: 6),
-            Text(over ? 'تجاوزت الميزانية بمقدار ${formatMoney(spent - budget.amount)}' : 'المتبقي: ${formatMoney(snapshot.remainingFor(budget))}', style: TextStyle(fontSize: 12, color: over ? Colors.red : Colors.grey)),
+            Text(over ? l10n.overBudgetBy(formatMoney(spent - budget.amount)) : l10n.budgetRemaining(formatMoney(snapshot.remainingFor(budget))), style: TextStyle(fontSize: 12, color: over ? Colors.red : Colors.grey)),
           ],
         ),
       ),
     );
   }
-  Widget _goalCard(Goal goal) => Card(
+  Widget _goalCard(Goal goal) {
+    final l10n = AppLocalizations.of(context);
+    return Card(
     child: Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -122,12 +127,12 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: Text('المتبقي: ${formatMoney(goal.remaining)}')),
+              Expanded(child: Text(l10n.goalRemaining(formatMoney(goal.remaining)))),
               if (goal.remaining > 0)
                 FilledButton.icon(
                   icon: const Icon(Icons.check_circle_outline),
                   onPressed: () => _completeGoal(goal),
-                  label: const Text('إكمال'),
+                  label: Text(l10n.completeGoalAction),
                 ),
             ],
           ),
@@ -137,60 +142,67 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
             child: TextButton.icon(
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: () => _deleteGoal(goal.id),
-              label: const Text('حذف الهدف'),
+              label: Text(l10n.deleteGoalAction),
             ),
           ),
         ],
       ),
     ),
   );
+  }
   Future<void> _deleteBudget(String id) async {
+    final failureMessage = AppLocalizations.of(context).budgetDeleteFailed;
     try {
       await ref.read(financeControllerProvider.notifier).deleteBudget(id);
     } catch (_) {
-      _message('تعذر حذف الميزانية');
+      _message(failureMessage);
     }
   }
 
   Future<void> _deleteBill(String id) async {
+    final failureMessage = AppLocalizations.of(context).billDeleteFailed;
     try {
       await ref.read(financeControllerProvider.notifier).deleteBill(id);
     } catch (_) {
-      _message('تعذر حذف الفاتورة');
+      _message(failureMessage);
     }
   }
 
   Future<void> _deleteSubscription(String id) async {
+    final failureMessage = AppLocalizations.of(context).subscriptionDeleteFailed;
     try {
       await ref.read(financeControllerProvider.notifier).deleteSubscription(id);
     } catch (_) {
-      _message('تعذر حذف الاشتراك');
+      _message(failureMessage);
     }
   }
 
   Future<void> _deleteGoal(String id) async {
+    final failureMessage = AppLocalizations.of(context).goalDeleteFailed;
     try {
       await ref.read(financeControllerProvider.notifier).deleteGoal(id);
     } catch (_) {
-      _message('تعذر حذف الهدف');
+      _message(failureMessage);
     }
   }
 
   Future<void> _completeGoal(Goal goal) async {
+    final failureMessage = AppLocalizations.of(context).goalCompleteFailed;
     try {
       await ref.read(financeControllerProvider.notifier).completeGoal(goal.id);
     } catch (_) {
-      _message('تعذر إكمال الهدف');
+      _message(failureMessage);
     }
   }
   Future<void> _addBill(FinanceSnapshot snapshot) async {
-    if (snapshot.accounts.isEmpty) { _message('أضف حساباً أولاً'); return; }
-    await _billSheet(title: 'إضافة فاتورة', accountId: snapshot.accounts.first.id, onSave: ({required name, required amount, required dueDate, required reminderEnabled, required reminderAt, required accountId, bool paid = false}) => ref.read(financeControllerProvider.notifier).addBill(name: name, amount: amount, dueDate: dueDate, accountId: accountId, reminderEnabled: reminderEnabled, reminderAt: reminderAt));
+    final l10n = AppLocalizations.of(context);
+    if (snapshot.accounts.isEmpty) { _message(l10n.addAccountFirst); return; }
+    await _billSheet(title: l10n.addBillTitle, accountId: snapshot.accounts.first.id, onSave: ({required name, required amount, required dueDate, required reminderEnabled, required reminderAt, required accountId, bool paid = false}) => ref.read(financeControllerProvider.notifier).addBill(name: name, amount: amount, dueDate: dueDate, accountId: accountId, reminderEnabled: reminderEnabled, reminderAt: reminderAt));
   }
 
   Future<void> _editBill(FinanceSnapshot snapshot, Bill bill) async {
     await _billSheet(
-      title: 'تعديل الفاتورة',
+      title: AppLocalizations.of(context).editBillTitle,
       accountId: bill.accountId,
       initialName: bill.name,
       initialAmount: bill.amount,
@@ -222,6 +234,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     var reminderEnabled = initialReminderEnabled;
     var reminderAt = initialReminderAt;
     var paid = initialPaid;
+    final l10n = AppLocalizations.of(context);
     await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
@@ -233,20 +246,20 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Text(title, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
+              TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)),
               const SizedBox(height: 10),
-              TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')),
+              TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.amount)),
               const SizedBox(height: 10),
-              ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text('موعد التسديد: ${formatDate(dueDate)}'), onTap: () async { final picked = await showDatePicker(context: context, firstDate: DateTime.now().subtract(const Duration(days: 3650)), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: dueDate); if (picked != null) setSheetState(() => dueDate = picked); }),
-              if (showPaidToggle) SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('تم التسديد'), value: paid, onChanged: (value) => setSheetState(() => paid = value)),
-              SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('تفعيل التذكير'), value: reminderEnabled, onChanged: (value) => setSheetState(() => reminderEnabled = value)),
-              if (reminderEnabled) ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.alarm_outlined), title: Text(reminderAt == null ? 'اختيار وقت التذكير' : TimeOfDay.fromDateTime(reminderAt!).format(context)), onTap: () async { final picked = await showTimePicker(context: context, initialTime: reminderAt == null ? const TimeOfDay(hour: 9, minute: 0) : TimeOfDay.fromDateTime(reminderAt!)); if (picked != null) setSheetState(() => reminderAt = DateTime(dueDate.year, dueDate.month, dueDate.day, picked.hour, picked.minute)); }),
+              ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text(l10n.billDueDateLabel(formatDate(dueDate))), onTap: () async { final picked = await showDatePicker(context: context, firstDate: DateTime.now().subtract(const Duration(days: 3650)), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: dueDate); if (picked != null) setSheetState(() => dueDate = picked); }),
+              if (showPaidToggle) SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.billPaidToggle), value: paid, onChanged: (value) => setSheetState(() => paid = value)),
+              SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.enableReminderToggle), value: reminderEnabled, onChanged: (value) => setSheetState(() => reminderEnabled = value)),
+              if (reminderEnabled) ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.alarm_outlined), title: Text(reminderAt == null ? l10n.chooseReminderTime : TimeOfDay.fromDateTime(reminderAt!).format(context)), onTap: () async { final picked = await showTimePicker(context: context, initialTime: reminderAt == null ? const TimeOfDay(hour: 9, minute: 0) : TimeOfDay.fromDateTime(reminderAt!)); if (picked != null) setSheetState(() => reminderAt = DateTime(dueDate.year, dueDate.month, dueDate.day, picked.hour, picked.minute)); }),
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () async {
                   final parsedAmount = double.tryParse(amount.text);
-                  if (parsedAmount == null || parsedAmount <= 0) { _message('أدخل مبلغاً أكبر من صفر'); return; }
-                  if (reminderEnabled && reminderAt == null) { _message('اختر وقت التذكير'); return; }
+                  if (parsedAmount == null || parsedAmount <= 0) { _message(l10n.enterAmountGreaterThanZero); return; }
+                  if (reminderEnabled && reminderAt == null) { _message(l10n.chooseReminderTimeValidation); return; }
                   try {
                     await onSave(name: name.text, amount: parsedAmount, dueDate: dueDate, reminderEnabled: reminderEnabled, reminderAt: reminderAt, accountId: accountId, paid: paid);
                     if (sheetContext.mounted) Navigator.pop(sheetContext);
@@ -254,7 +267,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                     _message(userFacingError(error));
                   }
                 },
-                child: const Text('حفظ'),
+                child: Text(l10n.save),
               ),
             ]),
           ),
@@ -262,33 +275,45 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
       ),
     );
   }
-  Future<void> _addSubscription(FinanceSnapshot snapshot) async { if (snapshot.accounts.isEmpty) { _message('أضف حساباً أولاً'); return; } final name = TextEditingController(); final amount = TextEditingController(); await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: const Text('إضافة اشتراك'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')), TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ الشهري'))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addSubscription(name: name.text, amount: double.parse(amount.text), nextPayment: DateTime.now().add(const Duration(days: 30)), accountId: snapshot.accounts.first.id); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message('تعذر حفظ الاشتراك'); } }, child: const Text('حفظ'))])); }
-  Future<void> _addGoal() async { final name = TextEditingController(); final amount = TextEditingController(); await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: const Text('إضافة هدف'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')), TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ المستهدف'))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addGoal(name: name.text, target: double.parse(amount.text), deadline: DateTime.now().add(const Duration(days: 365))); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message('تعذر حفظ الهدف'); } }, child: const Text('حفظ'))])); }
+  Future<void> _addSubscription(FinanceSnapshot snapshot) async {
+    final l10n = AppLocalizations.of(context);
+    if (snapshot.accounts.isEmpty) { _message(l10n.addAccountFirst); return; }
+    final name = TextEditingController();
+    final amount = TextEditingController();
+    await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: Text(l10n.addSubscription), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)), TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.monthlyAmount))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addSubscription(name: name.text, amount: double.parse(amount.text), nextPayment: DateTime.now().add(const Duration(days: 30)), accountId: snapshot.accounts.first.id); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message(l10n.subscriptionSaveFailed); } }, child: Text(l10n.save))]));
+  }
+  Future<void> _addGoal() async {
+    final l10n = AppLocalizations.of(context);
+    final name = TextEditingController();
+    final amount = TextEditingController();
+    await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: Text(l10n.addGoal), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)), TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.targetAmount))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addGoal(name: name.text, target: double.parse(amount.text), deadline: DateTime.now().add(const Duration(days: 365))); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message(l10n.goalSaveFailed); } }, child: Text(l10n.save))]));
+  }
 
   Future<void> _addBudget() async {
+    final l10n = AppLocalizations.of(context);
     final category = TextEditingController();
     final amount = TextEditingController();
     await showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('إضافة ميزانية'),
+        title: Text(l10n.addBudget),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: category, decoration: const InputDecoration(labelText: 'التصنيف')),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الميزانية الشهرية')),
+          TextField(controller: category, decoration: InputDecoration(labelText: l10n.categoryLabel)),
+          TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.monthlyAmount)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
           FilledButton(
             onPressed: () async {
-              if (category.text.trim().isEmpty) { _message('أدخل اسم التصنيف'); return; }
+              if (category.text.trim().isEmpty) { _message(l10n.enterCategoryName); return; }
               try {
                 await ref.read(financeControllerProvider.notifier).addBudget(categoryId: category.text.trim(), amount: double.parse(amount.text));
                 if (dialog.mounted) Navigator.pop(dialog);
               } catch (_) {
-                _message('تعذر حفظ الميزانية');
+                _message(l10n.budgetSaveFailed);
               }
             },
-            child: const Text('حفظ'),
+            child: Text(l10n.save),
           ),
         ],
       ),
@@ -296,29 +321,30 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   }
 
   Future<void> _editBudget(Budget budget) async {
+    final l10n = AppLocalizations.of(context);
     final category = TextEditingController(text: budget.categoryId);
     final amount = TextEditingController(text: budget.amount.toStringAsFixed(0));
     await showDialog<void>(
       context: context,
       builder: (dialog) => AlertDialog(
-        title: const Text('تعديل الميزانية'),
+        title: Text(l10n.editBudgetTitle),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: category, decoration: const InputDecoration(labelText: 'التصنيف')),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الميزانية الشهرية')),
+          TextField(controller: category, decoration: InputDecoration(labelText: l10n.categoryLabel)),
+          TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.monthlyAmount)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
           FilledButton(
             onPressed: () async {
-              if (category.text.trim().isEmpty) { _message('أدخل اسم التصنيف'); return; }
+              if (category.text.trim().isEmpty) { _message(l10n.enterCategoryName); return; }
               try {
                 await ref.read(financeControllerProvider.notifier).updateBudget(Budget(id: budget.id, categoryId: category.text.trim(), amount: double.parse(amount.text), month: budget.month));
                 if (dialog.mounted) Navigator.pop(dialog);
               } catch (_) {
-                _message('تعذر تعديل الميزانية');
+                _message(l10n.budgetUpdateFailed);
               }
             },
-            child: const Text('حفظ'),
+            child: Text(l10n.save),
           ),
         ],
       ),

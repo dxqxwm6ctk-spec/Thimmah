@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../core/audit/audit_entry.dart';
+import '../../../core/audit/audit_providers.dart';
+import '../../../core/audit/audit_repository.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/identifiers.dart';
+import '../../../core/errors/sync_failure_reporter.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/supabase/supabase_client.dart';
@@ -22,22 +26,45 @@ final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
       ? SupabaseFinanceRepository(auth.user!.uid)
       : LocalFinanceRepository(preferences);
 });
-final financeControllerProvider = StateNotifierProvider<FinanceController, AsyncValue<FinanceSnapshot>>((ref) => FinanceController(ref.watch(financeRepositoryProvider), ref.watch(reminderServiceProvider)));
+final financeControllerProvider = StateNotifierProvider<FinanceController, AsyncValue<FinanceSnapshot>>((ref) => FinanceController(ref.watch(financeRepositoryProvider), ref.watch(reminderServiceProvider), ref.watch(auditRepositoryProvider)));
 
 class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
-  FinanceController(this.repository, [ReminderService? reminders])
+  FinanceController(this.repository, [ReminderService? reminders, AuditRepository? audit])
     : reminderService = reminders ?? NoopReminderService(),
+      auditRepository = audit,
       super(const AsyncLoading()) {
     load();
   }
   final FinanceRepository repository;
   final ReminderService reminderService;
+  final AuditRepository? auditRepository;
+
+  /// عدّاد يتزايد مع كل عملية بتكتب `state` — الحماية من سباق التزامن
+  /// اللي دخل مع المزامنة اللحظية (Sprint 8): `load()` ممكن ينطلق من
+  /// حدث Realtime بالتوازي مع كتابة متفائلة محلية جارية (`addTransaction`
+  /// إلخ). بلا هالحماية، لو رجعت `load()` القديمة بعد ما الكتابة
+  /// المحلية الأحدث خلّصت، بتكتب فوقها ببيانات قديمة بصمت.
+  ///
+  /// كل عملية بتاخد رقم جيلها عند البدء، وقبل ما تكتب `state` بتتأكد
+  /// إنها لسا أحدث عملية انطلقت — غير هيك بتتجاهل نتيجتها (مش خطأ،
+  /// عملية أحدث فازت وهاد المتوقّع).
+  int _generation = 0;
+
+  /// يسجّل فعلاً بسجل التدقيق — بلا ما يوقف العملية الأصلية لو فشل.
+  void _recordAudit(AuditAction action, {required String entityType, required String entityId, required String summary, Map<String, dynamic>? metadata}) {
+    final repository = auditRepository;
+    if (repository == null) return;
+    repository.record(AuditEntry(id: newId(), action: action, entityType: entityType, entityId: entityId, summary: summary, metadata: metadata, createdAt: DateTime.now())).catchError((_) {});
+  }
   Future<void> load() async {
+    final generation = ++_generation;
     try {
       final snapshot = await repository.load();
+      if (generation != _generation) return;
       state = AsyncData(snapshot);
       await _materializeRecurring(snapshot);
     } catch (error, stack) {
+      if (generation != _generation) return;
       state = AsyncError(error, stack);
     }
   }
@@ -49,17 +76,23 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
   Future<void> _materializeRecurring(FinanceSnapshot snapshot) async {
     final due = materializeDueTransactions(rules: snapshot.recurringTransactions, existingIds: snapshot.transactions.map((item) => item.id).toSet(), asOf: DateTime.now());
     if (due.isEmpty) return;
+    final generation = ++_generation;
     final transactions = [...snapshot.transactions];
     for (final transaction in due) {
       try {
         await repository.upsertRecord(FinanceCollection.transactions, transaction.id, transaction.toJson());
         transactions.insert(0, transaction);
-      } catch (_) {
+      } catch (error, stackTrace) {
         // فشل كتابة مناسبة واحدة ما لازم يوقف الباقي — بترجع بالتحميل
         // التالي وتتجسّد وقتها، لأنها ما انكتبت فما رح تُحسب "موجودة".
+        // بس لازم يتسجّل، لا يختفي بصمت — تكرار الفشل معناه مشكلة حقيقية
+        // (صلاحيات، شبكة) تستاهل ملاحظة قبل ما يشتكي مستخدم.
+        reportSyncFailure('materialize recurring transaction ${transaction.id}', error, stackTrace);
       }
     }
-    if (mounted) {
+    // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت أثناء
+    // ما كنا نولّد المعاملات المستحقة — منتجاهل النتيجة القديمة.
+    if (mounted && generation == _generation) {
       state = AsyncData(FinanceSnapshot(accounts: snapshot.accounts, transactions: transactions, categories: snapshot.categories, bills: snapshot.bills, subscriptions: snapshot.subscriptions, budgets: snapshot.budgets, goals: snapshot.goals, templates: snapshot.templates, recurringTransactions: snapshot.recurringTransactions));
     }
   }
@@ -99,7 +132,9 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
 
   Future<void> addAccount({required String name, required AccountType type, double openingBalance = 0}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الحساب مطلوب');
-    await _saveMeta(_copy(accounts: [..._snapshot.accounts, Account(id: _id(), name: name.trim(), type: type, currency: 'JOD', openingBalance: openingBalance)]));
+    final account = Account(id: _id(), name: name.trim(), type: type, currency: 'JOD', openingBalance: openingBalance);
+    await _saveMeta(_copy(accounts: [..._snapshot.accounts, account]));
+    _recordAudit(AuditAction.created, entityType: 'account', entityId: account.id, summary: 'إضافة حساب: ${account.name}');
   }
   Future<void> addTransaction({required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, DateTime? date, String note = '', String? toAccountId}) async {
     if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
@@ -108,6 +143,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     if (type == FinanceTransactionType.transfer && !_snapshot.accounts.any((item) => item.id == toAccountId)) throw const FormatException('الحساب المحول إليه غير موجود');
     final transaction = FinanceTransaction(id: _id(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, date: date ?? DateTime.now(), note: note.trim(), toAccountId: toAccountId, createdAt: DateTime.now());
     await _upsert(_copy(transactions: [transaction, ..._snapshot.transactions]), FinanceCollection.transactions, transaction.id, transaction.toJson());
+    _recordAudit(AuditAction.created, entityType: 'financeTransaction', entityId: transaction.id, summary: 'عملية ${_typeLabel(type)}: ${formatMoney(amount)}', metadata: {'amount': amount, 'type': type.name});
   }
   Future<void> addBill({required String name, required double amount, required DateTime dueDate, required String accountId, String categoryId = 'bills', Recurrence? recurrence, bool reminderEnabled = false, DateTime? reminderAt}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الفاتورة مطلوب');
@@ -209,9 +245,14 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final updated = FinanceTransaction(id: transaction.id, amount: transaction.amount, type: transaction.type, categoryId: transaction.categoryId, accountId: transaction.accountId, date: transaction.date, note: transaction.note, toAccountId: transaction.toAccountId, personId: transaction.personId, createdAt: transaction.createdAt ?? current.createdAt, updatedAt: DateTime.now());
     final transactions = [..._snapshot.transactions]..[index] = updated;
     await _upsert(_copy(transactions: transactions), FinanceCollection.transactions, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
+    _recordAudit(AuditAction.updated, entityType: 'financeTransaction', entityId: updated.id, summary: 'تعديل عملية: ${formatMoney(current.amount)} ← ${formatMoney(updated.amount)}');
   }
 
-  Future<void> deleteTransaction(String id) async => _delete(_copy(transactions: _snapshot.transactions.where((item) => item.id != id).toList()), FinanceCollection.transactions, id);
+  Future<void> deleteTransaction(String id) async {
+    final current = _snapshot.transactions.where((item) => item.id == id).firstOrNull;
+    await _delete(_copy(transactions: _snapshot.transactions.where((item) => item.id != id).toList()), FinanceCollection.transactions, id);
+    if (current != null) _recordAudit(AuditAction.deleted, entityType: 'financeTransaction', entityId: id, summary: 'حذف عملية: ${formatMoney(current.amount)}');
+  }
 
   /// يسوّي حساباً مع رصيده الفعلي بإنشاء عملية تصحيحية صريحة — لا يعدّل
   /// أو يحذف أي عملية سابقة، حتى يضل السجل قابلاً للتدقيق. لو الحساب
@@ -244,6 +285,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final rule = RecurringTransaction(id: _id(), name: name.trim(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, recurrence: recurrence, startDate: startDate, endDate: endDate, note: note.trim());
     await _saveMeta(_copy(recurringTransactions: [..._snapshot.recurringTransactions, rule]));
     await _materializeRecurring(_snapshot);
+    _recordAudit(AuditAction.created, entityType: 'recurringTransaction', entityId: rule.id, summary: 'قاعدة تكرار جديدة: ${rule.name}', metadata: {'amount': amount, 'type': type.name});
   }
 
   Future<void> updateRecurringTransaction(RecurringTransaction rule) async {
@@ -267,7 +309,11 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     await _saveMeta(_copy(recurringTransactions: rules));
   }
 
-  Future<void> deleteRecurringTransaction(String id) async => _saveMeta(_copy(recurringTransactions: _snapshot.recurringTransactions.where((item) => item.id != id).toList()));
+  Future<void> deleteRecurringTransaction(String id) async {
+    final current = _snapshot.recurringTransactions.where((item) => item.id == id).firstOrNull;
+    await _saveMeta(_copy(recurringTransactions: _snapshot.recurringTransactions.where((item) => item.id != id).toList()));
+    if (current != null) _recordAudit(AuditAction.deleted, entityType: 'recurringTransaction', entityId: id, summary: 'حذف قاعدة تكرار: ${current.name}');
+  }
 
   Future<void> replaceSnapshot(FinanceSnapshot snapshot) async => _save(snapshot);
 
@@ -284,20 +330,45 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
       _apply(snapshot, () => repository.deleteRecord(collection, id));
 
   Future<void> _apply(FinanceSnapshot snapshot, Future<void> Function() operation) async {
+    final generation = ++_generation;
     final previous = state;
     try {
       await operation();
+      // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت
+      // وخلصت أثناء ما كنا ننتظر — هالنتيجة صارت قديمة، منتجاهلها بلا
+      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث.
+      if (generation != _generation) return;
       state = AsyncData(snapshot);
     } catch (error, stack) {
-      state = previous;
+      if (generation == _generation) state = previous;
       Error.throwWithStackTrace(error, stack);
     }
   }
 
   /// كتابة اللقطة كاملة — **لاستعادة النسخة الاحتياطية فقط** (`replaceSnapshot`).
   /// للتحرير العادي استعمل `_saveMeta` أو `_upsert` أو `_delete`.
-  Future<void> _save(FinanceSnapshot snapshot) async { final previous = state; state = const AsyncLoading(); try { await repository.save(snapshot); state = AsyncData(snapshot); } catch (error, stack) { state = previous; Error.throwWithStackTrace(error, stack); } }
+  Future<void> _save(FinanceSnapshot snapshot) async {
+    final generation = ++_generation;
+    final previous = state;
+    state = const AsyncLoading();
+    try {
+      await repository.save(snapshot);
+      if (generation != _generation) return;
+      state = AsyncData(snapshot);
+    } catch (error, stack) {
+      if (generation == _generation) state = previous;
+      Error.throwWithStackTrace(error, stack);
+    }
+  }
   // كان `microsecondsSinceEpoch_تسلسل`، والتسلسل بيتصفّر مع كل تشغيل —
   // يعني معرّفات متكرّرة بين الجلسات. UUID v4 بيحلّها نهائياً.
   String _id() => newId();
+
+  String _typeLabel(FinanceTransactionType type) => switch (type) {
+    FinanceTransactionType.income => 'دخل',
+    FinanceTransactionType.expense => 'مصروف',
+    FinanceTransactionType.transfer => 'تحويل',
+    FinanceTransactionType.debt => 'دَين',
+    FinanceTransactionType.payment => 'دفعة',
+  };
 }

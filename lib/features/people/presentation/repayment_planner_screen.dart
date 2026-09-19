@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/debt_repayment_planner.dart';
@@ -32,7 +33,9 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
 
     return Scaffold(
       appBar: AppBar(title: const Text('خطة سداد الديون')),
-      body: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 40), children: [
+      body: FeatureGate(
+        feature: PremiumFeature.debtPlanner,
+        child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 40), children: [
         const Card(child: Padding(padding: EdgeInsets.all(16), child: Text(
           'هذه خطة تقديرية فقط لمساعدتك على التنظيم — مبنية على افتراض إنك رح تدفع نفس المبلغ الشهري بلا انقطاع وبلا ديون جديدة. النتيجة الفعلية بتختلف حسب ظروفك.',
           style: TextStyle(fontSize: 12, color: Colors.grey),
@@ -76,7 +79,8 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
             _scheduleCard(plan!),
           ],
         ],
-      ]),
+        ]),
+      ),
     );
   }
 

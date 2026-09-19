@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/cash_flow_forecast.dart';
@@ -22,7 +23,9 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
     final state = ref.watch(financeControllerProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('توقّع التدفق النقدي')),
-      body: state.when(
+      body: FeatureGate(
+        feature: PremiumFeature.forecasting,
+        child: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => const Center(child: Text('تعذر بناء التوقّع')),
         data: (snapshot) {
@@ -61,6 +64,7 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
             _eventsCard(forecast),
           ]);
         },
+        ),
       ),
     );
   }

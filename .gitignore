@@ -44,6 +44,14 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 
+# توقيع إصدار أندرويد — مفتاح خاص حقيقي، ما بينرفع أبداً. الشرح
+# وأمر التوليد بـandroid/RELEASE_SIGNING.md (الملف الوحيد المستثنى).
+/android/key.properties
+/android/*.jks
+/android/*.keystore
+/android/app/*.jks
+/android/app/*.keystore
+
 # Firebase project configuration is supplied per environment.
 /android/app/google-services.json
 /ios/Runner/GoogleService-Info.plist
