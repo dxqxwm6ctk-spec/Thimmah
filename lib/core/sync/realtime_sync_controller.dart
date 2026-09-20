@@ -9,6 +9,7 @@ import '../entitlement/sync_policy.dart';
 import '../supabase/supabase_client.dart';
 import '../../features/finance/presentation/finance_controller.dart';
 import '../../features/people/presentation/people_controller.dart';
+import '../../features/shared_debt/presentation/shared_debt_controller.dart';
 
 /// فترة التجميع بين حدث تغيير ونداء `load()` الفعلي — لو وصل أكثر من
 /// حدث بهالفترة، بنجمعهم بتحميل واحد بدل ما نعيد التحميل لكل حدث.
@@ -36,6 +37,17 @@ const financeRealtimeTables = [
   'recurring_transactions',
 ];
 
+/// جداول الدَّين المشترك — **بلا فلتر `user_id`** (بعكس الجداول فوق):
+/// الطرف الثاني موجود بـ`counterparty_user_id` لا `user_id`، وPostgres
+/// Realtime ما بيدعم فلتر `column = A or column = B` مباشرة. RLS على
+/// القراءة الفعلية (`load()` بعد الحدث) هي اللي تحصر البيانات، لا فلتر
+/// القناة — راجع وثيقة التصميم لتفصيل هالقرار.
+const sharedDebtRealtimeTables = [
+  'shared_debts',
+  'shared_debt_payments',
+  'shared_debt_invitations',
+];
+
 /// طبقة رفيعة فوق قنوات Supabase Realtime — موجودة حتى نقدر نختبر
 /// منطق [RealtimeSyncController] (متى يشترك/يلغي الاشتراك) بلا اتصال
 /// شبكة فعلي، عبر تعويضها بتطبيق وهمي بالاختبار.
@@ -43,6 +55,12 @@ abstract interface class RealtimeChannelFactory {
   /// يشترك بقناة تسمع كل الجداول المذكورة لصف المستخدم [uid]، وبينادي
   /// [onChange] عند أي حدث. بيرجّع مقبض إلغاء الاشتراك.
   Object subscribeToTables({required String channelName, required List<String> tables, required String uid, required VoidCallback onChange});
+
+  /// نفس [subscribeToTables] بلا فلتر عمود — للجداول اللي ملكية الصف
+  /// فيها موزّعة على أكثر من عمود (`created_by_user_id`/
+  /// `counterparty_user_id` بالدَّين المشترك)، حيث فلتر `eq` وحيد ما
+  /// بيغطّي الحالتين. RLS بتحصر القراءة الفعلية، لا فلتر القناة.
+  Object subscribeToTablesUnfiltered({required String channelName, required List<String> tables, required VoidCallback onChange});
 
   void unsubscribe(Object handle);
 }
@@ -57,6 +75,21 @@ class SupabaseRealtimeChannelFactory implements RealtimeChannelFactory {
         schema: 'public',
         table: table,
         filter: PostgresChangeFilter(type: PostgresChangeFilterType.eq, column: 'user_id', value: uid),
+        callback: (payload) => onChange(),
+      );
+    }
+    channel.subscribe();
+    return channel;
+  }
+
+  @override
+  Object subscribeToTablesUnfiltered({required String channelName, required List<String> tables, required VoidCallback onChange}) {
+    var channel = supabaseClient.channel(channelName);
+    for (final table in tables) {
+      channel = channel.onPostgresChanges(
+        event: PostgresChangeEvent.all,
+        schema: 'public',
+        table: table,
         callback: (payload) => onChange(),
       );
     }
@@ -106,8 +139,10 @@ class RealtimeSyncController {
   final Duration _fallbackPollInterval;
   Object? _peopleChannel;
   Object? _financeChannel;
+  Object? _sharedDebtChannel;
   Timer? _peopleDebounce;
   Timer? _financeDebounce;
+  Timer? _sharedDebtDebounce;
   Timer? _fallbackPoll;
   bool _disposed = false;
 
@@ -134,6 +169,17 @@ class RealtimeSyncController {
       onChange: () => _debounced(_financeDebounce, (timer) => _financeDebounce = timer, () => _ref.read(financeControllerProvider.notifier).load()),
     );
 
+    // بلا فلتر عمود عمداً (راجع تعليق sharedDebtRealtimeTables فوق) —
+    // القناة بتوصل حدث لأي تغيير على الجداول الثلاثة لأي مستخدم، لكن
+    // RLS بتمنع `load()` من قراءة أي شي المستخدم مش طرف فيه. يعني
+    // "ضوضاء" حدث زيادة أحياناً (إعادة تحميل بلا تغيير فعلي ملموس)،
+    // بس ما في تسريب بيانات — الأمان الحقيقي بالقاعدة لا بفلتر القناة.
+    _sharedDebtChannel = _channels.subscribeToTablesUnfiltered(
+      channelName: 'realtime:shared-debts:$uid',
+      tables: sharedDebtRealtimeTables,
+      onChange: () => _debounced(_sharedDebtDebounce, (timer) => _sharedDebtDebounce = timer, () => _ref.read(sharedDebtControllerProvider.notifier).load()),
+    );
+
     // شبكة القناة نفسها بتتعافى تلقائياً (السلوك المدمج بـsupabase_flutter)،
     // بس ما في ضمان إنها تنجح دايماً بصمت — هالمؤقّت شبكة أمان مستقلة
     // عنها: تحديث دوري خفيف يضمن إنه أي انقطاع غير محسوس ما بيضل البيانات
@@ -154,6 +200,7 @@ class RealtimeSyncController {
     _guarded(() {
       _ref.read(peopleControllerProvider.notifier).load();
       _ref.read(financeControllerProvider.notifier).load();
+      if (_sharedDebtChannel != null) _ref.read(sharedDebtControllerProvider.notifier).load();
     });
   }
 
@@ -174,12 +221,16 @@ class RealtimeSyncController {
   void _unsubscribe() {
     if (_peopleChannel != null) _channels.unsubscribe(_peopleChannel!);
     if (_financeChannel != null) _channels.unsubscribe(_financeChannel!);
+    if (_sharedDebtChannel != null) _channels.unsubscribe(_sharedDebtChannel!);
     _peopleChannel = null;
     _financeChannel = null;
+    _sharedDebtChannel = null;
     _peopleDebounce?.cancel();
     _financeDebounce?.cancel();
+    _sharedDebtDebounce?.cancel();
     _peopleDebounce = null;
     _financeDebounce = null;
+    _sharedDebtDebounce = null;
     _fallbackPoll?.cancel();
     _fallbackPoll = null;
   }
