@@ -33,12 +33,28 @@ class RecordingRowDeleter implements RowDeleter {
   }
 }
 
+/// ملغي دُيون مشتركة وهمي — بيسجّل هل انستدعى وبأي uid، وبيقدر يفشل
+/// لمحاكاة عطل شبكة بهالخطوة تحديداً.
+class RecordingSharedDebtCanceller implements SharedDebtCanceller {
+  RecordingSharedDebtCanceller({this.shouldFail = false});
+  final bool shouldFail;
+  String? cancelledForUid;
+  int callCount = 0;
+
+  @override
+  Future<void> cancelSharedDebtsFor(String uid) async {
+    callCount++;
+    cancelledForUid = uid;
+    if (shouldFail) throw Exception('network failure');
+  }
+}
+
 void main() {
   group('AccountDeletionService', () {
     test('throws a FormatException and touches no table when no user is signed in', () async {
       final rows = RecordingRowDeleter();
       final identity = FakeIdentity(uid: null);
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await expectLater(service.deleteAccount(), throwsA(isA<FormatException>()));
       expect(identity.deleteCalled, isFalse);
@@ -54,7 +70,7 @@ void main() {
       // أي حالة Supabase Auth إطلاقاً.
       final rows = RecordingRowDeleter();
       final identity = FakeIdentity(uid: 'firebase-uid-123');
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await service.deleteAccount();
 
@@ -66,7 +82,7 @@ void main() {
     test('deletes every client-writable table and the profile row', () async {
       final rows = RecordingRowDeleter();
       final identity = FakeIdentity(uid: 'uid-1');
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await service.deleteAccount();
 
@@ -83,12 +99,40 @@ void main() {
     test('deletes the Firebase identity only after every table succeeds', () async {
       final rows = RecordingRowDeleter();
       final identity = FakeIdentity(uid: 'uid-1');
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await service.deleteAccount();
 
       expect(identity.deleteCalled, isTrue);
       expect(rows.calls.last, 'profiles', reason: 'profiles آخر جدول، وبعده مباشرة حذف الهوية');
+    });
+
+    test('cancels shared debts for this uid before deleting the profile row — never deletes shared_debts itself', () async {
+      final rows = RecordingRowDeleter();
+      final identity = FakeIdentity(uid: 'uid-1');
+      final sharedDebts = RecordingSharedDebtCanceller();
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: sharedDebts);
+
+      await service.deleteAccount();
+
+      expect(sharedDebts.callCount, 1, reason: 'لازم يُستدعى بالضبط مرة، لا يُتجاهل ولا يتكرر');
+      expect(sharedDebts.cancelledForUid, 'uid-1');
+      // RowDeleter لا يلمس shared_debts إطلاقاً — الإلغاء وحده مسؤول
+      // عنه، وهو تحديث حالة لا حذف صف.
+      expect(rows.calls, isNot(contains('shared_debts')));
+    });
+
+    test('a shared-debt cancellation failure stops before deleting the profile or the Firebase identity', () async {
+      final rows = RecordingRowDeleter();
+      final identity = FakeIdentity(uid: 'uid-1');
+      final sharedDebts = RecordingSharedDebtCanceller(shouldFail: true);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: sharedDebts);
+
+      await expectLater(service.deleteAccount(), throwsException);
+
+      expect(sharedDebts.callCount, 1);
+      expect(rows.calls, isNot(contains('profiles')), reason: 'فشل إلغاء الدُّيون المشتركة لازم يوقف قبل حذف profiles');
+      expect(identity.deleteCalled, isFalse, reason: 'وقبل حذف الهوية بالتأكيد');
     });
   });
 
@@ -102,7 +146,7 @@ void main() {
     test('dependents are deleted before finance_categories and accounts, people last', () async {
       final rows = RecordingRowDeleter();
       final identity = FakeIdentity(uid: 'uid-1');
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await service.deleteAccount();
 
@@ -123,7 +167,7 @@ void main() {
     test('never attempts to delete entitlements or audit_log — RLS forbids client deletes there', () async {
       final rows = RecordingRowDeleter();
       final identity = FakeIdentity(uid: 'uid-1');
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await service.deleteAccount();
 
@@ -136,7 +180,7 @@ void main() {
     test('a mid-loop table failure stops before deleting the Firebase identity', () async {
       final rows = RecordingRowDeleter(failOnTable: 'accounts');
       final identity = FakeIdentity(uid: 'uid-1');
-      final service = AccountDeletionService(rowDeleter: rows, identity: identity);
+      final service = AccountDeletionService(rowDeleter: rows, identity: identity, sharedDebtCanceller: RecordingSharedDebtCanceller());
 
       await expectLater(service.deleteAccount(), throwsException);
 

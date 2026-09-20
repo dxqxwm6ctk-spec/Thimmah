@@ -41,6 +41,17 @@ abstract interface class RowDeleter {
   Future<void> deleteWhere({required String table, required String column, required String value});
 }
 
+/// يلغي كل الدُّيون المشتركة النشطة اللي [uid] طرف فيها — **بلا حذف**.
+///
+/// موجودة منفصلة عن [RowDeleter] لأن العملية مختلفة جوهرياً: حذف
+/// `shared_debts` بيمسح تاريخ الطرف الثاني الباقي كلياً (مخالف صريح
+/// لمبدأ التصميم "لا تحذف سجل الطرف الآخر بصمت" — راجع وثيقة
+/// التصميم STEP 15). التحديث لـ`status = 'cancelled'` وحده يحفظ
+/// السجل ويعلّم بوضوح إنه الطرف المُنشئ/المشارك حذف حسابه.
+abstract interface class SharedDebtCanceller {
+  Future<void> cancelSharedDebtsFor(String uid);
+}
+
 class SupabaseRowDeleter implements RowDeleter {
   SupabaseRowDeleter([SupabaseClient? client]) : _client = client ?? supabaseClient;
   final SupabaseClient _client;
@@ -48,6 +59,20 @@ class SupabaseRowDeleter implements RowDeleter {
   @override
   Future<void> deleteWhere({required String table, required String column, required String value}) =>
       _client.from(table).delete().eq(column, value);
+}
+
+class SupabaseSharedDebtCanceller implements SharedDebtCanceller {
+  SupabaseSharedDebtCanceller([SupabaseClient? client]) : _client = client ?? supabaseClient;
+  final SupabaseClient _client;
+
+  @override
+  Future<void> cancelSharedDebtsFor(String uid) async {
+    await _client
+        .from('shared_debts')
+        .update({'status': 'cancelled'})
+        .eq('status', 'active')
+        .or('created_by_user_id.eq.$uid,counterparty_user_id.eq.$uid');
+  }
 }
 
 /// يحذف كل بيانات المستخدم السحابية وهويّته عند Firebase.
@@ -58,11 +83,13 @@ class SupabaseRowDeleter implements RowDeleter {
 /// جلسة Supabase Auth حقيقية). أي كود هون لازم ياخد الـuid من
 /// [CurrentIdentity]، لا من `_client.auth`.
 class AccountDeletionService {
-  AccountDeletionService({RowDeleter? rowDeleter, CurrentIdentity? identity})
+  AccountDeletionService({RowDeleter? rowDeleter, CurrentIdentity? identity, SharedDebtCanceller? sharedDebtCanceller})
     : _rows = rowDeleter ?? SupabaseRowDeleter(),
-      _identity = identity ?? FirebaseCurrentIdentity();
+      _identity = identity ?? FirebaseCurrentIdentity(),
+      _sharedDebts = sharedDebtCanceller ?? SupabaseSharedDebtCanceller();
   final RowDeleter _rows;
   final CurrentIdentity _identity;
+  final SharedDebtCanceller _sharedDebts;
 
   /// كل الجداول اللي RLS بيسمح للعميل يحذف منها (سياسة `for all`).
   ///
@@ -105,6 +132,18 @@ class AccountDeletionService {
         rethrow;
       }
     }
+    // إلغاء الدُّيون المشتركة **قبل** حذف profiles — لو الطرف الآخر
+    // كان يشوف دَيناً "نشطاً" مع حساب حذفناه للتو بلا أي إشارة، هذا
+    // نسخة أخرى من "فشل صامت بيانات مالية" اللي هالتطبيق كله مبني
+    // على تجنّبه. `shared_debts` نفسها **ما تنحذف** — تاريخ الطرف
+    // الآخر يضل كامل (راجع وثيقة التصميم STEP 15).
+    try {
+      await _sharedDebts.cancelSharedDebtsFor(uid);
+    } catch (error, stackTrace) {
+      reportSyncFailure('AccountDeletionService.deleteAccount:sharedDebts', error, stackTrace);
+      rethrow;
+    }
+
     try {
       await _rows.deleteWhere(table: 'profiles', column: 'id', value: uid);
     } catch (error, stackTrace) {
