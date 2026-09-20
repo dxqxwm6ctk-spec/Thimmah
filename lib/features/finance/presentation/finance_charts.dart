@@ -19,8 +19,8 @@ class HorizontalBarRow extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Expanded(child: Text(label, overflow: TextOverflow.ellipsis)),
-          Text(formatMoney(value), style: TextStyle(color: color, fontWeight: FontWeight.bold)),
+          Expanded(child: Text(label, overflow: TextOverflow.ellipsis, style: AppTheme.bodyStyle)),
+          Text(formatMoney(value), style: AppTheme.bodyStyle.copyWith(color: color, fontWeight: FontWeight.bold)),
         ]),
         const SizedBox(height: 6),
         LinearProgressIndicator(value: total <= 0 ? 0 : (value / total).clamp(0, 1), minHeight: 9, borderRadius: BorderRadius.circular(8), color: color, backgroundColor: color.withValues(alpha: .12)),
@@ -32,7 +32,7 @@ class HorizontalBarRow extends StatelessWidget {
 /// خط بسيط لتتبّع قيمة عبر الزمن (مثل صافي المركز المالي شهرياً) —
 /// مرسوم يدوياً بـCustomPainter بلا أي مكتبة رسوم بيانية خارجية.
 class TrendLineChart extends StatelessWidget {
-  const TrendLineChart({super.key, required this.points, this.height = 140, this.color = AppTheme.blue});
+  const TrendLineChart({super.key, required this.points, this.height = 140, this.color = AppTheme.neutral});
   final List<double> points;
   final double height;
   final Color color;
@@ -40,7 +40,7 @@ class TrendLineChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.length < 2) {
-      return SizedBox(height: height, child: const Center(child: Text('لا توجد بيانات كافية لعرض الاتجاه بعد', style: TextStyle(color: Colors.grey))));
+      return SizedBox(height: height, child: Center(child: Text('لا توجد بيانات كافية لعرض الاتجاه بعد', style: AppTheme.labelStyle)));
     }
     return SizedBox(
       height: height,
@@ -63,7 +63,7 @@ class _TrendLinePainter extends CustomPainter {
 
     final zeroLineY = size.height - ((0 - minValue) / range) * size.height;
     if (minValue < 0 && maxValue > 0) {
-      final zeroPaint = Paint()..color = Colors.grey.withValues(alpha: .3)..strokeWidth = 1;
+      final zeroPaint = Paint()..color = AppTheme.divider..strokeWidth = 1;
       canvas.drawLine(Offset(0, zeroLineY.clamp(0, size.height)), Offset(size.width, zeroLineY.clamp(0, size.height)), zeroPaint);
     }
 

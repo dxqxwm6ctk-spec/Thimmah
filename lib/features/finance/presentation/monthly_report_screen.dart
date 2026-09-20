@@ -29,6 +29,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
   Widget build(BuildContext context) {
     final financeState = ref.watch(financeControllerProvider);
     final people = ref.watch(peopleControllerProvider).valueOrNull ?? const [];
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       appBar: AppBar(title: const Text('التقرير الشهري'), actions: [
         IconButton(
@@ -48,57 +49,57 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
             _monthSelector(),
             const SizedBox(height: 16),
             Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('التدفق النقدي', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text('التدفق النقدي', style: AppTheme.sectionStyle),
               const SizedBox(height: 16),
-              _row('الدخل', report.income, AppTheme.mint),
-              _row('المصروفات', report.expenses, AppTheme.coral),
+              _row('الدخل', report.income, AppTheme.positiveOn(brightness)),
+              _row('المصروفات', report.expenses, AppTheme.negativeOn(brightness)),
               const Divider(height: 24),
-              _row('صافي التدفق', report.netCashFlow, report.netCashFlow >= 0 ? AppTheme.mint : AppTheme.coral),
+              _row('صافي التدفق', report.netCashFlow, report.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
             ]))),
             const SizedBox(height: 16),
             Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('حركة الديون', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text('حركة الديون', style: AppTheme.sectionStyle),
               const SizedBox(height: 16),
-              _row('دَين جديد مستحق لي', report.debtIssuedToMe, AppTheme.mint),
-              _row('دفعات استلمتها', -report.paymentsReceived, AppTheme.coral),
+              _row('دَين جديد مستحق لي', report.debtIssuedToMe, AppTheme.positiveOn(brightness)),
+              _row('دفعات استلمتها', -report.paymentsReceived, AppTheme.negativeOn(brightness)),
               const Divider(height: 24),
-              _row('صافي تغيّر المستحق لي', report.netReceivablesChange, report.netReceivablesChange >= 0 ? AppTheme.mint : AppTheme.coral),
+              _row('صافي تغيّر المستحق لي', report.netReceivablesChange, report.netReceivablesChange >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
               const SizedBox(height: 16),
-              _row('دَين جديد عليّ', report.debtIssuedByMe, AppTheme.coral),
-              _row('دفعات دفعتها', -report.paymentsMade, AppTheme.mint),
+              _row('دَين جديد عليّ', report.debtIssuedByMe, AppTheme.negativeOn(brightness)),
+              _row('دفعات دفعتها', -report.paymentsMade, AppTheme.positiveOn(brightness)),
               const Divider(height: 24),
-              _row('صافي تغيّر المستحق عليّ', report.netLiabilitiesChange, report.netLiabilitiesChange <= 0 ? AppTheme.mint : AppTheme.coral),
+              _row('صافي تغيّر المستحق عليّ', report.netLiabilitiesChange, report.netLiabilitiesChange <= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
             ]))),
             if (report.budgetPerformance.isNotEmpty) ...[
               const SizedBox(height: 16),
               Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('أداء الميزانيات', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                Text('أداء الميزانيات', style: AppTheme.sectionStyle),
                 const SizedBox(height: 16),
                 ...report.budgetPerformance.map((performance) => HorizontalBarRow(
                   label: performance.budget.categoryId,
                   value: performance.spent,
                   total: performance.budget.amount,
-                  color: performance.isOverBudget ? AppTheme.coral : AppTheme.mint,
+                  color: performance.isOverBudget ? AppTheme.negativeOn(brightness) : AppTheme.brassOn(brightness),
                 )),
               ]))),
             ],
             if (report.categorySpending.isNotEmpty) ...[
               const SizedBox(height: 16),
               Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Text('المصروفات حسب التصنيف', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+                Text('المصروفات حسب التصنيف', style: AppTheme.sectionStyle),
                 const SizedBox(height: 16),
-                ..._categoryRows(finance, report),
+                ..._categoryRows(finance, report, brightness),
               ]))),
             ],
             const SizedBox(height: 16),
             Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('الالتزامات المتكررة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text('الالتزامات المتكررة', style: AppTheme.sectionStyle),
               const SizedBox(height: 16),
-              _row('فواتير مستحقة هالشهر', report.billsDue.fold(0.0, (sum, bill) => sum + bill.amount), AppTheme.coral),
-              _row('كلفة الاشتراكات الشهرية', report.subscriptionsCost, AppTheme.violet),
+              _row('فواتير مستحقة هالشهر', report.billsDue.fold(0.0, (sum, bill) => sum + bill.amount), AppTheme.negativeOn(brightness)),
+              _row('كلفة الاشتراكات الشهرية', report.subscriptionsCost, AppTheme.brassLink),
             ]))),
             if (report.income == 0 && report.expenses == 0 && report.debtIssuedToMe == 0 && report.debtIssuedByMe == 0 && report.paymentsReceived == 0 && report.paymentsMade == 0)
-              const Padding(padding: EdgeInsets.only(top: 24), child: Center(child: Text('لا توجد بيانات لهذا الشهر.', style: TextStyle(color: Colors.grey)))),
+              Padding(padding: const EdgeInsets.only(top: 24), child: Center(child: Text('لا توجد بيانات لهذا الشهر.', style: AppTheme.labelStyle))),
           ]);
         },
         ),
@@ -108,7 +109,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
 
   Widget _monthSelector() => Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
     IconButton(onPressed: () => setState(() => selectedMonth = DateTime(selectedMonth.year, selectedMonth.month - 1)), icon: const Icon(Icons.chevron_right_rounded)),
-    Text('${_monthNames[selectedMonth.month - 1]} ${selectedMonth.year}', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+    Text('${_monthNames[selectedMonth.month - 1]} ${selectedMonth.year}', style: AppTheme.sectionStyle),
     IconButton(
       onPressed: _isCurrentOrFutureMonth ? null : () => setState(() => selectedMonth = DateTime(selectedMonth.year, selectedMonth.month + 1)),
       icon: const Icon(Icons.chevron_left_rounded),
@@ -135,14 +136,14 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
     return selectedMonth.year > now.year || (selectedMonth.year == now.year && selectedMonth.month >= now.month);
   }
 
-  List<Widget> _categoryRows(FinanceSnapshot finance, MonthlyReport report) {
+  List<Widget> _categoryRows(FinanceSnapshot finance, MonthlyReport report, Brightness brightness) {
     final total = report.categorySpending.values.fold(0.0, (sum, value) => sum + value);
     final entries = report.categorySpending.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     return entries.map((entry) {
       final category = finance.categories.where((item) => item.id == entry.key).firstOrNull;
-      return HorizontalBarRow(label: category?.name ?? entry.key, value: entry.value, total: total, color: AppTheme.coral);
+      return HorizontalBarRow(label: category?.name ?? entry.key, value: entry.value, total: total, color: AppTheme.negativeOn(brightness));
     }).toList();
   }
 
-  Widget _row(String label, double value, Color color) => Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(label), Text(formatMoney(value, signed: true), style: TextStyle(color: color, fontWeight: FontWeight.bold))]));
+  Widget _row(String label, double value, Color color) => Padding(padding: const EdgeInsets.only(bottom: 12), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(label, style: AppTheme.bodyStyle), Text(formatMoney(value, signed: true), style: AppTheme.bodyStyle.copyWith(color: color, fontWeight: FontWeight.bold))]));
 }

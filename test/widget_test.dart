@@ -15,10 +15,13 @@ import 'package:thimmah/features/people/presentation/people_controller.dart';
 import 'package:thimmah/core/settings/settings_controller.dart';
 import 'package:thimmah/features/finance/data/local_finance_repository.dart';
 import 'package:thimmah/features/finance/presentation/finance_controller.dart';
+import 'package:thimmah/features/onboarding/presentation/onboarding_screen.dart';
 
 void main() {
   testWidgets('Thimmah dashboard loads', (WidgetTester tester) async {
-    SharedPreferences.setMockInitialValues({});
+    // نعلّم شاشة الترحيب "متشافة" مسبقاً — هذا الاختبار يفحص لوحة
+    // التحكم مباشرة، لا تدفق أول تشغيل (مغطّى بملف onboarding).
+    SharedPreferences.setMockInitialValues({onboardingSeenKey: true});
     final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(overrides: [peopleRepositoryProvider.overrideWithValue(LocalPeopleRepository(preferences)), financeRepositoryProvider.overrideWithValue(LocalFinanceRepository(preferences)), sharedPreferencesProvider.overrideWithValue(preferences)], child: const ThimmahApp()));
     await tester.pumpAndSettle();

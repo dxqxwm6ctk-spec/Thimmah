@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audit/audit_entry.dart';
 import '../../../core/audit/audit_providers.dart';
 import '../../../core/errors/user_facing_error.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart' show formatDate;
 
 final auditHistoryProvider = FutureProvider.autoDispose<List<AuditEntry>>(
@@ -16,6 +17,7 @@ class AuditHistoryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(auditHistoryProvider);
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       appBar: AppBar(title: const Text('سجل التدقيق')),
       body: RefreshIndicator(
@@ -23,28 +25,54 @@ class AuditHistoryScreen extends ConsumerWidget {
         child: history.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => ListView(children: [
-            Padding(padding: const EdgeInsets.all(24), child: Text(userFacingError(error))),
+            Padding(padding: const EdgeInsets.all(24), child: Text(userFacingError(error), style: AppTheme.labelStyle)),
           ]),
           data: (entries) => entries.isEmpty
-              ? ListView(children: const [
-                  Padding(padding: EdgeInsets.all(24), child: Text('لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.')),
+              ? ListView(children: [
+                  Padding(padding: const EdgeInsets.all(24), child: Text('لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.', style: AppTheme.labelStyle)),
                 ])
-              : ListView.builder(
-                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
-                  itemCount: entries.length,
-                  itemBuilder: (context, index) {
-                    final entry = entries[index];
-                    return Card(
-                      child: ListTile(
-                        leading: Icon(_iconFor(entry.action), color: _colorFor(entry.action)),
-                        title: Text(entry.summary),
-                        subtitle: Text(entry.createdAt == null ? '' : formatDate(entry.createdAt!)),
-                      ),
-                    );
-                  },
-                ),
+              : _groupedList(entries, brightness),
         ),
       ),
+    );
+  }
+
+  /// تجميع السجل حسب اليوم — "اليوم" و"أمس" بتسمية خاصة، وبعدها تاريخ
+  /// عادي لكل يوم أقدم، متل ما بالتقويم المالي.
+  Widget _groupedList(List<AuditEntry> entries, Brightness brightness) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final groups = <String, List<AuditEntry>>{};
+    final order = <String>[];
+    for (final entry in entries) {
+      final date = entry.createdAt;
+      final label = date == null
+          ? 'غير معروف'
+          : () {
+              final day = DateTime(date.year, date.month, date.day);
+              if (day == today) return 'اليوم';
+              if (day == yesterday) return 'أمس';
+              return formatDate(date);
+            }();
+      if (!groups.containsKey(label)) { groups[label] = []; order.add(label); }
+      groups[label]!.add(entry);
+    }
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+      children: [
+        for (final label in order) ...[
+          Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 8), child: Text(label, style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w700))),
+          ...groups[label]!.map((entry) => Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: ListTile(
+              leading: Icon(_iconFor(entry.action), color: _colorFor(entry.action, brightness)),
+              title: Text(entry.summary, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+              subtitle: Text(entry.createdAt == null ? '' : formatDate(entry.createdAt!), style: AppTheme.labelStyle),
+            ),
+          )),
+        ],
+      ],
     );
   }
 
@@ -56,11 +84,11 @@ class AuditHistoryScreen extends ConsumerWidget {
         AuditAction.reconciled => Icons.balance_outlined,
       };
 
-  Color _colorFor(AuditAction action) => switch (action) {
-        AuditAction.created => Colors.green,
-        AuditAction.updated => Colors.blue,
-        AuditAction.deleted => Colors.red,
-        AuditAction.settled => Colors.teal,
-        AuditAction.reconciled => Colors.orange,
+  Color _colorFor(AuditAction action, Brightness brightness) => switch (action) {
+        AuditAction.created => AppTheme.positiveOn(brightness),
+        AuditAction.updated => AppTheme.neutralOn(brightness),
+        AuditAction.deleted => AppTheme.negativeOn(brightness),
+        AuditAction.settled => AppTheme.positiveOn(brightness),
+        AuditAction.reconciled => AppTheme.brassOn(brightness),
       };
 }

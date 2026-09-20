@@ -6,10 +6,12 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/auth/account_deletion_service.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/security/app_lock_gate.dart';
+import '../../../core/settings/account_mode.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/backup/backup_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart' show formatDate;
+import '../../business/presentation/company_controller.dart';
 import '../../people/presentation/people_controller.dart';
 import '../../finance/presentation/finance_controller.dart';
 
@@ -21,20 +23,51 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final settings = ref.watch(settingsControllerProvider);
     final auth = ref.watch(authControllerProvider);
     final biometricAvailable = ref.watch(biometricAvailableProvider).valueOrNull ?? false;
     final accountLabel =
         auth.user?.email ?? auth.user?.displayName ?? l10n.registeredAccountFallback;
+    final accountMode = ref.watch(accountModeProvider);
+    final isBusiness = accountMode == AccountMode.business;
+    final company = ref.watch(companyControllerProvider).valueOrNull;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
-        Text(
-          l10n.settings,
-          style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w800),
-        ),
-        Text(l10n.settingsSubtitle, style: const TextStyle(color: Colors.grey)),
+        Text(l10n.settings, style: AppTheme.titleStyle),
+        Text(l10n.settingsSubtitle, style: AppTheme.labelStyle),
         const SizedBox(height: 20),
+        if (isBusiness) ...[
+          Card(
+            child: ListTile(
+              onTap: () => context.push('/business/company-profile'),
+              leading: Icon(Icons.storefront_outlined, color: AppTheme.brassLink),
+              title: Text(company?.name ?? 'بيانات المنشأة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
+              subtitle: Text(company?.taxId == null ? 'أضف الرقم الضريبي' : 'الرقم الضريبي: ${company!.taxId}', style: AppTheme.labelStyle),
+              trailing: const Icon(Icons.chevron_left_rounded),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Card(
+            child: Column(children: [
+              _setting(Icons.groups_outlined, 'الفريق والصلاحيات', 'قريباً', onTap: () => context.push('/business/team')),
+              _setting(Icons.percent_rounded, 'الضريبة والعملة', company == null ? '' : '${company.currency} • ${(company.salesTaxRate * 100).toStringAsFixed(0)}%', onTap: () => context.push('/business/company-profile')),
+              _setting(Icons.tag_rounded, 'ترقيم الفواتير وقالبها', company == null ? 'INV-0001' : company.formatInvoiceNumber(company.nextInvoiceNumber)),
+            ]),
+          ),
+          const SizedBox(height: 16),
+        ],
+        Card(
+          child: ListTile(
+            leading: Icon(isBusiness ? Icons.person_outline : Icons.storefront_outlined, color: AppTheme.brassLink),
+            title: Text(isBusiness ? 'التحويل إلى حساب فردي' : 'التحويل إلى حساب منشأة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+            subtitle: Text('بياناتك بالوضع الآخر تبقى محفوظة — التبديل لا يحذف شيئاً.', style: AppTheme.labelStyle),
+            trailing: const Icon(Icons.chevron_left_rounded),
+            onTap: () => _switchAccountMode(context, ref, isBusiness),
+          ),
+        ),
+        const SizedBox(height: 16),
         Card(
           child: Column(
             children: [
@@ -84,17 +117,17 @@ class SettingsScreen extends ConsumerWidget {
         if (auth.status == AuthStatus.authenticated) ...[
           const SizedBox(height: 16),
           Card(
-            color: AppTheme.mint.withValues(alpha: 0.08),
+            color: AppTheme.positiveBgOn(brightness),
             child: ListTile(
-              leading: const Icon(
+              leading: Icon(
                 Icons.account_circle_outlined,
-                color: AppTheme.mint,
+                color: AppTheme.positiveOn(brightness),
               ),
               title: Text(
                 l10n.registeredAccount,
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600),
               ),
-              subtitle: Text(accountLabel),
+              subtitle: Text(accountLabel, style: AppTheme.labelStyle),
             ),
           ),
         ],
@@ -161,16 +194,17 @@ class SettingsScreen extends ConsumerWidget {
               auth.status == AuthStatus.authenticated
                   ? Icons.logout
                   : Icons.login,
-              color: AppTheme.blue,
+              color: AppTheme.brassLink,
             ),
             title: Text(
               auth.status == AuthStatus.authenticated
                   ? l10n.logout
                   : l10n.login,
+              style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600),
             ),
             subtitle: auth.status == AuthStatus.authenticated
                 ? null
-                : Text(l10n.loginHint),
+                : Text(l10n.loginHint, style: AppTheme.labelStyle),
             // go() لا push(): شوف نفس الملاحظة بـdashboard_screen.dart —
             // push() كان بيمنع الـredirect التلقائي من إخراج المستخدم
             // من شاشة الدخول بعد نجاح المصادقة.
@@ -185,28 +219,28 @@ class SettingsScreen extends ConsumerWidget {
         if (auth.status == AuthStatus.authenticated) ...[
           const SizedBox(height: 16),
           Card(
-            color: AppTheme.coral.withValues(alpha: 0.08),
+            color: AppTheme.dangerBg,
             shape: RoundedRectangleBorder(
-              side: BorderSide(color: AppTheme.coral.withValues(alpha: 0.45)),
-              borderRadius: BorderRadius.circular(12),
+              side: const BorderSide(color: AppTheme.dangerBorder),
+              borderRadius: BorderRadius.circular(AppTheme.radiusCard),
             ),
             child: ListTile(
               minVerticalPadding: 16,
-              leading: const CircleAvatar(
-                backgroundColor: AppTheme.coral,
-                child: Icon(Icons.delete_forever_outlined, color: Colors.white),
+              leading: CircleAvatar(
+                backgroundColor: AppTheme.negativeOn(brightness),
+                child: const Icon(Icons.delete_forever_outlined, color: AppTheme.whiteSurface),
               ),
               title: Text(
                 l10n.deleteAccountPermanently,
-                style: const TextStyle(
-                  color: AppTheme.coral,
+                style: AppTheme.bodyStyle.copyWith(
+                  color: AppTheme.negativeOn(brightness),
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              subtitle: Text(l10n.deleteAccountHint),
-              trailing: const Icon(
+              subtitle: Text(l10n.deleteAccountHint, style: AppTheme.labelStyle),
+              trailing: Icon(
                 Icons.chevron_left_rounded,
-                color: AppTheme.coral,
+                color: AppTheme.negativeOn(brightness),
               ),
               onTap: () => _confirmDeleteAccount(context, ref),
             ),
@@ -225,6 +259,29 @@ class SettingsScreen extends ConsumerWidget {
     await ref.read(authControllerProvider.notifier).logout();
   }
 
+  /// يبدّل وضع الحساب فوراً — بيانات الوضع الآخر (People أو Customers/
+  /// Invoices) تبقى محفوظة بمكانها لأنها بمفاتيح SharedPreferences
+  /// منفصلة تماماً، هذا فقط عَلَم "أي شاشات تُعرض" (شوف account_mode.dart).
+  Future<void> _switchAccountMode(BuildContext context, WidgetRef ref, bool currentlyBusiness) async {
+    final nextMode = currentlyBusiness ? AccountMode.individual : AccountMode.business;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(currentlyBusiness ? 'التحويل إلى حساب فردي' : 'التحويل إلى حساب منشأة'),
+        content: const Text('تبقى بيانات المنشأة محفوظة — يمكنك التحويل مرة أخرى في أي وقت بلا فقدان أي شيء.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('تحويل')),
+        ],
+      ),
+    ) ?? false;
+    if (!confirmed) return;
+    ref.read(accountModeProvider.notifier).state = nextMode;
+    final preferences = ref.read(sharedPreferencesProvider);
+    await preferences.setString(accountModeKey, nextMode.name);
+    if (context.mounted) context.go('/home');
+  }
+
   String _themeLabel(ThemeChoice choice, AppLocalizations l10n) =>
       switch (choice) {
         ThemeChoice.system => l10n.themeSystem,
@@ -240,9 +297,9 @@ class SettingsScreen extends ConsumerWidget {
     VoidCallback? onTap,
   }) => ListTile(
     onTap: onTap,
-    leading: Icon(icon, color: AppTheme.blue),
-    title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600)),
-    subtitle: Text(subtitle),
+    leading: Icon(icon, color: AppTheme.brassLink),
+    title: Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+    subtitle: Text(subtitle, style: AppTheme.labelStyle),
     trailing: trailing ?? const Icon(Icons.chevron_left_rounded),
   );
 
@@ -265,7 +322,7 @@ class SettingsScreen extends ConsumerWidget {
                 child: Text(l10n.cancel),
               ),
               FilledButton(
-                style: FilledButton.styleFrom(backgroundColor: AppTheme.coral),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.negativeOn(Theme.of(dialogContext).brightness)),
                 onPressed: () => Navigator.pop(dialogContext, true),
                 child: Text(l10n.continueAction),
               ),
@@ -275,6 +332,12 @@ class SettingsScreen extends ConsumerWidget {
         false;
     if (!confirmed || !context.mounted) return;
 
+    // عدّاد حيّ (أشخاص/حركات) لو متوفر أصلاً بالذاكرة بلا أي طلب جديد —
+    // تفصيل تجميلي بالنص فقط، ولو غير متوفر نرجع لنص l10n الثابت.
+    final people = ref.read(peopleControllerProvider).valueOrNull;
+    final peopleCount = people?.length;
+    final transactionsCount = people?.fold<int>(0, (sum, person) => sum + person.transactions.length);
+
     final typed =
         await showDialog<bool>(
           context: context,
@@ -282,38 +345,79 @@ class SettingsScreen extends ConsumerWidget {
             final controller = TextEditingController();
             var canDelete = false;
             return StatefulBuilder(
-              builder: (builderContext, setState) => AlertDialog(
-                title: Text(l10n.finalConfirmationTitle),
-                content: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(l10n.typeDeleteToConfirm),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: controller,
-                      autofocus: true,
-                      decoration: InputDecoration(hintText: l10n.deleteConfirmationWord),
-                      onChanged: (value) =>
-                          setState(() => canDelete = value.trim() == l10n.deleteConfirmationWord),
+              builder: (builderContext, setState) {
+                final brightness = Theme.of(builderContext).brightness;
+                return AlertDialog(
+                  backgroundColor: AppTheme.cardBgOn(brightness),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  contentPadding: const EdgeInsets.fromLTRB(24, 28, 24, 20),
+                  content: SizedBox(
+                    width: 318,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 52,
+                            height: 52,
+                            decoration: BoxDecoration(color: AppTheme.negativeBgOn(brightness), shape: BoxShape.circle),
+                            child: Icon(Icons.delete_forever, color: AppTheme.negativeOn(brightness), size: 26),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l10n.finalConfirmationTitle,
+                          textAlign: TextAlign.center,
+                          style: AppTheme.sectionStyle.copyWith(color: AppTheme.negativeOn(brightness)),
+                        ),
+                        const SizedBox(height: 10),
+                        Text(
+                          (peopleCount != null && transactionsCount != null)
+                              ? 'سيُحذف $peopleCount شخصاً و$transactionsCount حركة ولا يمكن التراجع.'
+                              : l10n.deleteAccountWarning,
+                          textAlign: TextAlign.center,
+                          style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness), fontSize: 13.5),
+                        ),
+                        const SizedBox(height: 16),
+                        Text(l10n.typeDeleteToConfirm, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+                        const SizedBox(height: 8),
+                        TextField(
+                          controller: controller,
+                          autofocus: true,
+                          textAlign: TextAlign.center,
+                          decoration: InputDecoration(hintText: l10n.deleteConfirmationWord),
+                          onChanged: (value) =>
+                              setState(() => canDelete = value.trim() == l10n.deleteConfirmationWord),
+                        ),
+                        const SizedBox(height: 20),
+                        SizedBox(
+                          width: double.infinity,
+                          child: FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: canDelete ? AppTheme.negativeOn(brightness) : AppTheme.dividerLight,
+                              foregroundColor: canDelete ? AppTheme.whiteSurface : AppTheme.textMutedOn(brightness),
+                              padding: const EdgeInsets.symmetric(vertical: 14),
+                            ),
+                            onPressed: canDelete
+                                ? () => Navigator.pop(dialogContext, true)
+                                : null,
+                            child: Text(l10n.deleteForever),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        SizedBox(
+                          width: double.infinity,
+                          child: OutlinedButton(
+                            onPressed: () => Navigator.pop(dialogContext, false),
+                            child: Text(l10n.cancel),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                actions: [
-                  TextButton(
-                    onPressed: () => Navigator.pop(dialogContext, false),
-                    child: Text(l10n.cancel),
                   ),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: AppTheme.coral,
-                    ),
-                    onPressed: canDelete
-                        ? () => Navigator.pop(dialogContext, true)
-                        : null,
-                    child: Text(l10n.deleteForever),
-                  ),
-                ],
-              ),
+                );
+              },
             );
           },
         ) ??
@@ -361,10 +465,17 @@ class SettingsScreen extends ConsumerWidget {
       context: context,
       showDragHandle: true,
       builder: (sheetContext) => SafeArea(
+        child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            ListTile(
+            // بطاقة التصدير محايدة الحدود — عملية آمنة بلا أثر على البيانات الحالية.
+            Container(
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(border: Border.all(color: AppTheme.cardBorderOn(Theme.of(sheetContext).brightness)), borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+              child: ListTile(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
               leading: const Icon(Icons.file_upload_outlined),
               title: Text(l10n.backup),
               onTap: () async {
@@ -389,10 +500,15 @@ class SettingsScreen extends ConsumerWidget {
                   }
                 }
               },
+              ),
             ),
-            ListTile(
-              leading: const Icon(Icons.file_download_outlined),
-              title: Text(l10n.backupRestored),
+            // بطاقة الاستعادة بحدّ أحمر مميّز — عملية مدمّرة (بتستبدل كل البيانات الحالية).
+            Container(
+              decoration: BoxDecoration(border: Border.all(color: AppTheme.dangerBorder), borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+              child: ListTile(
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+              leading: Icon(Icons.file_download_outlined, color: AppTheme.dangerTextSubtle),
+              title: Text(l10n.backupRestored, style: TextStyle(color: AppTheme.dangerTextSubtle)),
               onTap: () async {
                 Navigator.pop(sheetContext);
                 // نقرأ ونتحقق من الملف *قبل* ما نسأل عن التأكيد، حتى
@@ -423,6 +539,7 @@ class SettingsScreen extends ConsumerWidget {
                     await showDialog<bool>(
                       context: context,
                       builder: (dialogContext) => AlertDialog(
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusModal), side: const BorderSide(color: AppTheme.dangerBorder)),
                         title: Text(l10n.backup),
                         content: Column(
                           mainAxisSize: MainAxisSize.min,
@@ -437,7 +554,7 @@ class SettingsScreen extends ConsumerWidget {
                             Text(l10n.accountsCountLabel(summary.accountCount)),
                             Text(l10n.financeTransactionsCountLabel(summary.financeTransactionCount)),
                             const SizedBox(height: 12),
-                            Text(l10n.backupReplaceWarning, style: const TextStyle(fontWeight: FontWeight.bold)),
+                            Text(l10n.backupReplaceWarning, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)),
                           ],
                         ),
                         actions: [
@@ -477,8 +594,10 @@ class SettingsScreen extends ConsumerWidget {
                   }
                 }
               },
+              ),
             ),
           ],
+        ),
         ),
       ),
     );

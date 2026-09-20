@@ -9,6 +9,7 @@ import 'package:thimmah/core/auth/auth_controller.dart';
 import 'package:thimmah/core/settings/settings_controller.dart';
 import 'package:thimmah/features/finance/data/local_finance_repository.dart';
 import 'package:thimmah/features/finance/presentation/finance_controller.dart';
+import 'package:thimmah/features/onboarding/presentation/onboarding_screen.dart';
 import 'package:thimmah/features/people/data/local_people_repository.dart';
 import 'package:thimmah/features/people/presentation/people_controller.dart';
 
@@ -24,7 +25,10 @@ import 'package:thimmah/features/people/presentation/people_controller.dart';
 /// Google/Apple بالذات) اللي وقّعناه لما كانت شاشة الدخول تستدعي
 /// `context.go('/home')` يدوياً وتتسابق مع الـredirect التفاعلي.
 Future<AuthController> _pumpApp(WidgetTester tester) async {
-  SharedPreferences.setMockInitialValues({});
+  // العلم متعلّم مسبقاً — هذا الملف يفحص سلوك redirect لما بعد تسجيل
+  // الدخول، لا تدفق أول تشغيل (مغطّى بشكل منفصل بـfresh_install_test.dart
+  // أو ما شابه لو أضيف لاحقاً).
+  SharedPreferences.setMockInitialValues({onboardingSeenKey: true});
   final preferences = await SharedPreferences.getInstance();
   final auth = AuthController(false);
 

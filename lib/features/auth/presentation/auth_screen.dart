@@ -25,7 +25,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final state = ref.watch(authControllerProvider);
     final busy = state.status == AuthStatus.loading;
     final showApple = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
+      backgroundColor: AppTheme.paper,
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -35,27 +37,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Text(
+                  Text(
                     'ذمّتي',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 38, fontWeight: FontWeight.bold),
+                    style: AppTheme.figureStyle.copyWith(color: AppTheme.inkText),
                   ),
                   const SizedBox(height: 10),
                   Text(
                     'سجّل دخولك لحفظ بياناتك',
                     textAlign: TextAlign.center,
-                    style: Theme.of(
-                      context,
-                    ).textTheme.bodyMedium?.copyWith(color: Colors.grey),
+                    style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
                   ),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 36),
                   FilledButton.icon(
                     onPressed: busy ? null : _googleLogin,
                     icon: const Icon(Icons.account_circle_outlined),
                     label: const Text('المتابعة باستخدام Google'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
-                      backgroundColor: AppTheme.navy,
+                      backgroundColor: AppTheme.heroSurfaceOn(brightness),
+                      foregroundColor: AppTheme.heroOnSurfaceOn(brightness),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
                     ),
                   ),
                   if (showApple) ...[
@@ -66,6 +68,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       label: const Text('المتابعة باستخدام Apple'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
+                        foregroundColor: AppTheme.inkText,
+                        side: BorderSide(color: AppTheme.cardBorderOn(brightness)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
                       ),
                     ),
                   ],
@@ -74,17 +79,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     Text(
                       state.error!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: AppTheme.coral),
+                      style: TextStyle(color: AppTheme.negativeOn(brightness)),
                     ),
                   ],
                   if (busy) ...[
                     const SizedBox(height: 18),
-                    const Center(child: CircularProgressIndicator()),
+                    const Center(child: CircularProgressIndicator(color: AppTheme.brass)),
                   ],
                   const SizedBox(height: 18),
                   TextButton(
                     onPressed: busy ? null : () => context.go('/home'),
+                    style: TextButton.styleFrom(foregroundColor: AppTheme.brassLink),
                     child: const Text('المتابعة بدون حساب'),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك',
+                    textAlign: TextAlign.center,
+                    style: AppTheme.labelStyle.copyWith(fontSize: 12),
                   ),
                 ],
               ),

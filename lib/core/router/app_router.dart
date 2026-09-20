@@ -2,13 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/home/presentation/dashboard_screen.dart';
+import '../theme/app_theme.dart';
 import '../../features/auth/presentation/auth_screen.dart';
+import '../../features/onboarding/presentation/onboarding_screen.dart';
+import '../../features/onboarding/presentation/account_type_screen.dart';
 import '../auth/auth_controller.dart';
 import '../../features/people/presentation/person_details_screen.dart';
 import '../../features/people/presentation/person_form_screen.dart';
 import '../../features/people/presentation/people_screen.dart';
 import '../../features/people/presentation/repayment_planner_screen.dart';
+import '../../features/pro/presentation/pro_screen.dart';
 import '../../features/settings/presentation/audit_history_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/finance/presentation/cash_flow_forecast_screen.dart';
@@ -20,7 +23,19 @@ import '../../features/finance/presentation/monthly_report_screen.dart';
 import '../../features/finance/presentation/plans_screen.dart';
 import '../../features/finance/presentation/recurring_transactions_screen.dart';
 import '../../features/finance/presentation/templates_screen.dart';
+import '../../features/receipts/presentation/receipt_archive_screen.dart';
+import '../../features/receipts/presentation/receipt_capture_screen.dart';
+import '../../features/receipts/presentation/transaction_detail_screen.dart';
+import '../../features/business/presentation/aging_report_screen.dart';
+import '../../features/business/presentation/company_profile_form_screen.dart';
+import '../../features/business/presentation/customer_detail_screen.dart';
+import '../../features/business/presentation/customer_form_screen.dart';
+import '../../features/business/presentation/customers_screen.dart';
+import '../../features/business/presentation/invoices_screen.dart';
+import '../../features/business/presentation/team_invite_screen.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/account_mode.dart';
+import 'home_route_screen.dart';
 
 /// يجسّر تغييرات `authControllerProvider` لـ`GoRouter.refreshListenable`
 /// بلا ما يعيد بناء `GoRouter` نفسه.
@@ -41,14 +56,21 @@ import '../../l10n/app_localizations.dart';
 /// يفقد مكان المستخدم الحالي بالشجرة.
 class _AuthRouterRefresh extends ChangeNotifier {
   _AuthRouterRefresh(this._ref) {
-    _subscription = _ref.listen<AuthState>(authControllerProvider, (_, _) => notifyListeners());
+    _authSubscription = _ref.listen<AuthState>(authControllerProvider, (_, _) => notifyListeners());
+    // نفس المبدأ لعلم "شاف شاشة الترحيب": بلا هالاشتراك، تحديث
+    // hasSeenOnboardingProvider بـonboarding_screen.dart._finish ما كان
+    // رح يوصل لـredirect إلا بتنقّل تاني صدفة يشغّله — يعني ضغطة "لنبدأ"
+    // كانت بتحفظ العلم بس تضل واقفة بمكانها لحد ما شي تاني يشغّل الراوتر.
+    _onboardingSubscription = _ref.listen<bool>(hasSeenOnboardingProvider, (_, _) => notifyListeners());
   }
   final Ref _ref;
-  late final ProviderSubscription<AuthState> _subscription;
+  late final ProviderSubscription<AuthState> _authSubscription;
+  late final ProviderSubscription<bool> _onboardingSubscription;
 
   @override
   void dispose() {
-    _subscription.close();
+    _authSubscription.close();
+    _onboardingSubscription.close();
     super.dispose();
   }
 }
@@ -61,16 +83,41 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     initialLocation: '/home',
     refreshListenable: refresh,
     redirect: (context, state) {
+      final path = state.uri.path;
+      // أول تشغيل فقط: شاشة الترحيب قبل أي شي تاني، بما فيها شاشة
+      // الدخول. بعد ما يضغط المستخدم "لنبدأ" بينحفظ العلم محلياً
+      // (onboarding_screen.dart) وما ترجع تظهر.
+      //
+      // **مستخدم onboarded مسبقاً (العلم true) ما بيشوف أي شي جديد
+      // هون إطلاقاً** — بيبقى وضعه الافتراضي فردياً (accountModeProvider
+      // بيرجّع individual لو ما انكتب مفتاحه أصلاً) ويقدر يبدّل لاحقاً
+      // من الإعدادات. هذا بالضبط شرط "عدم تعطيل onboarding الحالي".
+      final seenOnboarding = ref.read(hasSeenOnboardingProvider);
+      if (!seenOnboarding) {
+        // خطوة 1 من 3: اختيار نوع الحساب — قبل أي شي، حتى قبل شاشات
+        // الترحيب الثلاث الأصلية. الاختيار نفسه بيحفظ accountModeProvider
+        // ويكمّل التنقّل يدوياً (account_type_screen.dart)، فهون بس
+        // منضمن ما حدا يتخطاها بتنقّل مباشر لمسار تاني.
+        const businessOnboardingPaths = {'/onboarding/account-type', '/onboarding/company-profile', '/onboarding/team-invite'};
+        if (businessOnboardingPaths.contains(path)) return null;
+        return path == '/onboarding' ? null : '/onboarding/account-type';
+      }
+      if (path == '/onboarding' || path.startsWith('/onboarding/')) return '/auth';
+
       final auth = ref.read(authControllerProvider);
       if (auth.status == AuthStatus.disabled) {
-        return state.uri.path == '/auth' ? '/home' : null;
+        return path == '/auth' ? '/home' : null;
       }
       if (auth.status == AuthStatus.loading) return null;
-      final isAuthRoute = state.uri.path == '/auth';
+      final isAuthRoute = path == '/auth';
       if (auth.status == AuthStatus.unauthenticated) return null;
       return isAuthRoute ? '/home' : null;
     },
     routes: [
+      GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
+      GoRoute(path: '/onboarding/account-type', builder: (context, state) => const AccountTypeScreen()),
+      GoRoute(path: '/onboarding/company-profile', builder: (context, state) => const CompanyProfileFormScreen(fromOnboarding: true)),
+      GoRoute(path: '/onboarding/team-invite', builder: (context, state) => const TeamInviteScreen()),
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       ShellRoute(
         builder: (context, state, child) => AppScaffold(child: child),
@@ -78,7 +125,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/home',
             pageBuilder: (context, state) =>
-                const NoTransitionPage(child: DashboardScreen()),
+                const NoTransitionPage(child: HomeRouteScreen()),
           ),
           GoRoute(
             path: '/people',
@@ -94,6 +141,40 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/plans',
             pageBuilder: (context, state) =>
                 const NoTransitionPage(child: PlansScreen()),
+          ),
+          // ── وضع المنشأة: شاشات "الذمم"/"الفواتير" اللي بتستبدل تبويبَي
+          // الناس/الخطط بالتنقّل السفلي (شوف AppScaffold تحت) — مسارات
+          // مستقلة تماماً عن /people و/plans، ما بتلمس بياناتهم إطلاقاً.
+          GoRoute(
+            path: '/business/customers',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: CustomersScreen()),
+          ),
+          GoRoute(
+            path: '/business/invoices',
+            pageBuilder: (context, state) =>
+                const NoTransitionPage(child: InvoicesScreen()),
+          ),
+          GoRoute(
+            path: '/business/customers/new',
+            builder: (context, state) => const CustomerFormScreen(),
+          ),
+          GoRoute(
+            path: '/business/customers/:id',
+            builder: (context, state) =>
+                CustomerDetailScreen(customerId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/business/aging-report',
+            builder: (context, state) => const AgingReportScreen(),
+          ),
+          GoRoute(
+            path: '/business/company-profile',
+            builder: (context, state) => const CompanyProfileFormScreen(),
+          ),
+          GoRoute(
+            path: '/business/team',
+            builder: (context, state) => const TeamInviteScreen(fromOnboarding: false),
           ),
           GoRoute(
             path: '/insights',
@@ -151,55 +232,99 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) =>
                 PersonDetailsScreen(personId: state.pathParameters['id']!),
           ),
+          GoRoute(
+            path: '/money/:id',
+            builder: (context, state) =>
+                TransactionDetailScreen(transactionId: state.pathParameters['id']!),
+          ),
         ],
+      ),
+      GoRoute(
+        path: '/receipts/capture',
+        builder: (context, state) => const ReceiptCaptureScreen(),
+      ),
+      GoRoute(
+        path: '/receipts/archive',
+        builder: (context, state) => const ReceiptArchiveScreen(),
+      ),
+      GoRoute(
+        path: '/pro',
+        builder: (context, state) => const ProScreen(),
       ),
     ],
   );
 });
 
-class AppScaffold extends StatelessWidget {
+class AppScaffold extends ConsumerWidget {
   const AppScaffold({super.key, required this.child});
   final Widget child;
 
-  static const _paths = ['/home', '/money', '/plans', '/insights', '/settings'];
+  static const _individualPaths = ['/home', '/people', '/money', '/plans', '/insights'];
+
+  /// نفس مواقع التنقّل الخمسة، بس بمسارَي "الذمم"/"الفواتير" الجديدين
+  /// محل "الناس"/"الخطط" بالوضع التجاري — Home وMoney وInsights بلا
+  /// أي تغيير (الطلب صراحة ما يشترط شاشات مخصّصة لهم).
+  static const _businessPaths = ['/home', '/business/customers', '/money', '/business/invoices', '/insights'];
+
+  /// الـFAB يظهر بس بالتبويبات اللي فيها إجراء "إضافة" أساسي واحد
+  /// وواضح (شخص جديد، أو عميل جديد بالوضع التجاري). Money وPlans/
+  /// Invoices عندهم أكتر من نوع إضافة أو أزرار إضافة inline خاصة بيهم
+  /// — FAB عام بينفعش يحدد أيّها بلا التباس. Insights ماله أي إجراء
+  /// إنشاء أصلاً. صفحة الرئيسية بالوضع التجاري (`CompanyHomeScreen`)
+  /// عندها FAB خاص فيها ("فاتورة جديدة")، فهون منستثنيها حتى ما يصير
+  /// فيه FAB مكرّر فوق فاتورة.
+  static const _fabPaths = {'/home', '/people', '/business/customers'};
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final location = GoRouterState.of(context).uri.path;
-    final selectedIndex = _paths.indexWhere((path) => location == path);
+    final isBusiness = ref.watch(accountModeProvider) == AccountMode.business;
+    final paths = isBusiness ? _businessPaths : _individualPaths;
+    final selectedIndex = paths.indexWhere((path) => location == path);
+    // FAB "الذمم" بالوضع التجاري بيفتح نموذج عميل جديد، والرئيسية
+    // التجارية عندها FAB خاص فيها ("فاتورة جديدة") — فما منكرّره هون.
+    final showFab = _fabPaths.contains(location) && location != '/home';
     return Scaffold(
       body: SafeArea(child: child),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () => context.push('/people/new'),
-        backgroundColor: const Color(0xFF172C65),
-        foregroundColor: Colors.white,
-        child: const Icon(Icons.add_rounded, size: 28),
-      ),
+      floatingActionButton: showFab
+          ? FloatingActionButton(
+              onPressed: () => context.push(isBusiness && location == '/business/customers' ? '/business/customers/new' : '/people/new'),
+              backgroundColor: AppTheme.brass,
+              foregroundColor: AppTheme.whiteSurface,
+              shape: const StadiumBorder(),
+              child: const Icon(Icons.person_add_alt_1_rounded, size: 26),
+            )
+          : null,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       bottomNavigationBar: NavigationBar(
         selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
-        onDestinationSelected: (index) => context.go(_paths[index]),
+        onDestinationSelected: (index) => context.go(paths[index]),
         destinations: [
           NavigationDestination(
-            icon: const Icon(Icons.grid_view_rounded),
+            icon: const Icon(Icons.grid_view_outlined),
+            selectedIcon: const Icon(Icons.grid_view_rounded),
             label: l10n.homeSubtitle,
           ),
           NavigationDestination(
+            icon: Icon(isBusiness ? Icons.groups_outlined : Icons.people_alt_outlined),
+            selectedIcon: Icon(isBusiness ? Icons.groups_rounded : Icons.people_alt_rounded),
+            label: isBusiness ? 'الذمم' : l10n.people,
+          ),
+          NavigationDestination(
             icon: const Icon(Icons.account_balance_wallet_outlined),
-            label: 'المال',
+            selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
+            label: l10n.money,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.event_note_outlined),
-            label: 'الخطط',
+            icon: Icon(isBusiness ? Icons.receipt_long_outlined : Icons.event_note_outlined),
+            selectedIcon: Icon(isBusiness ? Icons.receipt_long_rounded : Icons.event_note_rounded),
+            label: isBusiness ? 'الفواتير' : l10n.plans,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.insights_rounded),
+            icon: const Icon(Icons.insights_outlined),
+            selectedIcon: const Icon(Icons.insights_rounded),
             label: l10n.statistics,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            label: l10n.settings,
           ),
         ],
       ),

@@ -1,0 +1,175 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_page.dart';
+import '../domain/receipt.dart';
+import 'receipt_capture_screen.dart';
+import 'receipt_controller.dart';
+import 'receipt_viewer_screen.dart';
+
+enum _ArchiveFilter { all, unlinked }
+
+/// شاشة "أرشيف الفواتير" — كل الفواتير المصوّرة، مربوطة أو لا، بشبكة
+/// مصغّرات قابلة للتصفية والبحث باسم التاجر.
+class ReceiptArchiveScreen extends ConsumerStatefulWidget {
+  const ReceiptArchiveScreen({super.key});
+  @override
+  ConsumerState<ReceiptArchiveScreen> createState() => _ReceiptArchiveScreenState();
+}
+
+class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
+  _ArchiveFilter _filter = _ArchiveFilter.all;
+  String _query = '';
+  bool _searching = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final state = ref.watch(receiptControllerProvider);
+    return Scaffold(
+      backgroundColor: AppTheme.paper,
+      appBar: AppBar(
+        backgroundColor: AppTheme.paper,
+        leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop()),
+        title: _searching
+            ? TextField(autofocus: true, decoration: const InputDecoration(hintText: 'ابحث باسم التاجر', border: InputBorder.none), onChanged: (value) => setState(() => _query = value))
+            : const Text('أرشيف الفواتير'),
+        actions: [IconButton(icon: Icon(_searching ? Icons.close : Icons.search), onPressed: () => setState(() { _searching = !_searching; if (!_searching) _query = ''; }))],
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceiptCaptureScreen())),
+        icon: const Icon(Icons.photo_camera),
+        label: const Text('تصوير'),
+      ),
+      body: SafeArea(
+        child: state.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (_, _) => const Center(child: Text('تعذّر تحميل الفواتير')),
+          data: (receipts) {
+            final filtered = _filtered(receipts);
+            return Column(children: [
+              Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: _summaryCard(brightness, receipts)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                child: Row(children: [
+                  _filterPill('الكل', _ArchiveFilter.all, brightness),
+                  const SizedBox(width: 8),
+                  _filterPill('غير مربوطة', _ArchiveFilter.unlinked, brightness),
+                ]),
+              ),
+              Expanded(
+                child: filtered.isEmpty
+                    ? _emptyState()
+                    : GridView.builder(
+                        padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 3 / 4),
+                        itemCount: filtered.length,
+                        itemBuilder: (context, index) => _receiptTile(context, brightness, filtered[index]),
+                      ),
+              ),
+            ]);
+          },
+        ),
+      ),
+    );
+  }
+
+  List<Receipt> _filtered(List<Receipt> receipts) {
+    var list = receipts;
+    if (_filter == _ArchiveFilter.unlinked) list = list.where((item) => item.transactionId == null).toList();
+    if (_query.trim().isNotEmpty) {
+      final normalized = _query.trim().toLowerCase();
+      list = list.where((item) => (item.merchantName ?? '').toLowerCase().contains(normalized)).toList();
+    }
+    return list;
+  }
+
+  Widget _summaryCard(Brightness brightness, List<Receipt> receipts) {
+    final now = DateTime.now();
+    final thisMonth = receipts.where((item) => item.capturedAt.year == now.year && item.capturedAt.month == now.month).toList();
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCardLarge), boxShadow: AppTheme.cardShadowOn(brightness)),
+      child: Row(children: [
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(formatDate(now), style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+            const SizedBox(height: 6),
+            Text('${thisMonth.length} فاتورة هذا الشهر', style: AppTheme.sectionStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
+          ]),
+        ),
+        Text(formatMoney(0, hide: false), style: AppTheme.figureStyle.copyWith(fontSize: 20, color: AppTheme.heroOnSurfaceOn(brightness))),
+      ]),
+    );
+  }
+
+  Widget _filterPill(String label, _ArchiveFilter value, Brightness brightness) {
+    final selected = _filter == value;
+    return GestureDetector(
+      onTap: () => setState(() => _filter = value),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.brassOn(brightness) : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+          border: Border.all(color: AppTheme.brassOn(brightness)),
+        ),
+        child: Text(label, style: AppTheme.labelStyle.copyWith(color: selected ? AppTheme.whiteSurface : AppTheme.brassOn(brightness), fontWeight: FontWeight.w700)),
+      ),
+    );
+  }
+
+  Widget _receiptTile(BuildContext context, Brightness brightness, Receipt receipt) {
+    final unlinked = receipt.transactionId == null;
+    return InkWell(
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReceiptViewerScreen(receiptId: receipt.id))),
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+          border: unlinked ? null : Border.all(color: AppTheme.cardBorderOn(brightness)),
+        ),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Expanded(
+            child: Stack(fit: StackFit.expand, children: [
+              unlinked
+                  ? DashedRoundedBorder(
+                      color: AppTheme.darkBrass,
+                      radius: AppTheme.radiusCard,
+                      child: ClipRRect(borderRadius: BorderRadius.circular(AppTheme.radiusCard), child: _thumbnail(receipt)),
+                    )
+                  : ClipRRect(borderRadius: BorderRadius.circular(AppTheme.radiusCard), child: _thumbnail(receipt)),
+              if (unlinked)
+                const Positioned(top: 6, right: 6, child: Icon(Icons.link_off, size: 16, color: Colors.white)),
+            ]),
+          ),
+          const SizedBox(height: 4),
+          if (unlinked)
+            Text('غير مربوطة', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassLink, fontSize: 11, fontWeight: FontWeight.w700))
+          else
+            Text(formatDate(receipt.capturedAt), style: AppTheme.labelStyle.copyWith(fontSize: 11)),
+        ]),
+      ),
+    );
+  }
+
+  Widget _thumbnail(Receipt receipt) {
+    final file = File(receipt.imagePath);
+    if (!file.existsSync()) return Container(color: AppTheme.dividerLight, child: const Icon(Icons.receipt_long_outlined));
+    return Image.file(file, fit: BoxFit.cover);
+  }
+
+  Widget _emptyState() => Padding(
+    padding: const EdgeInsets.all(32),
+    child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Icon(Icons.receipt_long_outlined, size: 42, color: AppTheme.iconInactive),
+      const SizedBox(height: 8),
+      Text('لا توجد فواتير مصوّرة بعد', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+      const SizedBox(height: 4),
+      Text('صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك.', style: AppTheme.labelStyle, textAlign: TextAlign.center),
+    ]),
+  );
+}

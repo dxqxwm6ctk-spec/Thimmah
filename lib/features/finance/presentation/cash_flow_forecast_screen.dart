@@ -21,6 +21,7 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(financeControllerProvider);
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       appBar: AppBar(title: const Text('توقّع التدفق النقدي')),
       body: FeatureGate(
@@ -31,9 +32,9 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
         data: (snapshot) {
           final forecast = buildCashFlowForecast(finance: snapshot, startBalance: snapshot.totalBalance, days: days);
           return ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 40), children: [
-            const Card(child: Padding(padding: EdgeInsets.all(16), child: Text(
+            Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(
               'هذا توقّع تقديري فقط، مبني على رصيدك الحالي والتزاماتك المعروفة (فواتير غير مدفوعة، اشتراكات نشطة، عمليات متكررة). لا يشمل أي دخل أو مصروف غير متوقَّع، وليس ضماناً لما سيحصل فعلاً.',
-              style: TextStyle(fontSize: 12, color: Colors.grey),
+              style: AppTheme.labelStyle.copyWith(fontSize: 12),
             ))),
             const SizedBox(height: 16),
             SegmentedButton<int>(
@@ -43,25 +44,27 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
             ),
             const SizedBox(height: 16),
             Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('الرصيد المتوقَّع', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+              Text('الرصيد المتوقَّع', style: AppTheme.sectionStyle),
               const SizedBox(height: 16),
-              TrendLineChart(points: forecast.points.map((p) => p.projectedBalance).toList(), color: forecast.netChange >= 0 ? AppTheme.mint : AppTheme.coral),
+              // النحاسي هون مقصود: هاد رقم متوقَّع/تقديري لا فعلي، فما
+              // بيستعمل اتفاقية الأخضر/الأحمر (ربح فعلي/خسارة فعلية).
+              TrendLineChart(points: forecast.points.map((p) => p.projectedBalance).toList(), color: AppTheme.brassOn(brightness)),
               const SizedBox(height: 16),
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                _stat('الرصيد الحالي', forecast.startBalance, AppTheme.blue),
-                _stat('الرصيد المتوقَّع بعد $days يوم', forecast.endBalance, forecast.endBalance >= forecast.startBalance ? AppTheme.mint : AppTheme.coral),
+                _stat('الرصيد الحالي', forecast.startBalance, AppTheme.neutralOn(brightness)),
+                _stat('الرصيد المتوقَّع بعد $days يوم', forecast.endBalance, forecast.endBalance >= forecast.startBalance ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
               ]),
             ]))),
             if (forecast.firstNegativeDay != null) ...[
               const SizedBox(height: 16),
               Card(child: ListTile(
-                leading: const Icon(Icons.warning_amber_rounded, color: AppTheme.coral),
-                title: const Text('الرصيد متوقَّع يصير سالباً'),
-                subtitle: Text('بحسب التزاماتك الحالية، الرصيد ممكن ينزل تحت الصفر بتاريخ ${formatDate(forecast.firstNegativeDay!)}.'),
+                leading: Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)),
+                title: Text('الرصيد متوقَّع يصير سالباً', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+                subtitle: Text('بحسب التزاماتك الحالية، الرصيد ممكن ينزل تحت الصفر بتاريخ ${formatDate(forecast.firstNegativeDay!)}.', style: AppTheme.labelStyle),
               )),
             ],
             const SizedBox(height: 16),
-            _eventsCard(forecast),
+            _eventsCard(forecast, brightness),
           ]);
         },
         ),
@@ -70,25 +73,25 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
   }
 
   Widget _stat(String label, double value, Color color) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+    Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11)),
     const SizedBox(height: 4),
-    Text(formatMoney(value, signed: true), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
+    Text(formatMoney(value, signed: true), style: AppTheme.bodyStyle.copyWith(fontSize: 16, fontWeight: FontWeight.bold, color: color)),
   ]);
 
-  Widget _eventsCard(CashFlowForecast forecast) {
+  Widget _eventsCard(CashFlowForecast forecast, Brightness brightness) {
     final events = forecast.points.expand((p) => p.events).toList();
     if (events.isEmpty) {
-      return const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('لا توجد التزامات معروفة ضمن هذه الفترة.', style: TextStyle(color: Colors.grey))));
+      return Card(child: Padding(padding: const EdgeInsets.all(20), child: Text('لا توجد التزامات معروفة ضمن هذه الفترة.', style: AppTheme.labelStyle)));
     }
     return Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      const Text('الالتزامات المتوقَّعة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+      Text('الالتزامات المتوقَّعة', style: AppTheme.sectionStyle),
       const SizedBox(height: 12),
       ...events.map((event) => ListTile(
         contentPadding: EdgeInsets.zero,
-        leading: Icon(_iconFor(event.source), color: event.type == FinanceTransactionType.income ? AppTheme.mint : AppTheme.coral),
-        title: Text(event.label),
-        subtitle: Text(formatDate(event.date)),
-        trailing: Text(formatMoney(event.signedAmount, signed: true), style: TextStyle(fontWeight: FontWeight.bold, color: event.type == FinanceTransactionType.income ? AppTheme.mint : AppTheme.coral)),
+        leading: Icon(_iconFor(event.source), color: event.type == FinanceTransactionType.income ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
+        title: Text(event.label, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+        subtitle: Text(formatDate(event.date), style: AppTheme.labelStyle),
+        trailing: Text(formatMoney(event.signedAmount, signed: true), style: TextStyle(fontWeight: FontWeight.bold, color: event.type == FinanceTransactionType.income ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))),
       )),
     ])));
   }

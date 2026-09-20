@@ -7,6 +7,7 @@ import '../../../core/errors/user_facing_error.dart';
 import '../../../core/export/export_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../receipts/presentation/receipt_capture_screen.dart';
 import '../domain/account_reconciliation.dart';
 import '../domain/finance_filters.dart';
 import '../domain/finance_models.dart';
@@ -27,11 +28,22 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final state = ref.watch(financeControllerProvider);
     return AppPage(
       title: l10n.money,
       subtitle: l10n.moneySubtitle,
       actions: [
+        IconButton(
+          icon: const Icon(Icons.folder_open_outlined),
+          tooltip: 'أرشيف الفواتير',
+          onPressed: () => context.push('/receipts/archive'),
+        ),
+        IconButton(
+          icon: const Icon(Icons.photo_camera_outlined),
+          tooltip: 'تصوير فاتورة',
+          onPressed: () => _openReceiptCapture(context),
+        ),
         PopupMenuButton<String>(
           icon: const Icon(Icons.ios_share_outlined),
           tooltip: l10n.exportTransactions,
@@ -43,7 +55,15 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
         ),
       ],
       child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (e, _) => Center(child: Text(userFacingError(e))), data: (snapshot) => ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
-      Card(child: Padding(padding: const EdgeInsets.all(20), child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [Text(l10n.totalBalance), Text(formatMoney(snapshot.totalBalance), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: AppTheme.navy))]))),
+      Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(l10n.totalBalance, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+          const SizedBox(height: 8),
+          Text(formatMoney(snapshot.totalBalance), style: AppTheme.figureStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontSize: 32)),
+        ]),
+      ),
       const SizedBox(height: 16),
       Row(children: [
         Expanded(child: TextButton.icon(onPressed: () => context.push('/people'), icon: const Icon(Icons.people_alt_outlined), label: Text(l10n.manageDebtsAndPeople))),
@@ -67,7 +87,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
         ],
         const SizedBox(height: 12),
         Row(children: [
-          Expanded(child: TextField(decoration: InputDecoration(hintText: l10n.searchByNote, prefixIcon: const Icon(Icons.search), isDense: true, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12))), onChanged: (value) => setState(() => query = value))),
+          Expanded(child: TextField(decoration: InputDecoration(hintText: l10n.searchByNote, prefixIcon: const Icon(Icons.search), isDense: true), onChanged: (value) => setState(() => query = value))),
           const SizedBox(width: 8),
           PopupMenuButton<TransactionSort>(
             icon: const Icon(Icons.sort_rounded),
@@ -83,33 +103,86 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           ),
         ]),
         const SizedBox(height: 12),
-        ..._filteredTransactions(snapshot, tab == 0 ? FinanceTransactionType.expense : FinanceTransactionType.income).map((item) => ListTile(leading: CircleAvatar(backgroundColor: tab == 0 ? AppTheme.coral.withValues(alpha: .12) : AppTheme.mint.withValues(alpha: .12), child: Icon(tab == 0 ? Icons.arrow_upward : Icons.arrow_downward, color: tab == 0 ? AppTheme.coral : AppTheme.mint)), title: Text(item.note.isEmpty ? (tab == 0 ? l10n.expenseFallbackLabel : l10n.incomeFallbackLabel) : item.note), subtitle: Text(formatDate(item.date)), trailing: Text(formatMoney(item.amount), style: TextStyle(color: tab == 0 ? AppTheme.coral : AppTheme.mint, fontWeight: FontWeight.bold)))),
+        ..._filteredTransactions(snapshot, tab == 0 ? FinanceTransactionType.expense : FinanceTransactionType.income).map((item) => ListTile(onTap: () => context.push('/money/${item.id}'), leading: CircleAvatar(backgroundColor: tab == 0 ? AppTheme.negativeBgOn(brightness) : AppTheme.positiveBgOn(brightness), child: Icon(tab == 0 ? Icons.arrow_upward : Icons.arrow_downward, color: tab == 0 ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness))), title: Text(item.note.isEmpty ? (tab == 0 ? l10n.expenseFallbackLabel : l10n.incomeFallbackLabel) : item.note, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(formatDate(item.date), style: AppTheme.labelStyle), trailing: Text(formatMoney(item.amount), style: TextStyle(color: tab == 0 ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness), fontWeight: FontWeight.bold)))),
         if (_filteredTransactions(snapshot, tab == 0 ? FinanceTransactionType.expense : FinanceTransactionType.income).isEmpty) Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(l10n.noMatchingTransactions))),
       ] else ...[
-        FilledButton.icon(onPressed: () => _addAccount(context), icon: const Icon(Icons.add), label: Text(l10n.addAccount)),
+        DashedRoundedBorder(
+          color: AppTheme.brassOn(brightness),
+          radius: AppTheme.radiusButton,
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+              onTap: () => _addAccount(context),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Icon(Icons.add, color: AppTheme.brassOn(brightness), size: 20),
+                  const SizedBox(width: 8),
+                  Text(l10n.addAccount, style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
+                ]),
+              ),
+            ),
+          ),
+        ),
         const SizedBox(height: 12),
-        ...snapshot.accounts.map((account) => ListTile(
-          leading: const Icon(Icons.account_balance_wallet_outlined),
-          title: Text(account.name),
-          subtitle: Text(account.type.name),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            Text(formatMoney(snapshot.balanceFor(account.id), signed: true), style: const TextStyle(fontWeight: FontWeight.bold)),
-            IconButton(icon: const Icon(Icons.fact_check_outlined), onPressed: () => _reconcile(context, snapshot, account), tooltip: l10n.reconcileAccount),
-            PopupMenuButton<String>(
-              icon: const Icon(Icons.ios_share_outlined),
+        ...snapshot.accounts.map((account) => _accountCard(context, l10n, brightness, snapshot, account)),
+        if (snapshot.accounts.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(l10n.addFirstAccount))),
+      ],
+    ])));
+  }
+
+  /// بطاقة حساب: الاسم/الرصيد بالأعلى، وتحتهم زران متساويا العرض
+  /// (تسوية الرصيد / تصدير) — الاتفاقية المعتمدة لكل بطاقة حساب.
+  Widget _accountCard(BuildContext context, AppLocalizations l10n, Brightness brightness, FinanceSnapshot snapshot, Account account) => Card(
+    margin: const EdgeInsets.only(bottom: 10),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          const Icon(Icons.account_balance_wallet_outlined),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(account.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
+              Text(account.type.name, style: AppTheme.labelStyle),
+            ]),
+          ),
+          Text(formatMoney(snapshot.balanceFor(account.id), signed: true), style: const TextStyle(fontWeight: FontWeight.bold)),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(
+            child: OutlinedButton.icon(
+              onPressed: () => _reconcile(context, snapshot, account),
+              icon: const Icon(Icons.fact_check_outlined, size: 18),
+              label: Text(l10n.reconcileAccount, overflow: TextOverflow.ellipsis),
+              style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusPill)), side: BorderSide(color: AppTheme.cardBorderOn(brightness))),
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: PopupMenuButton<String>(
               tooltip: l10n.exportAccountStatement,
               onSelected: (value) => _exportAccountStatement(context, snapshot, account, value),
               itemBuilder: (context) => [
                 PopupMenuItem(value: 'pdf', child: Text(l10n.exportPdf)),
                 PopupMenuItem(value: 'csv', child: Text(l10n.exportCsv)),
               ],
+              child: IgnorePointer(
+                child: OutlinedButton.icon(
+                  onPressed: () {},
+                  icon: const Icon(Icons.ios_share_outlined, size: 18),
+                  label: Text(l10n.exportAccountStatement, overflow: TextOverflow.ellipsis),
+                  style: OutlinedButton.styleFrom(shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusPill)), side: BorderSide(color: AppTheme.cardBorderOn(brightness))),
+                ),
+              ),
             ),
-          ]),
-        )),
-        if (snapshot.accounts.isEmpty) Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(l10n.addFirstAccount))),
-      ],
-    ])));
-  }
+          ),
+        ]),
+      ]),
+    ),
+  );
 
   List<FinanceTransaction> _filteredTransactions(FinanceSnapshot snapshot, FinanceTransactionType type) => filterTransactions(snapshot.transactions, query: query, type: type, sort: sort);
   List<TransactionTemplate> _templatesFor(FinanceSnapshot snapshot, bool expense) => snapshot.templates.where((item) => item.type == (expense ? FinanceTransactionType.expense : FinanceTransactionType.income)).toList();
@@ -121,6 +194,14 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     } catch (error) {
       if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userFacingError(error))));
     }
+  }
+
+  /// نقطة الدخول الأساسية لتصوير الفواتير — محمية بـPro هون فقط؛ بمجرد
+  /// الدخول لمسار التصوير ما في إعادة فحص بأي شاشة فرعية (تكرار مزعج).
+  Future<void> _openReceiptCapture(BuildContext context) async {
+    if (!await requireFeature(context, ref, PremiumFeature.receiptCapture)) return;
+    if (!context.mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceiptCaptureScreen()));
   }
 
   Future<void> _exportTransactions(BuildContext context, FinanceSnapshot? snapshot, String format) async {
@@ -179,15 +260,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             ),
             if (preview != null) ...[
               const SizedBox(height: 12),
-              if (preview!.isBalanced)
-                Text(l10n.accountAlreadyBalanced, style: const TextStyle(color: Colors.grey))
-              else
-                Text(
-                  preview!.adjustmentType == FinanceTransactionType.income
-                      ? l10n.reconcileIncomePreview(formatMoney(preview!.adjustmentAmount))
-                      : l10n.reconcileExpensePreview(formatMoney(preview!.adjustmentAmount)),
-                  style: const TextStyle(fontWeight: FontWeight.bold),
-                ),
+              _reconcileBanner(preview!, Theme.of(context).brightness, l10n),
             ],
           ]),
           actions: [
@@ -211,6 +284,46 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           ],
         ),
       ),
+    );
+  }
+
+  /// شريط معاينة التسوية الحيّة: جملة كاملة والمبلغ بارز (bold) داخل
+  /// بطاقة ملوّنة — أخضر لمّا الرصيدان متطابقان، أحمر/تحذيري لمّا رح
+  /// تُنشأ عملية تصحيحية.
+  Widget _reconcileBanner(ReconciliationDiff preview, Brightness brightness, AppLocalizations l10n) {
+    if (preview.isBalanced) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: AppTheme.positiveBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
+        child: Row(children: [
+          Icon(Icons.check_circle_outline, size: 18, color: AppTheme.positiveOn(brightness)),
+          const SizedBox(width: 8),
+          Expanded(child: Text(l10n.accountAlreadyBalanced, style: AppTheme.labelStyle.copyWith(color: AppTheme.positiveOn(brightness), fontWeight: FontWeight.w600))),
+        ]),
+      );
+    }
+    final isIncome = preview.adjustmentType == FinanceTransactionType.income;
+    final amountText = formatMoney(preview.adjustmentAmount);
+    final sentence = isIncome ? l10n.reconcileIncomePreview(amountText) : l10n.reconcileExpensePreview(amountText);
+    final color = isIncome ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness);
+    final bg = isIncome ? AppTheme.positiveBgOn(brightness) : AppTheme.negativeBgOn(brightness);
+    final parts = sentence.split(amountText);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Icon(Icons.info_outline, size: 18, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: RichText(
+            text: TextSpan(style: AppTheme.bodyStyle.copyWith(fontSize: 13, color: color), children: [
+              if (parts.isNotEmpty) TextSpan(text: parts[0]),
+              TextSpan(text: amountText, style: const TextStyle(fontWeight: FontWeight.bold)),
+              if (parts.length > 1) TextSpan(text: parts[1]),
+            ]),
+          ),
+        ),
+      ]),
     );
   }
 
@@ -238,8 +351,13 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
         builder: (context, setSheetState) => Padding(
           padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Text(expense ? l10n.addExpense : l10n.addIncome, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-            TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.amount)),
+            Text(expense ? l10n.addExpense : l10n.addIncome, style: AppTheme.sectionStyle.copyWith(fontSize: 20)),
+            TextField(
+              controller: amount,
+              keyboardType: TextInputType.number,
+              style: expense ? TextStyle(color: AppTheme.negativeOn(Theme.of(context).brightness), fontWeight: FontWeight.w700) : null,
+              decoration: InputDecoration(labelText: l10n.amount),
+            ),
             TextField(
               controller: note,
               decoration: InputDecoration(labelText: l10n.note),
@@ -252,17 +370,24 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             ),
             if (eligibleCategories.isNotEmpty) ...[
               const SizedBox(height: 10),
-              DropdownButtonFormField<String>(
-                initialValue: categoryId,
-                decoration: InputDecoration(labelText: l10n.category),
-                items: [
-                  DropdownMenuItem(value: defaultCategoryId, child: Text(l10n.noCategory)),
-                  ...eligibleCategories.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))),
-                ],
-                onChanged: (value) { if (value != null) setSheetState(() => categoryId = value); },
-              ),
+              Builder(builder: (context) {
+                final brightness = Theme.of(context).brightness;
+                final isSuggested = categoryId == suggestedCategoryId && suggestedCategoryId != defaultCategoryId;
+                return DropdownButtonFormField<String>(
+                  initialValue: categoryId,
+                  decoration: InputDecoration(
+                    labelText: l10n.category,
+                    enabledBorder: isSuggested ? OutlineInputBorder(borderRadius: BorderRadius.circular(AppTheme.radiusInput), borderSide: BorderSide(color: AppTheme.brassOn(brightness), width: 1.4)) : null,
+                  ),
+                  items: [
+                    DropdownMenuItem(value: defaultCategoryId, child: Text(l10n.noCategory)),
+                    ...eligibleCategories.map((item) => DropdownMenuItem(value: item.id, child: Text(item.name))),
+                  ],
+                  onChanged: (value) { if (value != null) setSheetState(() => categoryId = value); },
+                );
+              }),
               if (categoryId == suggestedCategoryId && suggestedCategoryId != defaultCategoryId)
-                Padding(padding: const EdgeInsets.only(top: 4), child: Text(l10n.suggestedCategoryHint, style: TextStyle(fontSize: 11, color: Colors.grey.shade600))),
+                Padding(padding: const EdgeInsets.only(top: 4), child: Text(l10n.suggestedCategoryHint, style: AppTheme.labelStyle.copyWith(fontSize: 11))),
             ],
             const SizedBox(height: 16),
             FilledButton(

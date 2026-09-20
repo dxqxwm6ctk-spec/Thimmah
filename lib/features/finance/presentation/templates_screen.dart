@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/user_facing_error.dart';
+import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/finance_models.dart';
 import 'finance_controller.dart';
@@ -16,30 +17,52 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(financeControllerProvider);
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       appBar: AppBar(title: const Text('القوالب')),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(userFacingError(error))),
-        data: (snapshot) => snapshot.templates.isEmpty
-            ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('لا توجد قوالب بعد — أضف قالباً لعملية متكررة لإنشائها بضغطة واحدة.')))
-            : ListView(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
-                children: snapshot.templates.map((template) => Card(
-                  child: ListTile(
-                    leading: Icon(template.type == FinanceTransactionType.expense ? Icons.arrow_upward : Icons.arrow_downward),
-                    title: Text(template.name),
-                    subtitle: Text(template.note.isEmpty ? formatMoney(template.amount) : '${formatMoney(template.amount)} • ${template.note}'),
-                    trailing: IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(template.id), tooltip: 'حذف القالب'),
-                  ),
-                )).toList(),
-              ),
+        data: (snapshot) => ListView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
+          children: [
+            if (snapshot.accounts.isNotEmpty) ...[_addTemplateButton(brightness, snapshot), const SizedBox(height: 12)],
+            if (snapshot.templates.isEmpty)
+              const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('لا توجد قوالب بعد — أضف قالباً لعملية متكررة لإنشائها بضغطة واحدة.')))
+            else
+              ...snapshot.templates.map((template) => Card(
+                child: ListTile(
+                  leading: Icon(template.type == FinanceTransactionType.expense ? Icons.arrow_upward : Icons.arrow_downward, color: template.type == FinanceTransactionType.expense ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness)),
+                  title: Text(template.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+                  subtitle: Text(template.note.isEmpty ? formatMoney(template.amount) : '${formatMoney(template.amount)} • ${template.note}', style: AppTheme.labelStyle),
+                  trailing: IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(template.id), tooltip: 'حذف القالب'),
+                ),
+              )),
+          ],
+        ),
       ),
-      floatingActionButton: state.valueOrNull != null && state.value!.accounts.isNotEmpty
-          ? FloatingActionButton(onPressed: () => _addTemplate(state.value!), child: const Icon(Icons.add))
-          : null,
     );
   }
+
+  Widget _addTemplateButton(Brightness brightness, FinanceSnapshot snapshot) => DashedRoundedBorder(
+    color: AppTheme.brassOn(brightness),
+    radius: AppTheme.radiusButton,
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+        onTap: () => _addTemplate(snapshot),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.add, color: AppTheme.brassOn(brightness), size: 20),
+            const SizedBox(width: 8),
+            Text('إضافة قالب', style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    ),
+  );
 
   Future<void> _delete(String id) async {
     try {

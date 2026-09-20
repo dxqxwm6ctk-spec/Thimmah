@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -26,11 +24,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final auth = ref.watch(authControllerProvider);
     final hideAmounts = ref.watch(settingsControllerProvider).hideAmounts;
     final finance = ref.watch(financeControllerProvider).valueOrNull;
     final peopleState = ref.watch(peopleControllerProvider);
-    final greeting = _greetingText(auth.user?.displayName, l10n);
     return peopleState.when(
       loading: () => const Center(child: CircularProgressIndicator()),
       error: (error, _) => _ErrorView(message: userFacingError(error), onRetry: () => ref.read(peopleControllerProvider.notifier).load()),
@@ -38,36 +36,109 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         final summary = DebtSummary(people: people);
         final financial = FinancialSummary.from(finance: finance ?? const FinanceSnapshot(), debts: summary);
         final transactions = people.expand((person) => person.transactions.map((transaction) => (person: person, transaction: transaction))).toList()..sort((a, b) => b.transaction.date.compareTo(a.transaction.date));
+        // أول تشغيل حقيقي: بلا أشخاص وبلا أي عملية مالية بعد. نعرض
+        // قائمة "ابدأ من هنا" بدل قائمة عمليات فاضية بلا تفسير.
+        final isFirstRun = people.isEmpty && (finance?.accounts.isEmpty ?? true);
+        final greeting = isFirstRun ? l10n.appTitle : _greetingText(auth.user?.displayName, l10n);
         return AppPage(
-          title: greeting,
+          title: isFirstRun ? 'أهلاً بك' : greeting,
           subtitle: l10n.homeSubtitle,
-          actions: [IconButton(onPressed: () => ref.read(settingsControllerProvider.notifier).setHideAmounts(!hideAmounts), icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined))],
+          actions: [
+            _privacyToggle(hideAmounts, brightness),
+            IconButton(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings_outlined), tooltip: l10n.settings),
+          ],
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
             if (auth.status == AuthStatus.unauthenticated) ...[
               _GuestReminderBanner(l10n: l10n),
               const SizedBox(height: 16),
             ],
-            _balanceCard(financial, hideAmounts, l10n),
+            _balanceCard(financial, hideAmounts, l10n, brightness, isFirstRun: isFirstRun),
             const SizedBox(height: 16),
-            _positionBreakdownCard(financial, hideAmounts, l10n),
-            const SizedBox(height: 16),
-            if (finance != null) ...[_cashFlowCard(finance), const SizedBox(height: 16)],
-            Text(l10n.recentTransactions, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            if (transactions.isEmpty) const _EmptyView(),
-            ...transactions.take(6).map((item) => ListTile(
-              onTap: () => context.push('/people/${item.person.id}'),
-              contentPadding: const EdgeInsets.symmetric(vertical: 2),
-              leading: CircleAvatar(backgroundColor: item.person.color, child: Text(item.person.initials, style: const TextStyle(color: AppTheme.navy, fontWeight: FontWeight.bold))),
-              title: Text(item.person.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-              subtitle: Text('${item.transaction.note} • ${formatDate(item.transaction.date)}'),
-              trailing: Text(formatMoney(item.transaction.signedAmount, signed: true, hide: hideAmounts), style: TextStyle(color: item.transaction.isPositive ? AppTheme.mint : AppTheme.coral, fontWeight: FontWeight.w700)),
-            )),
+            if (isFirstRun) ...[
+              _firstRunChecklist(context, brightness),
+            ] else ...[
+              _positionBreakdownCard(financial, hideAmounts, l10n, brightness),
+              const SizedBox(height: 16),
+              if (finance != null) ...[_cashFlowCard(finance, brightness), const SizedBox(height: 16)],
+              Text(l10n.recentTransactions, style: AppTheme.sectionStyle),
+              const SizedBox(height: 12),
+              if (transactions.isEmpty) const _EmptyView(),
+              ...transactions.take(6).map((item) => ListTile(
+                onTap: () => context.push('/people/${item.person.id}'),
+                contentPadding: const EdgeInsets.symmetric(vertical: 2),
+                leading: CircleAvatar(backgroundColor: item.person.color, child: Text(item.person.initials, style: const TextStyle(color: AppTheme.ink, fontWeight: FontWeight.bold))),
+                title: Text(item.person.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                subtitle: Text('${item.transaction.note} • ${formatDate(item.transaction.date)}'),
+                trailing: Text(formatMoney(item.transaction.signedAmount, signed: true, hide: hideAmounts), style: TextStyle(color: item.transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), fontWeight: FontWeight.w700)),
+              )),
+            ],
           ]),
         );
       },
     );
   }
+
+  /// أيقونة العين بترجع رقاقة مليانة (حبر غامق + أيقونة فاتحة) لمّا وضع
+  /// الخصوصية شغّال — الإشارة الوحيدة الدائمة الظهور إنه الوضع مفعّل.
+  Widget _privacyToggle(bool hideAmounts, Brightness brightness) => Container(
+    width: 38,
+    height: 38,
+    decoration: hideAmounts
+        ? BoxDecoration(color: AppTheme.inkText, borderRadius: BorderRadius.circular(AppTheme.radiusInput), border: Border.all(color: AppTheme.inkText))
+        : null,
+    child: IconButton(
+      padding: EdgeInsets.zero,
+      onPressed: () => ref.read(settingsControllerProvider.notifier).setHideAmounts(!hideAmounts),
+      icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: hideAmounts ? AppTheme.paper : null),
+    ),
+  );
+
+  /// خطوتان لبدء الاستخدام — تحل محل قائمة العمليات الفاضية بأول تشغيل.
+  Widget _firstRunChecklist(BuildContext context, Brightness brightness) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text('ابدأ من هنا', style: AppTheme.sectionStyle),
+    const SizedBox(height: 2),
+    Text('خطوتان، أقل من دقيقة.', style: AppTheme.labelStyle),
+    const SizedBox(height: 14),
+    _checklistCard(
+      icon: Icons.person_add_alt_1_rounded,
+      iconBg: AppTheme.proBg,
+      iconColor: AppTheme.brassLink,
+      title: 'أضف أول شخص',
+      subtitle: 'سجّل سلفة أو ديناً بينك وبين أحدهم.',
+      onTap: () => context.push('/people/new'),
+    ),
+    const SizedBox(height: 10),
+    _checklistCard(
+      icon: Icons.savings_outlined,
+      iconBg: AppTheme.neutralBg,
+      iconColor: AppTheme.neutralOn(brightness),
+      title: 'أضف حساباً',
+      subtitle: 'نقداً أو بنكياً، لتتبّع الدخل والمصاريف.',
+      onTap: () => context.push('/money'),
+    ),
+  ]);
+
+  Widget _checklistCard({required IconData icon, required Color iconBg, required Color iconColor, required String title, required String subtitle, required VoidCallback onTap}) => Card(
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(children: [
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(AppTheme.radiusInput)), child: Icon(icon, color: iconColor, size: 22)),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 12)),
+            ]),
+          ),
+          const Icon(Icons.chevron_left_rounded, color: AppTheme.iconInactive),
+        ]),
+      ),
+    ),
+  );
 
   String _greetingText(String? displayName, AppLocalizations l10n) {
     final rawName = (displayName ?? '').trim();
@@ -76,31 +147,62 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return 'مرحباً $firstName 👋';
   }
 
-  Widget _balanceCard(FinancialSummary financial, bool hideAmounts, AppLocalizations l10n) => Container(
-    padding: const EdgeInsets.all(22),
-    decoration: BoxDecoration(color: AppTheme.navy, borderRadius: BorderRadius.circular(26), boxShadow: const [BoxShadow(color: Color(0x24172C65), blurRadius: 20, offset: Offset(0, 10))]),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text(l10n.netPosition, style: const TextStyle(color: Color(0xFFBFC9ED))),
-      const SizedBox(height: 8),
-      Text(formatMoney(financial.netPosition, signed: true, hide: hideAmounts), style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w700)),
-      const SizedBox(height: 6),
-      Text(l10n.netPositionHint, style: const TextStyle(color: Color(0xFFDCE3FF), fontSize: 12)),
-    ]),
-  );
+  /// وضع الخصوصية إشارة مستقلة عن الوضع الداكن الفعلي: لمّا يكون مفعّلاً
+  /// نفرض سطح الحبر الغامق دايماً (حتى بالوضع الفاتح) بدل الانعكاس
+  /// المرتبط بالسطوع — لأنه وضع الخصوصية نفسه *هو* سطح الحبر.
+  Widget _balanceCard(FinancialSummary financial, bool hideAmounts, AppLocalizations l10n, Brightness brightness, {bool isFirstRun = false}) {
+    final heroBg = hideAmounts ? AppTheme.ink : AppTheme.heroSurfaceOn(brightness);
+    final heroOn = hideAmounts ? AppTheme.whiteSurface : AppTheme.heroOnSurfaceOn(brightness);
+    final heroMuted = hideAmounts ? AppTheme.darkCardMutedLight : AppTheme.heroMutedOn(brightness);
+    return Container(
+      padding: const EdgeInsets.all(22),
+      decoration: BoxDecoration(color: heroBg, borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(l10n.netPosition, style: AppTheme.labelStyle.copyWith(color: heroMuted)),
+        const SizedBox(height: 8),
+        Text(
+          formatMoney(financial.netPosition, signed: true, hide: hideAmounts),
+          style: AppTheme.figureStyle.copyWith(
+            color: hideAmounts ? AppTheme.mutedFigure : (isFirstRun ? AppTheme.mutedFigure : heroOn),
+            fontSize: 32,
+            letterSpacing: hideAmounts ? 0.06 * 32 : null,
+          ),
+        ),
+        const SizedBox(height: 6),
+        if (hideAmounts)
+          Row(children: [
+            Icon(Icons.visibility_off_outlined, size: 17, color: AppTheme.brassOn(brightness)),
+            const SizedBox(width: 6),
+            Expanded(child: Text('المبالغ مخفيّة — اضغط العين لإظهارها.', style: AppTheme.labelStyle.copyWith(color: AppTheme.darkCardMutedLight, fontSize: 13))),
+          ])
+        else
+          Text(
+            isFirstRun ? 'سيمتلئ هذا الرقم بمجرد أن تضيف أول شخص أو أول حساب.' : l10n.netPositionHint,
+            style: AppTheme.labelStyle.copyWith(color: heroMuted, fontSize: 12),
+          ),
+      ]),
+    );
+  }
 
   /// يفصّل مكوّنات صافي المركز حتى لا يظهر رقم واحد بلا تفسير: كم نقد
   /// فعلي بالحسابات، كم مستحق للمستخدم، وكم عليه.
-  Widget _positionBreakdownCard(FinancialSummary financial, bool hideAmounts, AppLocalizations l10n) => Row(children: [
-    Expanded(child: _summaryCard(l10n.cashBalance, financial.cashBalance, AppTheme.blue, hideAmounts, Icons.account_balance_wallet_outlined)),
+  Widget _positionBreakdownCard(FinancialSummary financial, bool hideAmounts, AppLocalizations l10n, Brightness brightness) => Row(children: [
+    Expanded(child: _summaryCard(l10n.cashBalance, financial.cashBalance, AppTheme.neutralOn(brightness), AppTheme.neutralBg, hideAmounts, Icons.account_balance_wallet_outlined)),
     const SizedBox(width: 12),
-    Expanded(child: _summaryCard(l10n.receivables, financial.receivables, AppTheme.mint, hideAmounts, Icons.arrow_downward_rounded)),
+    Expanded(child: _summaryCard(l10n.receivables, financial.receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded)),
     const SizedBox(width: 12),
-    Expanded(child: _summaryCard(l10n.liabilities, financial.liabilities, AppTheme.coral, hideAmounts, Icons.arrow_upward_rounded)),
+    Expanded(child: _summaryCard(l10n.liabilities, financial.liabilities, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded)),
   ]);
 
-  Widget _summaryCard(String title, double value, Color color, bool hideAmounts, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color), const SizedBox(height: 12), Text(title, style: const TextStyle(fontSize: 12)), const SizedBox(height: 6), Text(formatMoney(value, hide: hideAmounts), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: color))])));
-  Widget _cashFlowCard(FinanceSnapshot finance) => Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [const Text('هذا الشهر', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17)), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_flow('الدخل', finance.currentMonthIncome, AppTheme.mint), _flow('المصروفات', finance.currentMonthExpenses, AppTheme.coral), _flow('الصافي', finance.netCashFlow, finance.netCashFlow >= 0 ? AppTheme.mint : AppTheme.coral)])])));
-  Widget _flow(String label, double value, Color color) => Column(children: [Text(formatMoney(value), style: TextStyle(fontWeight: FontWeight.bold, color: color)), Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey))]);
+  Widget _summaryCard(String title, double value, Color color, Color tintBg, bool hideAmounts, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: tintBg, borderRadius: BorderRadius.circular(AppTheme.radiusInput)), child: Icon(icon, color: color, size: 18)),
+    const SizedBox(height: 12),
+    Text(title, style: AppTheme.labelStyle),
+    const SizedBox(height: 6),
+    Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
+  ])));
+  Widget _cashFlowCard(FinanceSnapshot finance, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('هذا الشهر', style: AppTheme.sectionStyle), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_flow('الدخل', finance.currentMonthIncome, AppTheme.positiveOn(brightness)), _flow('المصروفات', finance.currentMonthExpenses, AppTheme.negativeOn(brightness)), _flow('الصافي', finance.netCashFlow, finance.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))])])));
+  Widget _flow(String label, double value, Color color) => Column(children: [Text(formatMoney(value), style: TextStyle(fontWeight: FontWeight.bold, color: color)), const SizedBox(height: 2), Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11))]);
 }
 
 class _ErrorView extends StatelessWidget {
@@ -114,89 +216,37 @@ class _ErrorView extends StatelessWidget {
 class _EmptyView extends StatelessWidget {
   const _EmptyView();
   @override
-  Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return Padding(padding: const EdgeInsets.all(24), child: Column(children: [const Icon(Icons.receipt_long_outlined, size: 42, color: Colors.grey), const SizedBox(height: 8), Text(l10n.emptyDebts), Text(l10n.emptyDebtsHint)])); }
+  Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return Padding(padding: const EdgeInsets.all(24), child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: AppTheme.iconInactive), const SizedBox(height: 8), Text(l10n.emptyDebts, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), Text(l10n.emptyDebtsHint, style: AppTheme.labelStyle)])); }
 }
 
 /// تذكير للضيف (بلا حساب) إنه بياناته محلية فقط على هالجهاز.
 ///
-/// **يظهر ويختفي لحاله** — مو عنصر ثابت بالشاشة: بيبان لمدة قصيرة
-/// (`_visibleDuration`) كل ما المستخدم يفتح الشاشة الرئيسية وهو ضيف،
-/// وبعدين يختفي بتلاشي (fade) بلا تدخّل. القرار المقصود: بيانات مالية
-/// عرضة للضياع لو ضاع الجهاز، فالتذكير المتكرر بكل فتحة أهم من راحة
-/// إخفائه نهائياً — بس بلا ما يبقى ثابت يزاحم محتوى الشاشة طول الوقت.
-class _GuestReminderBanner extends StatefulWidget {
+/// **ثابت وما بيختفي لحاله** — صف واحد هادئ (مو بطاقة بحدود بارزة)
+/// يضل ظاهر طول ما المستخدم ضيف. قرار مقصود مطابق للتصميم: بيانات
+/// مالية عرضة للضياع لو ضاع الجهاز، فالتذكير الدائم أهم من راحة إخفائه
+/// — بس بشكل هادئ ما يزاحم محتوى الشاشة.
+class _GuestReminderBanner extends StatelessWidget {
   const _GuestReminderBanner({required this.l10n});
   final AppLocalizations l10n;
 
   @override
-  State<_GuestReminderBanner> createState() => _GuestReminderBannerState();
-}
-
-class _GuestReminderBannerState extends State<_GuestReminderBanner> {
-  static const _visibleDuration = Duration(seconds: 5);
-  static const _fadeDuration = Duration(milliseconds: 500);
-  bool _visible = true;
-  Timer? _hideTimer;
-
-  @override
-  void initState() {
-    super.initState();
-    _hideTimer = Timer(_visibleDuration, () {
-      if (mounted) setState(() => _visible = false);
-    });
-  }
-
-  @override
-  void dispose() {
-    _hideTimer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
-    duration: _fadeDuration,
-    // بعد ما يختفي، ما منحجز مساحته — SizedBox.shrink بدل إبقاء الكارت
-    // فاضي يشغل مكانه بالقائمة.
-    child: _visible ? _bannerCard(context) : const SizedBox.shrink(),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusButton), border: Border.all(color: AppTheme.proBorder)),
+    child: Row(children: [
+      const Icon(Icons.cloud_off_outlined, color: AppTheme.brassLink, size: 20),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(l10n.guestReminderTitle, style: AppTheme.labelStyle.copyWith(color: AppTheme.textSecondary, fontWeight: FontWeight.w600)),
+      ),
+      TextButton(
+        // go() لا push(): شاشة الدخول حالة تطبيق كاملة لا خطوة فرعية —
+        // push() كان بيحطها فوق /home بمكدّس التنقّل، وredirect بعد نجاح
+        // المصادقة ما كان يرجّع يطلع منها. شوف app_router.dart للتفصيل.
+        onPressed: () => context.go('/auth'),
+        style: TextButton.styleFrom(foregroundColor: AppTheme.brassLink, minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8)),
+        child: Text(l10n.guestReminderAction, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
+      ),
+    ]),
   );
-
-  Widget _bannerCard(BuildContext context) {
-    final l10n = widget.l10n;
-    return Card(
-      key: const ValueKey('guest-reminder-visible'),
-      color: AppTheme.blue.withValues(alpha: 0.08),
-      shape: RoundedRectangleBorder(
-        side: BorderSide(color: AppTheme.blue.withValues(alpha: 0.35)),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(children: [
-          const Icon(Icons.cloud_off_outlined, color: AppTheme.blue),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(l10n.guestReminderTitle, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(l10n.guestReminderBody, style: const TextStyle(fontSize: 12, color: Colors.grey)),
-              const SizedBox(height: 10),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(
-                  // go() لا push(): شاشة الدخول حالة تطبيق كاملة لا خطوة
-                  // فرعية — push() كان بيحطها فوق /home بمكدّس التنقّل،
-                  // وredirect بعد نجاح المصادقة ما كان يرجّع يطلع منها
-                  // (المستخدم يضل عالق بشاشة الدخول رغم نجاح تسجيل الدخول
-                  // فعلياً). شوف app_router.dart للتفصيل الكامل.
-                  onPressed: () => context.go('/auth'),
-                  style: FilledButton.styleFrom(backgroundColor: AppTheme.blue, minimumSize: const Size(0, 36)),
-                  child: Text(l10n.guestReminderAction),
-                ),
-              ),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
 }

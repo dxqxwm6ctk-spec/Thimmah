@@ -35,6 +35,7 @@ class _CalendarBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final events = buildFinancialCalendar(finance: finance, people: people);
     if (events.isEmpty) {
       return Padding(
@@ -58,17 +59,18 @@ class _CalendarBody extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(children: [
-                Text(formatDate(day), style: TextStyle(fontWeight: FontWeight.bold, color: isOverdue ? AppTheme.coral : (isToday ? AppTheme.blue : null))),
-                if (isOverdue) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: _Badge(label: l10n.overdueBadge, color: AppTheme.coral)),
-                if (isToday) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: _Badge(label: l10n.todayBadge, color: AppTheme.blue)),
+                if (isToday) Padding(padding: const EdgeInsetsDirectional.only(end: 6), child: Container(width: 7, height: 7, decoration: BoxDecoration(color: AppTheme.brassOn(brightness), shape: BoxShape.circle))),
+                Text(formatDate(day), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold, color: isOverdue ? AppTheme.negativeOn(brightness) : (isToday ? AppTheme.brassOn(brightness) : null))),
+                if (isOverdue) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: _Badge(label: l10n.overdueBadge, color: AppTheme.negativeOn(brightness))),
+                if (isToday) Padding(padding: const EdgeInsetsDirectional.only(start: 8), child: _Badge(label: l10n.todayBadge, color: AppTheme.brassOn(brightness))),
               ]),
               const SizedBox(height: 6),
               ...dayEvents.map((event) => Card(
                 child: ListTile(
-                  leading: Icon(_iconFor(event.kind), color: _colorFor(event.kind)),
-                  title: Text(event.title),
-                  subtitle: event.subtitle.isEmpty ? Text(_labelFor(l10n, event.kind)) : Text('${_labelFor(l10n, event.kind)} • ${event.subtitle}'),
-                  trailing: Text(formatMoney(event.amount), style: TextStyle(fontWeight: FontWeight.bold, color: _colorFor(event.kind))),
+                  leading: Icon(_iconFor(event.kind), color: _colorFor(event.kind, brightness)),
+                  title: Text(event.title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+                  subtitle: event.subtitle.isEmpty ? Text(_labelFor(l10n, event.kind), style: AppTheme.labelStyle) : Text('${_labelFor(l10n, event.kind)} • ${event.subtitle}', style: AppTheme.labelStyle),
+                  trailing: Text(formatMoney(event.amount), style: TextStyle(fontWeight: FontWeight.bold, color: _colorFor(event.kind, brightness))),
                   onTap: () => _navigate(context, event),
                 ),
               )),
@@ -95,10 +97,13 @@ class _CalendarBody extends StatelessWidget {
     FinancialEventKind.debtDue => Icons.people_alt_outlined,
   };
 
-  Color _colorFor(FinancialEventKind kind) => switch (kind) {
-    FinancialEventKind.bill => AppTheme.coral,
-    FinancialEventKind.subscription => AppTheme.blue,
-    FinancialEventKind.debtDue => AppTheme.mint,
+  // اتفاقية دلالية موحّدة: استحقاق فاتورة = كهرماني/نحاسي (تذكير قادم لا
+  // خطأ)، اشتراك = محايد (أزرق دافئ)، استحقاق دَين = أخضر. التأخير (بادج
+  // "متأخر" بأعلى اليوم) يستعمل الأحمر بشكل منفصل بغض النظر عن النوع.
+  Color _colorFor(FinancialEventKind kind, Brightness brightness) => switch (kind) {
+    FinancialEventKind.bill => AppTheme.brassOn(brightness),
+    FinancialEventKind.subscription => AppTheme.neutralOn(brightness),
+    FinancialEventKind.debtDue => AppTheme.positiveOn(brightness),
   };
 
   String _labelFor(AppLocalizations l10n, FinancialEventKind kind) => switch (kind) {
@@ -116,6 +121,6 @@ class _Badge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
     decoration: BoxDecoration(color: color.withValues(alpha: .12), borderRadius: BorderRadius.circular(8)),
-    child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+    child: Text(label, style: AppTheme.labelStyle.copyWith(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
   );
 }

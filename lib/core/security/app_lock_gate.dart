@@ -78,6 +78,9 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   }
 }
 
+/// شاشة القفل — طبق الأصل من تصميم D5: شاشة ورقية هادئة بلا أي بطاقات
+/// أو حواف، أيقونة بصمة بحلقة رفيعة (لا تعبئة كاملة)، ورابط نصي (لا زر)
+/// لطريقة فتح بديلة.
 class _LockScreen extends StatelessWidget {
   const _LockScreen({required this.authenticating, required this.onUnlock});
   final bool authenticating;
@@ -87,23 +90,32 @@ class _LockScreen extends StatelessWidget {
   Widget build(BuildContext context) => Directionality(
     textDirection: TextDirection.rtl,
     child: Material(
-      color: AppTheme.navy,
+      color: AppTheme.paper,
       child: SafeArea(
         child: Center(
           child: Padding(
             padding: const EdgeInsets.all(32),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.lock_outline_rounded, size: 72, color: Colors.white),
-              const SizedBox(height: 20),
-              const Text('ذمّتي مقفولة', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 8),
-              const Text('افتحها ببصمتك أو وجهك', style: TextStyle(color: Color(0xFFBFC9ED))),
+              Text('ذمّة', style: AppTheme.titleStyle.copyWith(fontSize: 34, color: AppTheme.inkText)),
+              const SizedBox(height: 40),
+              Container(
+                width: 96, height: 96,
+                decoration: BoxDecoration(color: AppTheme.whiteSurface, shape: BoxShape.circle, border: Border.all(color: AppTheme.borderDefault)),
+                child: const Icon(Icons.fingerprint_rounded, size: 44, color: AppTheme.inkText, weight: 300),
+              ),
+              const SizedBox(height: 24),
+              Text('استخدم بصمتك لفتح ذمّة', textAlign: TextAlign.center, style: AppTheme.bodyStyle.copyWith(fontSize: 16, color: AppTheme.textSecondary, height: 1.7)),
               const SizedBox(height: 32),
               FilledButton.icon(
                 onPressed: authenticating ? null : onUnlock,
-                icon: authenticating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.navy)) : const Icon(Icons.fingerprint_rounded),
-                label: Text(authenticating ? 'جارٍ التحقق...' : 'فتح القفل'),
-                style: FilledButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppTheme.navy, minimumSize: const Size(200, 48)),
+                icon: authenticating ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: AppTheme.whiteSurface)) : const Icon(Icons.fingerprint_rounded),
+                label: Text(authenticating ? 'جارٍ التحقق...' : 'فتح'),
+                style: FilledButton.styleFrom(backgroundColor: AppTheme.ink, foregroundColor: AppTheme.whiteSurface, minimumSize: const Size(200, 54), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton))),
+              ),
+              const SizedBox(height: 20),
+              GestureDetector(
+                onTap: authenticating ? null : onUnlock,
+                child: Text('استخدام رمز الجهاز', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.brassLink, decoration: TextDecoration.underline, decorationColor: AppTheme.proBorder)),
               ),
             ]),
           ),

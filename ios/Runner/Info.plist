@@ -42,9 +42,11 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Thimmah can use Face ID to lock the app and protect your financial data when you choose to enable it.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Thimmah only asks for this access if you choose to save or pick a backup file from your photo library. The app does not read your photos.</string>
+	<string>ذمّتي بتحتاج مكتبة الصور حتى تختار صورة فاتورة موجودة، أو تحفظ/تفتح ملف نسخة احتياطية. التطبيق ما بيقرأ صورك.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Thimmah can save a backup file of your records to your photo library if you choose to export it there.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>ذمّتي بتحتاج الكاميرا حتى تصوّر فواتيرك.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>remote-notification</string>

@@ -40,7 +40,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('المحتوى'), findsOneWidget);
-      expect(find.text('ذمّتي مقفولة'), findsNothing);
+      expect(find.text('استخدم بصمتك لفتح ذمّة'), findsNothing);
       expect(fakeService.authenticateCalls, 0,
           reason: 'ما لازم نطلب مصادقة أصلاً لو القفل مطفّى');
     });
@@ -62,7 +62,7 @@ void main() {
       // وتكتمل خلال pumpAndSettle — القفل يظهر وينفتح بلا تدخّل يدوي.
       await tester.pumpAndSettle();
       expect(find.text('المحتوى'), findsOneWidget);
-      expect(find.text('ذمّتي مقفولة'), findsNothing);
+      expect(find.text('استخدم بصمتك لفتح ذمّة'), findsNothing);
       expect(fakeService.authenticateCalls, 1);
     });
 
@@ -80,13 +80,13 @@ void main() {
       ));
       await tester.pumpAndSettle();
 
-      expect(find.text('ذمّتي مقفولة'), findsOneWidget);
+      expect(find.text('استخدم بصمتك لفتح ذمّة'), findsOneWidget);
       expect(find.text('المحتوى'), findsNothing);
       expect(fakeService.authenticateCalls, 1);
 
       // المستخدم يعيد المحاولة، هذه المرة بنجاح.
       fakeService.authenticateResult = true;
-      await tester.tap(find.text('فتح القفل'));
+      await tester.tap(find.text('فتح'));
       await tester.pumpAndSettle();
 
       expect(find.text('المحتوى'), findsOneWidget);

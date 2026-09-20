@@ -44,6 +44,14 @@ dependencies:
   # لقفل التطبيق ببصمة/وجه — Flutter بلا مكتبة ما فيه API لهيك، وهاي
   # الحزمة الرسمية (Flutter Favorite) المستعملة محلياً بس، بلا خادم.
   local_auth: ^2.3.0
+  # تصوير الفواتير (كاميرا حيّة + معاينة) لميزة "مسح الفواتير".
+  camera: ^0.11.0+2
+  # اختيار صورة فاتورة من معرض الصور كبديل عن التصوير المباشر.
+  image_picker: ^1.1.2
+  # قراءة نص الفاتورة على الجهاز (OCR) — بلا اتصال خارجي، الصورة ما تغادر الجهاز.
+  google_mlkit_text_recognition: ^0.15.0
+  # مسار مجلد المستندات لحفظ صور الفواتير محلياً.
+  path_provider: ^2.1.5
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -51,6 +59,8 @@ dependencies:
   purchases_flutter: ^10.12.0
   purchases_ui_flutter: ^10.12.0
   supabase_flutter: ^2.17.2
+  # خطوط IBM Plex Sans Arabic/Mono لنظام التصميم الجديد — بديل Arial.
+  google_fonts: ^6.2.1
 
   intl: any
   # المصادقة والإشعارات بتضل عند Firebase — Supabase للتخزين فقط.
@@ -72,6 +82,8 @@ dev_dependencies:
   # package. See that file for information about deactivating specific lint
   # rules and activating additional ones.
   flutter_lints: ^6.0.0
+  # لمحاكاة PathProviderPlatform باختبارات ReceiptRepository بلا قناة منصّة فعلية.
+  path_provider_platform_interface: ^2.1.2
 
 # For information on the generic Dart part of this file, see the
 # following page: https://dart.dev/tools/pub/pubspec

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/user_facing_error.dart';
+import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_page.dart';
 import '../domain/finance_models.dart';
 import 'finance_controller.dart';
 
@@ -17,6 +19,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(financeControllerProvider);
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       appBar: AppBar(title: const Text('التصنيفات')),
       body: state.when(
@@ -26,15 +29,18 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           final categories = snapshot.categories.where((item) => showArchived || item.active).toList();
           return Column(children: [
             SwitchListTile(title: const Text('إظهار التصنيفات المؤرشفة'), value: showArchived, onChanged: (value) => setState(() => showArchived = value)),
+            Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: _addCategoryButton(brightness)),
             Expanded(
               child: categories.isEmpty
                   ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('لا توجد تصنيفات بعد — أضف أول تصنيف لك.')))
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                       children: categories.map((category) => ListTile(
-                        leading: Icon(category.icon, color: category.active ? null : Colors.grey),
-                        title: Text(category.name, style: TextStyle(color: category.active ? null : Colors.grey, decoration: category.active ? null : TextDecoration.lineThrough)),
-                        subtitle: Text(_typeLabel(category.type)),
+                        // مقبض السحب يظهر بس لو إعادة الترتيب مفعّلة فعلياً بالقائمة —
+                        // حالياً القائمة غير قابلة لإعادة الترتيب، فما منعرضه.
+                        leading: Icon(category.icon, color: category.active ? null : AppTheme.iconInactive),
+                        title: Text(category.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: category.active ? null : AppTheme.textMutedOn(brightness), decoration: category.active ? null : TextDecoration.lineThrough)),
+                        subtitle: Text(_typeLabel(category.type), style: AppTheme.labelStyle),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                           IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editCategory(category), tooltip: 'تعديل'),
                           IconButton(
@@ -49,9 +55,28 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           ]);
         },
       ),
-      floatingActionButton: FloatingActionButton(onPressed: _addCategory, child: const Icon(Icons.add)),
     );
   }
+
+  Widget _addCategoryButton(Brightness brightness) => DashedRoundedBorder(
+    color: AppTheme.brassOn(brightness),
+    radius: AppTheme.radiusButton,
+    child: Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppTheme.radiusButton),
+        onTap: _addCategory,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 14),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Icon(Icons.add, color: AppTheme.brassOn(brightness), size: 20),
+            const SizedBox(width: 8),
+            Text('إضافة تصنيف', style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
+          ]),
+        ),
+      ),
+    ),
+  );
 
   String _typeLabel(FinanceCategoryType type) => switch (type) {
     FinanceCategoryType.income => 'دخل',

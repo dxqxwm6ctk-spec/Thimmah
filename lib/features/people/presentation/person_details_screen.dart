@@ -15,6 +15,7 @@ class PersonDetailsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final person = ref.watch(peopleControllerProvider).valueOrNull?.where((item) => item.id == personId).firstOrNull;
     if (person == null) return Scaffold(body: Center(child: Text(l10n.missingPerson)));
     return Scaffold(
@@ -31,16 +32,16 @@ class PersonDetailsScreen extends ConsumerWidget {
           Expanded(child: OutlinedButton.icon(onPressed: person.isSettled ? null : () => _transactionSheet(context, ref, person, true), icon: const Icon(Icons.payments_outlined), label: Text(l10n.registerPayment))),
         ]),
         const SizedBox(height: 24),
-        Text(l10n.transactionHistory, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+        Text(l10n.transactionHistory, style: AppTheme.sectionStyle),
         const SizedBox(height: 10),
         if (person.transactions.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(l10n.emptyTransactions))),
         ...person.transactions.map((transaction) => ListTile(
           onTap: () => _scheduleSheet(context, ref, person, transaction),
           contentPadding: EdgeInsets.zero,
-          leading: CircleAvatar(backgroundColor: transaction.isPositive ? AppTheme.mint.withValues(alpha: .12) : AppTheme.coral.withValues(alpha: .12), child: Icon(transaction.kind == TransactionKind.payment ? Icons.check_rounded : Icons.receipt_long_outlined, color: transaction.isPositive ? AppTheme.mint : AppTheme.coral)),
-          title: Text(transaction.note),
-          subtitle: Text(_transactionSubtitle(context, transaction)),
-          trailing: Text(formatMoney(transaction.signedAmount, signed: true), style: TextStyle(color: transaction.isPositive ? AppTheme.mint : AppTheme.coral, fontWeight: FontWeight.bold)),
+          leading: CircleAvatar(backgroundColor: transaction.isPositive ? AppTheme.positiveBgOn(brightness) : AppTheme.negativeBgOn(brightness), child: Icon(transaction.kind == TransactionKind.payment ? Icons.check_rounded : Icons.receipt_long_outlined, color: transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))),
+          title: Text(transaction.note, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+          subtitle: Text(_transactionSubtitle(context, transaction), style: AppTheme.labelStyle),
+          trailing: Text(formatMoney(transaction.signedAmount, signed: true), style: TextStyle(color: transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), fontWeight: FontWeight.bold)),
         )),
       ]),
     );
@@ -77,7 +78,7 @@ class PersonDetailsScreen extends ConsumerWidget {
     await showModalBottomSheet<void>(context: context, isScrollControlled: true, showDragHandle: true, builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) => Padding(
       padding: EdgeInsets.fromLTRB(20, 8, 20, MediaQuery.viewInsetsOf(context).bottom + 20),
       child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(isPayment ? l10n.registerPayment : l10n.addDebt, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+        Text(isPayment ? l10n.registerPayment : l10n.addDebt, style: AppTheme.sectionStyle.copyWith(fontSize: 22)),
         const SizedBox(height: 16),
         if (!isPayment) SegmentedButton<DebtDirection>(segments: [ButtonSegment(value: DebtDirection.owedToMe, label: Text(l10n.debtToMe)), ButtonSegment(value: DebtDirection.owedByMe, label: Text(l10n.debtFromMe))], selected: {direction}, onSelectionChanged: (value) => setSheetState(() => direction = value.first)),
         if (!isPayment) const SizedBox(height: 12),
@@ -103,12 +104,13 @@ class PersonDetailsScreen extends ConsumerWidget {
     DateTime? dueDate = transaction.dueDate;
     DateTime? reminderAt = transaction.reminderAt;
     var enabled = transaction.reminderEnabled;
-    await showModalBottomSheet<void>(context: context, showDragHandle: true, builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) => Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [Text(l10n.dueDate, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)), ListTile(title: Text(dueDate == null ? l10n.chooseDate : formatDate(dueDate!)), trailing: dueDate == null ? null : IconButton(onPressed: () => setSheetState(() => dueDate = null), icon: const Icon(Icons.clear)), onTap: () async { final picked = await showDatePicker(context: context, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: dueDate ?? DateTime.now()); if (picked != null) setSheetState(() => dueDate = picked); }), SwitchListTile(title: Text(l10n.enableReminder), value: enabled, onChanged: (value) => setSheetState(() => enabled = value)), if (enabled) ListTile(title: Text(reminderAt == null ? l10n.chooseTime : TimeOfDay.fromDateTime(reminderAt!).format(context)), onTap: () async { final base = dueDate ?? DateTime.now().add(const Duration(days: 1)); final picked = await showTimePicker(context: context, initialTime: reminderAt == null ? const TimeOfDay(hour: 9, minute: 0) : TimeOfDay.fromDateTime(reminderAt!)); if (picked != null) setSheetState(() => reminderAt = DateTime(base.year, base.month, base.day, picked.hour, picked.minute)); }), FilledButton(onPressed: () async { try { await ref.read(peopleControllerProvider.notifier).updateTransactionSchedule(personId: person.id, transactionId: transaction.id, dueDate: dueDate, reminderAt: reminderAt, reminderEnabled: enabled); if (sheetContext.mounted) Navigator.pop(sheetContext); } catch (_) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.loadingError))); } }, child: Text(l10n.saveTransaction))]))));
+    await showModalBottomSheet<void>(context: context, showDragHandle: true, builder: (sheetContext) => StatefulBuilder(builder: (context, setSheetState) => Padding(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [Text(l10n.dueDate, style: AppTheme.sectionStyle.copyWith(fontSize: 20)), ListTile(title: Text(dueDate == null ? l10n.chooseDate : formatDate(dueDate!)), trailing: dueDate == null ? null : IconButton(onPressed: () => setSheetState(() => dueDate = null), icon: const Icon(Icons.clear)), onTap: () async { final picked = await showDatePicker(context: context, firstDate: DateTime.now(), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: dueDate ?? DateTime.now()); if (picked != null) setSheetState(() => dueDate = picked); }), SwitchListTile(title: Text(l10n.enableReminder), value: enabled, onChanged: (value) => setSheetState(() => enabled = value)), if (enabled) ListTile(title: Text(reminderAt == null ? l10n.chooseTime : TimeOfDay.fromDateTime(reminderAt!).format(context)), onTap: () async { final base = dueDate ?? DateTime.now().add(const Duration(days: 1)); final picked = await showTimePicker(context: context, initialTime: reminderAt == null ? const TimeOfDay(hour: 9, minute: 0) : TimeOfDay.fromDateTime(reminderAt!)); if (picked != null) setSheetState(() => reminderAt = DateTime(base.year, base.month, base.day, picked.hour, picked.minute)); }), FilledButton(onPressed: () async { try { await ref.read(peopleControllerProvider.notifier).updateTransactionSchedule(personId: person.id, transactionId: transaction.id, dueDate: dueDate, reminderAt: reminderAt, reminderEnabled: enabled); if (sheetContext.mounted) Navigator.pop(sheetContext); } catch (_) { if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.loadingError))); } }, child: Text(l10n.saveTransaction))]))));
   }
 
   Future<void> _success(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    await showDialog<void>(context: context, builder: (context) => AlertDialog(title: Text(l10n.paymentSettled), content: const Icon(Icons.check_circle, color: AppTheme.mint, size: 72), actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.okay))]));
+    final brightness = Theme.of(context).brightness;
+    await showDialog<void>(context: context, builder: (context) => AlertDialog(title: Text(l10n.paymentSettled), content: Icon(Icons.check_circle, color: AppTheme.positiveOn(brightness), size: 72), actions: [FilledButton(onPressed: () => Navigator.pop(context), child: Text(l10n.okay))]));
   }
 }
 
@@ -116,6 +118,21 @@ class AppPageHeader extends StatelessWidget {
   const AppPageHeader({super.key, required this.person});
   final Person person;
   @override
-  Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [CircleAvatar(radius: 34, backgroundColor: person.color, child: Text(person.initials, style: const TextStyle(fontSize: 24, color: AppTheme.navy, fontWeight: FontWeight.bold))), const SizedBox(height: 10), Text(person.name, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)), const SizedBox(height: 4), Text(person.isSettled ? l10n.settled : person.balance > 0 ? l10n.debtToMe : l10n.debtFromMe, style: TextStyle(color: person.balance >= 0 ? AppTheme.mint : AppTheme.coral)), const SizedBox(height: 8), Text(formatMoney(person.remainingBalance), style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: person.balance >= 0 ? AppTheme.mint : AppTheme.coral)), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [_metric(l10n.totalDebt, person.totalDebt), _metric(l10n.totalPaid, person.totalPaid), _metric(l10n.remaining, person.remainingBalance)] )]))); }
-  Widget _metric(String label, double value) => Column(children: [Text(formatMoney(value), style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)), Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey))]);
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
+    final statusColor = person.isSettled ? AppTheme.textMutedOn(brightness) : person.balance >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness);
+    return Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
+      CircleAvatar(radius: 34, backgroundColor: person.color, child: Text(person.initials, style: const TextStyle(fontSize: 24, color: AppTheme.ink, fontWeight: FontWeight.bold))),
+      const SizedBox(height: 10),
+      Text(person.name, style: AppTheme.sectionStyle.copyWith(fontSize: 22)),
+      const SizedBox(height: 4),
+      Text(person.isSettled ? l10n.settled : person.balance > 0 ? l10n.debtToMe : l10n.debtFromMe, style: AppTheme.labelStyle.copyWith(color: statusColor)),
+      const SizedBox(height: 8),
+      Text(formatMoney(person.remainingBalance), style: AppTheme.figureStyle.copyWith(fontSize: 26, color: statusColor)),
+      const SizedBox(height: 14),
+      Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [_metric(l10n.totalDebt, person.totalDebt), _metric(l10n.totalPaid, person.totalPaid), _metric(l10n.remaining, person.remainingBalance)]),
+    ])));
+  }
+  Widget _metric(String label, double value) => Column(children: [Text(formatMoney(value), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 12)), Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11))]);
 }

@@ -30,26 +30,27 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
   Widget build(BuildContext context) {
     final people = ref.watch(peopleControllerProvider).valueOrNull ?? const [];
     final debts = people.where((person) => person.balance < -0.01).toList();
+    final brightness = Theme.of(context).brightness;
 
     return Scaffold(
       appBar: AppBar(title: const Text('خطة سداد الديون')),
       body: FeatureGate(
         feature: PremiumFeature.debtPlanner,
         child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 40), children: [
-        const Card(child: Padding(padding: EdgeInsets.all(16), child: Text(
+        Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(
           'هذه خطة تقديرية فقط لمساعدتك على التنظيم — مبنية على افتراض إنك رح تدفع نفس المبلغ الشهري بلا انقطاع وبلا ديون جديدة. النتيجة الفعلية بتختلف حسب ظروفك.',
-          style: TextStyle(fontSize: 12, color: Colors.grey),
+          style: AppTheme.labelStyle.copyWith(fontSize: 12),
         ))),
         const SizedBox(height: 16),
         if (debts.isEmpty)
-          const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('لا توجد ديون عليك حالياً — لا حاجة لخطة سداد.')))
+          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('لا توجد ديون عليك حالياً — لا حاجة لخطة سداد.', style: AppTheme.labelStyle)))
         else ...[
           Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('إعداد الخطة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            Text('إعداد الخطة', style: AppTheme.sectionStyle),
             const SizedBox(height: 16),
             TextField(controller: _budgetController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الدفعة الشهرية المتاحة')),
             const SizedBox(height: 16),
-            const Text('الاستراتيجية', style: TextStyle(fontWeight: FontWeight.w600)),
+            Text('الاستراتيجية', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             SegmentedButton<RepaymentStrategy>(
               segments: const [
@@ -64,11 +65,11 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
               strategy == RepaymentStrategy.smallestFirst
                   ? 'تسدّد أصغر دَين أولاً حتى ينتهي، ثم تنتقل للي بعده — يعطيك تصفيات سريعة تحافظ على حماسك.'
                   : 'تسدّد أكبر دَين أولاً — يقلّل عدد الأشهر اللي عندك فيها أكثر من دَين مفتوح بنفس الوقت.',
-              style: const TextStyle(fontSize: 12, color: Colors.grey),
+              style: AppTheme.labelStyle.copyWith(fontSize: 12),
             ),
             const SizedBox(height: 16),
             FilledButton(onPressed: () => _buildPlan(debts), child: const Text('احسب الخطة')),
-            if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: const TextStyle(color: AppTheme.coral))),
+            if (error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(error!, style: TextStyle(color: AppTheme.negativeOn(brightness)))),
           ]))),
           if (plan != null) ...[
             const SizedBox(height: 16),
@@ -76,7 +77,7 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
             const SizedBox(height: 16),
             _orderCard(plan!),
             const SizedBox(height: 16),
-            _scheduleCard(plan!),
+            _scheduleCard(plan!, brightness),
           ],
         ],
         ]),
@@ -96,41 +97,63 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
     });
   }
 
-  Widget _summaryCard(RepaymentPlan plan) => Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const Text('ملخّص الخطة', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-    const SizedBox(height: 16),
-    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      _stat('إجمالي الدَين', formatMoney(plan.totalDebt)),
-      _stat('عدد الأشهر المتوقّع', '${plan.monthsToPayoff}'),
-    ]),
-  ])));
+  /// بطاقة الملخّص بسطح الحبر (hero) — نفس اتفاقية البطاقة الرئيسية
+  /// بباقي الشاشات، مع جملة ديناميكية عن تاريخ السداد المتوقّع.
+  Widget _summaryCard(RepaymentPlan plan) {
+    final brightness = Theme.of(context).brightness;
+    final payoffDate = DateTime.now().add(Duration(days: plan.monthsToPayoff * 30));
+    final payoffSentence = 'بالاستمرار على نفس الدفعة الشهرية، بتصير حراً من هالديون تقريباً بـ${formatDate(payoffDate)}.';
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('ملخّص الخطة', style: AppTheme.sectionStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
+        const SizedBox(height: 16),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          _stat('إجمالي الدَين', formatMoney(plan.totalDebt), brightness),
+          _stat('عدد الأشهر المتوقّع', '${plan.monthsToPayoff}', brightness),
+        ]),
+        const SizedBox(height: 14),
+        Text(payoffSentence, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness), fontSize: 12)),
+      ]),
+    );
+  }
 
-  Widget _stat(String label, String value) => Column(children: [
-    Text(value, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-    Text(label, style: const TextStyle(fontSize: 11, color: Colors.grey)),
+  Widget _stat(String label, String value, Brightness brightness) => Column(children: [
+    Text(value, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold, fontSize: 16, color: AppTheme.heroOnSurfaceOn(brightness))),
+    Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.heroMutedOn(brightness))),
   ]);
 
   Widget _orderCard(RepaymentPlan plan) => Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const Text('ترتيب السداد', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+    Text('ترتيب السداد', style: AppTheme.sectionStyle),
     const SizedBox(height: 12),
     ...plan.order.asMap().entries.map((entry) => ListTile(
       contentPadding: EdgeInsets.zero,
       leading: CircleAvatar(child: Text('${entry.key + 1}')),
-      title: Text(entry.value.personName),
-      trailing: Text(formatMoney(entry.value.balance), style: const TextStyle(fontWeight: FontWeight.bold)),
+      title: Text(entry.value.personName, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+      trailing: Text(formatMoney(entry.value.balance), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)),
     )),
+    // صف ختامي ثابت يعلّم اكتمال الخطة — "خالٍ من الديون".
+    Builder(builder: (context) {
+      final brightness = Theme.of(context).brightness;
+      return ListTile(
+        contentPadding: EdgeInsets.zero,
+        leading: CircleAvatar(backgroundColor: AppTheme.positiveBgOn(brightness), child: Icon(Icons.check_rounded, color: AppTheme.positiveOn(brightness))),
+        title: Text('خالٍ من الديون', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700, color: AppTheme.positiveOn(brightness))),
+      );
+    }),
   ])));
 
-  Widget _scheduleCard(RepaymentPlan plan) => Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    const Text('الجدول الشهري', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+  Widget _scheduleCard(RepaymentPlan plan, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text('الجدول الشهري', style: AppTheme.sectionStyle),
     const SizedBox(height: 12),
     ...plan.months.take(12).map((month) => Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Text('الشهر ${month.month}'),
-        Text(formatMoney(month.totalPaid), style: const TextStyle(fontWeight: FontWeight.bold, color: AppTheme.mint)),
+        Text('الشهر ${month.month}', style: AppTheme.bodyStyle),
+        Text(formatMoney(month.totalPaid), style: TextStyle(fontWeight: FontWeight.bold, color: AppTheme.positiveOn(brightness))),
       ]),
     )),
-    if (plan.months.length > 12) Padding(padding: const EdgeInsets.only(top: 4), child: Text('و ${plan.months.length - 12} شهراً إضافياً حتى السداد الكامل.', style: const TextStyle(fontSize: 12, color: Colors.grey))),
+    if (plan.months.length > 12) Padding(padding: const EdgeInsets.only(top: 4), child: Text('و ${plan.months.length - 12} شهراً إضافياً حتى السداد الكامل.', style: AppTheme.labelStyle.copyWith(fontSize: 12))),
   ])));
 }

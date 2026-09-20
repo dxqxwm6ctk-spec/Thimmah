@@ -88,6 +88,13 @@ enum PremiumFeature {
     description: 'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا',
     icon: Icons.group_outlined,
     implemented: false,
+  ),
+
+  /// تصوير الفواتير وقراءتها آلياً (OCR) وأرشفتها.
+  receiptCapture(
+    title: 'مسح الفواتير',
+    description: 'صوّر فاتورتك وخلّي التطبيق يقرأ التاجر والمبلغ والتاريخ تلقائياً',
+    icon: Icons.document_scanner_outlined,
   );
 
   const PremiumFeature({
@@ -174,35 +181,32 @@ class LockedFeatureCard extends StatelessWidget {
   Widget build(BuildContext context) {
     if (compact) {
       return ListTile(
-        leading: Icon(feature.icon, color: Colors.grey),
-        title: Text(feature.title, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: const Text('متاحة مع ذمّتي Pro'),
-        trailing: const Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.violet),
+        leading: Icon(feature.icon, color: AppTheme.brassLink),
+        title: Text(feature.title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+        subtitle: Text('متاحة مع ذمّتي Pro', style: AppTheme.labelStyle),
+        trailing: const Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.brassLink),
         onTap: () => context.push('/pro'),
       );
     }
 
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(children: [
-          Icon(feature.icon, size: 40, color: AppTheme.violet),
-          const SizedBox(height: 12),
-          Text(feature.title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-          const SizedBox(height: 6),
-          Text(feature.description,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.grey, fontSize: 13)),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: () => context.push('/pro'),
-            style: FilledButton.styleFrom(backgroundColor: AppTheme.navy),
-            child: const Text('اعرف عن Pro'),
-          ),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusCardLarge), border: Border.all(color: AppTheme.proBorder)),
+      child: Column(children: [
+        Stack(clipBehavior: Clip.none, children: [
+          Icon(feature.icon, size: 40, color: AppTheme.brassLink),
+          const Positioned(right: -4, bottom: -2, child: Icon(Icons.lock_rounded, size: 18, color: AppTheme.brassLink)),
         ]),
-      ),
+        const SizedBox(height: 12),
+        Text(feature.title, textAlign: TextAlign.center, style: AppTheme.sectionStyle),
+        const SizedBox(height: 6),
+        Text(feature.description, textAlign: TextAlign.center, style: AppTheme.labelStyle),
+        const SizedBox(height: 16),
+        FilledButton(
+          onPressed: () => context.push('/pro'),
+          child: const Text('اعرف عن Pro'),
+        ),
+      ]),
     );
   }
 }
