@@ -33,6 +33,8 @@ import '../../features/business/presentation/customer_form_screen.dart';
 import '../../features/business/presentation/customers_screen.dart';
 import '../../features/business/presentation/invoices_screen.dart';
 import '../../features/business/presentation/team_invite_screen.dart';
+import '../../features/shared_debt/presentation/shared_debt_details_screen.dart';
+import '../../features/shared_debt/presentation/shared_debts_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/account_mode.dart';
 import 'home_route_screen.dart';
@@ -233,6 +235,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 PersonDetailsScreen(personId: state.pathParameters['id']!),
           ),
           GoRoute(
+            path: '/shared-debts',
+            builder: (context, state) => const SharedDebtsScreen(),
+          ),
+          GoRoute(
+            path: '/shared-debts/:id',
+            builder: (context, state) =>
+                SharedDebtDetailsScreen(sharedDebtId: state.pathParameters['id']!),
+          ),
+          GoRoute(
             path: '/money/:id',
             builder: (context, state) =>
                 TransactionDetailScreen(transactionId: state.pathParameters['id']!),
@@ -290,13 +301,14 @@ class AppScaffold extends ConsumerWidget {
     // FAB "الذمم" بالوضع التجاري بيفتح نموذج عميل جديد، والرئيسية
     // التجارية عندها FAB خاص فيها ("فاتورة جديدة") — فما منكرّره هون.
     final showFab = _fabPaths.contains(location) && location != '/home';
+    final brightness = Theme.of(context).brightness;
     return Scaffold(
       body: SafeArea(child: child),
       floatingActionButton: showFab
           ? FloatingActionButton(
               onPressed: () => context.push(isBusiness && location == '/business/customers' ? '/business/customers/new' : '/people/new'),
-              backgroundColor: AppTheme.brass,
-              foregroundColor: AppTheme.whiteSurface,
+              backgroundColor: AppTheme.brassOn(brightness),
+              foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
               shape: const StadiumBorder(),
               child: const Icon(Icons.person_add_alt_1_rounded, size: 26),
             )

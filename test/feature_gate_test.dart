@@ -27,8 +27,8 @@ void main() {
       }
     });
 
-    test('الذمّة المشتركة معلّمة كغير مبنية', () {
-      expect(PremiumFeature.sharedThimmah.implemented, isFalse);
+    test('الذمّة المشتركة معلّمة كمبنية (v1)', () {
+      expect(PremiumFeature.sharedThimmah.implemented, isTrue);
     });
 
     test('الفلاتر المتقدمة معلّمة كغير مبنية — البحث والفلترة الحالية أساسية ومجانية', () {
@@ -49,9 +49,12 @@ void main() {
       }
     });
 
-    test('الـPaywall ما بيعرض الفلاتر المتقدمة ولا الذمّة المشتركة', () {
+    test('الـPaywall ما بيعرض الفلاتر المتقدمة (لسا غير مبنية)', () {
       expect(advertisablePremiumFeatures, isNot(contains(PremiumFeature.advancedFilters)));
-      expect(advertisablePremiumFeatures, isNot(contains(PremiumFeature.sharedThimmah)));
+    });
+
+    test('الـPaywall بيعرض الذمّة المشتركة الآن إنها مبنية', () {
+      expect(advertisablePremiumFeatures, contains(PremiumFeature.sharedThimmah));
     });
   });
 
@@ -73,11 +76,11 @@ void main() {
       }
     });
 
-    test('حتى المشترك ما بيوصل لميزة ما انبنت', () {
+    test('حتى المشترك ما بيوصل لميزة ما انبنت (الفلاتر المتقدمة)', () {
       final container = _containerFor(
         const EntitlementState(status: EntitlementStatus.pro, productId: 'yearly'));
       addTearDown(container.dispose);
-      expect(container.read(featureAccessProvider(PremiumFeature.sharedThimmah)), isFalse);
+      expect(container.read(featureAccessProvider(PremiumFeature.advancedFilters)), isFalse);
     });
 
     test('أثناء التحميل ما بننفتح — الافتراض مجاني', () {

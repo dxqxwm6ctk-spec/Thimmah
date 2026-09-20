@@ -47,7 +47,7 @@ void main() {
 
     testWidgets('an unimplemented feature stays locked even for a subscriber', (tester) async {
       await tester.pumpWidget(_wrap(
-        const FeatureGate(feature: PremiumFeature.sharedThimmah, child: Text('محتوى محمي')),
+        const FeatureGate(feature: PremiumFeature.advancedFilters, child: Text('محتوى محمي')),
         isPro: true,
       ));
       expect(find.text('محتوى محمي'), findsNothing);

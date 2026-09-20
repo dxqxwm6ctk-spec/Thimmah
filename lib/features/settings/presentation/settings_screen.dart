@@ -37,33 +37,33 @@ class SettingsScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
         Text(l10n.settings, style: AppTheme.titleStyle),
-        Text(l10n.settingsSubtitle, style: AppTheme.labelStyle),
+        Text(l10n.settingsSubtitle, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(height: 20),
         if (isBusiness) ...[
           Card(
             child: ListTile(
               onTap: () => context.push('/business/company-profile'),
-              leading: Icon(Icons.storefront_outlined, color: AppTheme.brassLink),
+              leading: Icon(Icons.storefront_outlined, color: AppTheme.brassOn(brightness)),
               title: Text(company?.name ?? 'بيانات المنشأة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
-              subtitle: Text(company?.taxId == null ? 'أضف الرقم الضريبي' : 'الرقم الضريبي: ${company!.taxId}', style: AppTheme.labelStyle),
+              subtitle: Text(company?.taxId == null ? 'أضف الرقم الضريبي' : 'الرقم الضريبي: ${company!.taxId}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
               trailing: const Icon(Icons.chevron_left_rounded),
             ),
           ),
           const SizedBox(height: 16),
           Card(
             child: Column(children: [
-              _setting(Icons.groups_outlined, 'الفريق والصلاحيات', 'قريباً', onTap: () => context.push('/business/team')),
-              _setting(Icons.percent_rounded, 'الضريبة والعملة', company == null ? '' : '${company.currency} • ${(company.salesTaxRate * 100).toStringAsFixed(0)}%', onTap: () => context.push('/business/company-profile')),
-              _setting(Icons.tag_rounded, 'ترقيم الفواتير وقالبها', company == null ? 'INV-0001' : company.formatInvoiceNumber(company.nextInvoiceNumber)),
+              _setting(brightness, Icons.groups_outlined, 'الفريق والصلاحيات', 'قريباً', onTap: () => context.push('/business/team')),
+              _setting(brightness, Icons.percent_rounded, 'الضريبة والعملة', company == null ? '' : '${company.currency} • ${(company.salesTaxRate * 100).toStringAsFixed(0)}%', onTap: () => context.push('/business/company-profile')),
+              _setting(brightness, Icons.tag_rounded, 'ترقيم الفواتير وقالبها', company == null ? 'INV-0001' : company.formatInvoiceNumber(company.nextInvoiceNumber)),
             ]),
           ),
           const SizedBox(height: 16),
         ],
         Card(
           child: ListTile(
-            leading: Icon(isBusiness ? Icons.person_outline : Icons.storefront_outlined, color: AppTheme.brassLink),
+            leading: Icon(isBusiness ? Icons.person_outline : Icons.storefront_outlined, color: AppTheme.brassOn(brightness)),
             title: Text(isBusiness ? 'التحويل إلى حساب فردي' : 'التحويل إلى حساب منشأة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-            subtitle: Text('بياناتك بالوضع الآخر تبقى محفوظة — التبديل لا يحذف شيئاً.', style: AppTheme.labelStyle),
+            subtitle: Text('بياناتك بالوضع الآخر تبقى محفوظة — التبديل لا يحذف شيئاً.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             trailing: const Icon(Icons.chevron_left_rounded),
             onTap: () => _switchAccountMode(context, ref, isBusiness),
           ),
@@ -72,13 +72,13 @@ class SettingsScreen extends ConsumerWidget {
         Card(
           child: Column(
             children: [
-              _setting(Icons.person_outline, l10n.profile, l10n.profile),
-              _setting(
+              _setting(brightness, Icons.person_outline, l10n.profile, l10n.profile),
+              _setting(brightness, 
                 Icons.notifications_none,
                 l10n.reminders,
                 l10n.reminders,
               ),
-              _setting(
+              _setting(brightness, 
                 Icons.lock_outline,
                 l10n.privacy,
                 l10n.hideAmounts,
@@ -89,7 +89,7 @@ class SettingsScreen extends ConsumerWidget {
                       .setHideAmounts(value),
                 ),
               ),
-              _setting(
+              _setting(brightness, 
                 Icons.fingerprint_rounded,
                 l10n.privacy,
                 biometricAvailable ? l10n.biometricLockOn : l10n.biometricLockUnavailable,
@@ -100,18 +100,25 @@ class SettingsScreen extends ConsumerWidget {
                       : null,
                 ),
               ),
-              _setting(
+              _setting(brightness, 
                 Icons.cloud_outlined,
                 l10n.backup,
                 l10n.backup,
                 onTap: () => _backupMenu(context, ref),
               ),
-              _setting(
+              _setting(brightness,
                 Icons.history_rounded,
                 l10n.auditHistory,
                 l10n.auditHistorySubtitle,
                 onTap: () => context.push('/audit-history'),
               ),
+              if (auth.status == AuthStatus.authenticated)
+                _setting(brightness,
+                  Icons.group_outlined,
+                  'الذمّة المشتركة',
+                  'دَيون مشتركة بينك وبين أشخاص آخرين',
+                  onTap: () => context.push('/shared-debts'),
+                ),
             ],
           ),
         ),
@@ -128,7 +135,7 @@ class SettingsScreen extends ConsumerWidget {
                 l10n.registeredAccount,
                 style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600),
               ),
-              subtitle: Text(accountLabel, style: AppTheme.labelStyle),
+              subtitle: Text(accountLabel, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             ),
           ),
           const SizedBox(height: 16),
@@ -138,7 +145,7 @@ class SettingsScreen extends ConsumerWidget {
         Card(
           child: Column(
             children: [
-              _setting(
+              _setting(brightness, 
                 Icons.dark_mode_outlined,
                 l10n.darkMode,
                 _themeLabel(settings.themeChoice, l10n),
@@ -168,7 +175,7 @@ class SettingsScreen extends ConsumerWidget {
                   },
                 ),
               ),
-              _setting(
+              _setting(brightness, 
                 Icons.language_outlined,
                 l10n.language,
                 settings.languageCode == 'ar' ? l10n.arabic : l10n.english,
@@ -197,7 +204,7 @@ class SettingsScreen extends ConsumerWidget {
               auth.status == AuthStatus.authenticated
                   ? Icons.logout
                   : Icons.login,
-              color: AppTheme.brassLink,
+              color: AppTheme.brassOn(brightness),
             ),
             title: Text(
               auth.status == AuthStatus.authenticated
@@ -207,7 +214,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             subtitle: auth.status == AuthStatus.authenticated
                 ? null
-                : Text(l10n.loginHint, style: AppTheme.labelStyle),
+                : Text(l10n.loginHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             // go() لا push(): شوف نفس الملاحظة بـdashboard_screen.dart —
             // push() كان بيمنع الـredirect التلقائي من إخراج المستخدم
             // من شاشة الدخول بعد نجاح المصادقة.
@@ -222,16 +229,16 @@ class SettingsScreen extends ConsumerWidget {
         if (auth.status == AuthStatus.authenticated) ...[
           const SizedBox(height: 16),
           Card(
-            color: AppTheme.dangerBg,
+            color: AppTheme.dangerBgOn(brightness),
             shape: RoundedRectangleBorder(
-              side: const BorderSide(color: AppTheme.dangerBorder),
+              side: BorderSide(color: AppTheme.dangerBorderOn(brightness)),
               borderRadius: BorderRadius.circular(AppTheme.radiusCard),
             ),
             child: ListTile(
               minVerticalPadding: 16,
               leading: CircleAvatar(
                 backgroundColor: AppTheme.negativeOn(brightness),
-                child: const Icon(Icons.delete_forever_outlined, color: AppTheme.whiteSurface),
+                child: Icon(Icons.delete_forever_outlined, color: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface),
               ),
               title: Text(
                 l10n.deleteAccountPermanently,
@@ -240,7 +247,7 @@ class SettingsScreen extends ConsumerWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              subtitle: Text(l10n.deleteAccountHint, style: AppTheme.labelStyle),
+              subtitle: Text(l10n.deleteAccountHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
               trailing: Icon(
                 Icons.chevron_left_rounded,
                 color: AppTheme.negativeOn(brightness),
@@ -293,6 +300,7 @@ class SettingsScreen extends ConsumerWidget {
       };
 
   Widget _setting(
+    Brightness brightness,
     IconData icon,
     String title,
     String subtitle, {
@@ -300,9 +308,9 @@ class SettingsScreen extends ConsumerWidget {
     VoidCallback? onTap,
   }) => ListTile(
     onTap: onTap,
-    leading: Icon(icon, color: AppTheme.brassLink),
+    leading: Icon(icon, color: AppTheme.brassOn(brightness)),
     title: Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-    subtitle: Text(subtitle, style: AppTheme.labelStyle),
+    subtitle: Text(subtitle, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     trailing: trailing ?? const Icon(Icons.chevron_left_rounded),
   );
 
@@ -398,8 +406,8 @@ class SettingsScreen extends ConsumerWidget {
                           width: double.infinity,
                           child: FilledButton(
                             style: FilledButton.styleFrom(
-                              backgroundColor: canDelete ? AppTheme.negativeOn(brightness) : AppTheme.dividerLight,
-                              foregroundColor: canDelete ? AppTheme.whiteSurface : AppTheme.textMutedOn(brightness),
+                              backgroundColor: canDelete ? AppTheme.negativeOn(brightness) : AppTheme.cardBorderOn(brightness),
+                              foregroundColor: canDelete ? (brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface) : AppTheme.textMutedOn(brightness),
                               padding: const EdgeInsets.symmetric(vertical: 14),
                             ),
                             onPressed: canDelete
@@ -507,11 +515,11 @@ class SettingsScreen extends ConsumerWidget {
             ),
             // بطاقة الاستعادة بحدّ أحمر مميّز — عملية مدمّرة (بتستبدل كل البيانات الحالية).
             Container(
-              decoration: BoxDecoration(border: Border.all(color: AppTheme.dangerBorder), borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+              decoration: BoxDecoration(border: Border.all(color: AppTheme.dangerBorderOn(Theme.of(sheetContext).brightness)), borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
               child: ListTile(
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
-              leading: Icon(Icons.file_download_outlined, color: AppTheme.dangerTextSubtle),
-              title: Text(l10n.backupRestored, style: TextStyle(color: AppTheme.dangerTextSubtle)),
+              leading: Icon(Icons.file_download_outlined, color: AppTheme.negativeOn(Theme.of(sheetContext).brightness)),
+              title: Text(l10n.backupRestored, style: TextStyle(color: AppTheme.negativeOn(Theme.of(sheetContext).brightness))),
               onTap: () async {
                 Navigator.pop(sheetContext);
                 // نقرأ ونتحقق من الملف *قبل* ما نسأل عن التأكيد، حتى
@@ -542,7 +550,7 @@ class SettingsScreen extends ConsumerWidget {
                     await showDialog<bool>(
                       context: context,
                       builder: (dialogContext) => AlertDialog(
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusModal), side: const BorderSide(color: AppTheme.dangerBorder)),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusModal), side: BorderSide(color: AppTheme.dangerBorderOn(Theme.of(dialogContext).brightness))),
                         title: Text(l10n.backup),
                         content: Column(
                           mainAxisSize: MainAxisSize.min,

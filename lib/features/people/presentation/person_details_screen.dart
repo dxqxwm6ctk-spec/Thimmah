@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
+import '../../shared_debt/presentation/shared_debt_controller.dart';
 import '../domain/person.dart';
 import 'people_controller.dart';
 
@@ -40,11 +42,36 @@ class PersonDetailsScreen extends ConsumerWidget {
           contentPadding: EdgeInsets.zero,
           leading: CircleAvatar(backgroundColor: transaction.isPositive ? AppTheme.positiveBgOn(brightness) : AppTheme.negativeBgOn(brightness), child: Icon(transaction.kind == TransactionKind.payment ? Icons.check_rounded : Icons.receipt_long_outlined, color: transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))),
           title: Text(transaction.note, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-          subtitle: Text(_transactionSubtitle(context, transaction), style: AppTheme.labelStyle),
-          trailing: Text(formatMoney(transaction.signedAmount, signed: true), style: TextStyle(color: transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), fontWeight: FontWeight.bold)),
+          subtitle: Text(_transactionSubtitle(context, transaction), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+            Text(formatMoney(transaction.signedAmount, signed: true), style: TextStyle(color: transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), fontWeight: FontWeight.bold)),
+            if (transaction.kind == TransactionKind.debt)
+              IconButton(
+                tooltip: 'شارك هذا الدَّين',
+                icon: Icon(Icons.group_add_outlined, size: 20, color: AppTheme.textMutedOn(brightness)),
+                onPressed: () => _shareDebt(context, ref, person, transaction),
+              ),
+          ]),
         )),
       ]),
     );
+  }
+
+  Future<void> _shareDebt(BuildContext context, WidgetRef ref, Person person, DebtTransaction transaction) async {
+    if (!await requireFeature(context, ref, PremiumFeature.sharedThimmah)) return;
+    if (!context.mounted) return;
+    try {
+      final debt = await ref.read(sharedDebtControllerProvider.notifier).createSharedDebt(
+            originalAmount: transaction.amount,
+            description: transaction.note,
+            ownerPersonId: person.id,
+          );
+      if (context.mounted) context.push('/shared-debts/${debt.id}');
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر تحميل البيانات')));
+      }
+    }
   }
 
   String _transactionSubtitle(BuildContext context, DebtTransaction transaction) {
@@ -123,7 +150,7 @@ class AppPageHeader extends StatelessWidget {
     final brightness = Theme.of(context).brightness;
     final statusColor = person.isSettled ? AppTheme.textMutedOn(brightness) : person.balance >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness);
     return Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(children: [
-      CircleAvatar(radius: 34, backgroundColor: person.color, child: Text(person.initials, style: const TextStyle(fontSize: 24, color: AppTheme.ink, fontWeight: FontWeight.bold))),
+      CircleAvatar(radius: 34, backgroundColor: person.color, child: Text(person.initials, style: TextStyle(fontSize: 24, color: AppTheme.textPrimaryOn(brightness), fontWeight: FontWeight.bold))),
       const SizedBox(height: 10),
       Text(person.name, style: AppTheme.sectionStyle.copyWith(fontSize: 22)),
       const SizedBox(height: 4),

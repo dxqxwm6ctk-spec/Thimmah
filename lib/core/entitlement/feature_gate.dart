@@ -82,12 +82,11 @@ enum PremiumFeature {
     icon: Icons.show_chart_rounded,
   ),
 
-  /// ذمّة مشتركة بين مستخدمين — **مش مبنية بعد** (مرحلة لاحقة).
+  /// دَين مشترك بين مستخدمين — v1 (راجع lib/features/shared_debt).
   sharedThimmah(
     title: 'الذمّة المشتركة',
     description: 'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا',
     icon: Icons.group_outlined,
-    implemented: false,
   ),
 
   /// تصوير الفواتير وقراءتها آلياً (OCR) وأرشفتها.
@@ -179,28 +178,29 @@ class LockedFeatureCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
     if (compact) {
       return ListTile(
-        leading: Icon(feature.icon, color: AppTheme.brassLink),
+        leading: Icon(feature.icon, color: AppTheme.brassOn(brightness)),
         title: Text(feature.title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-        subtitle: Text('متاحة مع ذمّتي Pro', style: AppTheme.labelStyle),
-        trailing: const Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.brassLink),
+        subtitle: Text('متاحة مع ذمّتي Pro', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+        trailing: Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.brassOn(brightness)),
         onTap: () => context.push('/pro'),
       );
     }
 
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusCardLarge), border: Border.all(color: AppTheme.proBorder)),
+      decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCardLarge), border: Border.all(color: AppTheme.proBorderOn(brightness))),
       child: Column(children: [
         Stack(clipBehavior: Clip.none, children: [
-          Icon(feature.icon, size: 40, color: AppTheme.brassLink),
-          const Positioned(right: -4, bottom: -2, child: Icon(Icons.lock_rounded, size: 18, color: AppTheme.brassLink)),
+          Icon(feature.icon, size: 40, color: AppTheme.brassOn(brightness)),
+          Positioned(right: -4, bottom: -2, child: Icon(Icons.lock_rounded, size: 18, color: AppTheme.brassOn(brightness))),
         ]),
         const SizedBox(height: 12),
         Text(feature.title, textAlign: TextAlign.center, style: AppTheme.sectionStyle),
         const SizedBox(height: 6),
-        Text(feature.description, textAlign: TextAlign.center, style: AppTheme.labelStyle),
+        Text(feature.description, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: () => context.push('/pro'),
