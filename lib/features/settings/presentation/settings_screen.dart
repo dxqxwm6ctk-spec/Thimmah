@@ -9,6 +9,7 @@ import '../../../core/security/app_lock_gate.dart';
 import '../../../core/settings/account_mode.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/backup/backup_service.dart';
+import '../../../core/sync/storage_location_setting.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart' show formatDate;
 import '../../business/presentation/company_controller.dart';
@@ -130,6 +131,8 @@ class SettingsScreen extends ConsumerWidget {
               subtitle: Text(accountLabel, style: AppTheme.labelStyle),
             ),
           ),
+          const SizedBox(height: 16),
+          const StorageLocationCard(),
         ],
         const SizedBox(height: 16),
         Card(

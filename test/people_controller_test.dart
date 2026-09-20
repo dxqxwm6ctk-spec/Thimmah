@@ -159,6 +159,19 @@ void main() {
     expect(restored.state.languageCode, 'en');
   });
 
+  test('localStorageOnly defaults to false and persists once set', () async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    final settings = SettingsController(preferences);
+    expect(settings.state.localStorageOnly, isFalse, reason: 'مستخدم مسجّل دخوله جديد لازم يضل سحابي تلقائياً بلا أي تغيير صامت');
+
+    await settings.setLocalStorageOnly(true);
+    expect(settings.state.localStorageOnly, isTrue);
+
+    final restored = SettingsController(preferences);
+    expect(restored.state.localStorageOnly, isTrue);
+  });
+
   test('controller schedules and cancels reminders through its service', () async {
     final reminders = MockReminderService();
     final repository = MemoryPeopleRepository([_person('1', 'أحمد', 0)]);

@@ -5,6 +5,7 @@ import '../../../core/audit/audit_providers.dart';
 import '../../../core/audit/audit_repository.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/identifiers.dart';
+import '../../../core/entitlement/sync_policy.dart';
 import '../../../core/errors/sync_failure_reporter.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
@@ -17,10 +18,13 @@ import '../domain/person.dart';
 final peopleRepositoryProvider = Provider<PeopleRepository>((ref) {
   final auth = ref.watch(authControllerProvider);
   final preferences = ref.watch(sharedPreferencesProvider);
-  // لازم الاثنين: مستخدم مسجّل **و** Supabase مهيّأ. بلا الفحص الثاني
-  // بينهار `supabaseClient` عند أول قراءة لو ما انمرّرت المفاتيح.
+  // لازم الثلاثة: مستخدم مسجّل، Supabase مهيّأ، وما فعّل «محلي فقط»
+  // من الإعدادات. بلا فحص Supabase بينهار `supabaseClient` عند أول
+  // قراءة لو ما انمرّرت المفاتيح؛ `syncPolicyProvider` بيغطّي
+  // «محلي فقط» بمكان واحد بدل ما يتكرّر هون وبـ`finance_controller.dart`.
   final cloudReady = ref.watch(supabaseEnabledProvider) && isSupabaseReady;
-  return auth.status == AuthStatus.authenticated && cloudReady
+  final wantsCloud = ref.watch(syncPolicyProvider).mode == StorageMode.cloud;
+  return auth.status == AuthStatus.authenticated && cloudReady && wantsCloud
       ? SupabasePeopleRepository(auth.user!.uid)
       : LocalPeopleRepository(preferences);
 });

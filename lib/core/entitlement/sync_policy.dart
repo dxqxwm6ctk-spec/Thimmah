@@ -17,11 +17,14 @@ enum StorageMode {
 ///
 /// **قرار صريح**: المستودع بينختار حسب **تسجيل الدخول**، مش حسب
 /// الاشتراك. يعني المستخدم المجاني المسجّل دخوله بيضل يكتب ويقرأ من
-/// السحابة زي ما هو اليوم بالضبط.
+/// السحابة زي ما هو اليوم بالضبط — **إلا لو فعّل صراحة «محلي فقط»
+/// من الإعدادات** (`SettingsState.localStorageOnly`)، وهو خيار
+/// بيتفوّق على حالة تسجيل الدخول نفسها.
 ///
 /// ليش؟ لأن ربط التخزين بالاشتراك بيعني إن انتهاء الاشتراك بيقطع
 /// المستخدم عن بياناته — وهذا عكس وعد المنتج حرفياً:
-/// «بياناتك المالية ما بتصير رهينة اشتراكك».
+/// «بياناتك المالية ما بتصير رهينة اشتراكك». ونفس المبدأ بيمتد
+/// لخيار المستخدم نفسه: هو اللي يقرر وين تتخزن بياناته، لا التطبيق.
 ///
 /// اللي بيتغيّر مع Pro هو **المزامنة اللحظية** (مستمعات فورية، حلّ
 /// التعارضات، تعدّد الأجهزة) — مش الوصول للبيانات. المجاني بيقرأ
@@ -60,11 +63,14 @@ final syncPolicyProvider = Provider<SyncPolicy>((ref) {
   final auth = ref.watch(authControllerProvider);
   final isPro = ref.watch(isProProvider);
   final signedIn = auth.status == AuthStatus.authenticated;
+  final localOnly = ref.watch(settingsControllerProvider).localStorageOnly;
+  final effectiveCloud = signedIn && !localOnly;
 
   return SyncPolicy(
-    mode: signedIn ? StorageMode.cloud : StorageMode.local,
-    // المزامنة اللحظية بتحتاج Pro **و** حساب — وإنها تكون مبنية أصلاً.
-    realtimeSyncEnabled: realtimeSyncImplemented && isPro && signedIn,
+    mode: effectiveCloud ? StorageMode.cloud : StorageMode.local,
+    // المزامنة اللحظية بتحتاج Pro **و** حساب **و** المستخدم ما فعّل
+    // «محلي فقط» — وإنها تكون مبنية أصلاً.
+    realtimeSyncEnabled: realtimeSyncImplemented && isPro && effectiveCloud,
   );
 });
 

@@ -4,6 +4,7 @@ import '../../../core/audit/audit_providers.dart';
 import '../../../core/audit/audit_repository.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/identifiers.dart';
+import '../../../core/entitlement/sync_policy.dart';
 import '../../../core/errors/sync_failure_reporter.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
@@ -20,9 +21,11 @@ import '../../people/presentation/people_controller.dart' show reminderServicePr
 final financeRepositoryProvider = Provider<FinanceRepository>((ref) {
   final auth = ref.watch(authControllerProvider);
   final preferences = ref.watch(sharedPreferencesProvider);
-  // نفس شرط `peopleRepositoryProvider`: مستخدم مسجّل **و** Supabase مهيّأ.
+  // نفس شرط `peopleRepositoryProvider`: مستخدم مسجّل، Supabase مهيّأ،
+  // وما فعّل «محلي فقط» (`syncPolicyProvider` بيغطّي هالخيار بمكان واحد).
   final cloudReady = ref.watch(supabaseEnabledProvider) && isSupabaseReady;
-  return auth.status == AuthStatus.authenticated && cloudReady
+  final wantsCloud = ref.watch(syncPolicyProvider).mode == StorageMode.cloud;
+  return auth.status == AuthStatus.authenticated && cloudReady && wantsCloud
       ? SupabaseFinanceRepository(auth.user!.uid)
       : LocalFinanceRepository(preferences);
 });
