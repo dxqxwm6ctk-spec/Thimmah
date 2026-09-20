@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- لون شاشة البداية بالوضع الفاتح (AppTheme.paper) — كمرجع رسمي
+     بدل الكتابة المباشرة لكود اللون جوا drawable-v21، اللي AAPT
+     بيرفضه كقيمة drawable مباشرة بهاد المسار. -->
+<resources>
+    <color name="launch_background_color">#F6F3EC</color>
+</resources>

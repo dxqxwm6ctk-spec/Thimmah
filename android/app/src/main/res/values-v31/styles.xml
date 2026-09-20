@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+ (API 31+) يستخدم SplashScreen API الجديد، وبيتجاهل
+     android:windowBackground القديم بالفريم الأول ويعرض الأيقونة على
+     خلفية افتراضية (أسود) إذا ما حددنا windowSplashScreenBackground هون
+     صراحةً. هاد الفرق بين values (v31) والعادي هو السبب اللي كانت
+     شاشة البداية تطلع سوداء بالكامل مع الأيقونة عايمة فيها، حتى إنه
+     drawable/launch_background كان مضبوط صح. -->
+<resources>
+    <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowSplashScreenBackground">@color/launch_background_color</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowBackground">@drawable/launch_background</item>
+    </style>
+    <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">?android:colorBackground</item>
+    </style>
+</resources>

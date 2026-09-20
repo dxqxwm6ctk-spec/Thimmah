@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نفس نسخة drawable-night، بس بصيغة v21 (؟android:colorBackground) —
+     مطابقة لتركيب drawable-v21 تبع الوضع الفاتح، حتى ما ينكسر التوافق
+     على API 21+ اللي Flutter بيفضّل هالنمط فيها. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_background_color" />
+</layer-list>
