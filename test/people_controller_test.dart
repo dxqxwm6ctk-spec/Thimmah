@@ -190,4 +190,45 @@ void main() {
     expect(authErrorMessage('network-request-failed'), 'تعذر الاتصال بالإنترنت');
     expect(AuthController(false).state.status, AuthStatus.disabled);
   });
+
+  test('disposing the controller while load() is still in flight never throws "used after dispose"', () async {
+    // يعيد إنتاج عطل حقيقي شُوهد حياً: مستخدم سجّل دخوله فعطّل provider
+    // القديم وبنى واحداً جديداً (auth transition) أثناء ما load() الأول
+    // لسا منتظر الشبكة — لما ترجع النتيجة، الكونترولر أصلاً تصرّف
+    // (dispose)، وكتابة `state` بعدها كانت ترمي "Bad state: used after
+    // dispose" بدل ما تُتجاهل بهدوء.
+    final repository = _SlowPeopleRepository([_person('1', 'أحمد', 0)], delay: const Duration(milliseconds: 30));
+    final controller = PeopleController(repository);
+    final loadFuture = controller.load();
+    controller.dispose();
+
+    // العبرة هون: ما لازم يرمي، مهما كانت النتيجة النهائية للـstate.
+    await expectLater(loadFuture, completes);
+  });
+}
+
+/// نفس [MemoryPeopleRepository] بس مع تأخير مضبوط على `loadPeople()` —
+/// حتى نقدر نتصرّف (dispose) بالكونترولر أثناء ما الطلب لسا معلّق،
+/// ونحاكي السباق الحقيقي بلا الاعتماد على توقيت غير مضمون.
+class _SlowPeopleRepository implements PeopleRepository {
+  _SlowPeopleRepository(this.people, {required this.delay});
+  List<Person> people;
+  final Duration delay;
+
+  @override
+  Future<List<Person>> loadPeople() async {
+    await Future<void>.delayed(delay);
+    return people;
+  }
+
+  @override
+  Future<void> savePeople(List<Person> people) async => this.people = people;
+  @override
+  Future<void> upsertPerson(Person person) async {}
+  @override
+  Future<void> deletePerson(String personId) async {}
+  @override
+  Future<void> upsertTransaction(String personId, DebtTransaction transaction, {DateTime? expectedUpdatedAt}) async {}
+  @override
+  Future<void> deleteTransaction(String personId, String transactionId) async {}
 }

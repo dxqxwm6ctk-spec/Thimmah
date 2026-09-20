@@ -63,11 +63,11 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final generation = ++_generation;
     try {
       final snapshot = await repository.load();
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       state = AsyncData(snapshot);
       await _materializeRecurring(snapshot);
     } catch (error, stack) {
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       state = AsyncError(error, stack);
     }
   }
@@ -339,11 +339,13 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
       await operation();
       // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت
       // وخلصت أثناء ما كنا ننتظر — هالنتيجة صارت قديمة، منتجاهلها بلا
-      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث.
-      if (generation != _generation) return;
+      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث. `mounted`
+      // بيحمي من حالة ثانية: الكونترولر تصرّف (dispose) أثناء الانتظار
+      // — كتابة `state` بعدها بترمي "Bad state: used after dispose".
+      if (!mounted || generation != _generation) return;
       state = AsyncData(snapshot);
     } catch (error, stack) {
-      if (generation == _generation) state = previous;
+      if (mounted && generation == _generation) state = previous;
       reportSyncFailure('FinanceController._apply', error, stack);
       Error.throwWithStackTrace(error, stack);
     }
@@ -357,10 +359,10 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     state = const AsyncLoading();
     try {
       await repository.save(snapshot);
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       state = AsyncData(snapshot);
     } catch (error, stack) {
-      if (generation == _generation) state = previous;
+      if (mounted && generation == _generation) state = previous;
       reportSyncFailure('FinanceController._save', error, stack);
       Error.throwWithStackTrace(error, stack);
     }

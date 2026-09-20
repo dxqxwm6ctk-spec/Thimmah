@@ -77,10 +77,10 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     final generation = ++_generation;
     try {
       final people = await repository.loadPeople();
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       state = AsyncData(people);
     } catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       state = AsyncError(error, stackTrace);
     }
   }
@@ -313,11 +313,13 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       await operation();
       // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت
       // وخلصت أثناء ما كنا ننتظر — هالنتيجة صارت قديمة، منتجاهلها بلا
-      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث.
-      if (generation != _generation) return;
+      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث. `mounted`
+      // بيحمي من حالة ثانية: الكونترولر تصرّف (dispose) أثناء الانتظار
+      // — كتابة `state` بعدها بترمي "Bad state: used after dispose".
+      if (!mounted || generation != _generation) return;
       state = AsyncData(next);
     } catch (error, stackTrace) {
-      if (generation == _generation) state = previous;
+      if (mounted && generation == _generation) state = previous;
       // بلا هالسطر، فشل كتابة سحابية (RLS، شبكة، توكن منتهي) كان بيختفي
       // كلياً — الواجهة بتعرض رسالة عامة والمستخدم ما إله طريقة يشوف
       // السبب الحقيقي، ولا إحنا. Crashlytics بيلتقط الاستثناء الفعلي.
@@ -337,10 +339,10 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     state = const AsyncLoading();
     try {
       await repository.savePeople(people);
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       state = AsyncData(people);
     } catch (error, stackTrace) {
-      if (generation == _generation) state = previous;
+      if (mounted && generation == _generation) state = previous;
       reportSyncFailure('PeopleController._save', error, stackTrace);
       Error.throwWithStackTrace(error, stackTrace);
     }

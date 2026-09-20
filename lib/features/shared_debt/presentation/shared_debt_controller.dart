@@ -89,7 +89,7 @@ class SharedDebtController extends StateNotifier<AsyncValue<SharedDebtState>> {
   Future<void> load() async {
     final repo = repository;
     if (repo == null) {
-      state = const AsyncData(SharedDebtState());
+      if (mounted) state = const AsyncData(SharedDebtState());
       return;
     }
     final generation = ++_generation;
@@ -107,7 +107,10 @@ class SharedDebtController extends StateNotifier<AsyncValue<SharedDebtState>> {
         final name = await repo.findInviterName(invitation.inviterUserId);
         if (name != null) inviterNameByInvitationId[invitation.id] = name;
       }
-      if (generation != _generation) return;
+      // `mounted` يحمي من حالة الكونترولر تصرّف (dispose) أثناء كل
+      // هالانتظار الطويل (عدة نداءات شبكة متتالية) — كتابة `state`
+      // بعدها بترمي "Bad state: used after dispose".
+      if (!mounted || generation != _generation) return;
       state = AsyncData(SharedDebtState(
         debts: debts,
         invitations: invitations,
@@ -115,7 +118,7 @@ class SharedDebtController extends StateNotifier<AsyncValue<SharedDebtState>> {
         inviterNameByInvitationId: inviterNameByInvitationId,
       ));
     } catch (error, stackTrace) {
-      if (generation != _generation) return;
+      if (!mounted || generation != _generation) return;
       reportSyncFailure('SharedDebtController.load', error, stackTrace);
       state = AsyncError(error, stackTrace);
     }
