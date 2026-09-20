@@ -69,7 +69,7 @@ class _CalendarBody extends StatelessWidget {
                 child: ListTile(
                   leading: Icon(_iconFor(event.kind), color: _colorFor(event.kind, brightness)),
                   title: Text(event.title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-                  subtitle: event.subtitle.isEmpty ? Text(_labelFor(l10n, event.kind), style: AppTheme.labelStyle) : Text('${_labelFor(l10n, event.kind)} • ${event.subtitle}', style: AppTheme.labelStyle),
+                  subtitle: event.subtitle.isEmpty ? Text(_labelFor(l10n, event.kind), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))) : Text('${_labelFor(l10n, event.kind)} • ${event.subtitle}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                   trailing: Text(formatMoney(event.amount), style: TextStyle(fontWeight: FontWeight.bold, color: _colorFor(event.kind, brightness))),
                   onTap: () => _navigate(context, event),
                 ),

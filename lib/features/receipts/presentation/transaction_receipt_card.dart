@@ -39,13 +39,13 @@ class TransactionReceiptSection extends ConsumerWidget {
       child: Row(children: [
         ClipRRect(
           borderRadius: BorderRadius.circular(10),
-          child: file.existsSync() ? Image.file(file, width: 48, height: 48, fit: BoxFit.cover) : Container(width: 48, height: 48, color: AppTheme.dividerLight, child: const Icon(Icons.receipt_long_outlined)),
+          child: file.existsSync() ? Image.file(file, width: 48, height: 48, fit: BoxFit.cover) : Container(width: 48, height: 48, color: AppTheme.cardBorderOn(brightness), child: const Icon(Icons.receipt_long_outlined)),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('صورة الفاتورة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
-            Text('${sizeMb.toStringAsFixed(1)} ميغابايت · ${formatDate(receipt.capturedAt)}', style: AppTheme.labelStyle),
+            Text('${sizeMb.toStringAsFixed(1)} ميغابايت · ${formatDate(receipt.capturedAt)}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
           ]),
         ),
         IconButton(icon: const Icon(Icons.visibility_outlined), tooltip: 'عرض', onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ReceiptViewerScreen(receiptId: receipt.id)))),

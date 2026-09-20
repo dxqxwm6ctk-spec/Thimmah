@@ -27,7 +27,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final showApple = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final brightness = Theme.of(context).brightness;
     return Scaffold(
-      backgroundColor: AppTheme.paper,
+      backgroundColor: AppTheme.screenBgOn(brightness),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
@@ -40,7 +40,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   Text(
                     'ذمّتي',
                     textAlign: TextAlign.center,
-                    style: AppTheme.figureStyle.copyWith(color: AppTheme.inkText),
+                    style: AppTheme.figureStyle.copyWith(color: AppTheme.textPrimaryOn(brightness)),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -68,7 +68,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                       label: const Text('المتابعة باستخدام Apple'),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
-                        foregroundColor: AppTheme.inkText,
+                        foregroundColor: AppTheme.textPrimaryOn(brightness),
                         side: BorderSide(color: AppTheme.cardBorderOn(brightness)),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
                       ),
@@ -84,12 +84,12 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   ],
                   if (busy) ...[
                     const SizedBox(height: 18),
-                    const Center(child: CircularProgressIndicator(color: AppTheme.brass)),
+                    Center(child: CircularProgressIndicator(color: AppTheme.brassOn(brightness))),
                   ],
                   const SizedBox(height: 18),
                   TextButton(
                     onPressed: busy ? null : () => context.go('/home'),
-                    style: TextButton.styleFrom(foregroundColor: AppTheme.brassLink),
+                    style: TextButton.styleFrom(foregroundColor: AppTheme.brassOn(brightness)),
                     child: const Text('المتابعة بدون حساب'),
                   ),
                   const SizedBox(height: 8),

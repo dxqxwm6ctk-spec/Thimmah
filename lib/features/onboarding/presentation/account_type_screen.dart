@@ -23,43 +23,43 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
     return Scaffold(
-      backgroundColor: AppTheme.paper,
+      backgroundColor: AppTheme.screenBgOn(brightness),
       body: SafeArea(
         child: Column(children: [
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('الخطوة 1 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassLink)),
+                Text('الخطوة 1 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
                 const SizedBox(height: 12),
-                Text('كيف ستستخدم ذمّة؟', style: AppTheme.titleStyle.copyWith(fontSize: 28)),
+                Text('كيف ستستخدم ذمّة؟', style: AppTheme.titleStyle.copyWith(fontSize: 28, color: AppTheme.textPrimaryOn(brightness))),
                 const SizedBox(height: 8),
-                Text('يمكنك تغيير هذا لاحقاً من الإعدادات.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textSecondary)),
+                Text('يمكنك تغيير هذا لاحقاً من الإعدادات.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                 const SizedBox(height: 24),
                 _modeCard(
                   brightness: brightness,
                   mode: AccountMode.individual,
                   icon: Icons.person_outline_rounded,
-                  iconBg: AppTheme.dividerLight,
-                  iconColor: AppTheme.textSecondary,
+                  iconBg: AppTheme.cardBorderOn(brightness),
+                  iconColor: AppTheme.textMutedOn(brightness),
                   title: 'حساب فردي',
                   description: 'لتتبّع مصاريفك، والديون بينك وبين من تعرف — سلفة، حصّة إيجار، قرض.',
                   tags: const ['الناس', 'المصاريف', 'الميزانيات'],
-                  tagColor: AppTheme.textSecondary,
-                  tagBg: AppTheme.dividerLight,
+                  tagColor: AppTheme.textMutedOn(brightness),
+                  tagBg: AppTheme.cardBorderOn(brightness),
                 ),
                 const SizedBox(height: 14),
                 _modeCard(
                   brightness: brightness,
                   mode: AccountMode.business,
                   icon: Icons.storefront_outlined,
-                  iconBg: AppTheme.proBg,
-                  iconColor: AppTheme.brassLink,
+                  iconBg: brightness == Brightness.dark ? AppTheme.darkProBg : AppTheme.proBg,
+                  iconColor: AppTheme.brassOn(brightness),
                   title: 'حساب منشأة',
                   description: 'لإدارة ذمم العملاء والموردين، والفواتير الضريبية، وفريق العمل.',
                   tags: const ['العملاء والموردون', 'فواتير ضريبية', 'فريق وصلاحيات'],
-                  tagColor: AppTheme.brassLink,
-                  tagBg: AppTheme.proBg,
+                  tagColor: AppTheme.brassOn(brightness),
+                  tagBg: brightness == Brightness.dark ? AppTheme.darkProBg : AppTheme.proBg,
                 ),
                 const SizedBox(height: 12),
               ]),
@@ -110,7 +110,7 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
           Row(children: [
             Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(AppTheme.radiusInput)), child: Icon(icon, color: iconColor, size: 22)),
             const SizedBox(width: 12),
-            Expanded(child: Text(title, style: AppTheme.sectionStyle)),
+            Expanded(child: Text(title, style: AppTheme.sectionStyle.copyWith(color: AppTheme.textPrimaryOn(brightness)))),
             Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: selected ? AppTheme.brassOn(brightness) : AppTheme.iconInactive),
           ]),
           const SizedBox(height: 10),

@@ -60,7 +60,7 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
         child: Text(derivedInitials, style: AppTheme.figureStyle.copyWith(fontSize: 26, color: AppTheme.brassOn(brightness))),
       ),
       const SizedBox(height: 8),
-      Text('الحرفان الأولان من الاسم', style: AppTheme.labelStyle),
+      Text('الحرفان الأولان من الاسم', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     ]);
   }
 

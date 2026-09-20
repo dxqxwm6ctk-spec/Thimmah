@@ -66,7 +66,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ...transactions.take(6).map((item) => ListTile(
                 onTap: () => context.push('/people/${item.person.id}'),
                 contentPadding: const EdgeInsets.symmetric(vertical: 2),
-                leading: CircleAvatar(backgroundColor: item.person.color, child: Text(item.person.initials, style: const TextStyle(color: AppTheme.ink, fontWeight: FontWeight.bold))),
+                leading: CircleAvatar(backgroundColor: item.person.color, child: Text(item.person.initials, style: TextStyle(color: AppTheme.textPrimaryOn(brightness), fontWeight: FontWeight.bold))),
                 title: Text(item.person.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                 subtitle: Text('${item.transaction.note} • ${formatDate(item.transaction.date)}'),
                 trailing: Text(formatMoney(item.transaction.signedAmount, signed: true, hide: hideAmounts), style: TextStyle(color: item.transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), fontWeight: FontWeight.w700)),
@@ -84,12 +84,12 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     width: 38,
     height: 38,
     decoration: hideAmounts
-        ? BoxDecoration(color: AppTheme.inkText, borderRadius: BorderRadius.circular(AppTheme.radiusInput), border: Border.all(color: AppTheme.inkText))
+        ? BoxDecoration(color: AppTheme.textPrimaryOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusInput), border: Border.all(color: AppTheme.textPrimaryOn(brightness)))
         : null,
     child: IconButton(
       padding: EdgeInsets.zero,
       onPressed: () => ref.read(settingsControllerProvider.notifier).setHideAmounts(!hideAmounts),
-      icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: hideAmounts ? AppTheme.paper : null),
+      icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: hideAmounts ? AppTheme.screenBgOn(brightness) : null),
     ),
   );
 
@@ -97,28 +97,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget _firstRunChecklist(BuildContext context, Brightness brightness) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Text('ابدأ من هنا', style: AppTheme.sectionStyle),
     const SizedBox(height: 2),
-    Text('خطوتان، أقل من دقيقة.', style: AppTheme.labelStyle),
+    Text('خطوتان، أقل من دقيقة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     const SizedBox(height: 14),
     _checklistCard(
       icon: Icons.person_add_alt_1_rounded,
-      iconBg: AppTheme.proBg,
-      iconColor: AppTheme.brassLink,
+      iconBg: AppTheme.proBgOn(brightness),
+      iconColor: AppTheme.brassOn(brightness),
       title: 'أضف أول شخص',
       subtitle: 'سجّل سلفة أو ديناً بينك وبين أحدهم.',
       onTap: () => context.push('/people/new'),
+      brightness: brightness,
     ),
     const SizedBox(height: 10),
     _checklistCard(
       icon: Icons.savings_outlined,
-      iconBg: AppTheme.neutralBg,
+      iconBg: AppTheme.neutralBgOn(brightness),
       iconColor: AppTheme.neutralOn(brightness),
       title: 'أضف حساباً',
       subtitle: 'نقداً أو بنكياً، لتتبّع الدخل والمصاريف.',
       onTap: () => context.push('/money'),
+      brightness: brightness,
     ),
   ]);
 
-  Widget _checklistCard({required IconData icon, required Color iconBg, required Color iconColor, required String title, required String subtitle, required VoidCallback onTap}) => Card(
+  Widget _checklistCard({required IconData icon, required Color iconBg, required Color iconColor, required String title, required String subtitle, required VoidCallback onTap, required Brightness brightness}) => Card(
     child: InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(AppTheme.radiusCard),
@@ -131,7 +133,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
               const SizedBox(height: 2),
-              Text(subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 12)),
+              Text(subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
             ]),
           ),
           const Icon(Icons.chevron_left_rounded, color: AppTheme.iconInactive),
@@ -187,22 +189,22 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   /// يفصّل مكوّنات صافي المركز حتى لا يظهر رقم واحد بلا تفسير: كم نقد
   /// فعلي بالحسابات، كم مستحق للمستخدم، وكم عليه.
   Widget _positionBreakdownCard(FinancialSummary financial, bool hideAmounts, AppLocalizations l10n, Brightness brightness) => Row(children: [
-    Expanded(child: _summaryCard(l10n.cashBalance, financial.cashBalance, AppTheme.neutralOn(brightness), AppTheme.neutralBg, hideAmounts, Icons.account_balance_wallet_outlined)),
+    Expanded(child: _summaryCard(l10n.cashBalance, financial.cashBalance, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness), hideAmounts, Icons.account_balance_wallet_outlined, brightness)),
     const SizedBox(width: 12),
-    Expanded(child: _summaryCard(l10n.receivables, financial.receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded)),
+    Expanded(child: _summaryCard(l10n.receivables, financial.receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded, brightness)),
     const SizedBox(width: 12),
-    Expanded(child: _summaryCard(l10n.liabilities, financial.liabilities, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded)),
+    Expanded(child: _summaryCard(l10n.liabilities, financial.liabilities, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded, brightness)),
   ]);
 
-  Widget _summaryCard(String title, double value, Color color, Color tintBg, bool hideAmounts, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _summaryCard(String title, double value, Color color, Color tintBg, bool hideAmounts, IconData icon, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: tintBg, borderRadius: BorderRadius.circular(AppTheme.radiusInput)), child: Icon(icon, color: color, size: 18)),
     const SizedBox(height: 12),
-    Text(title, style: AppTheme.labelStyle),
+    Text(title, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     const SizedBox(height: 6),
     Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
   ])));
-  Widget _cashFlowCard(FinanceSnapshot finance, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('هذا الشهر', style: AppTheme.sectionStyle), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_flow('الدخل', finance.currentMonthIncome, AppTheme.positiveOn(brightness)), _flow('المصروفات', finance.currentMonthExpenses, AppTheme.negativeOn(brightness)), _flow('الصافي', finance.netCashFlow, finance.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))])])));
-  Widget _flow(String label, double value, Color color) => Column(children: [Text(formatMoney(value), style: TextStyle(fontWeight: FontWeight.bold, color: color)), const SizedBox(height: 2), Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11))]);
+  Widget _cashFlowCard(FinanceSnapshot finance, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('هذا الشهر', style: AppTheme.sectionStyle), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_flow('الدخل', finance.currentMonthIncome, AppTheme.positiveOn(brightness), brightness), _flow('المصروفات', finance.currentMonthExpenses, AppTheme.negativeOn(brightness), brightness), _flow('الصافي', finance.netCashFlow, finance.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), brightness)])])));
+  Widget _flow(String label, double value, Color color, Brightness brightness) => Column(children: [Text(formatMoney(value), style: TextStyle(fontWeight: FontWeight.bold, color: color)), const SizedBox(height: 2), Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)))]);
 }
 
 class _ErrorView extends StatelessWidget {
@@ -216,7 +218,7 @@ class _ErrorView extends StatelessWidget {
 class _EmptyView extends StatelessWidget {
   const _EmptyView();
   @override
-  Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return Padding(padding: const EdgeInsets.all(24), child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: AppTheme.iconInactive), const SizedBox(height: 8), Text(l10n.emptyDebts, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), Text(l10n.emptyDebtsHint, style: AppTheme.labelStyle)])); }
+  Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); final brightness = Theme.of(context).brightness; return Padding(padding: const EdgeInsets.all(24), child: Column(children: [Icon(Icons.receipt_long_outlined, size: 42, color: AppTheme.iconInactive), const SizedBox(height: 8), Text(l10n.emptyDebts, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), Text(l10n.emptyDebtsHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))])); }
 }
 
 /// تذكير للضيف (بلا حساب) إنه بياناته محلية فقط على هالجهاز.
@@ -230,23 +232,26 @@ class _GuestReminderBanner extends StatelessWidget {
   final AppLocalizations l10n;
 
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusButton), border: Border.all(color: AppTheme.proBorder)),
+    decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusButton), border: Border.all(color: AppTheme.proBorderOn(brightness))),
     child: Row(children: [
-      const Icon(Icons.cloud_off_outlined, color: AppTheme.brassLink, size: 20),
+      Icon(Icons.cloud_off_outlined, color: AppTheme.brassOn(brightness), size: 20),
       const SizedBox(width: 10),
       Expanded(
-        child: Text(l10n.guestReminderTitle, style: AppTheme.labelStyle.copyWith(color: AppTheme.textSecondary, fontWeight: FontWeight.w600)),
+        child: Text(l10n.guestReminderTitle, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness), fontWeight: FontWeight.w600)),
       ),
       TextButton(
         // go() لا push(): شاشة الدخول حالة تطبيق كاملة لا خطوة فرعية —
         // push() كان بيحطها فوق /home بمكدّس التنقّل، وredirect بعد نجاح
         // المصادقة ما كان يرجّع يطلع منها. شوف app_router.dart للتفصيل.
         onPressed: () => context.go('/auth'),
-        style: TextButton.styleFrom(foregroundColor: AppTheme.brassLink, minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8)),
+        style: TextButton.styleFrom(foregroundColor: AppTheme.brassOn(brightness), minimumSize: const Size(0, 32), padding: const EdgeInsets.symmetric(horizontal: 8)),
         child: Text(l10n.guestReminderAction, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13)),
       ),
     ]),
   );
+  }
 }

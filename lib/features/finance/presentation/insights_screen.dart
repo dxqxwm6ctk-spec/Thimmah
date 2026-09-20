@@ -50,7 +50,7 @@ class InsightsScreen extends ConsumerWidget {
               child: Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('اتجاه صافي المركز', style: AppTheme.sectionStyle),
                 const SizedBox(height: 4),
-                Text('آخر ${history.length} أشهر', style: AppTheme.labelStyle.copyWith(fontSize: 12)),
+                Text('آخر ${history.length} أشهر', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
                 const SizedBox(height: 16),
                 TrendLineChart(points: history.map((point) => point.netPosition).toList(), color: history.last.netPosition >= history.first.netPosition ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
               ]))),
@@ -74,19 +74,19 @@ class InsightsScreen extends ConsumerWidget {
             Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('عبء الاشتراكات', style: AppTheme.sectionStyle),
               const SizedBox(height: 6),
-              Text('${formatMoney(subscriptionAudit.totalMonthlyCost)} شهرياً • ${formatMoney(subscriptionAudit.totalYearlyCost)} سنوياً', style: AppTheme.labelStyle.copyWith(fontSize: 12)),
+              Text('${formatMoney(subscriptionAudit.totalMonthlyCost)} شهرياً • ${formatMoney(subscriptionAudit.totalYearlyCost)} سنوياً', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
               const SizedBox(height: 16),
               FeatureGate(
                 feature: PremiumFeature.advancedReports,
                 locked: const LockedFeatureCard(feature: PremiumFeature.advancedReports, compact: true),
-                child: Column(children: subscriptionAudit.largest().map((item) => HorizontalBarRow(label: item.name, value: item.monthlyCost, total: subscriptionAudit.totalMonthlyCost, color: AppTheme.brassLink)).toList()),
+                child: Column(children: subscriptionAudit.largest().map((item) => HorizontalBarRow(label: item.name, value: item.monthlyCost, total: subscriptionAudit.totalMonthlyCost, color: AppTheme.brassOn(brightness))).toList()),
               ),
             ]))),
           ],
           const SizedBox(height: 16),
-          if (snapshot.upcomingBills > 0) ListTile(leading: Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)), title: Text('لديك فواتير قادمة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text('راجع التزاماتك قبل موعدها.', style: AppTheme.labelStyle)),
-          if (snapshot.monthlySubscriptions > 0) ListTile(leading: const Icon(Icons.autorenew_rounded), title: Text('اشتراكاتك الشهرية ${formatMoney(snapshot.monthlySubscriptions)}', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text('تابع الالتزامات المتكررة.', style: AppTheme.labelStyle)),
-          if (snapshot.upcomingBills == 0 && snapshot.monthlySubscriptions == 0 && expenses == 0) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('أضف دخلاً أو مصروفاً حتى تظهر رؤى مفيدة.', style: AppTheme.labelStyle))),
+          if (snapshot.upcomingBills > 0) ListTile(leading: Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)), title: Text('لديك فواتير قادمة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text('راجع التزاماتك قبل موعدها.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
+          if (snapshot.monthlySubscriptions > 0) ListTile(leading: const Icon(Icons.autorenew_rounded), title: Text('اشتراكاتك الشهرية ${formatMoney(snapshot.monthlySubscriptions)}', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text('تابع الالتزامات المتكررة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
+          if (snapshot.upcomingBills == 0 && snapshot.monthlySubscriptions == 0 && expenses == 0) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('أضف دخلاً أو مصروفاً حتى تظهر رؤى مفيدة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
         ]);
       }),
     );
@@ -106,11 +106,11 @@ class InsightsScreen extends ConsumerWidget {
     Text('الصحة المالية', style: AppTheme.sectionStyle),
     const SizedBox(height: 8),
     Text('${health.score} / 100', style: AppTheme.figureStyle.copyWith(fontSize: 38, color: health.isHealthy ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))),
-    Text(health.isHealthy ? 'جيدة' : 'تحتاج انتباهاً', style: AppTheme.labelStyle),
+    Text(health.isHealthy ? 'جيدة' : 'تحتاج انتباهاً', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     const SizedBox(height: 16),
-    LinearProgressIndicator(value: health.score / 100, minHeight: 10, borderRadius: BorderRadius.circular(8), color: health.isHealthy ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), backgroundColor: AppTheme.dividerLight),
+    LinearProgressIndicator(value: health.score / 100, minHeight: 10, borderRadius: BorderRadius.circular(8), color: health.isHealthy ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), backgroundColor: AppTheme.cardBorderOn(brightness)),
     const SizedBox(height: 12),
-    Text('مؤشر تقريبي مبني على دخلك ومصروفاتك والتزاماتك القادمة ووضع ديونك والتزامك بميزانياتك وأهدافك — وليس تقييماً موضوعياً لوضعك المالي.', style: AppTheme.labelStyle.copyWith(fontSize: 11), textAlign: TextAlign.center),
+    Text('مؤشر تقريبي مبني على دخلك ومصروفاتك والتزاماتك القادمة ووضع ديونك والتزامك بميزانياتك وأهدافك — وليس تقييماً موضوعياً لوضعك المالي.', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)), textAlign: TextAlign.center),
   ])));
 
   Map<String, double> _categorySpending(FinanceSnapshot snapshot) {

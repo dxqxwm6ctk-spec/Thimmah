@@ -25,11 +25,11 @@ class AuditHistoryScreen extends ConsumerWidget {
         child: history.when(
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, _) => ListView(children: [
-            Padding(padding: const EdgeInsets.all(24), child: Text(userFacingError(error), style: AppTheme.labelStyle)),
+            Padding(padding: const EdgeInsets.all(24), child: Text(userFacingError(error), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
           ]),
           data: (entries) => entries.isEmpty
               ? ListView(children: [
-                  Padding(padding: const EdgeInsets.all(24), child: Text('لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.', style: AppTheme.labelStyle)),
+                  Padding(padding: const EdgeInsets.all(24), child: Text('لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
                 ])
               : _groupedList(entries, brightness),
         ),
@@ -62,13 +62,13 @@ class AuditHistoryScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 100),
       children: [
         for (final label in order) ...[
-          Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 8), child: Text(label, style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w700))),
+          Padding(padding: const EdgeInsets.fromLTRB(4, 8, 4, 8), child: Text(label, style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w700, color: AppTheme.textMutedOn(brightness)))),
           ...groups[label]!.map((entry) => Card(
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: Icon(_iconFor(entry.action), color: _colorFor(entry.action, brightness)),
               title: Text(entry.summary, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-              subtitle: Text(entry.createdAt == null ? '' : formatDate(entry.createdAt!), style: AppTheme.labelStyle),
+              subtitle: Text(entry.createdAt == null ? '' : formatDate(entry.createdAt!), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             ),
           )),
         ],

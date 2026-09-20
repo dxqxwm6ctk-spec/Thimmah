@@ -56,7 +56,7 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
           const SizedBox(height: 4),
           Text(
             'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.',
-            style: AppTheme.labelStyle,
+            style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
           ),
           const SizedBox(height: 14),
           if (!cloudReady) ...[
@@ -114,7 +114,7 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
           decoration: BoxDecoration(
             border: Border.all(color: selected ? AppTheme.brassOn(brightness) : AppTheme.cardBorderOn(brightness), width: selected ? 1.5 : 1),
             borderRadius: BorderRadius.circular(AppTheme.radiusInput),
-            color: selected ? AppTheme.proBg : null,
+            color: selected ? AppTheme.proBgOn(brightness) : null,
           ),
           child: Row(children: [
             Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_unchecked_rounded, size: 20, color: selected ? AppTheme.brassOn(brightness) : AppTheme.textMutedOn(brightness)),
@@ -124,7 +124,7 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
-                Text(subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 12)),
+                Text(subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
               ]),
             ),
           ]),

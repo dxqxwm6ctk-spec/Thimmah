@@ -10,16 +10,19 @@ class AppPage extends StatelessWidget {
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
           child: Row(children: [
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppTheme.labelStyle), const SizedBox(height: 2), Text(subtitle, style: AppTheme.titleStyle)])),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))), const SizedBox(height: 2), Text(subtitle, style: AppTheme.titleStyle)])),
             ...actions,
           ]),
         ),
         Expanded(child: child),
       ]);
+  }
 }
 
 String formatMoney(double value, {bool signed = false, bool hide = false}) {

@@ -57,8 +57,8 @@ class CompanyHomeScreen extends ConsumerWidget {
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusPill), border: Border.all(color: AppTheme.proBorder)),
-              child: Text('أعمال', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassLink, fontWeight: FontWeight.w700, fontSize: 11)),
+              decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusPill), border: Border.all(color: AppTheme.proBorderOn(brightness))),
+              child: Text('أعمال', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w700, fontSize: 11)),
             ),
             IconButton(onPressed: () => ref.read(settingsControllerProvider.notifier).setHideAmounts(!hideAmounts), icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined)),
             IconButton(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings_outlined)),
@@ -67,11 +67,11 @@ class CompanyHomeScreen extends ConsumerWidget {
             _heroCard(brightness, netPosition, hideAmounts),
             const SizedBox(height: 16),
             Row(children: [
-              Expanded(child: _statTile('النقد', cash, AppTheme.neutralOn(brightness), AppTheme.neutralBg, hideAmounts, Icons.account_balance_wallet_outlined)),
+              Expanded(child: _statTile('النقد', cash, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness), hideAmounts, Icons.account_balance_wallet_outlined, brightness)),
               const SizedBox(width: 12),
-              Expanded(child: _statTile('مدينة', receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded)),
+              Expanded(child: _statTile('مدينة', receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded, brightness)),
               const SizedBox(width: 12),
-              Expanded(child: _statTile('دائنة', payables, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded)),
+              Expanded(child: _statTile('دائنة', payables, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded, brightness)),
             ]),
             if (overdueInvoices.isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -80,7 +80,7 @@ class CompanyHomeScreen extends ConsumerWidget {
             const SizedBox(height: 20),
             Text('آخر الفواتير', style: AppTheme.sectionStyle),
             const SizedBox(height: 10),
-            if (recentInvoices.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Center(child: Text('لا توجد فواتير بعد — أنشئ أول فاتورة من الزر أدناه.', style: AppTheme.labelStyle))),
+            if (recentInvoices.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Center(child: Text('لا توجد فواتير بعد — أنشئ أول فاتورة من الزر أدناه.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
             ...recentInvoices.take(6).map((invoice) => _invoiceTile(context, brightness, invoice, customers, taxRate)),
           ]),
         ),
@@ -102,17 +102,17 @@ class CompanyHomeScreen extends ConsumerWidget {
     ]),
   );
 
-  Widget _statTile(String title, double value, Color color, Color tintBg, bool hideAmounts, IconData icon) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _statTile(String title, double value, Color color, Color tintBg, bool hideAmounts, IconData icon, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Container(padding: const EdgeInsets.all(8), decoration: BoxDecoration(color: tintBg, borderRadius: BorderRadius.circular(AppTheme.radiusInput)), child: Icon(icon, color: color, size: 18)),
     const SizedBox(height: 12),
-    Text(title, style: AppTheme.labelStyle),
+    Text(title, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     const SizedBox(height: 6),
     Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
   ])));
 
   Widget _overdueBanner(BuildContext context, Brightness brightness, int count, double total) => Container(
     padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(color: AppTheme.dangerBg, borderRadius: BorderRadius.circular(AppTheme.radiusCard), border: Border.all(color: AppTheme.dangerBorder)),
+    decoration: BoxDecoration(color: AppTheme.dangerBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCard), border: Border.all(color: AppTheme.dangerBorderOn(brightness))),
     child: Row(children: [
       Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)),
       const SizedBox(width: 10),

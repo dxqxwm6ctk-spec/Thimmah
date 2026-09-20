@@ -70,7 +70,7 @@ class CustomerDetailScreen extends ConsumerWidget {
   }
 
   Widget _header(BuildContext context, Brightness brightness, Customer customer) => Column(children: [
-    CircleAvatar(radius: 34, backgroundColor: customer.color, child: Text(customer.initials, style: const TextStyle(fontSize: 24, color: AppTheme.ink, fontWeight: FontWeight.bold))),
+    CircleAvatar(radius: 34, backgroundColor: customer.color, child: Text(customer.initials, style: TextStyle(fontSize: 24, color: AppTheme.textPrimaryOn(brightness), fontWeight: FontWeight.bold))),
     const SizedBox(height: 10),
     Text(customer.name, style: AppTheme.sectionStyle.copyWith(fontSize: 22)),
     const SizedBox(height: 4),
@@ -99,7 +99,7 @@ class CustomerDetailScreen extends ConsumerWidget {
         contentPadding: EdgeInsets.zero,
         leading: CircleAvatar(backgroundColor: AppTheme.positiveBgOn(brightness), child: Icon(Icons.check_rounded, color: AppTheme.positiveOn(brightness))),
         title: Text('دفعة محصّلة${payment.note.isEmpty ? '' : ' — ${payment.note}'}', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-        subtitle: Text('${formatDate(payment.collectedAt)} • فاتورة ${entry.invoice.invoiceNumber}', style: AppTheme.labelStyle),
+        subtitle: Text('${formatDate(payment.collectedAt)} • فاتورة ${entry.invoice.invoiceNumber}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         trailing: Text('+${formatMoney(payment.amount)}', style: TextStyle(color: AppTheme.positiveOn(brightness), fontWeight: FontWeight.bold)),
       );
     }

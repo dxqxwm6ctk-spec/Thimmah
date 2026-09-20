@@ -96,7 +96,7 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
     return Card(margin: const EdgeInsets.only(bottom: 10), child: ListTile(
       onTap: () => context.push('/people/${person.id}'),
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      leading: CircleAvatar(backgroundColor: person.color, child: Text(person.initials, style: const TextStyle(color: AppTheme.ink, fontWeight: FontWeight.bold))),
+      leading: CircleAvatar(backgroundColor: person.color, child: Text(person.initials, style: TextStyle(color: AppTheme.textPrimaryOn(brightness), fontWeight: FontWeight.bold))),
       title: Text(person.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
       subtitle: Text(person.isSettled ? AppLocalizations.of(context).settled : person.balance > 0 ? AppLocalizations.of(context).debtToMe : AppLocalizations.of(context).debtFromMe, style: AppTheme.labelStyle.copyWith(color: statusColor)),
       trailing: Text(formatMoney(person.remainingBalance), style: TextStyle(fontWeight: FontWeight.w700, color: statusColor)),

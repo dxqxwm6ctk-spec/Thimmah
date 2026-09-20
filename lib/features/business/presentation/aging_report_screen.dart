@@ -41,7 +41,7 @@ class AgingReportScreen extends ConsumerWidget {
         const SizedBox(height: 24),
         Text('الأكثر تأخّراً', style: AppTheme.sectionStyle),
         const SizedBox(height: 10),
-        if (overdueInvoices.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text('لا توجد فواتير متأخّرة حالياً.', style: AppTheme.labelStyle)),
+        if (overdueInvoices.isEmpty) Padding(padding: const EdgeInsets.all(16), child: Text('لا توجد فواتير متأخّرة حالياً.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
         ...overdueInvoices.take(3).map((invoice) {
           final customer = customers.where((item) => item.id == invoice.customerId).firstOrNull;
           return Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
@@ -102,7 +102,7 @@ class AgingReportScreen extends ConsumerWidget {
         Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
         const SizedBox(width: 10),
         Expanded(child: Text(label, style: AppTheme.bodyStyle.copyWith(fontWeight: bold ? FontWeight.w700 : FontWeight.w500))),
-        Text('${bucket.invoiceCount} فاتورة', style: AppTheme.labelStyle),
+        Text('${bucket.invoiceCount} فاتورة', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(width: 10),
         Text(formatMoney(bucket.amount), style: TextStyle(fontWeight: bold ? FontWeight.w800 : FontWeight.w700, color: color)),
       ]),

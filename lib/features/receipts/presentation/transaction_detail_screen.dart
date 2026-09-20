@@ -47,7 +47,7 @@ class TransactionDetailScreen extends ConsumerWidget {
             ]),
           ),
           const SizedBox(height: 20),
-          Text('الفاتورة المرفقة', style: AppTheme.sectionStyle),
+          Text('الفاتورة المرفقة', style: AppTheme.sectionStyle.copyWith(color: AppTheme.textPrimaryOn(brightness))),
           const SizedBox(height: 10),
           Consumer(builder: (context, ref, _) {
             ref.watch(receiptControllerProvider);

@@ -37,7 +37,7 @@ class _RecurringTransactionsScreenState extends ConsumerState<RecurringTransacti
                 child: ListTile(
                   leading: Icon(rule.type == FinanceTransactionType.expense ? Icons.arrow_upward : Icons.arrow_downward, color: rule.active ? (rule.type == FinanceTransactionType.expense ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness)) : AppTheme.iconInactive),
                   title: Text(rule.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, decoration: rule.active ? null : TextDecoration.lineThrough, color: rule.active ? null : AppTheme.textMutedOn(brightness))),
-                  subtitle: Text('${formatMoney(rule.amount)} • ${_recurrenceLabels[rule.recurrence]}${rule.active ? '' : ' • موقوفة'}', style: AppTheme.labelStyle),
+                  subtitle: Text('${formatMoney(rule.amount)} • ${_recurrenceLabels[rule.recurrence]}${rule.active ? '' : ' • موقوفة'}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     if (rule.active) IconButton(icon: const Icon(Icons.pause_circle_outline), onPressed: () => _deactivate(rule.id), tooltip: 'إيقاف التكرار'),
                     IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(rule.id), tooltip: 'حذف القاعدة'),

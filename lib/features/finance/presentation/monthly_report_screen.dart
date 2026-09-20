@@ -96,10 +96,10 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
               Text('الالتزامات المتكررة', style: AppTheme.sectionStyle),
               const SizedBox(height: 16),
               _row('فواتير مستحقة هالشهر', report.billsDue.fold(0.0, (sum, bill) => sum + bill.amount), AppTheme.negativeOn(brightness)),
-              _row('كلفة الاشتراكات الشهرية', report.subscriptionsCost, AppTheme.brassLink),
+              _row('كلفة الاشتراكات الشهرية', report.subscriptionsCost, AppTheme.brassOn(brightness)),
             ]))),
             if (report.income == 0 && report.expenses == 0 && report.debtIssuedToMe == 0 && report.debtIssuedByMe == 0 && report.paymentsReceived == 0 && report.paymentsMade == 0)
-              Padding(padding: const EdgeInsets.only(top: 24), child: Center(child: Text('لا توجد بيانات لهذا الشهر.', style: AppTheme.labelStyle))),
+              Padding(padding: const EdgeInsets.only(top: 24), child: Center(child: Text('لا توجد بيانات لهذا الشهر.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
           ]);
         },
         ),

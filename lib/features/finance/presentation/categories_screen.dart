@@ -40,7 +40,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                         // حالياً القائمة غير قابلة لإعادة الترتيب، فما منعرضه.
                         leading: Icon(category.icon, color: category.active ? null : AppTheme.iconInactive),
                         title: Text(category.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: category.active ? null : AppTheme.textMutedOn(brightness), decoration: category.active ? null : TextDecoration.lineThrough)),
-                        subtitle: Text(_typeLabel(category.type), style: AppTheme.labelStyle),
+                        subtitle: Text(_typeLabel(category.type), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                           IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editCategory(category), tooltip: 'تعديل'),
                           IconButton(

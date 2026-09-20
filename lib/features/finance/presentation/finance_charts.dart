@@ -40,20 +40,23 @@ class TrendLineChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (points.length < 2) {
-      return SizedBox(height: height, child: Center(child: Text('لا توجد بيانات كافية لعرض الاتجاه بعد', style: AppTheme.labelStyle)));
+      final brightness = Theme.of(context).brightness;
+      return SizedBox(height: height, child: Center(child: Text('لا توجد بيانات كافية لعرض الاتجاه بعد', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))));
     }
+    final brightness = Theme.of(context).brightness;
     return SizedBox(
       height: height,
       width: double.infinity,
-      child: CustomPaint(painter: _TrendLinePainter(points: points, color: color)),
+      child: CustomPaint(painter: _TrendLinePainter(points: points, color: color, zeroLineColor: AppTheme.cardBorderOn(brightness))),
     );
   }
 }
 
 class _TrendLinePainter extends CustomPainter {
-  _TrendLinePainter({required this.points, required this.color});
+  _TrendLinePainter({required this.points, required this.color, required this.zeroLineColor});
   final List<double> points;
   final Color color;
+  final Color zeroLineColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -63,7 +66,7 @@ class _TrendLinePainter extends CustomPainter {
 
     final zeroLineY = size.height - ((0 - minValue) / range) * size.height;
     if (minValue < 0 && maxValue > 0) {
-      final zeroPaint = Paint()..color = AppTheme.divider..strokeWidth = 1;
+      final zeroPaint = Paint()..color = zeroLineColor..strokeWidth = 1;
       canvas.drawLine(Offset(0, zeroLineY.clamp(0, size.height)), Offset(size.width, zeroLineY.clamp(0, size.height)), zeroPaint);
     }
 
@@ -95,5 +98,5 @@ class _TrendLinePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _TrendLinePainter oldDelegate) => oldDelegate.points != points || oldDelegate.color != color;
+  bool shouldRepaint(covariant _TrendLinePainter oldDelegate) => oldDelegate.points != points || oldDelegate.color != color || oldDelegate.zeroLineColor != zeroLineColor;
 }

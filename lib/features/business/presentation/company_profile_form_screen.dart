@@ -65,16 +65,16 @@ class _CompanyProfileFormScreenState extends ConsumerState<CompanyProfileFormScr
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (widget.fromOnboarding) ...[
-          Text('الخطوة 2 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassLink)),
+          Text('الخطوة 2 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
           const SizedBox(height: 12),
         ],
         Text('بيانات المنشأة', style: AppTheme.titleStyle.copyWith(fontSize: 26)),
         const SizedBox(height: 6),
-        Text('تظهر هذه البيانات على كل فاتورة وكشف حساب تصدره.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textSecondary)),
+        Text('تظهر هذه البيانات على كل فاتورة وكشف حساب تصدره.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(height: 22),
         Center(child: _logoPicker(brightness)),
         const SizedBox(height: 22),
-        Text('اسم المنشأة', style: AppTheme.labelStyle),
+        Text('اسم المنشأة', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(height: 6),
         TextField(
           controller: _nameController,
@@ -86,9 +86,9 @@ class _CompanyProfileFormScreenState extends ConsumerState<CompanyProfileFormScr
         ),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: _labeledField('الرقم الضريبي (اختياري)', TextField(controller: _taxIdController, keyboardType: TextInputType.number))),
+          Expanded(child: _labeledField('الرقم الضريبي (اختياري)', TextField(controller: _taxIdController, keyboardType: TextInputType.number), brightness)),
           const SizedBox(width: 12),
-          Expanded(child: _labeledField('رقم السجل التجاري (اختياري)', TextField(controller: _crController))),
+          Expanded(child: _labeledField('رقم السجل التجاري (اختياري)', TextField(controller: _crController), brightness)),
         ]),
         const SizedBox(height: 16),
         _labeledField('القطاع', DropdownButtonFormField<String>(
@@ -96,20 +96,20 @@ class _CompanyProfileFormScreenState extends ConsumerState<CompanyProfileFormScr
           decoration: const InputDecoration(hintText: 'اختر القطاع'),
           items: _sectors.map((sector) => DropdownMenuItem(value: sector, child: Text(sector))).toList(),
           onChanged: (value) => setState(() => _sector = value),
-        )),
+        ), brightness),
         const SizedBox(height: 16),
         Row(children: [
           Expanded(child: _labeledField('العملة', DropdownButtonFormField<String>(
             initialValue: _currency,
             items: _currencies.map((code) => DropdownMenuItem(value: code, child: Text(code == 'JOD' ? 'دينار أردني' : code))).toList(),
             onChanged: (value) => setState(() => _currency = value ?? 'JOD'),
-          ))),
+          ), brightness)),
           const SizedBox(width: 12),
           Expanded(child: _labeledField('نسبة ضريبة المبيعات', DropdownButtonFormField<double>(
             initialValue: _taxRate,
             items: _taxRates.map((rate) => DropdownMenuItem(value: rate, child: Text('${(rate * 100).toStringAsFixed(0)}%'))).toList(),
             onChanged: (value) => setState(() => _taxRate = value ?? 0.16),
-          ))),
+          ), brightness)),
         ]),
         const SizedBox(height: 24),
         FilledButton(
@@ -127,11 +127,11 @@ class _CompanyProfileFormScreenState extends ConsumerState<CompanyProfileFormScr
     if (!widget.fromOnboarding) {
       return Scaffold(appBar: AppBar(title: const Text('بيانات المنشأة')), body: body);
     }
-    return Scaffold(backgroundColor: AppTheme.paper, body: SafeArea(child: body));
+    return Scaffold(backgroundColor: AppTheme.screenBgOn(brightness), body: SafeArea(child: body));
   }
 
-  Widget _labeledField(String label, Widget field) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text(label, style: AppTheme.labelStyle),
+  Widget _labeledField(String label, Widget field, Brightness brightness) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+    Text(label, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     const SizedBox(height: 6),
     field,
   ]);

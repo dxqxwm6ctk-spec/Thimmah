@@ -34,7 +34,7 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
                 child: ListTile(
                   leading: Icon(template.type == FinanceTransactionType.expense ? Icons.arrow_upward : Icons.arrow_downward, color: template.type == FinanceTransactionType.expense ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness)),
                   title: Text(template.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-                  subtitle: Text(template.note.isEmpty ? formatMoney(template.amount) : '${formatMoney(template.amount)} • ${template.note}', style: AppTheme.labelStyle),
+                  subtitle: Text(template.note.isEmpty ? formatMoney(template.amount) : '${formatMoney(template.amount)} • ${template.note}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                   trailing: IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(template.id), tooltip: 'حذف القالب'),
                 ),
               )),

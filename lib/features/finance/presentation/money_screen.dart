@@ -103,7 +103,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           ),
         ]),
         const SizedBox(height: 12),
-        ..._filteredTransactions(snapshot, tab == 0 ? FinanceTransactionType.expense : FinanceTransactionType.income).map((item) => ListTile(onTap: () => context.push('/money/${item.id}'), leading: CircleAvatar(backgroundColor: tab == 0 ? AppTheme.negativeBgOn(brightness) : AppTheme.positiveBgOn(brightness), child: Icon(tab == 0 ? Icons.arrow_upward : Icons.arrow_downward, color: tab == 0 ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness))), title: Text(item.note.isEmpty ? (tab == 0 ? l10n.expenseFallbackLabel : l10n.incomeFallbackLabel) : item.note, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(formatDate(item.date), style: AppTheme.labelStyle), trailing: Text(formatMoney(item.amount), style: TextStyle(color: tab == 0 ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness), fontWeight: FontWeight.bold)))),
+        ..._filteredTransactions(snapshot, tab == 0 ? FinanceTransactionType.expense : FinanceTransactionType.income).map((item) => ListTile(onTap: () => context.push('/money/${item.id}'), leading: CircleAvatar(backgroundColor: tab == 0 ? AppTheme.negativeBgOn(brightness) : AppTheme.positiveBgOn(brightness), child: Icon(tab == 0 ? Icons.arrow_upward : Icons.arrow_downward, color: tab == 0 ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness))), title: Text(item.note.isEmpty ? (tab == 0 ? l10n.expenseFallbackLabel : l10n.incomeFallbackLabel) : item.note, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(formatDate(item.date), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))), trailing: Text(formatMoney(item.amount), style: TextStyle(color: tab == 0 ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness), fontWeight: FontWeight.bold)))),
         if (_filteredTransactions(snapshot, tab == 0 ? FinanceTransactionType.expense : FinanceTransactionType.income).isEmpty) Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(l10n.noMatchingTransactions))),
       ] else ...[
         DashedRoundedBorder(
@@ -145,7 +145,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(account.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
-              Text(account.type.name, style: AppTheme.labelStyle),
+              Text(account.type.name, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             ]),
           ),
           Text(formatMoney(snapshot.balanceFor(account.id), signed: true), style: const TextStyle(fontWeight: FontWeight.bold)),
@@ -387,7 +387,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                 );
               }),
               if (categoryId == suggestedCategoryId && suggestedCategoryId != defaultCategoryId)
-                Padding(padding: const EdgeInsets.only(top: 4), child: Text(l10n.suggestedCategoryHint, style: AppTheme.labelStyle.copyWith(fontSize: 11))),
+                Padding(padding: const EdgeInsets.only(top: 4), child: Text(l10n.suggestedCategoryHint, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(Theme.of(context).brightness)))),
             ],
             const SizedBox(height: 16),
             FilledButton(

@@ -160,12 +160,12 @@ class _Upsell extends StatelessWidget {
           style: FilledButton.styleFrom(
             minimumSize: const Size.fromHeight(54),
             backgroundColor: AppTheme.brassOn(brightness),
-            foregroundColor: AppTheme.whiteSurface,
+            foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
           ),
           child: busy
-              ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-              : Text('اشترك الآن', style: AppTheme.bodyStyle.copyWith(fontSize: 17, fontWeight: FontWeight.w600, color: AppTheme.whiteSurface)),
+              ? SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: brightness == Brightness.dark ? AppTheme.ink : Colors.white))
+              : Text('اشترك الآن', style: AppTheme.bodyStyle.copyWith(fontSize: 17, fontWeight: FontWeight.w600, color: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface)),
         ),
         const SizedBox(height: 8),
         TextButton(onPressed: busy ? null : onRestore, child: const Text('استعادة المشتريات')),
@@ -192,7 +192,7 @@ class _Benefit extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 3),
-            Text(body, style: AppTheme.labelStyle),
+            Text(body, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
           ]),
         ),
       ]),
@@ -356,11 +356,14 @@ class _StatItem extends StatelessWidget {
   final String label;
 
   @override
-  Widget build(BuildContext context) => Column(children: [
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    return Column(children: [
         Text(value, style: AppTheme.figureStyle.copyWith(fontSize: 26)),
         const SizedBox(height: 4),
-        Text(label, textAlign: TextAlign.center, style: AppTheme.labelStyle),
+        Text(label, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
       ]);
+  }
 }
 
 /// بطاقة قائمة بأسلوب الإعدادات — صفوف بأيقونة وسهم رجوع (RTL).

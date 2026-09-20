@@ -186,9 +186,9 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppTheme.paper,
+      backgroundColor: AppTheme.screenBgOn(brightness),
       appBar: AppBar(
-        backgroundColor: AppTheme.paper,
+        backgroundColor: AppTheme.screenBgOn(brightness),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).pop()),
         title: const Text('راجع القراءة'),
         actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('إعادة التصوير'))],
@@ -230,13 +230,13 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('فاتورة مقروءة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
-            Text('صفحة واحدة · ${sizeMb.toStringAsFixed(1)} ميغابايت', style: AppTheme.labelStyle),
+            Text('صفحة واحدة · ${sizeMb.toStringAsFixed(1)} ميغابايت', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
           ]),
         ),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          decoration: BoxDecoration(color: good ? AppTheme.positiveBgOn(brightness) : AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusPill)),
-          child: Text('قُرئت $readCount من 5', style: AppTheme.labelStyle.copyWith(color: good ? AppTheme.positiveOn(brightness) : AppTheme.brassLink, fontWeight: FontWeight.w700, fontSize: 11)),
+          decoration: BoxDecoration(color: good ? AppTheme.positiveBgOn(brightness) : AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusPill)),
+          child: Text('قُرئت $readCount من 5', style: AppTheme.labelStyle.copyWith(color: good ? AppTheme.positiveOn(brightness) : AppTheme.brassOn(brightness), fontWeight: FontWeight.w700, fontSize: 11)),
         ),
       ]),
     );
@@ -303,8 +303,8 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
 
   Widget _chip(String label, Brightness brightness) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-    decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusPill)),
-    child: Text(label, style: AppTheme.labelStyle.copyWith(color: AppTheme.brassLink, fontSize: 11, fontWeight: FontWeight.w700)),
+    decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusPill)),
+    child: Text(label, style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontSize: 11, fontWeight: FontWeight.w700)),
   );
 
   Future<void> _save(BuildContext context, FinanceSnapshot? finance) async {

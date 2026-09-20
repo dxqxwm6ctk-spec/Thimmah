@@ -60,7 +60,7 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
               Card(child: ListTile(
                 leading: Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)),
                 title: Text('الرصيد متوقَّع يصير سالباً', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-                subtitle: Text('بحسب التزاماتك الحالية، الرصيد ممكن ينزل تحت الصفر بتاريخ ${formatDate(forecast.firstNegativeDay!)}.', style: AppTheme.labelStyle),
+                subtitle: Text('بحسب التزاماتك الحالية، الرصيد ممكن ينزل تحت الصفر بتاريخ ${formatDate(forecast.firstNegativeDay!)}.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
               )),
             ],
             const SizedBox(height: 16),
@@ -81,7 +81,7 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
   Widget _eventsCard(CashFlowForecast forecast, Brightness brightness) {
     final events = forecast.points.expand((p) => p.events).toList();
     if (events.isEmpty) {
-      return Card(child: Padding(padding: const EdgeInsets.all(20), child: Text('لا توجد التزامات معروفة ضمن هذه الفترة.', style: AppTheme.labelStyle)));
+      return Card(child: Padding(padding: const EdgeInsets.all(20), child: Text('لا توجد التزامات معروفة ضمن هذه الفترة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))));
     }
     return Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text('الالتزامات المتوقَّعة', style: AppTheme.sectionStyle),
@@ -90,7 +90,7 @@ class _CashFlowForecastScreenState extends ConsumerState<CashFlowForecastScreen>
         contentPadding: EdgeInsets.zero,
         leading: Icon(_iconFor(event.source), color: event.type == FinanceTransactionType.income ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
         title: Text(event.label, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-        subtitle: Text(formatDate(event.date), style: AppTheme.labelStyle),
+        subtitle: Text(formatDate(event.date), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         trailing: Text(formatMoney(event.signedAmount, signed: true), style: TextStyle(fontWeight: FontWeight.bold, color: event.type == FinanceTransactionType.income ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))),
       )),
     ])));

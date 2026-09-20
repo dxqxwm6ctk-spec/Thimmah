@@ -36,7 +36,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         const SizedBox(height: 8),
         SegmentedButton<BillStatus>(segments: [ButtonSegment(value: BillStatus.all, label: Text(l10n.billStatusAll)), ButtonSegment(value: BillStatus.unpaid, label: Text(l10n.billStatusUnpaid)), ButtonSegment(value: BillStatus.overdue, label: Text(l10n.billStatusOverdue)), ButtonSegment(value: BillStatus.paid, label: Text(l10n.billStatusPaid))], selected: {billStatus}, onSelectionChanged: (value) => setState(() => billStatus = value.first)),
         const SizedBox(height: 12),
-        ..._filteredBills(snapshot).map((bill) => ListTile(onTap: () => _editBill(snapshot, bill), leading: Icon(bill.reminderEnabled ? Icons.notifications_active_outlined : Icons.receipt_long_outlined), title: Text(bill.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(l10n.billDueDateLabel(formatDate(bill.dueDate)), style: AppTheme.labelStyle), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(bill.amount), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBill(bill.id), tooltip: l10n.deleteBillTooltip)]))),
+        ..._filteredBills(snapshot).map((bill) => ListTile(onTap: () => _editBill(snapshot, bill), leading: Icon(bill.reminderEnabled ? Icons.notifications_active_outlined : Icons.receipt_long_outlined), title: Text(bill.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(l10n.billDueDateLabel(formatDate(bill.dueDate)), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(Theme.of(context).brightness))), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(bill.amount), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBill(bill.id), tooltip: l10n.deleteBillTooltip)]))),
         if (_filteredBills(snapshot).isEmpty) _emptyState(l10n.noMatchingBills, l10n.tryChangingSearchOrFilter),
       ],
       if (tab == 1) ...[
@@ -104,7 +104,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     return ListTile(
       leading: Icon(Icons.autorenew_rounded, color: color),
       title: Text(item.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: color)),
-      subtitle: Text(l10n.nextPaymentLabel(formatDate(item.nextPayment)), style: AppTheme.labelStyle.copyWith(color: item.active ? null : muted)),
+      subtitle: Text(l10n.nextPaymentLabel(formatDate(item.nextPayment)), style: AppTheme.labelStyle.copyWith(color: item.active ? AppTheme.textMutedOn(brightness) : muted)),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(formatMoney(item.monthlyCost), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold, color: color)),
         IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteSubscription(item.id), tooltip: l10n.deleteSubscriptionTooltip),
@@ -117,16 +117,19 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     onChanged: onChanged,
   );
   Widget _addButton(String text, VoidCallback onTap) => FilledButton.icon(onPressed: onTap, icon: const Icon(Icons.add), label: Text(text));
-  Widget _emptyState(String title, String subtitle) => Padding(
+  Widget _emptyState(String title, String subtitle) {
+    final brightness = Theme.of(context).brightness;
+    return Padding(
     padding: const EdgeInsets.symmetric(vertical: 32),
     child: Column(children: [
       Icon(Icons.pie_chart_outline, size: 42, color: AppTheme.iconInactive),
       const SizedBox(height: 8),
       Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)),
       const SizedBox(height: 4),
-      Text(subtitle, textAlign: TextAlign.center, style: AppTheme.labelStyle),
+      Text(subtitle, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     ]),
   );
+  }
   Widget _budgetCard(FinanceSnapshot snapshot, Budget budget) {
     final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
@@ -175,7 +178,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(color: AppTheme.positiveOn(brightness), shape: BoxShape.circle),
-            child: const Icon(Icons.check_rounded, color: AppTheme.whiteSurface, size: 22),
+            child: Icon(Icons.check_rounded, color: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface, size: 22),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -203,7 +206,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(goal.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)),
-              Text('${(goal.progress * 100).round()}%', style: AppTheme.labelStyle),
+              Text('${(goal.progress * 100).round()}%', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             ],
           ),
           const SizedBox(height: 8),
@@ -211,7 +214,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
           const SizedBox(height: 8),
           Row(
             children: [
-              Expanded(child: Text(l10n.goalRemaining(formatMoney(goal.remaining)), style: AppTheme.labelStyle)),
+              Expanded(child: Text(l10n.goalRemaining(formatMoney(goal.remaining)), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
               if (goal.remaining > 0)
                 FilledButton.icon(
                   icon: const Icon(Icons.check_circle_outline),

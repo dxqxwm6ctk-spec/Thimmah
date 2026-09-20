@@ -126,7 +126,32 @@ class AppTheme {
   static Color cardBorderOn(Brightness b) => b == Brightness.dark ? darkCardBorder : borderDefault;
   static Color cardBgOn(Brightness b) => b == Brightness.dark ? darkCardBg : whiteSurface;
   static Color textMutedOn(Brightness b) => b == Brightness.dark ? darkTextSecondary : textMuted;
+  static Color textPrimaryOn(Brightness b) => b == Brightness.dark ? darkTextPrimary : inkText;
   static List<BoxShadow> cardShadowOn(Brightness b) => b == Brightness.dark ? cardShadowDark : cardShadow;
+
+  /// خلفية/حدّ رقاقة "Pro" — نفس زوج `darkProBg`/`darkProBorder` المعتمد
+  /// أصلاً بالتصميم (مستعمل يدوياً بـ`account_type_screen.dart`)، صار
+  /// هلق دالة موحّدة بدل تكرار `brightness == Brightness.dark ? ... : ...`
+  /// بكل موقع استعمال.
+  static Color proBgOn(Brightness b) => b == Brightness.dark ? darkProBg : proBg;
+  static Color proBorderOn(Brightness b) => b == Brightness.dark ? darkProBorder : proBorder;
+
+  /// لا يوجد زوج داكن مخصّص لـ"خطر" أو "محايد" بملف التصميم — نشتق
+  /// خلفية/حدّ بالوضع الداكن من لون الحالة الدلالية نفسه (`negativeOn`/
+  /// `neutralOn`) بشفافية منخفضة، بدل اختلاق لون جديد. نفس أسلوب
+  /// الشفافية المستعمل أصلاً بعدة شاشات (مثلاً `brassOn(...).withValues(alpha: .12)`).
+  static Color dangerBgOn(Brightness b) => b == Brightness.dark ? negativeOn(b).withValues(alpha: 0.16) : dangerBg;
+  static Color dangerBorderOn(Brightness b) => b == Brightness.dark ? negativeOn(b).withValues(alpha: 0.4) : dangerBorder;
+  static Color neutralBgOn(Brightness b) => b == Brightness.dark ? neutralOn(b).withValues(alpha: 0.16) : neutralBg;
+
+  /// خلفية الشاشة نفسها — نفس القيمة اللي بيستعملها `Scaffold` تلقائياً
+  /// (`scaffoldBackgroundColor` بـ`_theme` تحت)، بس متاحة كدالة مباشرة
+  /// لأي `Scaffold` بيحدد `backgroundColor` صراحة بدل ما يعتمد على
+  /// الثيم. استعملها دايماً بدل `AppTheme.paper` الثابتة لأي شاشة ممكن
+  /// تُعرض بالوضع الداكن — التثبيت على `paper` هو بالضبط السبب اللي
+  /// بيخلّي بطاقات داكنة (عبر `cardBgOn`/`heroSurfaceOn`) تطفو فوق
+  /// خلفية فاتحة وتصير غير مقروءة.
+  static Color screenBgOn(Brightness b) => b == Brightness.dark ? darkScreenBg : paper;
 
   /// "سطح البطل" (hero/summary card) بينعكس بالوضع الداكن: يصبح ورقياً
   /// فاتحاً على أرضية داكنة، بدل الحبر الغامق المعتاد بالوضع الفاتح.

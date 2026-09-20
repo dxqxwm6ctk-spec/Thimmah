@@ -43,7 +43,7 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
         ))),
         const SizedBox(height: 16),
         if (debts.isEmpty)
-          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('لا توجد ديون عليك حالياً — لا حاجة لخطة سداد.', style: AppTheme.labelStyle)))
+          Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('لا توجد ديون عليك حالياً — لا حاجة لخطة سداد.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))))
         else ...[
           Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('إعداد الخطة', style: AppTheme.sectionStyle),

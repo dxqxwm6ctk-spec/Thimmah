@@ -35,24 +35,24 @@ class _TeamInviteScreenState extends ConsumerState<TeamInviteScreen> {
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         if (widget.fromOnboarding) ...[
-          Text('الخطوة 3 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassLink)),
+          Text('الخطوة 3 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
           const SizedBox(height: 12),
         ],
         Text('ادعُ فريقك', style: AppTheme.titleStyle.copyWith(fontSize: 26)),
         const SizedBox(height: 6),
-        Text('الفريق قريباً — أنت المالك الوحيد الآن.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textSecondary)),
+        Text('الفريق قريباً — أنت المالك الوحيد الآن.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(height: 22),
         Container(
           padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: AppTheme.proBg, borderRadius: BorderRadius.circular(AppTheme.radiusCard), border: Border.all(color: AppTheme.proBorder)),
+          decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCard), border: Border.all(color: AppTheme.proBorderOn(brightness))),
           child: Row(children: [
-            const Icon(Icons.groups_outlined, color: AppTheme.brassLink),
+            Icon(Icons.groups_outlined, color: AppTheme.brassOn(brightness)),
             const SizedBox(width: 12),
-            Expanded(child: Text('دعوة أعضاء الفريق وتحديد صلاحياتهم قادمة قريباً. حالياً أنت المستخدم الوحيد على حساب المنشأة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textSecondary))),
+            Expanded(child: Text('دعوة أعضاء الفريق وتحديد صلاحياتهم قادمة قريباً. حالياً أنت المستخدم الوحيد على حساب المنشأة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
           ]),
         ),
         const SizedBox(height: 20),
-        Text('بريد إلكتروني (تجربة الواجهة فقط)', style: AppTheme.labelStyle),
+        Text('بريد إلكتروني (تجربة الواجهة فقط)', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         const SizedBox(height: 6),
         TextField(controller: _emailController, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(hintText: 'name@company.com')),
         const SizedBox(height: 12),
@@ -78,7 +78,7 @@ class _TeamInviteScreenState extends ConsumerState<TeamInviteScreen> {
       return Scaffold(appBar: AppBar(title: const Text('الفريق والصلاحيات')), body: body);
     }
     return Scaffold(
-      backgroundColor: AppTheme.paper,
+      backgroundColor: AppTheme.screenBgOn(brightness),
       body: SafeArea(
         child: Column(children: [
           Expanded(child: body),

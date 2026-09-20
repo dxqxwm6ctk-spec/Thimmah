@@ -30,9 +30,9 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
     final brightness = Theme.of(context).brightness;
     final state = ref.watch(receiptControllerProvider);
     return Scaffold(
-      backgroundColor: AppTheme.paper,
+      backgroundColor: AppTheme.screenBgOn(brightness),
       appBar: AppBar(
-        backgroundColor: AppTheme.paper,
+        backgroundColor: AppTheme.screenBgOn(brightness),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop()),
         title: _searching
             ? TextField(autofocus: true, decoration: const InputDecoration(hintText: 'ابحث باسم التاجر', border: InputBorder.none), onChanged: (value) => setState(() => _query = value))
@@ -62,7 +62,7 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
               ),
               Expanded(
                 child: filtered.isEmpty
-                    ? _emptyState()
+                    ? _emptyState(brightness)
                     : GridView.builder(
                         padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
                         gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 3, mainAxisSpacing: 10, crossAxisSpacing: 10, childAspectRatio: 3 / 4),
@@ -117,7 +117,7 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
           borderRadius: BorderRadius.circular(AppTheme.radiusPill),
           border: Border.all(color: AppTheme.brassOn(brightness)),
         ),
-        child: Text(label, style: AppTheme.labelStyle.copyWith(color: selected ? AppTheme.whiteSurface : AppTheme.brassOn(brightness), fontWeight: FontWeight.w700)),
+        child: Text(label, style: AppTheme.labelStyle.copyWith(color: selected ? (brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface) : AppTheme.brassOn(brightness), fontWeight: FontWeight.w700)),
       ),
     );
   }
@@ -139,37 +139,37 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
                   ? DashedRoundedBorder(
                       color: AppTheme.darkBrass,
                       radius: AppTheme.radiusCard,
-                      child: ClipRRect(borderRadius: BorderRadius.circular(AppTheme.radiusCard), child: _thumbnail(receipt)),
+                      child: ClipRRect(borderRadius: BorderRadius.circular(AppTheme.radiusCard), child: _thumbnail(receipt, brightness)),
                     )
-                  : ClipRRect(borderRadius: BorderRadius.circular(AppTheme.radiusCard), child: _thumbnail(receipt)),
+                  : ClipRRect(borderRadius: BorderRadius.circular(AppTheme.radiusCard), child: _thumbnail(receipt, brightness)),
               if (unlinked)
                 const Positioned(top: 6, right: 6, child: Icon(Icons.link_off, size: 16, color: Colors.white)),
             ]),
           ),
           const SizedBox(height: 4),
           if (unlinked)
-            Text('غير مربوطة', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassLink, fontSize: 11, fontWeight: FontWeight.w700))
+            Text('غير مربوطة', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontSize: 11, fontWeight: FontWeight.w700))
           else
-            Text(formatDate(receipt.capturedAt), style: AppTheme.labelStyle.copyWith(fontSize: 11)),
+            Text(formatDate(receipt.capturedAt), style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness))),
         ]),
       ),
     );
   }
 
-  Widget _thumbnail(Receipt receipt) {
+  Widget _thumbnail(Receipt receipt, Brightness brightness) {
     final file = File(receipt.imagePath);
-    if (!file.existsSync()) return Container(color: AppTheme.dividerLight, child: const Icon(Icons.receipt_long_outlined));
+    if (!file.existsSync()) return Container(color: AppTheme.cardBorderOn(brightness), child: const Icon(Icons.receipt_long_outlined));
     return Image.file(file, fit: BoxFit.cover);
   }
 
-  Widget _emptyState() => Padding(
+  Widget _emptyState(Brightness brightness) => Padding(
     padding: const EdgeInsets.all(32),
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.receipt_long_outlined, size: 42, color: AppTheme.iconInactive),
       const SizedBox(height: 8),
       Text('لا توجد فواتير مصوّرة بعد', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
       const SizedBox(height: 4),
-      Text('صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك.', style: AppTheme.labelStyle, textAlign: TextAlign.center),
+      Text('صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)), textAlign: TextAlign.center),
     ]),
   );
 }
