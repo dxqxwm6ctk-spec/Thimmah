@@ -5,6 +5,7 @@ import '../../../core/audit/audit_providers.dart';
 import '../../../core/audit/audit_repository.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../core/data/identifiers.dart';
+import '../../../core/errors/sync_failure_reporter.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/supabase/supabase_client.dart';
@@ -313,6 +314,10 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       state = AsyncData(next);
     } catch (error, stackTrace) {
       if (generation == _generation) state = previous;
+      // بلا هالسطر، فشل كتابة سحابية (RLS، شبكة، توكن منتهي) كان بيختفي
+      // كلياً — الواجهة بتعرض رسالة عامة والمستخدم ما إله طريقة يشوف
+      // السبب الحقيقي، ولا إحنا. Crashlytics بيلتقط الاستثناء الفعلي.
+      reportSyncFailure('PeopleController._mutate', error, stackTrace);
       Error.throwWithStackTrace(error, stackTrace);
     }
   }
@@ -332,6 +337,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       state = AsyncData(people);
     } catch (error, stackTrace) {
       if (generation == _generation) state = previous;
+      reportSyncFailure('PeopleController._save', error, stackTrace);
       Error.throwWithStackTrace(error, stackTrace);
     }
   }

@@ -341,6 +341,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
       state = AsyncData(snapshot);
     } catch (error, stack) {
       if (generation == _generation) state = previous;
+      reportSyncFailure('FinanceController._apply', error, stack);
       Error.throwWithStackTrace(error, stack);
     }
   }
@@ -357,6 +358,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
       state = AsyncData(snapshot);
     } catch (error, stack) {
       if (generation == _generation) state = previous;
+      reportSyncFailure('FinanceController._save', error, stack);
       Error.throwWithStackTrace(error, stack);
     }
   }

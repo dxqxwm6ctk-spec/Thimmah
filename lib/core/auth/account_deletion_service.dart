@@ -2,6 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../errors/sync_failure_reporter.dart';
 import '../supabase/supabase_client.dart';
 
 /// طبقة رفيعة فوق هوية Firebase الحالية — موجودة حتى نقدر نختبر
@@ -94,16 +95,34 @@ class AccountDeletionService {
     if (uid == null) throw const FormatException('ما في حساب مسجّل دخول');
 
     for (final table in _clientDeletableTables) {
-      await _rows.deleteWhere(table: table, column: 'user_id', value: uid);
+      try {
+        await _rows.deleteWhere(table: table, column: 'user_id', value: uid);
+      } catch (error, stackTrace) {
+        // بلا هالسطر، فشل حذف جدول معيّن (RLS، قيد foreign key، شبكة)
+        // كان بيظهر للمستخدم كرسالة عامة بلا أي أثر يوضّح أي جدول
+        // بالضبط فشل — بنسجّل اسم الجدول مع الاستثناء الحقيقي.
+        reportSyncFailure('AccountDeletionService.deleteAccount:$table', error, stackTrace);
+        rethrow;
+      }
     }
-    await _rows.deleteWhere(table: 'profiles', column: 'id', value: uid);
+    try {
+      await _rows.deleteWhere(table: 'profiles', column: 'id', value: uid);
+    } catch (error, stackTrace) {
+      reportSyncFailure('AccountDeletionService.deleteAccount:profiles', error, stackTrace);
+      rethrow;
+    }
 
     // حذف الهوية نفسها — بلا هالسطر الحساب يضل قابلاً لتسجيل الدخول
     // بعد "حذفه". لو رفضت Firebase الحذف (`requires-recent-login` بعد
     // جلسة قديمة)، بترمي FirebaseAuthException والبيانات السحابية
     // أصلاً انمسحت فوق — ما منعيد المحاولة تلقائياً، المستخدم بيرجع
     // يسجّل دخول ويجرّب الحذف مرة ثانية.
-    await _identity.deleteCurrentUser();
+    try {
+      await _identity.deleteCurrentUser();
+    } catch (error, stackTrace) {
+      reportSyncFailure('AccountDeletionService.deleteAccount:firebaseUser', error, stackTrace);
+      rethrow;
+    }
   }
 }
 

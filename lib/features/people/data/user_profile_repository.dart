@@ -1,5 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/errors/sync_failure_reporter.dart';
 import '../../../core/supabase/supabase_client.dart';
 
 /// ملف المستخدم المخزّن بـSupabase.
@@ -58,9 +59,12 @@ class SupabaseUserProfileRepository {
     if (!isSupabaseReady) return;
     try {
       await upsert(uid: uid, displayName: displayName, email: email);
-    } on PostgrestException {
-      // غالباً RLS: المزوّد الخارجي مش مربوط باللوحة بعد.
-      // شوف supabase/README.md.
+    } on PostgrestException catch (error, stackTrace) {
+      // غالباً RLS: المزوّد الخارجي مش مربوط باللوحة بعد. شوف
+      // supabase/README.md. هاد أول استدعاء سحابي بعد كل تسجيل دخول —
+      // فشله هون مؤشر قوي إن كل الكتابات الجاية بعده رح تفشل لنفس
+      // السبب، فمهم نسجّله حتى لو ما بيوقف الدخول نفسه.
+      reportSyncFailure('SupabaseUserProfileRepository.ensure', error, stackTrace);
     }
   }
 }
