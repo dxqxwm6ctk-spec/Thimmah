@@ -18,17 +18,19 @@ Google Play بيربط أول رفعة للتطبيق بالمفتاح اللي 
 ## توليد المفتاح
 
 ```sh
-keytool -genkey -v -keystore android/thimmah-release.jks \
+keytool -genkey -v -keystore android/app/thimmah-release.jks \
   -keyalg RSA -keysize 2048 -validity 10000 \
   -alias thimmah
 ```
 
-بيسألك كلمتي مرور (للمخزن وللمفتاح — ممكن تكونا نفس الشي) ومعلومات
-هوية (اسم، منظمة...). خزّن الكلمتين فوراً بمكان آمن.
+بيسألك كلمتي مرور (للمخزن وللمفتاح). ملاحظة: صيغة `.jks` الحديثة
+(PKCS12) ما بتدعم كلمتي مرور مختلفتين للمخزن والمفتاح — `keytool`
+بيتجاهل `-keypass` المنفصلة ويستعمل كلمة مرور المخزن للاثنين، فخزّن
+كلمة وحدة بمكان آمن.
 
-**لا تحفظ `.jks` جوا `android/app/` ولا أي مسار بينرفع — `.gitignore`
-مضبوط يستثني `android/key.properties` و`android/*.jks` تحديداً، بس
-تأكد إنك حاطه فعلاً برا نطاق Git لو غيّرت المسار.**
+**لا تحفظ `.jks` بأي مسار بينرفع لـGit — `.gitignore` مضبوط يستثني
+`android/key.properties`، `android/*.jks`، و`android/app/*.jks`
+تحديداً، بس تأكد إنك حاطه فعلاً برا نطاق Git لو غيّرت المسار.**
 
 ## الإعداد المحلي
 
@@ -38,10 +40,15 @@ keytool -genkey -v -keystore android/thimmah-release.jks \
 storeFile=thimmah-release.jks
 storePassword=<كلمة مرور المخزن>
 keyAlias=thimmah
-keyPassword=<كلمة مرور المفتاح>
+keyPassword=<نفس كلمة مرور المخزن>
 ```
 
-`storeFile` نسبي لمجلد `android/`. بعدها:
+⚠️ **`storeFile` نسبي لمجلد `android/app/`، لا `android/`** —
+`android/app/build.gradle.kts` بيستدعي `file(storeFilePath)` من
+سياق موديول `app`، فـGradle بيدوّر عن الملف جوا `android/app/`
+حرفياً. لو حطّيت الـ`.jks` بمجلد `android/` العلوي، البناء بيفشل
+بـ"Keystore file ... not found" رغم إنه الملف موجود فعلاً — بس
+بمكان مختلف عمّا Gradle بيفتّش فيه. بعدها:
 
 ```sh
 flutter build appbundle --release
@@ -70,7 +77,7 @@ flutter build appbundle --release
 - name: فك keystore التوقيع
   env:
     ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-  run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/thimmah-release.jks
+  run: echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > android/app/thimmah-release.jks
 ```
 
 ثم مرّر باقي المتغيرات (`ANDROID_KEYSTORE_PASSWORD` إلخ) كأسرار GitHub

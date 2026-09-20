@@ -71,6 +71,14 @@ android {
             } else {
                 signingConfigs.getByName("debug")
             }
+            // قواعد ProGuard/R8 الإضافية — أهمها تجاهل مراجع ML Kit
+            // للغات نصّية غير مستعملة (راجع proguard-rules.pro). بلا
+            // هالسطر، R8 بوضع الاختصار الافتراضي لـFlutter release
+            // بيرفض البناء بالكامل بخطأ "Missing classes detected".
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
