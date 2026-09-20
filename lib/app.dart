@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'core/router/app_router.dart';
 import 'core/security/app_lock_gate.dart';
 import 'core/settings/settings_controller.dart';
+import 'core/sync/local_data_migration_gate.dart';
 import 'core/sync/realtime_sync_controller.dart';
 import 'core/theme/app_theme.dart';
 import 'l10n/app_localizations.dart';
@@ -25,7 +26,12 @@ class ThimmahApp extends ConsumerWidget {
       locale: Locale(settings.languageCode), supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: [...AppLocalizations.localizationsDelegates, ...GlobalMaterialLocalizations.delegates],
         routerConfig: router,
-        builder: (context, child) => Directionality(textDirection: settings.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr, child: AppLockGate(child: child ?? const SizedBox.shrink())),
+        builder: (context, child) => Directionality(
+          textDirection: settings.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+          child: AppLockGate(
+            child: LocalDataMigrationGate(child: child ?? const SizedBox.shrink()),
+          ),
+        ),
     );
   }
 }

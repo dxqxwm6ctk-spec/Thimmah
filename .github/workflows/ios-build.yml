@@ -97,6 +97,8 @@ jobs:
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
           REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
           set -euo pipefail
           ARGS=(build ios --release --no-codesign)
@@ -110,6 +112,16 @@ jobs:
             ARGS+=(--dart-define=REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY")
           else
             echo "::warning::ما في REVENUECAT_IOS_KEY — الـSDK رح يكون معطّلاً والـPaywall ما بينفتح."
+          fi
+          # بلا هالمفتاحين `SupabaseConfig.isConfigured` بترجع false،
+          # و`initializeSupabase()` بترجع false بصمت — التطبيق بيشتغل
+          # بالتخزين المحلي فقط للأبد، وبيانات المستخدم ما بتتزامن مع
+          # حسابه إطلاقاً حتى لو كل شي تاني (RLS، ربط Firebase) مظبوط.
+          if [ -n "${SUPABASE_URL:-}" ] && [ -n "${SUPABASE_PUBLISHABLE_KEY:-}" ]; then
+            ARGS+=(--dart-define=SUPABASE_URL="$SUPABASE_URL")
+            ARGS+=(--dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY")
+          else
+            echo "::warning::ما في SUPABASE_URL أو SUPABASE_PUBLISHABLE_KEY — التطبيق رح يشتغل بالتخزين المحلي فقط وبلا أي مزامنة سحابية."
           fi
           flutter "${ARGS[@]}"
 

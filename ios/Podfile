@@ -7,10 +7,14 @@
 #   A Firebase plugin requires a higher minimum iOS deployment version
 # وهذا بيوقف البناء على الرانر بعد ما ينزّل كل الاعتماديات.
 #
+# رفعناها لـ15.5 لاحقاً بسبب google_mlkit_commons (ميزة مسح الفواتير
+# بالكاميرا) اللي بدها 15.5 كحد أدنى — نفس الرسالة بالضبط، بس من
+# ML Kit هالمرة لا Firebase.
+#
 # الرقم هون لازم يضل مطابق لـIPHONEOS_DEPLOYMENT_TARGET في
-# ios/Runner.xcodeproj/project.pbxproj (15.0). لو رفعت وحدة ارفع التانية.
+# ios/Runner.xcodeproj/project.pbxproj (15.5). لو رفعت وحدة ارفع التانية.
 
-platform :ios, '15.0'
+platform :ios, '15.5'
 
 # نمنع CocoaPods من رفع إحصائيات لكل بناء — بيبطّئ الرانر بلا فايدة.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
@@ -54,8 +58,8 @@ post_install do |installer|
 
     target.build_configurations.each do |config|
       # بعض الـpods بتجي بهدف نشر أقل من هدف التطبيق، وXcode بيحذّر أو
-      # بيفشل عليها. منوحّدهم كلهم على 15.0 مثل التطبيق.
-      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.0'
+      # بيفشل عليها. منوحّدهم كلهم على 15.5 مثل التطبيق.
+      config.build_settings['IPHONEOS_DEPLOYMENT_TARGET'] = '15.5'
     end
   end
 end
