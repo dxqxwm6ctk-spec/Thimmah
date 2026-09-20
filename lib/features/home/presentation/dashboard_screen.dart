@@ -45,7 +45,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           subtitle: l10n.homeSubtitle,
           actions: [
             _privacyToggle(hideAmounts, brightness),
-            IconButton(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings_outlined), tooltip: l10n.settings),
+            IconButton(onPressed: () => context.push('/insights'), icon: const Icon(Icons.insights_outlined), tooltip: l10n.statistics),
           ],
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
             if (auth.status == AuthStatus.unauthenticated) ...[

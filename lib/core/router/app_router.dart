@@ -259,12 +259,17 @@ class AppScaffold extends ConsumerWidget {
   const AppScaffold({super.key, required this.child});
   final Widget child;
 
-  static const _individualPaths = ['/home', '/people', '/money', '/plans', '/insights'];
+  static const _individualPaths = ['/home', '/people', '/money', '/plans', '/settings'];
 
   /// نفس مواقع التنقّل الخمسة، بس بمسارَي "الذمم"/"الفواتير" الجديدين
-  /// محل "الناس"/"الخطط" بالوضع التجاري — Home وMoney وInsights بلا
+  /// محل "الناس"/"الخطط" بالوضع التجاري — Home وMoney وSettings بلا
   /// أي تغيير (الطلب صراحة ما يشترط شاشات مخصّصة لهم).
-  static const _businessPaths = ['/home', '/business/customers', '/money', '/business/invoices', '/insights'];
+  ///
+  /// **الإحصائيات (`/insights`) طلعت من التنقّل السفلي**: مكانها صار
+  /// أيقونة برأس شاشة الرئيسية (شوف `dashboard_screen.dart` —
+  /// `_privacyToggle` وجنبها أيقونة `insights_outlined`)، والمكان
+  /// الخامس صار للإعدادات بدلها.
+  static const _businessPaths = ['/home', '/business/customers', '/money', '/business/invoices', '/settings'];
 
   /// الـFAB يظهر بس بالتبويبات اللي فيها إجراء "إضافة" أساسي واحد
   /// وواضح (شخص جديد، أو عميل جديد بالوضع التجاري). Money وPlans/
@@ -322,9 +327,9 @@ class AppScaffold extends ConsumerWidget {
             label: isBusiness ? 'الفواتير' : l10n.plans,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights_rounded),
-            label: l10n.statistics,
+            icon: const Icon(Icons.settings_outlined),
+            selectedIcon: const Icon(Icons.settings_rounded),
+            label: l10n.settings,
           ),
         ],
       ),
