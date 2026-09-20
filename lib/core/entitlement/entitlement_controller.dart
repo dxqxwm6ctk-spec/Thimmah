@@ -6,8 +6,10 @@ import '../../features/pro/presentation/paywall_diagnostics.dart';
 import '../auth/auth_controller.dart';
 import 'entitlement_state.dart';
 import 'revenuecat_service.dart';
+import 'supabase_entitlement_source.dart';
 
 final revenueCatServiceProvider = Provider<RevenueCatService>((ref) => RevenueCatService());
+final supabaseEntitlementSourceProvider = Provider<SupabaseEntitlementSource>((ref) => SupabaseEntitlementSource());
 
 /// الحالة اللي تقرأها الواجهة.
 final entitlementProvider =
@@ -15,6 +17,7 @@ final entitlementProvider =
   return EntitlementController(
     ref.watch(revenueCatServiceProvider),
     ref.watch(authControllerProvider),
+    ref.watch(supabaseEntitlementSourceProvider),
   );
 });
 
@@ -25,12 +28,15 @@ final isProProvider = Provider<bool>((ref) => ref.watch(entitlementProvider).isP
 ///
 /// الحالة المحلية مصدر عرض فقط. RevenueCat يبقى مستقلاً عن مخزن بيانات Thimmah.
 class EntitlementController extends StateNotifier<EntitlementState> {
-  EntitlementController(this._service, this._auth) : super(const EntitlementState.unknown()) {
+  EntitlementController(this._service, this._auth, [EntitlementSource? supabaseSource])
+    : _supabaseSource = supabaseSource ?? SupabaseEntitlementSource(),
+      super(const EntitlementState.unknown()) {
     _initialise();
   }
 
   final RevenueCatService _service;
   final AuthState _auth;
+  final EntitlementSource _supabaseSource;
 
   void Function(CustomerInfo)? _sdkListener;
 
@@ -41,9 +47,10 @@ class EntitlementController extends StateNotifier<EntitlementState> {
     if (!mounted) return;
 
     if (!_service.isConfigured) {
-      // ما انهيّأ الـSDK (مفتاح ناقص أو منصّة غير مدعومة): بيضل التطبيق
-      // شغّالاً مجاناً بالكامل بدل ما يعلق بحالة تحميل أبدية.
-      state = const EntitlementState.free();
+      // ما انهيّأ الـSDK (مفتاح ناقص أو منصّة غير مدعومة): بيضل
+      // Supabase entitlements آخر مصدر ممكن — بلاه، مجاني بالكامل
+      // بدل ما يعلق بحالة تحميل أبدية.
+      await _refreshFromSupabaseOnly(uid);
       return;
     }
 
@@ -74,12 +81,30 @@ class EntitlementController extends StateNotifier<EntitlementState> {
     if (kDebugMode) await printPaywallDiagnostics();
   }
 
-  /// إعادة قراءة الحالة من الـSDK.
+  /// إعادة قراءة الحالة من RevenueCat، ثم Supabase `entitlements`
+  /// كمصدر ثانٍ — أيّهما أكّد Pro يفوز (راجع تعليق
+  /// [SupabaseEntitlementSource] لمبرر وجود هالمصدر الثاني).
   Future<void> refresh() async {
     final info = await _service.getCustomerInfo();
     if (!mounted) return;
     final fromSdk = entitlementFromCustomerInfo(info);
-    state = fromSdk;
+    if (fromSdk.isPro) {
+      state = fromSdk;
+      return;
+    }
+    await _refreshFromSupabaseOnly(_auth.status == AuthStatus.authenticated ? _auth.user?.uid : null, fallback: fromSdk);
+  }
+
+  /// يقرأ Supabase `entitlements` فقط ويستعمله لو أكّد Pro، وإلا
+  /// يرجع لـ[fallback] (افتراضياً مجاني).
+  Future<void> _refreshFromSupabaseOnly(String? uid, {EntitlementState fallback = const EntitlementState.free()}) async {
+    if (uid == null) {
+      if (mounted) state = fallback;
+      return;
+    }
+    final fromSupabase = await _supabaseSource.read(uid);
+    if (!mounted) return;
+    state = fromSupabase ?? fallback;
   }
 
   /// شراء باقة. بيرجّع true لو صار المستخدم Pro.
