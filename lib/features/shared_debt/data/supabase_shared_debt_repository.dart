@@ -86,6 +86,14 @@ class SupabaseSharedDebtRepository implements SharedDebtRepository {
   }
 
   @override
+  Future<String?> findInviterName(String inviterUid) async {
+    final result = await _client.rpc('find_inviter_name', params: {'inviter_uid': inviterUid});
+    if (result == null) return null;
+    final name = result as String;
+    return name.isEmpty ? null : name;
+  }
+
+  @override
   Future<SharedDebtInvitation> sendInvitation({
     required String sharedDebtId,
     required String inviteeUserId,

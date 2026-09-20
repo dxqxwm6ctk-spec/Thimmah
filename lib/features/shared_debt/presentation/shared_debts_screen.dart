@@ -82,6 +82,9 @@ class _InvitationCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
+    final state = ref.watch(sharedDebtControllerProvider).valueOrNull;
+    final debt = state?.debtOfInvitation(invitation);
+    final inviterName = state?.inviterNameByInvitationId[invitation.id];
     return Card(
       color: AppTheme.proBgOn(brightness),
       shape: RoundedRectangleBorder(
@@ -95,8 +98,28 @@ class _InvitationCard extends ConsumerWidget {
           Row(children: [
             Icon(Icons.mail_outline_rounded, size: 18, color: AppTheme.brassOn(brightness)),
             const SizedBox(width: 8),
-            Expanded(child: Text('دعوة لمشاركة دَين', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700))),
+            Expanded(
+              child: Text(
+                inviterName == null || inviterName.isEmpty ? 'دعوة لمشاركة دَين' : 'دعوة من $inviterName',
+                style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
           ]),
+          if (debt != null) ...[
+            const SizedBox(height: 8),
+            if (debt.description.isNotEmpty)
+              Text(debt.description, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+            const SizedBox(height: 2),
+            Text(
+              formatMoney(debt.originalAmount),
+              style: AppTheme.sectionStyle.copyWith(color: AppTheme.brassOn(brightness)),
+            ),
+          ],
+          const SizedBox(height: 4),
+          Text(
+            'رح تُشارَك بس بيانات هذا الدَّين وسجل دفعاته — باقي بياناتك المالية تضل خاصة.',
+            style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)),
+          ),
           const SizedBox(height: 10),
           Row(children: [
             Expanded(

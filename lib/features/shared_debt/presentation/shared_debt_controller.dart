@@ -32,11 +32,16 @@ class SharedDebtState {
     this.debts = const [],
     this.invitations = const [],
     this.paymentsByDebtId = const {},
+    this.inviterNameByInvitationId = const {},
   });
 
   final List<SharedDebt> debts;
   final List<SharedDebtInvitation> invitations;
   final Map<String, List<SharedDebtPayment>> paymentsByDebtId;
+
+  /// اسم مُرسِل كل دعوة واردة معلّقة — يُملأ فقط للدعوات اللي
+  /// المستخدم الحالي طرفها المدعو (`invitee_user_id`)، مش الصادرة.
+  final Map<String, String> inviterNameByInvitationId;
 
   List<SharedDebtInvitation> get pendingReceivedInvitations =>
       invitations.where((invitation) => invitation.isPending).toList();
@@ -44,15 +49,23 @@ class SharedDebtState {
   SharedDebtBalance balanceOf(SharedDebt debt) =>
       SharedDebtBalance.compute(debt, paymentsByDebtId[debt.id] ?? const []);
 
+  /// الدَّين المرتبط بدعوة — قد يكون `null` بلحظة عابرة لو `load()`
+  /// ما زال جارياً، لكنه موجود دايماً بالنتيجة النهائية بفضل توسيع
+  /// RLS (migration 012) اللي يخلّي المدعو يقرأ الدَّين المعلّق نفسه.
+  SharedDebt? debtOfInvitation(SharedDebtInvitation invitation) =>
+      debts.where((debt) => debt.id == invitation.sharedDebtId).firstOrNull;
+
   SharedDebtState copyWith({
     List<SharedDebt>? debts,
     List<SharedDebtInvitation>? invitations,
     Map<String, List<SharedDebtPayment>>? paymentsByDebtId,
+    Map<String, String>? inviterNameByInvitationId,
   }) =>
       SharedDebtState(
         debts: debts ?? this.debts,
         invitations: invitations ?? this.invitations,
         paymentsByDebtId: paymentsByDebtId ?? this.paymentsByDebtId,
+        inviterNameByInvitationId: inviterNameByInvitationId ?? this.inviterNameByInvitationId,
       );
 }
 
@@ -87,8 +100,20 @@ class SharedDebtController extends StateNotifier<AsyncValue<SharedDebtState>> {
       for (final debt in debts) {
         paymentsByDebtId[debt.id] = await repo.loadPayments(debt.id);
       }
+      // اسم المُرسِل لكل دعوة واردة معلّقة فقط — الدعوات الصادرة ما
+      // إلها معنى هون (المستخدم نفسه هو المُرسِل أصلاً).
+      final inviterNameByInvitationId = <String, String>{};
+      for (final invitation in invitations.where((item) => item.isPending)) {
+        final name = await repo.findInviterName(invitation.inviterUserId);
+        if (name != null) inviterNameByInvitationId[invitation.id] = name;
+      }
       if (generation != _generation) return;
-      state = AsyncData(SharedDebtState(debts: debts, invitations: invitations, paymentsByDebtId: paymentsByDebtId));
+      state = AsyncData(SharedDebtState(
+        debts: debts,
+        invitations: invitations,
+        paymentsByDebtId: paymentsByDebtId,
+        inviterNameByInvitationId: inviterNameByInvitationId,
+      ));
     } catch (error, stackTrace) {
       if (generation != _generation) return;
       reportSyncFailure('SharedDebtController.load', error, stackTrace);

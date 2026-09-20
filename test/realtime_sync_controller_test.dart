@@ -96,6 +96,8 @@ class MemorySharedDebtRepository implements SharedDebtRepository {
   @override
   Future<({String uid, String displayName})?> findUserByEmail(String email) async => null;
   @override
+  Future<String?> findInviterName(String inviterUid) async => null;
+  @override
   Future<SharedDebtInvitation> sendInvitation({required String sharedDebtId, required String inviteeUserId}) async =>
       SharedDebtInvitation(id: 'x', sharedDebtId: sharedDebtId, inviterUserId: 'u', inviteeUserId: inviteeUserId);
   @override

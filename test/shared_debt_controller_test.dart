@@ -59,6 +59,19 @@ class MemorySharedDebtRepository implements SharedDebtRepository {
     return found;
   }
 
+  /// يحاكي نفس شرط RLS الحقيقي لـ`find_inviter_name`: يرجّع اسم
+  /// [inviterUid] فقط لو عند هذا المستودع (بصفته المدعو) دعوة pending
+  /// فعلية من هالـuid — لا بحث حر.
+  @override
+  Future<String?> findInviterName(String inviterUid) async {
+    final hasPendingFromInviter = invitations.any(
+      (invitation) => invitation.inviterUserId == inviterUid && invitation.isPending && invitation.inviteeUserId == uid,
+    );
+    if (!hasPendingFromInviter) return null;
+    final entry = directory.values.where((value) => value.uid == inviterUid).firstOrNull;
+    return entry?.displayName;
+  }
+
   @override
   Future<SharedDebtInvitation> sendInvitation({required String sharedDebtId, required String inviteeUserId}) async {
     final hasPending = invitations.any((invitation) => invitation.sharedDebtId == sharedDebtId && invitation.isPending);
@@ -172,6 +185,36 @@ void main() {
       await controller.load();
       expect(controller.state.value?.debts.first.counterpartyUserId, 'u2');
       expect(controller.state.value?.debts.first.isPending, isFalse);
+    });
+
+    test('a pending invitation shows the inviter name and the debt details to the invitee', () async {
+      final repo = MemorySharedDebtRepository('u1');
+      repo.directory['inviter@example.com'] = (uid: 'u1', displayName: 'أحمد');
+      final controller = SharedDebtController(repo);
+      await Future<void>.delayed(Duration.zero);
+      final debt = await controller.createSharedDebt(originalAmount: 120, description: 'سلفة عيد');
+      await controller.sendInvitation(sharedDebtId: debt.id, inviteeUserId: 'u2');
+
+      // نفس محاكاة "جهاز ثانٍ" المستعملة بالاختبار السابق — منظور u2.
+      final asInvitee = MemorySharedDebtRepository('u2')
+        ..debts.addAll(repo.debts)
+        ..invitations.addAll(repo.invitations)
+        ..directory.addAll(repo.directory);
+      final invitationId = asInvitee.invitations.first.id;
+
+      final inviterName = await asInvitee.findInviterName('u1');
+      expect(inviterName, 'أحمد', reason: 'المدعو يقدر يشوف اسم من دعاه لدعوة معلّقة موجّهة له فعلاً');
+
+      final invitation = asInvitee.invitations.firstWhere((item) => item.id == invitationId);
+      expect(asInvitee.debts.any((item) => item.id == invitation.sharedDebtId), isTrue,
+          reason: 'الدَّين المعلّق نفسه لازم يكون مرئياً للمدعو قبل القبول (توسيع RLS بـmigration 012)');
+    });
+
+    test('findInviterName returns null for a user with no pending invitation from that inviter', () async {
+      final repo = MemorySharedDebtRepository('u3');
+      repo.directory['someone@example.com'] = (uid: 'u1', displayName: 'أحمد');
+      final name = await repo.findInviterName('u1');
+      expect(name, isNull, reason: 'ما في دعوة pending من u1 لـu3 — الاسم ما لازم يظهر');
     });
 
     test('a second pending invitation for the same debt is rejected', () async {

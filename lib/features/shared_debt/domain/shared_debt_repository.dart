@@ -39,6 +39,11 @@ abstract interface class SharedDebtRepository {
   /// فقط. يرجّع `null` لو ما في مستخدم بهاد البريد بالضبط.
   Future<({String uid, String displayName})?> findUserByEmail(String email);
 
+  /// اسم مُرسِل دعوة معلّقة موجّهة للمستخدم الحالي — يرجّع `null` لو
+  /// ما في دعوة pending فعلية من هاد الـuid (RLS تفرض هالشرط، مش
+  /// مجرد اتفاقية عميل). لا يُستعمل لبحث حر عن أي مستخدم.
+  Future<String?> findInviterName(String inviterUid);
+
   /// إرسال دعوة مشاركة لدَين موجود.
   Future<SharedDebtInvitation> sendInvitation({
     required String sharedDebtId,
