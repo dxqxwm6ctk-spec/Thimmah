@@ -22,6 +22,8 @@ class RecordingPushNotificationService implements PushNotificationService {
   @override
   LocalReminderService get reminders => throw UnimplementedError();
   @override
+  Stream<String> get onNotificationRoute => const Stream.empty();
+  @override
   Future<void> initialize() => throw UnimplementedError();
   @override
   Future<String?> getToken() => throw UnimplementedError();

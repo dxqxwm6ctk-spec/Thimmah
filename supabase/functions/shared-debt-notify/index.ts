@@ -85,8 +85,25 @@ Deno.serve(async (req: Request) => {
   });
   const projectId = Deno.env.get('FIREBASE_PROJECT_ID')!;
 
+  // مسار التنقّل داخل التطبيق — العميل (push_notification_service.dart)
+  // يقرأ data.route حرفياً ويفتحه عبر go_router بلا أي تفسير إضافي،
+  // بغض النظر هل الإشعار وصل والتطبيق بالمقدّمة أو الخلفية أو مغلق
+  // تماماً (الحالات الثلاث موحَّدة بمجرى واحد بالعميل). المدعو يقدر
+  // يفتح هالمسار بالذات وهو لسا ما قبل الدعوة — RLS (migration 012)
+  // تسمح له يقرأ الدَّين المعلّق نفسه تحديداً لهالغرض.
+  const route = `/shared-debts/${invitation.shared_debt_id}`;
+
   const results = await Promise.all(
-    tokenRows.map((row) => sendToToken({ projectId, accessToken, token: row.token as string, title, body })),
+    tokenRows.map((row) =>
+      sendToToken({
+        projectId,
+        accessToken,
+        token: row.token as string,
+        title,
+        body,
+        data: { route, type: 'shared_debt_invitation', invitationId: invitation.id, sharedDebtId: invitation.shared_debt_id },
+      }),
+    ),
   );
 
   // توكن مرفوض (UNREGISTERED — الجهاز أزال التطبيق أو ألغى الإذن)
@@ -108,6 +125,7 @@ async function sendToToken(options: {
   token: string;
   title: string;
   body: string;
+  data: Record<string, string>;
 }): Promise<{ token: string; status: 'sent' | 'failed' | 'invalid' }> {
   const res = await fetch(`https://fcm.googleapis.com/v1/projects/${options.projectId}/messages:send`, {
     method: 'POST',
@@ -116,6 +134,11 @@ async function sendToToken(options: {
       message: {
         token: options.token,
         notification: { title: options.title, body: options.body },
+        // `data` (لا `notification` فقط) هو اللي العميل يقرأه لمسار
+        // التنقّل — راجع onMessageOpenedApp/getInitialMessage بـ
+        // push_notification_service.dart. كل قيم data لازم تكون
+        // نصوص حرفياً (FCM ترفض أي نوع تاني بهالحقل).
+        data: options.data,
       },
     }),
   });

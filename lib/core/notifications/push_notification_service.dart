@@ -34,14 +34,29 @@ class PushNotificationService {
   /// تكسر أي اختبار يبني [PushNotificationService] بلا Firebase حقيقي.
   FirebaseMessaging get _messaging => FirebaseMessaging.instance;
   StreamSubscription<RemoteMessage>? _foregroundSubscription;
+  StreamSubscription<RemoteMessage>? _openedAppSubscription;
   StreamSubscription<String>? _tokenRefreshSubscription;
+  StreamSubscription<String>? _localTapSubscription;
   String? _lastKnownUid;
+
+  /// مسار تنقّل واحد موحَّد لكل طرق وصول إشعار FCM — بغض النظر هل
+  /// وصل والتطبيق بالمقدّمة (إشعار محلي عرضناه إحنا وضُغط عليه)، أو
+  /// بالخلفية (`onMessageOpenedApp`)، أو التطبيق كان مغلقاً تماماً
+  /// (`getInitialMessage`). كل حدث `RemoteMessage` بمسار (`data['route']`)
+  /// يوصل هون، والمستهلك الوحيد (`PushNotificationNavigationGate`)
+  /// يترجمه لتنقّل فعلي — الخدمة نفسها ما تعرف عن `GoRouter` إطلاقاً،
+  /// نفس فصل المسؤوليات المتّبع بـ`PushNotificationTokenGate`.
+  final _routeController = StreamController<String>.broadcast();
+  Stream<String> get onNotificationRoute => _routeController.stream;
 
   Future<void> initialize() async {
     if (kIsWeb) return;
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
     await _messaging.requestPermission(alert: true, badge: true, sound: true, provisional: false);
     await _messaging.setForegroundNotificationPresentationOptions(alert: true, badge: true, sound: true);
+    // الإشعار وصل والتطبيق بالمقدّمة — ما بيظهره النظام تلقائياً
+    // (foreground)، لازم نعرضه إحنا بأنفسنا عبر flutter_local_notifications،
+    // ونمرّر مسار التنقّل كـpayload حتى نقدر نفتحه لو ضُغط عليه.
     _foregroundSubscription = FirebaseMessaging.onMessage.listen((message) async {
       final notification = message.notification;
       if (notification == null) return;
@@ -49,8 +64,30 @@ class PushNotificationService {
         id: message.messageId?.hashCode ?? DateTime.now().millisecondsSinceEpoch,
         title: notification.title ?? 'ذمّتي',
         body: notification.body ?? '',
+        route: message.data['route'] as String?,
       );
     });
+    // الإشعار محلي (foreground) وضُغط عليه — flutter_local_notifications
+    // بترجّع الـpayload، منحوّله لنفس مجرى المسارات الموحَّد.
+    _localTapSubscription = reminders.onNotificationTapped.listen(_routeController.add);
+    // الإشعار وصل والتطبيق بالخلفية (لا مغلق تماماً) وضُغط عليه —
+    // النظام هو اللي عرضه (لا نحن)، فـfirebase_messaging وحدها بتعرف
+    // بالنقرة.
+    _openedAppSubscription = FirebaseMessaging.onMessageOpenedApp.listen((message) {
+      final route = message.data['route'] as String?;
+      if (route != null) _routeController.add(route);
+    });
+    // التطبيق كان مغلقاً تماماً وفتحه المستخدم بالنقر على الإشعار —
+    // firebase_messaging ما بترجّعه عبر أي مستمع تلقائياً، لازم
+    // نسألها صراحة مرة وحدة عند الإقلاع (نفس نمط
+    // getLaunchPayload بالإشعارات المحلية).
+    final initialMessage = await _messaging.getInitialMessage();
+    final initialRoute = initialMessage?.data['route'] as String?;
+    if (initialRoute != null) _routeController.add(initialRoute);
+    final localLaunchPayload = await reminders.getLaunchPayload();
+    if (localLaunchPayload != null && localLaunchPayload.isNotEmpty) {
+      _routeController.add(localLaunchPayload);
+    }
     // التوكن ممكن يتجدّد لوحده بأي وقت (إعادة تثبيت، تنظيف تخزين
     // النظام...) — بلا هالمستمع كان التسجيل بالقاعدة يضل يحمل توكناً
     // قديماً باطلاً، وأي push بعده يفشل يوصل بصمت.
@@ -87,6 +124,9 @@ class PushNotificationService {
 
   Future<void> dispose() async {
     await _foregroundSubscription?.cancel();
+    await _openedAppSubscription?.cancel();
     await _tokenRefreshSubscription?.cancel();
+    await _localTapSubscription?.cancel();
+    await _routeController.close();
   }
 }
