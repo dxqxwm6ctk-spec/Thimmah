@@ -1,7 +1,7 @@
 // Edge Function: shared-debt-notify
 //
-// تُستدعى تلقائياً (Database Webhook — راجع supabase/functions/README.md
-// لخطوات الربط اليدوية بلوحة التحكم) عند أي INSERT جديد بجدول
+// تُستدعى تلقائياً عبر trigger على القاعدة (migration 015 —
+// shared_debt_invitations_notify) عند أي INSERT جديد بجدول
 // shared_debt_invitations. تجيب توكنات FCM تبع كل أجهزة المدعو من
 // fcm_tokens وتبعث إشعار push حقيقي لكل جهاز — هاد يقفل الفجوة اللي
 // كانت موجودة: إرسال دعوة دَين مشترك كان بيحصل بصمت تام من منظور
@@ -11,13 +11,23 @@
 // عبر Edge Functions (Firebase service account JWT → FCM HTTP v1 API).
 // عُدّل هون ليقرأ من fcm_tokens (صف لكل جهاز، لا عمود واحد بجدول
 // profiles) ويبعث لكل أجهزة المستخدم لا جهاز واحد، ويجيب اسم المُرسِل
-// ومبلغ الدَّين لمحتوى إشعار حقيقي بدل نص عام.
+// ومبلغ الدَّين لمحتوى إشعار حقيقي بدل نص عام، ويضيف data.route
+// لفتح تفاصيل الدَّين مباشرة عند النقر على الإشعار (راجع
+// push_notification_service.dart بالعميل).
 //
 // أسرار مطلوبة (supabase secrets set، راجع README.md لهالمجلد):
 //   FIREBASE_PROJECT_ID، FIREBASE_CLIENT_EMAIL، FIREBASE_PRIVATE_KEY
 // (الثلاثة من نفس ملف مفتاح خدمة Firebase — Project Settings ›
 // Service Accounts › Generate new private key — لا يُخزَّن الملف نفسه
 // بالمستودع أبداً، فقط القيم الثلاث كأسرار منفصلة).
+//
+// ⚠️ اكتُشف أثناء الربط الفعلي (لا افتراض نظري): هالمشروع مرحَّل
+// لنظام مفاتيح Supabase الجديد. SUPABASE_SERVICE_ROLE_KEY داخل بيئة
+// الدالة **مش** الـJWT القديم (اللي تشوفه بلوحة Settings › API تحت
+// "service_role" أحياناً) — هو فعلياً المفتاح الجديد بصيغة
+// `sb_secret_...`. تحقّقت من هذا مباشرة بنشر نسخة تشخيصية مؤقتة من
+// الدالة قرأت القيمتين وقارنتهما حياً على الإنتاج قبل ما أثبّت
+// المقارنة هون.
 
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { JWT } from 'npm:google-auth-library@^10';
@@ -38,9 +48,10 @@ interface WebhookPayload {
 }
 
 Deno.serve(async (req: Request) => {
-  // Database Webhooks توثّق بـheader `apikey`/`Authorization` تبع
-  // service_role تلقائياً — نتحقّق منه هون بدل ما نثق بأي طلب POST
-  // وصل، حتى لو المسار نفسه غير معلن للعامة (دفاع إضافي بسيط).
+  // نتحقّق من الطلب بمقارنة Authorization مع SUPABASE_SERVICE_ROLE_KEY
+  // (القيمة الفعلية الحديثة — sb_secret_...، لا الـJWT القديم، راجع
+  // الملاحظة أعلاه) بدل ما نثق بأي طلب POST وصل، حتى لو المسار نفسه
+  // غير معلن للعامة (دفاع إضافي بسيط).
   const authHeader = req.headers.get('Authorization') ?? '';
   const expected = `Bearer ${Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''}`;
   if (authHeader !== expected) {
