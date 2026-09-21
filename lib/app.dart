@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'core/notifications/push_notification_token_gate.dart';
 import 'core/router/app_router.dart';
 import 'core/security/app_lock_gate.dart';
 import 'core/settings/settings_controller.dart';
@@ -29,7 +30,9 @@ class ThimmahApp extends ConsumerWidget {
         builder: (context, child) => Directionality(
           textDirection: settings.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
           child: AppLockGate(
-            child: LocalDataMigrationGate(child: child ?? const SizedBox.shrink()),
+            child: LocalDataMigrationGate(
+              child: PushNotificationTokenGate(child: child ?? const SizedBox.shrink()),
+            ),
           ),
         ),
     );

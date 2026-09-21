@@ -36,7 +36,8 @@ Future<void> main() async {
     final preferences = await SharedPreferences.getInstance();
     final reminders = LocalReminderService();
     await reminders.initialize();
-    if (firebaseEnabled) await PushNotificationService(reminders).initialize();
+    final pushNotifications = PushNotificationService(reminders);
+    if (firebaseEnabled) await pushNotifications.initialize();
 
     runApp(
       ProviderScope(
@@ -45,6 +46,7 @@ Future<void> main() async {
           supabaseEnabledProvider.overrideWith((ref) => supabaseEnabled),
           sharedPreferencesProvider.overrideWithValue(preferences),
           reminderServiceProvider.overrideWithValue(reminders),
+          pushNotificationServiceProvider.overrideWithValue(pushNotifications),
           biometricLockServiceProvider.overrideWithValue(LocalBiometricLockService()),
         ],
         child: const ThimmahApp(),
