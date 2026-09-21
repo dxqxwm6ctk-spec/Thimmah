@@ -13,6 +13,7 @@ import '../../people/presentation/people_controller.dart';
 import '../../finance/presentation/finance_controller.dart';
 import '../../finance/domain/finance_models.dart';
 import '../../finance/domain/financial_summary.dart';
+import '../../shared_debt/presentation/shared_debt_notification_controller.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
   const DashboardScreen({super.key});
@@ -45,6 +46,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           subtitle: l10n.homeSubtitle,
           actions: [
             _privacyToggle(hideAmounts, brightness),
+            _notificationsButton(context, brightness),
             IconButton(onPressed: () => context.push('/insights'), icon: const Icon(Icons.insights_outlined), tooltip: l10n.statistics),
           ],
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
@@ -92,6 +94,30 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
       icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined, color: hideAmounts ? AppTheme.screenBgOn(brightness) : null),
     ),
   );
+
+  /// جرس الإشعارات — شارة بعدد الإشعارات الأحدث من آخر فتح للشاشة
+  /// (دعوات دَين مشترك واردة أو ردود على دعوات صادرة). بلا شارة
+  /// أصلاً لو ما في مستخدم مسجّل دخوله أو الميزة غير متاحة —
+  /// `sharedDebtUnreadCountProvider` يرجّع 0 تلقائياً بهالحالة.
+  Widget _notificationsButton(BuildContext context, Brightness brightness) {
+    final unreadCount = ref.watch(sharedDebtUnreadCountProvider);
+    return Stack(clipBehavior: Clip.none, children: [
+      IconButton(onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_outlined), tooltip: 'الإشعارات'),
+      if (unreadCount > 0)
+        PositionedDirectional(
+          top: 6,
+          end: 6,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+            decoration: BoxDecoration(color: AppTheme.negativeOn(brightness), borderRadius: BorderRadius.circular(999)),
+            child: Text(
+              unreadCount > 9 ? '9+' : '$unreadCount',
+              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+            ),
+          ),
+        ),
+    ]);
+  }
 
   /// خطوتان لبدء الاستخدام — تحل محل قائمة العمليات الفاضية بأول تشغيل.
   Widget _firstRunChecklist(BuildContext context, Brightness brightness) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

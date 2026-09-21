@@ -34,6 +34,7 @@ import '../../features/business/presentation/customers_screen.dart';
 import '../../features/business/presentation/invoices_screen.dart';
 import '../../features/business/presentation/team_invite_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_details_screen.dart';
+import '../../features/shared_debt/presentation/shared_debt_notifications_screen.dart';
 import '../../features/shared_debt/presentation/shared_debts_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/account_mode.dart';
@@ -242,6 +243,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/shared-debts/:id',
             builder: (context, state) =>
                 SharedDebtDetailsScreen(sharedDebtId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/notifications',
+            builder: (context, state) => const SharedDebtNotificationsScreen(),
           ),
           GoRoute(
             path: '/money/:id',
