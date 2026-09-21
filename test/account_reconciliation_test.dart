@@ -73,8 +73,10 @@ void main() {
       final transaction = get().transactions.single;
       expect(transaction.type, FinanceTransactionType.income);
       expect(transaction.amount, 50);
-      expect(transaction.categoryId, reconciliationCategoryId);
       expect(transaction.accountId, accountId);
+
+      final category = get().categories.singleWhere((item) => item.id == transaction.categoryId);
+      expect(category.name, reconciliationCategoryName);
     });
 
     test('creates an expense adjustment transaction when actual balance is lower', () async {
@@ -84,7 +86,44 @@ void main() {
       final transaction = get().transactions.single;
       expect(transaction.type, FinanceTransactionType.expense);
       expect(transaction.amount, 40);
-      expect(transaction.categoryId, reconciliationCategoryId);
+
+      final category = get().categories.singleWhere((item) => item.id == transaction.categoryId);
+      expect(category.name, reconciliationCategoryName);
+    });
+
+    test('the reconciliation category is a real category with a generated id — never the literal category name itself', () async {
+      // العطل الأصلي: categoryId كان نص ثابت ('reconciliation') بدل
+      // UUID حقيقي — عمود category_id بقاعدة الإنتاج نوعه uuid بقيد
+      // foreign key، فأي كتابة سحابية كانت ترمي "invalid input syntax
+      // for type uuid" مباشرة. هذا الاختبار يثبت المعرّف المُنتَج فعلياً
+      // مختلف عن اسم التصنيف الثابت نفسه.
+      final accountId = get().accounts.single.id;
+      await controller.reconcileAccount(accountId: accountId, actualBalance: 150);
+
+      final transaction = get().transactions.single;
+      expect(transaction.categoryId, isNot(reconciliationCategoryName));
+      expect(transaction.categoryId, isNot('reconciliation'), reason: 'المعرّف القديم غير الصالح ما لازم يرجع أبداً');
+    });
+
+    test('the reconciliation category is created once and reused on later reconciliations', () async {
+      final accountId = get().accounts.single.id;
+      await controller.reconcileAccount(accountId: accountId, actualBalance: 150);
+      final firstCategoryId = get().transactions.single.categoryId;
+
+      await controller.addAccount(name: 'بنك', type: AccountType.bank, openingBalance: 0);
+      final secondAccountId = get().accounts.firstWhere((item) => item.id != accountId).id;
+      await controller.reconcileAccount(accountId: secondAccountId, actualBalance: 30);
+
+      final categories = get().categories.where((item) => item.name == reconciliationCategoryName);
+      expect(categories, hasLength(1), reason: 'ما لازم ينشئ تصنيفاً مكرراً لكل تسوية');
+      expect(get().transactions.every((item) => item.categoryId == firstCategoryId), isTrue);
+    });
+
+    test('the reconciliation category is inactive — hidden from normal category-selection lists', () async {
+      final accountId = get().accounts.single.id;
+      await controller.reconcileAccount(accountId: accountId, actualBalance: 150);
+      final category = get().categories.singleWhere((item) => item.name == reconciliationCategoryName);
+      expect(category.active, isFalse);
     });
 
     test('does not create any transaction when the account is already balanced', () async {

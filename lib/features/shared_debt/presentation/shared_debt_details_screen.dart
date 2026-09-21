@@ -155,7 +155,7 @@ class SharedDebtDetailsScreen extends ConsumerWidget {
             const SizedBox(height: 4),
             Text('المتبقي: ${formatMoney(balance.remaining)}', style: AppTheme.labelStyle),
             const SizedBox(height: 14),
-            TextField(controller: amountController, autofocus: true, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')),
+            TextField(controller: amountController, autofocus: true, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ')),
             const SizedBox(height: 12),
             TextField(controller: noteController, decoration: const InputDecoration(labelText: 'ملاحظة (اختياري)')),
             const SizedBox(height: 18),

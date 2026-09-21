@@ -133,7 +133,7 @@ class CustomerDetailScreen extends ConsumerWidget {
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Text('تحصيل دفعة', style: AppTheme.sectionStyle.copyWith(fontSize: 20)),
         const SizedBox(height: 14),
-        TextField(controller: amountController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')),
+        TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ')),
         const SizedBox(height: 10),
         TextField(controller: noteController, decoration: const InputDecoration(labelText: 'ملاحظة', hintText: 'مثال: حوالة بنكية / نقداً')),
         const SizedBox(height: 10),

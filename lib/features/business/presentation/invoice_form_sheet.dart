@@ -123,9 +123,9 @@ Widget _lineItemRow(BuildContext context, Brightness brightness, _LineItemDraft 
       ]),
       const SizedBox(height: 8),
       Row(children: [
-        Expanded(child: TextField(controller: draft.quantityController, keyboardType: TextInputType.number, onChanged: (_) => onChanged(), decoration: const InputDecoration(hintText: 'الكمية', isDense: true))),
+        Expanded(child: TextField(controller: draft.quantityController, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => onChanged(), decoration: const InputDecoration(hintText: 'الكمية', isDense: true))),
         const SizedBox(width: 8),
-        Expanded(child: TextField(controller: draft.priceController, keyboardType: TextInputType.number, onChanged: (_) => onChanged(), decoration: const InputDecoration(hintText: 'سعر الوحدة', isDense: true))),
+        Expanded(child: TextField(controller: draft.priceController, keyboardType: const TextInputType.numberWithOptions(decimal: true), onChanged: (_) => onChanged(), decoration: const InputDecoration(hintText: 'سعر الوحدة', isDense: true))),
         const SizedBox(width: 8),
         Expanded(child: Text(formatMoney((double.tryParse(draft.quantityController.text) ?? 0) * (double.tryParse(draft.priceController.text) ?? 0)), textAlign: TextAlign.end, style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w700))),
       ]),

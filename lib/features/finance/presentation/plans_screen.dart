@@ -335,7 +335,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
               const SizedBox(height: 12),
               TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)),
               const SizedBox(height: 10),
-              TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.amount)),
+              TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.amount)),
               const SizedBox(height: 10),
               ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text(l10n.billDueDateLabel(formatDate(dueDate))), onTap: () async { final picked = await showDatePicker(context: context, firstDate: DateTime.now().subtract(const Duration(days: 3650)), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: dueDate); if (picked != null) setSheetState(() => dueDate = picked); }),
               if (showPaidToggle) SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.billPaidToggle), value: paid, onChanged: (value) => setSheetState(() => paid = value)),
@@ -367,13 +367,13 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     if (snapshot.accounts.isEmpty) { _message(l10n.addAccountFirst); return; }
     final name = TextEditingController();
     final amount = TextEditingController();
-    await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: Text(l10n.addSubscription), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)), TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.monthlyAmount))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addSubscription(name: name.text, amount: double.parse(amount.text), nextPayment: DateTime.now().add(const Duration(days: 30)), accountId: snapshot.accounts.first.id); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message(l10n.subscriptionSaveFailed); } }, child: Text(l10n.save))]));
+    await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: Text(l10n.addSubscription), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)), TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.monthlyAmount))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addSubscription(name: name.text, amount: double.parse(amount.text), nextPayment: DateTime.now().add(const Duration(days: 30)), accountId: snapshot.accounts.first.id); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message(l10n.subscriptionSaveFailed); } }, child: Text(l10n.save))]));
   }
   Future<void> _addGoal() async {
     final l10n = AppLocalizations.of(context);
     final name = TextEditingController();
     final amount = TextEditingController();
-    await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: Text(l10n.addGoal), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)), TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.targetAmount))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addGoal(name: name.text, target: double.parse(amount.text), deadline: DateTime.now().add(const Duration(days: 365))); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message(l10n.goalSaveFailed); } }, child: Text(l10n.save))]));
+    await showDialog<void>(context: context, builder: (dialog) => AlertDialog(title: Text(l10n.addGoal), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)), TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.targetAmount))]), actions: [TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)), FilledButton(onPressed: () async { try { await ref.read(financeControllerProvider.notifier).addGoal(name: name.text, target: double.parse(amount.text), deadline: DateTime.now().add(const Duration(days: 365))); if (dialog.mounted) Navigator.pop(dialog); } catch (_) { _message(l10n.goalSaveFailed); } }, child: Text(l10n.save))]));
   }
 
   Future<void> _addBudget() async {
@@ -386,7 +386,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         title: Text(l10n.addBudget),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: category, decoration: InputDecoration(labelText: l10n.categoryLabel)),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.monthlyAmount)),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.monthlyAmount)),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
@@ -417,7 +417,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         title: Text(l10n.editBudgetTitle),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
           TextField(controller: category, decoration: InputDecoration(labelText: l10n.categoryLabel)),
-          TextField(controller: amount, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.monthlyAmount)),
+          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.monthlyAmount)),
         ]),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),

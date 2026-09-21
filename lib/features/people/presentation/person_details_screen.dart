@@ -111,7 +111,7 @@ class PersonDetailsScreen extends ConsumerWidget {
         if (!isPayment) const SizedBox(height: 12),
         Text('${l10n.remaining}: ${formatMoney(person.remainingBalance)}'),
         const SizedBox(height: 10),
-        TextField(controller: amountController, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: l10n.amount, suffixText: 'د.أ')),
+        TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.amount, suffixText: 'د.أ')),
         const SizedBox(height: 10),
         TextField(controller: noteController, decoration: InputDecoration(labelText: l10n.note)),
         if (!isPayment) ...[

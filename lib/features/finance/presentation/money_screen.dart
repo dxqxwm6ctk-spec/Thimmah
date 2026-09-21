@@ -251,7 +251,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: actual,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(labelText: l10n.actualBalance),
               onChanged: (value) {
                 final parsed = double.tryParse(value);
@@ -354,7 +354,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             Text(expense ? l10n.addExpense : l10n.addIncome, style: AppTheme.sectionStyle.copyWith(fontSize: 20)),
             TextField(
               controller: amount,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
               style: expense ? TextStyle(color: AppTheme.negativeOn(Theme.of(context).brightness), fontWeight: FontWeight.w700) : null,
               decoration: InputDecoration(labelText: l10n.amount),
             ),

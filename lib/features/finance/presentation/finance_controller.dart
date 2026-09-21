@@ -264,7 +264,19 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
     final diff = computeReconciliationDiff(finance: _snapshot, accountId: accountId, actualBalance: actualBalance);
     if (diff.isBalanced) return;
-    await addTransaction(amount: diff.adjustmentAmount, type: diff.adjustmentType!, categoryId: reconciliationCategoryId, accountId: accountId, note: note);
+    final categoryId = await _reconciliationCategoryId();
+    await addTransaction(amount: diff.adjustmentAmount, type: diff.adjustmentType!, categoryId: categoryId, accountId: accountId, note: note);
+  }
+
+  /// يرجّع معرّف تصنيف التسوية الحقيقي (UUID)، وينشئه مرة وحدة لو ما
+  /// كان موجوداً بعد. `active: false` حتى ما يظهر كخيار عادي بقائمة
+  /// اختيار تصنيف لعملية يدوية — استعماله الوحيد من هون.
+  Future<String> _reconciliationCategoryId() async {
+    final existing = _snapshot.categories.where((item) => item.name == reconciliationCategoryName).firstOrNull;
+    if (existing != null) return existing.id;
+    final category = FinanceCategory(id: _id(), name: reconciliationCategoryName, iconCode: 0xe574, type: FinanceCategoryType.both, active: false);
+    await _saveMeta(_copy(categories: [..._snapshot.categories, category]));
+    return category.id;
   }
 
   Future<void> addTemplate({required String name, required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, String note = ''}) async {

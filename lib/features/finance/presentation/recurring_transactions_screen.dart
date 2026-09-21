@@ -134,7 +134,7 @@ class _RecurringTransactionsScreenState extends ConsumerState<RecurringTransacti
               const SizedBox(height: 12),
               TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
               const SizedBox(height: 10),
-              TextField(controller: amount, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')),
+              TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ')),
               const SizedBox(height: 10),
               TextField(controller: note, decoration: const InputDecoration(labelText: 'الملاحظة (اختياري)')),
               const SizedBox(height: 12),

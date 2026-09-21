@@ -48,7 +48,7 @@ class _RepaymentPlannerScreenState extends ConsumerState<RepaymentPlannerScreen>
           Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text('إعداد الخطة', style: AppTheme.sectionStyle),
             const SizedBox(height: 16),
-            TextField(controller: _budgetController, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الدفعة الشهرية المتاحة')),
+            TextField(controller: _budgetController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'الدفعة الشهرية المتاحة')),
             const SizedBox(height: 16),
             Text('الاستراتيجية', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
