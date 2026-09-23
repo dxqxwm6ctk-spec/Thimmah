@@ -67,6 +67,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   /// نفس اتفاقية البطاقة الرئيسية بالشاشات الأخرى.
   Widget _subscriptionsBurdenCard(FinanceSnapshot snapshot) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final activeSubs = snapshot.subscriptions.where((item) => item.active);
     final monthly = activeSubs.fold<double>(0, (sum, item) => sum + item.monthlyCost);
     final yearly = activeSubs.fold<double>(0, (sum, item) => sum + item.yearlyCost);
@@ -76,7 +77,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
       child: Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('العبء الشهري', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+            Text(l10n.monthlyBurden, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
             const SizedBox(height: 6),
             Text(formatMoney(monthly), style: AppTheme.figureStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontSize: 24)),
           ]),
@@ -85,7 +86,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         const SizedBox(width: 16),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('العبء السنوي', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+            Text(l10n.yearlyBurden, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
             const SizedBox(height: 6),
             Text(formatMoney(yearly), style: AppTheme.figureStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontSize: 24)),
           ]),

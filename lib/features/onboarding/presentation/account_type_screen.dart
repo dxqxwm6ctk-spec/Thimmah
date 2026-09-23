@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/settings/account_mode.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// "الخطوة 1 من 3" — أول شاشة بتدفق الترحيب لمستخدم جديد بحت (بلا علم
 /// `hasSeenOnboardingProvider` مسبقاً). تختار بين وضع فردي (الافتراضي
@@ -22,6 +23,7 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
       body: SafeArea(
@@ -30,11 +32,11 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
             child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(24, 20, 24, 0),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('الخطوة 1 من 3', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
+                Text(l10n.onbStepOneOfThree, style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
                 const SizedBox(height: 12),
-                Text('كيف ستستخدم ذمّة؟', style: AppTheme.titleStyle.copyWith(fontSize: 28, color: AppTheme.textPrimaryOn(brightness))),
+                Text(l10n.onbHowWillYouUse, style: AppTheme.titleStyle.copyWith(fontSize: 28, color: AppTheme.textPrimaryOn(brightness))),
                 const SizedBox(height: 8),
-                Text('يمكنك تغيير هذا لاحقاً من الإعدادات.', style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+                Text(l10n.onbChangeLater, style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                 const SizedBox(height: 24),
                 _modeCard(
                   brightness: brightness,
@@ -42,9 +44,9 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
                   icon: Icons.person_outline_rounded,
                   iconBg: AppTheme.cardBorderOn(brightness),
                   iconColor: AppTheme.textMutedOn(brightness),
-                  title: 'حساب فردي',
-                  description: 'لتتبّع مصاريفك، والديون بينك وبين من تعرف — سلفة، حصّة إيجار، قرض.',
-                  tags: const ['الناس', 'المصاريف', 'الميزانيات'],
+                  title: l10n.onbIndividualTitle,
+                  description: l10n.onbIndividualBody,
+                  tags: [l10n.onbTagPeople, l10n.onbTagExpenses, l10n.onbTagBudgets],
                   tagColor: AppTheme.textMutedOn(brightness),
                   tagBg: AppTheme.cardBorderOn(brightness),
                 ),
@@ -55,9 +57,9 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
                   icon: Icons.storefront_outlined,
                   iconBg: brightness == Brightness.dark ? AppTheme.darkProBg : AppTheme.proBg,
                   iconColor: AppTheme.brassOn(brightness),
-                  title: 'حساب منشأة',
-                  description: 'لإدارة ذمم العملاء والموردين، والفواتير الضريبية، وفريق العمل.',
-                  tags: const ['العملاء والموردون', 'فواتير ضريبية', 'فريق وصلاحيات'],
+                  title: l10n.onbBusinessTitle,
+                  description: l10n.onbBusinessBody,
+                  tags: [l10n.onbTagCustomers, l10n.onbTagTaxInvoices, l10n.onbTagTeam],
                   tagColor: AppTheme.brassOn(brightness),
                   tagBg: brightness == Brightness.dark ? AppTheme.darkProBg : AppTheme.proBg,
                 ),
@@ -75,7 +77,7 @@ class _AccountTypeScreenState extends ConsumerState<AccountTypeScreen> {
                 foregroundColor: AppTheme.heroOnSurfaceOn(brightness),
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
               ),
-              child: const Text('متابعة'),
+              child: Text(l10n.onbContinue),
             ),
           ),
         ]),

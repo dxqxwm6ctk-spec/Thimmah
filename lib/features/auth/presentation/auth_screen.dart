@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 
 /// شاشة تسجيل الدخول — Google وApple حصراً، بلا بريد إلكتروني/كلمة مرور.
@@ -20,6 +21,8 @@ class AuthScreen extends ConsumerStatefulWidget {
 }
 
 class _AuthScreenState extends ConsumerState<AuthScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(authControllerProvider);
@@ -38,13 +41,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    'ذمّتي',
+                    l10n.appTitle,
                     textAlign: TextAlign.center,
                     style: AppTheme.figureStyle.copyWith(color: AppTheme.textPrimaryOn(brightness)),
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'سجّل دخولك لحفظ بياناتك',
+                    l10n.authTagline,
                     textAlign: TextAlign.center,
                     style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
                   ),
@@ -52,7 +55,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   FilledButton.icon(
                     onPressed: busy ? null : _googleLogin,
                     icon: const Icon(Icons.account_circle_outlined),
-                    label: const Text('المتابعة باستخدام Google'),
+                    label: Text(l10n.continueWithGoogle),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(52),
                       backgroundColor: AppTheme.heroSurfaceOn(brightness),
@@ -65,7 +68,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     OutlinedButton.icon(
                       onPressed: busy ? null : _appleLogin,
                       icon: const Icon(Icons.apple),
-                      label: const Text('المتابعة باستخدام Apple'),
+                      label: Text(l10n.continueWithApple),
                       style: OutlinedButton.styleFrom(
                         minimumSize: const Size.fromHeight(52),
                         foregroundColor: AppTheme.textPrimaryOn(brightness),
@@ -90,11 +93,11 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   TextButton(
                     onPressed: busy ? null : () => context.go('/home'),
                     style: TextButton.styleFrom(foregroundColor: AppTheme.brassOn(brightness)),
-                    child: const Text('المتابعة بدون حساب'),
+                    child: Text(l10n.continueWithoutAccount),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك',
+                    l10n.guestDataNote,
                     textAlign: TextAlign.center,
                     style: AppTheme.labelStyle.copyWith(fontSize: 12),
                   ),

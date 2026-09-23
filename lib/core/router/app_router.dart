@@ -36,6 +36,8 @@ import '../../features/business/presentation/team_invite_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_details_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_notifications_screen.dart';
 import '../../features/shared_debt/presentation/shared_debts_screen.dart';
+import '../../features/splash/presentation/splash_duration.dart';
+import '../../features/splash/presentation/thimmah_splash_screen.dart';
 import '../../l10n/app_localizations.dart';
 import '../settings/account_mode.dart';
 import 'home_route_screen.dart';
@@ -83,10 +85,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
-    initialLocation: '/home',
+    initialLocation: '/splash',
     refreshListenable: refresh,
     redirect: (context, state) {
       final path = state.uri.path;
+      // شاشة البداية المتحركة: تضبط توقيتها وانتقالها بنفسها
+      // (`ThimmahSplashScreen.onFinished`) وبعدين بتروح لـ`/home` يدوياً،
+      // فمن هون منسيبها تماماً برة كل منطق الـredirect تحت — أي محاولة
+      // رجوع (`context.go('/splash')`) ما رح تصير من أي مكان بالتطبيق
+      // أصلاً، فما فيه خطر ظهورها مرتين.
+      if (path == '/splash') return null;
+
       // أول تشغيل فقط: شاشة الترحيب قبل أي شي تاني، بما فيها شاشة
       // الدخول. بعد ما يضغط المستخدم "لنبدأ" بينحفظ العلم محلياً
       // (onboarding_screen.dart) وما ترجع تظهر.
@@ -117,6 +126,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       return isAuthRoute ? '/home' : null;
     },
     routes: [
+      GoRoute(
+        path: '/splash',
+        pageBuilder: (context, state) => NoTransitionPage(
+          // `onFinished` بيروح لـ`/home` دايماً — منطق الـredirect فوق
+          // (onboarding/auth/company profile...) هو اللي بيقرر الوجهة
+          // الفعلية النهائية أول ما GoRouter يعيد تقييم `/home`، تماماً
+          // متل أي تنقّل عادي تاني بالتطبيق. `context.go` لا `context.push`
+          // حتى ما تضل `/splash` بمكدّس التنقّل ويرجعلها زر الرجوع.
+          child: ThimmahSplashScreen(
+            minDuration: ref.read(splashDurationProvider),
+            onFinished: () => context.go('/home'),
+          ),
+        ),
+      ),
       GoRoute(path: '/onboarding', builder: (context, state) => const OnboardingScreen()),
       GoRoute(path: '/onboarding/account-type', builder: (context, state) => const AccountTypeScreen()),
       GoRoute(path: '/onboarding/company-profile', builder: (context, state) => const CompanyProfileFormScreen(fromOnboarding: true)),

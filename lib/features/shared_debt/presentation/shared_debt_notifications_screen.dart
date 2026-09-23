@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import 'shared_debt_controller.dart';
 import 'shared_debt_notification.dart';
@@ -31,17 +32,18 @@ class _SharedDebtNotificationsScreenState extends ConsumerState<SharedDebtNotifi
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final notifications = ref.watch(sharedDebtNotificationsProvider);
 
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
-      appBar: AppBar(title: const Text('الإشعارات')),
+      appBar: AppBar(title: Text(l10n.notifications)),
       body: notifications.isEmpty
           ? Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: Text(
-                  'ما في إشعارات بعد. أي دعوة دَين مشترك بتوصلك أو بترد عليها بتظهر هون.',
+                  l10n.noNotificationsYet,
                   textAlign: TextAlign.center,
                   style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
                 ),
@@ -63,6 +65,7 @@ class _NotificationTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final debt = notification.debt;
     final amountLabel = debt == null ? '' : formatMoney(debt.originalAmount);
 
@@ -70,17 +73,17 @@ class _NotificationTile extends ConsumerWidget {
       SharedDebtNotificationType.invitationReceived => (
           Icons.mail_outline_rounded,
           AppTheme.brassOn(brightness),
-          'دعوة لمشاركة دَين${amountLabel.isEmpty ? '' : ' — $amountLabel'}',
+          l10n.notifInviteReceived(amountLabel.isEmpty ? '' : ' — $amountLabel'),
         ),
       SharedDebtNotificationType.invitationAccepted => (
           Icons.check_circle_outline_rounded,
           AppTheme.positiveOn(brightness),
-          'قُبلت دعوتك لمشاركة الدَّين${amountLabel.isEmpty ? '' : ' — $amountLabel'}',
+          l10n.notifInviteAccepted(amountLabel.isEmpty ? '' : ' — $amountLabel'),
         ),
       SharedDebtNotificationType.invitationDeclined => (
           Icons.cancel_outlined,
           AppTheme.negativeOn(brightness),
-          'رُفضت دعوتك لمشاركة الدَّين${amountLabel.isEmpty ? '' : ' — $amountLabel'}',
+          l10n.notifInviteDeclined(amountLabel.isEmpty ? '' : ' — $amountLabel'),
         ),
     };
 
@@ -103,11 +106,11 @@ class _NotificationTile extends ConsumerWidget {
                     await ref.read(sharedDebtControllerProvider.notifier).acceptInvitation(notification.invitation.id);
                   } catch (_) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر قبول الدعوة، حاول مرة أخرى')));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.acceptInviteFailed)));
                     }
                   }
                 },
-                child: const Text('قبول'),
+                child: Text(l10n.accept),
               )
             : null,
       ),

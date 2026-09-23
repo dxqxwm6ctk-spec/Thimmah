@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/user_facing_error.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/finance_models.dart';
@@ -14,6 +15,8 @@ class CategoriesScreen extends ConsumerStatefulWidget {
 }
 
 class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   bool showArchived = false;
 
   @override
@@ -21,18 +24,18 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
     final state = ref.watch(financeControllerProvider);
     final brightness = Theme.of(context).brightness;
     return Scaffold(
-      appBar: AppBar(title: const Text('التصنيفات')),
+      appBar: AppBar(title: Text(l10n.categories)),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(userFacingError(error))),
         data: (snapshot) {
           final categories = snapshot.categories.where((item) => showArchived || item.active).toList();
           return Column(children: [
-            SwitchListTile(title: const Text('إظهار التصنيفات المؤرشفة'), value: showArchived, onChanged: (value) => setState(() => showArchived = value)),
+            SwitchListTile(title: Text(l10n.showArchivedCategories), value: showArchived, onChanged: (value) => setState(() => showArchived = value)),
             Padding(padding: const EdgeInsets.fromLTRB(20, 0, 20, 12), child: _addCategoryButton(brightness)),
             Expanded(
               child: categories.isEmpty
-                  ? const Center(child: Padding(padding: EdgeInsets.all(24), child: Text('لا توجد تصنيفات بعد — أضف أول تصنيف لك.')))
+                  ? Center(child: Padding(padding: EdgeInsets.all(24), child: Text(l10n.noCategoriesYet)))
                   : ListView(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
                       children: categories.map((category) => ListTile(
@@ -42,11 +45,11 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                         title: Text(category.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: category.active ? null : AppTheme.textMutedOn(brightness), decoration: category.active ? null : TextDecoration.lineThrough)),
                         subtitle: Text(_typeLabel(category.type), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                         trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-                          IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editCategory(category), tooltip: 'تعديل'),
+                          IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editCategory(category), tooltip: l10n.editAction),
                           IconButton(
                             icon: Icon(category.active ? Icons.archive_outlined : Icons.unarchive_outlined),
                             onPressed: () => category.active ? _archive(category.id) : _unarchive(category.id),
-                            tooltip: category.active ? 'أرشفة' : 'إلغاء الأرشفة',
+                            tooltip: category.active ? l10n.archiveAction : l10n.unarchiveAction,
                           ),
                         ]),
                       )).toList(),
@@ -71,7 +74,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.add, color: AppTheme.brassOn(brightness), size: 20),
             const SizedBox(width: 8),
-            Text('إضافة تصنيف', style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
+            Text(l10n.addCategory, style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -79,9 +82,9 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
   );
 
   String _typeLabel(FinanceCategoryType type) => switch (type) {
-    FinanceCategoryType.income => 'دخل',
-    FinanceCategoryType.expense => 'مصروف',
-    FinanceCategoryType.both => 'دخل ومصروف',
+    FinanceCategoryType.income => l10n.typeIncome,
+    FinanceCategoryType.expense => l10n.typeExpense,
+    FinanceCategoryType.both => l10n.typeIncomeExpense,
   };
 
   Future<void> _archive(String id) async {
@@ -107,22 +110,22 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إضافة تصنيف'),
+          title: Text(l10n.addCategory),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
+            TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)),
             const SizedBox(height: 12),
             SegmentedButton<FinanceCategoryType>(
-              segments: const [
-                ButtonSegment(value: FinanceCategoryType.expense, label: Text('مصروف')),
-                ButtonSegment(value: FinanceCategoryType.income, label: Text('دخل')),
-                ButtonSegment(value: FinanceCategoryType.both, label: Text('كلاهما')),
+              segments: [
+                ButtonSegment(value: FinanceCategoryType.expense, label: Text(l10n.typeExpense)),
+                ButtonSegment(value: FinanceCategoryType.income, label: Text(l10n.typeIncome)),
+                ButtonSegment(value: FinanceCategoryType.both, label: Text(l10n.typeBoth)),
               ],
               selected: {type},
               onSelectionChanged: (value) => setDialogState(() => type = value.first),
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -132,7 +135,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   _message(userFacingError(error));
                 }
               },
-              child: const Text('حفظ'),
+              child: Text(l10n.save),
             ),
           ],
         ),
@@ -147,22 +150,22 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('تعديل التصنيف'),
+          title: Text(l10n.editCategory),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
+            TextField(controller: name, decoration: InputDecoration(labelText: l10n.nameLabel)),
             const SizedBox(height: 12),
             SegmentedButton<FinanceCategoryType>(
-              segments: const [
-                ButtonSegment(value: FinanceCategoryType.expense, label: Text('مصروف')),
-                ButtonSegment(value: FinanceCategoryType.income, label: Text('دخل')),
-                ButtonSegment(value: FinanceCategoryType.both, label: Text('كلاهما')),
+              segments: [
+                ButtonSegment(value: FinanceCategoryType.expense, label: Text(l10n.typeExpense)),
+                ButtonSegment(value: FinanceCategoryType.income, label: Text(l10n.typeIncome)),
+                ButtonSegment(value: FinanceCategoryType.both, label: Text(l10n.typeBoth)),
               ],
               selected: {type},
               onSelectionChanged: (value) => setDialogState(() => type = value.first),
             ),
           ]),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
             FilledButton(
               onPressed: () async {
                 try {
@@ -172,7 +175,7 @@ class _CategoriesScreenState extends ConsumerState<CategoriesScreen> {
                   _message(userFacingError(error));
                 }
               },
-              child: const Text('حفظ'),
+              child: Text(l10n.save),
             ),
           ],
         ),

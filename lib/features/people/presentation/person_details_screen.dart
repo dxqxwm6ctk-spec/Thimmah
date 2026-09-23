@@ -47,7 +47,7 @@ class PersonDetailsScreen extends ConsumerWidget {
             Text(formatMoney(transaction.signedAmount, signed: true), style: TextStyle(color: transaction.isPositive ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), fontWeight: FontWeight.bold)),
             if (transaction.kind == TransactionKind.debt)
               IconButton(
-                tooltip: 'شارك هذا الدَّين',
+                tooltip: l10n.shareDebtTooltip,
                 icon: Icon(Icons.group_add_outlined, size: 20, color: AppTheme.textMutedOn(brightness)),
                 onPressed: () => _shareDebt(context, ref, person, transaction),
               ),
@@ -69,7 +69,7 @@ class PersonDetailsScreen extends ConsumerWidget {
       if (context.mounted) context.push('/shared-debts/${debt.id}');
     } catch (_) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر تحميل البيانات')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).loadFailed)));
       }
     }
   }
@@ -111,7 +111,7 @@ class PersonDetailsScreen extends ConsumerWidget {
         if (!isPayment) const SizedBox(height: 12),
         Text('${l10n.remaining}: ${formatMoney(person.remainingBalance)}'),
         const SizedBox(height: 10),
-        TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.amount, suffixText: 'د.أ')),
+        TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.amount, suffixText: l10n.currencySuffix)),
         const SizedBox(height: 10),
         TextField(controller: noteController, decoration: InputDecoration(labelText: l10n.note)),
         if (!isPayment) ...[

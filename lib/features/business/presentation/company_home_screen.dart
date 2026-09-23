@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/settings/settings_controller.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/customer.dart';
@@ -26,6 +27,7 @@ class CompanyHomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final hideAmounts = ref.watch(settingsControllerProvider).hideAmounts;
     final company = ref.watch(companyControllerProvider).valueOrNull;
     final customers = ref.watch(customerControllerProvider).valueOrNull ?? const <Customer>[];
@@ -47,40 +49,40 @@ class CompanyHomeScreen extends ConsumerWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => showInvoiceFormSheet(context, ref),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('فاتورة جديدة'),
+        label: Text(l10n.newInvoice),
       ),
       body: SafeArea(
         child: AppPage(
-          title: company?.name ?? 'منشأتي',
-          subtitle: 'الرئيسية',
+          title: company?.name ?? l10n.myCompany,
+          subtitle: l10n.homeTab,
           actions: [
             Container(
               margin: const EdgeInsets.symmetric(horizontal: 4),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusPill), border: Border.all(color: AppTheme.proBorderOn(brightness))),
-              child: Text('أعمال', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w700, fontSize: 11)),
+              child: Text(l10n.businessLabel, style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w700, fontSize: 11)),
             ),
             IconButton(onPressed: () => ref.read(settingsControllerProvider.notifier).setHideAmounts(!hideAmounts), icon: Icon(hideAmounts ? Icons.visibility_off_outlined : Icons.visibility_outlined)),
             IconButton(onPressed: () => context.push('/settings'), icon: const Icon(Icons.settings_outlined)),
           ],
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 110), children: [
-            _heroCard(brightness, netPosition, hideAmounts),
+            _heroCard(brightness, netPosition, hideAmounts, l10n),
             const SizedBox(height: 16),
             Row(children: [
-              Expanded(child: _statTile('النقد', cash, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness), hideAmounts, Icons.account_balance_wallet_outlined, brightness)),
+              Expanded(child: _statTile(l10n.cashBalance, cash, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness), hideAmounts, Icons.account_balance_wallet_outlined, brightness)),
               const SizedBox(width: 12),
-              Expanded(child: _statTile('مدينة', receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded, brightness)),
+              Expanded(child: _statTile(l10n.debitLabel, receivables, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness), hideAmounts, Icons.arrow_downward_rounded, brightness)),
               const SizedBox(width: 12),
-              Expanded(child: _statTile('دائنة', payables, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded, brightness)),
+              Expanded(child: _statTile(l10n.creditLabel, payables, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness), hideAmounts, Icons.arrow_upward_rounded, brightness)),
             ]),
             if (overdueInvoices.isNotEmpty) ...[
               const SizedBox(height: 16),
               _overdueBanner(context, brightness, overdueInvoices.length, overdueTotal),
             ],
             const SizedBox(height: 20),
-            Text('آخر الفواتير', style: AppTheme.sectionStyle),
+            Text(l10n.latestInvoices, style: AppTheme.sectionStyle),
             const SizedBox(height: 10),
-            if (recentInvoices.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Center(child: Text('لا توجد فواتير بعد — أنشئ أول فاتورة من الزر أدناه.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
+            if (recentInvoices.isEmpty) Padding(padding: const EdgeInsets.all(20), child: Center(child: Text(l10n.noInvoicesHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
             ...recentInvoices.take(6).map((invoice) => _invoiceTile(context, brightness, invoice, customers, taxRate)),
           ]),
         ),
@@ -90,15 +92,15 @@ class CompanyHomeScreen extends ConsumerWidget {
 
   CustomerType? _customerType(List<Customer> customers, String customerId) => customers.where((item) => item.id == customerId).firstOrNull?.type;
 
-  Widget _heroCard(Brightness brightness, double netPosition, bool hideAmounts) => Container(
+  Widget _heroCard(Brightness brightness, double netPosition, bool hideAmounts, AppLocalizations l10n) => Container(
     padding: const EdgeInsets.all(22),
     decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Text('صافي مركز المنشأة', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+      Text(l10n.companyNetPosition, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
       const SizedBox(height: 8),
       Text(formatMoney(netPosition, hide: hideAmounts), style: AppTheme.figureStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontSize: 32)),
       const SizedBox(height: 6),
-      Text('النقد، زائد ذمم العملاء، ناقص ذمم الموردين.', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness), fontSize: 12)),
+      Text(l10n.companyNetHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness), fontSize: 12)),
     ]),
   );
 
@@ -110,16 +112,19 @@ class CompanyHomeScreen extends ConsumerWidget {
     Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
   ])));
 
-  Widget _overdueBanner(BuildContext context, Brightness brightness, int count, double total) => Container(
+  Widget _overdueBanner(BuildContext context, Brightness brightness, int count, double total) {
+    final l10n = AppLocalizations.of(context);
+    return Container(
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(color: AppTheme.dangerBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCard), border: Border.all(color: AppTheme.dangerBorderOn(brightness))),
     child: Row(children: [
       Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)),
       const SizedBox(width: 10),
-      Expanded(child: Text('$count فاتورة متأخرة بقيمة ${formatMoney(total)}', style: AppTheme.bodyStyle.copyWith(color: AppTheme.dangerTextSubtle, fontWeight: FontWeight.w600, fontSize: 13))),
-      TextButton(onPressed: () => context.push('/business/aging-report'), child: const Text('عرض التقرير')),
+      Expanded(child: Text(l10n.overdueInvoicesValue('$count', formatMoney(total)), style: AppTheme.bodyStyle.copyWith(color: AppTheme.dangerTextSubtle, fontWeight: FontWeight.w600, fontSize: 13))),
+      TextButton(onPressed: () => context.push('/business/aging-report'), child: Text(l10n.viewReport)),
     ]),
   );
+  }
 
   Widget _invoiceTile(BuildContext context, Brightness brightness, Invoice invoice, List<Customer> customers, double taxRate) {
     final customer = customers.where((item) => item.id == invoice.customerId).firstOrNull;

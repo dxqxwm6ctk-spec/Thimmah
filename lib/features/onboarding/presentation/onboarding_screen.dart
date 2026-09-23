@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_page.dart' show formatMoney;
+import '../../../l10n/app_localizations.dart';
 
 /// مفتاح تخزين "شاف المستخدم شاشة الترحيب" — نفس أسلوب تسمية مفاتيح
 /// `SettingsController` (`thimmah.<key>`).
@@ -42,6 +44,10 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _controller = PageController();
   int _page = 0;
+
+  /// اختصار: كل دوال بناء الصفحات تحت بتستعمل نصوص مترجمة، وكلها
+  /// جوا نفس الـ`State` اللي عنده `context`.
+  AppLocalizations get l10n => AppLocalizations.of(context);
 
   @override
   void dispose() {
@@ -86,7 +92,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                         ),
                       ),
                     ),
-                    child: Text(_page < 2 ? 'التالي' : 'ابدأ الآن'),
+                    child: Text(_page < 2 ? l10n.onbNext : l10n.onbStart),
                   ),
                 ],
               ),
@@ -104,7 +110,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   // ── شاشة 1: كل ما لك وما عليك، في رقم واحد ─────────────────────────
   Widget _welcomePage(Brightness brightness) => _pageScaffold(
-    headline: 'كل ما لك وما عليك، في رقم واحد.',
+    headline: l10n.onbHeadline1,
     body: null,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -113,22 +119,22 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 28),
         _featureRow(
           Icons.people_alt_rounded,
-          'الأشخاص',
-          'تابع مين إلك عنده ومين إلك عليه، بالتفصيل.',
+          l10n.onbPeopleTitle,
+          l10n.onbPeopleBody,
           brightness,
         ),
         const SizedBox(height: 16),
         _featureRow(
           Icons.account_balance_wallet_rounded,
-          'المال',
-          'مصروفاتك، دخلك، وحساباتك بمكان واحد.',
+          l10n.onbMoneyTitle,
+          l10n.onbMoneyBody,
           brightness,
         ),
         const SizedBox(height: 16),
         _featureRow(
           Icons.event_note_rounded,
-          'الخطط',
-          'فواتير، اشتراكات، ميزانيات، وأهداف — كلها مجدولة.',
+          l10n.onbPlansTitle,
+          l10n.onbPlansBody,
           brightness,
         ),
       ],
@@ -137,9 +143,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   // ── شاشة 2: الديون بين الناس لها دفتر خاص ───────────────────────────
   Widget _peoplePage(Brightness brightness) => _pageScaffold(
-    headline: 'الديون بين الناس\nلها دفتر خاص.',
+    headline: l10n.onbHeadline2,
     body:
-        'سلفة لصديق، حصّة إيجار، قرض من الأهل — كلها تُسجَّل باسم الشخص، لا كمصروف عابر.',
+        l10n.onbBody2,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -147,15 +153,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         const SizedBox(height: 24),
         _featureRow(
           Icons.notifications_outlined,
-          'تذكيرات',
-          'تذكيرات قبل موعد الاستحقاق، لك ولهم.',
+          l10n.onbRemindersTitle,
+          l10n.onbRemindersBody,
           brightness,
         ),
         const SizedBox(height: 16),
         _featureRow(
           Icons.check_circle_outline_rounded,
-          'تسجيل كامل',
-          'كل دفعة تُسجَّل، حتى تصل التسوية الكاملة.',
+          l10n.onbFullLogTitle,
+          l10n.onbFullLogBody,
           brightness,
         ),
       ],
@@ -172,16 +178,16 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     child: Column(
       children: [
         _previewPersonRow(
-          'رامي مقدادي',
-          'يدين لك',
+          l10n.onbSampleName1,
+          l10n.onbSampleOwesYou,
           330.00,
           AppTheme.positiveOn(brightness),
           brightness,
         ),
         Divider(height: 1, color: AppTheme.cardBorderOn(brightness)),
         _previewPersonRow(
-          'لينا خوري',
-          'تدين لها',
+          l10n.onbSampleName2,
+          l10n.onbSampleYouOwe,
           209.50,
           AppTheme.negativeOn(brightness),
           brightness,
@@ -227,7 +233,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           ),
         ),
         Text(
-          '${amount.toStringAsFixed(2)} د.أ',
+          formatMoney(amount),
           style: TextStyle(
             color: color,
             fontWeight: FontWeight.w700,
@@ -240,26 +246,26 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   // ── شاشة 3: بياناتك تبقى عندك ───────────────────────────────────────
   Widget _privacyPage(Brightness brightness) => _pageScaffold(
-    headline: 'بياناتك\nتبقى عندك.',
+    headline: l10n.onbHeadline3,
     body:
-        'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وفائدته الوحيدة هي المزامنة بين أجهزتك.',
+        l10n.onbBody3,
     child: Column(
       children: [
         _privacyFeatureCard(
           Icons.smartphone_outlined,
-          'كل شيء محفوظ على الجهاز أولاً.',
+          l10n.onbPrivacy1,
           brightness,
         ),
         const SizedBox(height: 12),
         _privacyFeatureCard(
           Icons.fingerprint_rounded,
-          'قفل بالبصمة، وإخفاء فوري لكل المبالغ.',
+          l10n.onbPrivacy2,
           brightness,
         ),
         const SizedBox(height: 12),
         _privacyFeatureCard(
           Icons.download_outlined,
-          'تصدير نسخة كاملة في أي وقت.',
+          l10n.onbPrivacy3,
           brightness,
         ),
       ],
@@ -343,7 +349,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'النقد في حساباتك',
+          l10n.onbCashInAccounts,
           style: AppTheme.labelStyle.copyWith(
             color: AppTheme.heroMutedOn(brightness),
           ),
@@ -358,7 +364,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          '+ ما لك عند الناس',
+          l10n.onbPlusOwedToYou,
           style: AppTheme.labelStyle.copyWith(
             color: AppTheme.heroMutedOn(brightness),
           ),
@@ -372,7 +378,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         ),
         const SizedBox(height: 8),
         Text(
-          '− ما عليك للناس',
+          l10n.onbMinusYouOwe,
           style: AppTheme.labelStyle.copyWith(
             color: AppTheme.heroMutedOn(brightness),
           ),
@@ -391,7 +397,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'صافي الموقف',
+              l10n.onbNetPosition,
               style: AppTheme.bodyStyle.copyWith(
                 color: AppTheme.heroOnSurfaceOn(brightness),
                 fontWeight: FontWeight.w600,

@@ -105,7 +105,8 @@ void main() {
         action: AuditAction.updated,
         entityType: 'person',
         entityId: 'p1',
-        summary: 'تعديل اسم شخص: أحمد ← أحمد الجديد',
+        event: AuditEvent.personRenamed,
+        args: const {'from': 'أحمد', 'to': 'أحمد الجديد'},
         metadata: const {'amount': 42.5},
         createdAt: DateTime(2026, 9, 19, 10, 30),
       );
@@ -114,13 +115,14 @@ void main() {
       expect(restored.action, entry.action);
       expect(restored.entityType, entry.entityType);
       expect(restored.entityId, entry.entityId);
-      expect(restored.summary, entry.summary);
+      expect(restored.event, entry.event);
+      expect(restored.args, entry.args);
       expect(restored.metadata, entry.metadata);
       expect(restored.createdAt, entry.createdAt);
     });
 
     test('round-trips with null metadata and null createdAt', () {
-      const entry = AuditEntry(id: 'a2', action: AuditAction.deleted, entityType: 'account', entityId: 'acc1', summary: 'حذف حساب');
+      const entry = AuditEntry(id: 'a2', action: AuditAction.deleted, entityType: 'account', entityId: 'acc1', event: AuditEvent.personDeleted);
       final restored = AuditEntry.fromJson(entry.toJson());
       expect(restored.metadata, isNull);
       expect(restored.createdAt, isNull);
@@ -137,9 +139,9 @@ void main() {
 
     test('records are returned newest-first', () async {
       final repository = LocalAuditRepository(preferences);
-      await repository.record(AuditEntry(id: '1', action: AuditAction.created, entityType: 'person', entityId: 'p1', summary: 'أول', createdAt: DateTime(2026, 1, 1)));
-      await repository.record(AuditEntry(id: '2', action: AuditAction.created, entityType: 'person', entityId: 'p2', summary: 'ثاني', createdAt: DateTime(2026, 1, 2)));
-      await repository.record(AuditEntry(id: '3', action: AuditAction.created, entityType: 'person', entityId: 'p3', summary: 'ثالث', createdAt: DateTime(2026, 1, 3)));
+      await repository.record(AuditEntry(id: '1', action: AuditAction.created, entityType: 'person', entityId: 'p1', event: AuditEvent.personCreated, createdAt: DateTime(2026, 1, 1)));
+      await repository.record(AuditEntry(id: '2', action: AuditAction.created, entityType: 'person', entityId: 'p2', event: AuditEvent.personCreated, createdAt: DateTime(2026, 1, 2)));
+      await repository.record(AuditEntry(id: '3', action: AuditAction.created, entityType: 'person', entityId: 'p3', event: AuditEvent.personCreated, createdAt: DateTime(2026, 1, 3)));
 
       final history = await repository.loadHistory();
       expect(history.map((e) => e.id).toList(), ['3', '2', '1']);
@@ -148,7 +150,7 @@ void main() {
     test('caps stored history at 500 entries, dropping the oldest', () async {
       final repository = LocalAuditRepository(preferences);
       for (var i = 0; i < 501; i++) {
-        await repository.record(AuditEntry(id: 'e$i', action: AuditAction.created, entityType: 'person', entityId: 'p$i', summary: 'سطر $i'));
+        await repository.record(AuditEntry(id: 'e$i', action: AuditAction.created, entityType: 'person', entityId: 'p$i', event: AuditEvent.personCreated));
       }
       final history = await repository.loadHistory();
       expect(history.length, 500);
@@ -159,7 +161,7 @@ void main() {
 
     test('persists across repository instances backed by the same preferences store', () async {
       final first = LocalAuditRepository(preferences);
-      await first.record(AuditEntry(id: '1', action: AuditAction.settled, entityType: 'debtTransaction', entityId: 'd1', summary: 'تسوية'));
+      await first.record(AuditEntry(id: '1', action: AuditAction.settled, entityType: 'debtTransaction', entityId: 'd1', event: AuditEvent.debtSettled));
 
       final second = LocalAuditRepository(preferences);
       final history = await second.loadHistory();
@@ -183,7 +185,7 @@ void main() {
       expect(audit.entries, hasLength(1));
       expect(audit.entries.single.action, AuditAction.created);
       expect(audit.entries.single.entityType, 'person');
-      expect(audit.entries.single.summary, contains('سارة'));
+      expect(audit.entries.single.args.values, contains('سارة'));
     });
 
     test('deletePerson records a deleted entry with the transaction count', () async {
@@ -292,7 +294,7 @@ void main() {
 
       expect(audit.entries, hasLength(1));
       expect(audit.entries.single.action, AuditAction.deleted);
-      expect(audit.entries.single.summary, contains('20'));
+      expect(audit.entries.single.args.values.join(), contains('20'));
     });
 
     test('deleting an already-absent transaction id does not throw and records nothing', () async {

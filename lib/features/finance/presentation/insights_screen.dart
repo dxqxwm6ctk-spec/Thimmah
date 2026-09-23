@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../people/domain/person.dart';
 import '../../people/presentation/people_controller.dart';
@@ -22,14 +23,15 @@ class InsightsScreen extends ConsumerWidget {
     final state = ref.watch(financeControllerProvider);
     final people = ref.watch(peopleControllerProvider).valueOrNull ?? const [];
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     return AppPage(
-      title: 'الرؤى',
-      subtitle: 'افهم اتجاه أموالك',
+      title: l10n.insightsTitle,
+      subtitle: l10n.insightsSubtitle,
       actions: [
-        IconButton(onPressed: () => _openForecast(context, ref), icon: const Icon(Icons.trending_up_rounded), tooltip: 'توقّع التدفق النقدي'),
-        IconButton(onPressed: () => _openMonthlyReport(context, ref), icon: const Icon(Icons.summarize_outlined), tooltip: 'التقرير الشهري'),
+        IconButton(onPressed: () => _openForecast(context, ref), icon: const Icon(Icons.trending_up_rounded), tooltip: l10n.cashFlowForecast),
+        IconButton(onPressed: () => _openMonthlyReport(context, ref), icon: const Icon(Icons.summarize_outlined), tooltip: l10n.monthlyReport),
       ],
-      child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (_, _) => const Center(child: Text('تعذر تحميل الرؤى')), data: (snapshot) {
+      child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (_, _) => Center(child: Text(l10n.insightsLoadFailed)), data: (snapshot) {
         final income = snapshot.currentMonthIncome;
         final expenses = snapshot.currentMonthExpenses;
         final debts = DebtSummary(people: people);
@@ -40,30 +42,30 @@ class InsightsScreen extends ConsumerWidget {
         final categorySpending = _categorySpending(snapshot);
 
         return ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
-          _healthCard(health, brightness),
+          _healthCard(health, brightness, l10n),
           const SizedBox(height: 16),
-          Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('صافي المركز المالي', style: AppTheme.sectionStyle), const SizedBox(height: 16), _row('النقد', financial.cashBalance, AppTheme.neutralOn(brightness)), _row('مستحق لي', financial.receivables, AppTheme.positiveOn(brightness)), _row('مستحق عليّ', financial.liabilities, AppTheme.negativeOn(brightness)), const Divider(height: 24), _row('الصافي', financial.netPosition, financial.netPosition >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))]))),
+          Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l10n.netPosition, style: AppTheme.sectionStyle), const SizedBox(height: 16), _row(l10n.cashBalance, financial.cashBalance, AppTheme.neutralOn(brightness)), _row(l10n.receivables, financial.receivables, AppTheme.positiveOn(brightness)), _row(l10n.liabilities, financial.liabilities, AppTheme.negativeOn(brightness)), const Divider(height: 24), _row(l10n.netFlow, financial.netPosition, financial.netPosition >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))]))),
           const SizedBox(height: 16),
           if (history.length >= 2) ...[
             FeatureGate(
               feature: PremiumFeature.netWorthHistory,
               child: Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('اتجاه صافي المركز', style: AppTheme.sectionStyle),
+                Text(l10n.netPositionTrend, style: AppTheme.sectionStyle),
                 const SizedBox(height: 4),
-                Text('آخر ${history.length} أشهر', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
+                Text(l10n.lastNMonths('${history.length}'), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
                 const SizedBox(height: 16),
                 TrendLineChart(points: history.map((point) => point.netPosition).toList(), color: history.last.netPosition >= history.first.netPosition ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness)),
               ]))),
             ),
             const SizedBox(height: 16),
           ],
-          Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('هذا الشهر', style: AppTheme.sectionStyle), const SizedBox(height: 16), _row('الدخل', income, AppTheme.positiveOn(brightness)), _row('المصروفات', expenses, AppTheme.negativeOn(brightness)), _row('الصافي', snapshot.netCashFlow, snapshot.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))]))),
+          Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l10n.thisMonth, style: AppTheme.sectionStyle), const SizedBox(height: 16), _row(l10n.income, income, AppTheme.positiveOn(brightness)), _row(l10n.expenses, expenses, AppTheme.negativeOn(brightness)), _row(l10n.netFlow, snapshot.netCashFlow, snapshot.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))]))),
           if (categorySpending.isNotEmpty) ...[
             const SizedBox(height: 16),
             FeatureGate(
               feature: PremiumFeature.advancedReports,
               child: Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('المصروفات حسب التصنيف', style: AppTheme.sectionStyle),
+                Text(l10n.expensesByCategory, style: AppTheme.sectionStyle),
                 const SizedBox(height: 16),
                 ..._topCategoryRows(snapshot, categorySpending, brightness),
               ]))),
@@ -72,9 +74,9 @@ class InsightsScreen extends ConsumerWidget {
           if (subscriptionAudit.subscriptions.isNotEmpty) ...[
             const SizedBox(height: 16),
             Card(child: Padding(padding: const EdgeInsets.all(20), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('عبء الاشتراكات', style: AppTheme.sectionStyle),
+              Text(l10n.subscriptionBurden, style: AppTheme.sectionStyle),
               const SizedBox(height: 6),
-              Text('${formatMoney(subscriptionAudit.totalMonthlyCost)} شهرياً • ${formatMoney(subscriptionAudit.totalYearlyCost)} سنوياً', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
+              Text(l10n.monthlyYearlyCost(formatMoney(subscriptionAudit.totalMonthlyCost), formatMoney(subscriptionAudit.totalYearlyCost)), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
               const SizedBox(height: 16),
               FeatureGate(
                 feature: PremiumFeature.advancedReports,
@@ -84,9 +86,9 @@ class InsightsScreen extends ConsumerWidget {
             ]))),
           ],
           const SizedBox(height: 16),
-          if (snapshot.upcomingBills > 0) ListTile(leading: Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)), title: Text('لديك فواتير قادمة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text('راجع التزاماتك قبل موعدها.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
-          if (snapshot.monthlySubscriptions > 0) ListTile(leading: const Icon(Icons.autorenew_rounded), title: Text('اشتراكاتك الشهرية ${formatMoney(snapshot.monthlySubscriptions)}', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text('تابع الالتزامات المتكررة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
-          if (snapshot.upcomingBills == 0 && snapshot.monthlySubscriptions == 0 && expenses == 0) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('أضف دخلاً أو مصروفاً حتى تظهر رؤى مفيدة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
+          if (snapshot.upcomingBills > 0) ListTile(leading: Icon(Icons.warning_amber_rounded, color: AppTheme.negativeOn(brightness)), title: Text(l10n.upcomingBillsTitle, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(l10n.upcomingBillsBody, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
+          if (snapshot.monthlySubscriptions > 0) ListTile(leading: const Icon(Icons.autorenew_rounded), title: Text(l10n.monthlySubsTitle(formatMoney(snapshot.monthlySubscriptions)), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(l10n.monthlySubsBody, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
+          if (snapshot.upcomingBills == 0 && snapshot.monthlySubscriptions == 0 && expenses == 0) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(l10n.insightsEmptyHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))))),
         ]);
       }),
     );
@@ -102,15 +104,15 @@ class InsightsScreen extends ConsumerWidget {
     if (context.mounted) context.push('/reports');
   }
 
-  Widget _healthCard(FinancialHealth health, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(22), child: Column(children: [
-    Text('الصحة المالية', style: AppTheme.sectionStyle),
+  Widget _healthCard(FinancialHealth health, Brightness brightness, AppLocalizations l10n) => Card(child: Padding(padding: const EdgeInsets.all(22), child: Column(children: [
+    Text(l10n.financialHealth, style: AppTheme.sectionStyle),
     const SizedBox(height: 8),
     Text('${health.score} / 100', style: AppTheme.figureStyle.copyWith(fontSize: 38, color: health.isHealthy ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness))),
-    Text(health.isHealthy ? 'جيدة' : 'تحتاج انتباهاً', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+    Text(health.isHealthy ? l10n.healthGood : l10n.healthNeedsAttention, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     const SizedBox(height: 16),
     LinearProgressIndicator(value: health.score / 100, minHeight: 10, borderRadius: BorderRadius.circular(8), color: health.isHealthy ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), backgroundColor: AppTheme.cardBorderOn(brightness)),
     const SizedBox(height: 12),
-    Text('مؤشر تقريبي مبني على دخلك ومصروفاتك والتزاماتك القادمة ووضع ديونك والتزامك بميزانياتك وأهدافك — وليس تقييماً موضوعياً لوضعك المالي.', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)), textAlign: TextAlign.center),
+    Text(l10n.healthDisclaimer, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)), textAlign: TextAlign.center),
   ])));
 
   Map<String, double> _categorySpending(FinanceSnapshot snapshot) {

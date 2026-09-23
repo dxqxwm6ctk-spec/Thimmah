@@ -4,7 +4,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audit/audit_entry.dart';
 import '../../../core/audit/audit_providers.dart';
 import '../../../core/errors/user_facing_error.dart';
+import '../../../core/audit/audit_summary.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart' show formatDate;
 
 final auditHistoryProvider = FutureProvider.autoDispose<List<AuditEntry>>(
@@ -18,8 +20,9 @@ class AuditHistoryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final history = ref.watch(auditHistoryProvider);
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('سجل التدقيق')),
+      appBar: AppBar(title: Text(l10n.auditHistory)),
       body: RefreshIndicator(
         onRefresh: () => ref.refresh(auditHistoryProvider.future),
         child: history.when(
@@ -29,9 +32,9 @@ class AuditHistoryScreen extends ConsumerWidget {
           ]),
           data: (entries) => entries.isEmpty
               ? ListView(children: [
-                  Padding(padding: const EdgeInsets.all(24), child: Text('لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
+                  Padding(padding: const EdgeInsets.all(24), child: Text(l10n.auditHistoryEmpty, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
                 ])
-              : _groupedList(entries, brightness),
+              : _groupedList(entries, brightness, l10n),
         ),
       ),
     );
@@ -39,7 +42,7 @@ class AuditHistoryScreen extends ConsumerWidget {
 
   /// تجميع السجل حسب اليوم — "اليوم" و"أمس" بتسمية خاصة، وبعدها تاريخ
   /// عادي لكل يوم أقدم، متل ما بالتقويم المالي.
-  Widget _groupedList(List<AuditEntry> entries, Brightness brightness) {
+  Widget _groupedList(List<AuditEntry> entries, Brightness brightness, AppLocalizations l10n) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = today.subtract(const Duration(days: 1));
@@ -48,11 +51,11 @@ class AuditHistoryScreen extends ConsumerWidget {
     for (final entry in entries) {
       final date = entry.createdAt;
       final label = date == null
-          ? 'غير معروف'
+          ? l10n.unknownDate
           : () {
               final day = DateTime(date.year, date.month, date.day);
-              if (day == today) return 'اليوم';
-              if (day == yesterday) return 'أمس';
+              if (day == today) return l10n.today;
+              if (day == yesterday) return l10n.yesterday;
               return formatDate(date);
             }();
       if (!groups.containsKey(label)) { groups[label] = []; order.add(label); }
@@ -67,7 +70,7 @@ class AuditHistoryScreen extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: 8),
             child: ListTile(
               leading: Icon(_iconFor(entry.action), color: _colorFor(entry.action, brightness)),
-              title: Text(entry.summary, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+              title: Text(auditSummary(entry, l10n), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
               subtitle: Text(entry.createdAt == null ? '' : formatDate(entry.createdAt!), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
             ),
           )),

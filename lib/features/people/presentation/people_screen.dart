@@ -37,14 +37,14 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
       title: l10n.people,
       subtitle: l10n.peopleSubtitle,
       actions: [
-        IconButton(onPressed: () => _openRepaymentPlan(context), icon: const Icon(Icons.route_outlined), tooltip: 'خطة سداد الديون'),
+        IconButton(onPressed: () => _openRepaymentPlan(context), icon: const Icon(Icons.route_outlined), tooltip: l10n.repaymentPlanTooltip),
         Builder(builder: (context) => PopupMenuButton<String>(
           icon: const Icon(Icons.ios_share_outlined),
-          tooltip: 'تصدير',
+          tooltip: l10n.exportTooltip,
           onSelected: (value) => _export(context, value),
-          itemBuilder: (context) => const [
-            PopupMenuItem(value: 'pdf', child: Text('تصدير PDF')),
-            PopupMenuItem(value: 'csv', child: Text('تصدير CSV')),
+          itemBuilder: (context) => [
+            PopupMenuItem(value: 'pdf', child: Text(l10n.exportPdf)),
+            PopupMenuItem(value: 'csv', child: Text(l10n.exportCsv)),
           ],
         )),
         IconButton(onPressed: () => context.push('/people/new'), icon: const Icon(Icons.person_add_alt_1_outlined)),

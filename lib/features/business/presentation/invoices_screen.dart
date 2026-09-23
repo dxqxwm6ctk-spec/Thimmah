@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/invoice.dart';
 import 'company_controller.dart';
@@ -26,6 +27,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final invoicesState = ref.watch(invoiceControllerProvider);
     final customers = ref.watch(customerControllerProvider).valueOrNull ?? const [];
     final company = ref.watch(companyControllerProvider).valueOrNull;
@@ -33,8 +35,8 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
     final now = DateTime.now();
 
     return AppPage(
-      title: 'الفواتير',
-      subtitle: 'كل فواتير المنشأة',
+      title: l10n.invoicesTitle,
+      subtitle: l10n.allCompanyInvoices,
       actions: [IconButton(onPressed: () => showInvoiceFormSheet(context, ref), icon: const Icon(Icons.add_rounded))],
       child: invoicesState.when(
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -53,15 +55,15 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
             SingleChildScrollView(
               scrollDirection: Axis.horizontal,
               child: Row(children: [
-                (_InvoiceFilter.all, 'الكل'),
-                (_InvoiceFilter.draft, 'مسودات'),
-                (_InvoiceFilter.open, 'مفتوحة'),
-                (_InvoiceFilter.overdue, 'متأخرة'),
-                (_InvoiceFilter.paid, 'مسدَّدة'),
+                (_InvoiceFilter.all, l10n.all),
+                (_InvoiceFilter.draft, l10n.filterDrafts),
+                (_InvoiceFilter.open, l10n.filterOpen),
+                (_InvoiceFilter.overdue, l10n.filterOverdue),
+                (_InvoiceFilter.paid, l10n.filterPaid),
               ].map((item) => Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: ChoiceChip(label: Text(item.$2), selected: _filter == item.$1, onSelected: (_) => setState(() => _filter = item.$1)))).toList()),
             ),
             const SizedBox(height: 16),
-            if (visible.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text('لا توجد فواتير بهذا الفلتر'))),
+            if (visible.isEmpty) Padding(padding: const EdgeInsets.all(24), child: Center(child: Text(l10n.noInvoicesForFilter))),
             ...visible.map((invoice) => _invoiceTile(context, brightness, invoice, customers, taxRate, now)),
           ]);
         },
@@ -70,6 +72,7 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
   }
 
   Widget _invoiceTile(BuildContext context, Brightness brightness, Invoice invoice, List customers, double taxRate, DateTime now) {
+    final l10n = AppLocalizations.of(context);
     final customer = customers.where((item) => item.id == invoice.customerId).firstOrNull;
     final overdue = invoice.isOverdue(now);
     final color = invoice.status == InvoiceStatus.paid
@@ -80,9 +83,9 @@ class _InvoicesScreenState extends ConsumerState<InvoicesScreen> {
                 ? AppTheme.negativeOn(brightness)
                 : AppTheme.neutralOn(brightness);
     final statusLabel = switch (invoice.status) {
-      InvoiceStatus.draft => 'مسودة',
-      InvoiceStatus.paid => 'مسدَّدة',
-      InvoiceStatus.open => overdue ? 'متأخرة ${invoice.daysOverdue(now)} يوماً' : 'مفتوحة',
+      InvoiceStatus.draft => l10n.statusDraft,
+      InvoiceStatus.paid => l10n.filterPaid,
+      InvoiceStatus.open => overdue ? l10n.statusOverdueDays('${invoice.daysOverdue(now)}') : l10n.filterOpen,
     };
     return Card(margin: const EdgeInsets.only(bottom: 10), child: ListTile(
       onTap: () => context.push('/business/customers/${invoice.customerId}'),

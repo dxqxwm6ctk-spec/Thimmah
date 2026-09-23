@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:thimmah/features/splash/presentation/splash_duration.dart';
 import 'package:thimmah/app.dart';
 import 'package:thimmah/features/people/data/local_people_repository.dart';
 import 'package:thimmah/features/people/presentation/people_controller.dart';
@@ -23,7 +24,7 @@ void main() {
     // التحكم مباشرة، لا تدفق أول تشغيل (مغطّى بملف onboarding).
     SharedPreferences.setMockInitialValues({onboardingSeenKey: true});
     final preferences = await SharedPreferences.getInstance();
-    await tester.pumpWidget(ProviderScope(overrides: [peopleRepositoryProvider.overrideWithValue(LocalPeopleRepository(preferences)), financeRepositoryProvider.overrideWithValue(LocalFinanceRepository(preferences)), sharedPreferencesProvider.overrideWithValue(preferences)], child: const ThimmahApp()));
+    await tester.pumpWidget(ProviderScope(overrides: [splashDurationProvider.overrideWithValue(Duration.zero), peopleRepositoryProvider.overrideWithValue(LocalPeopleRepository(preferences)), financeRepositoryProvider.overrideWithValue(LocalFinanceRepository(preferences)), sharedPreferencesProvider.overrideWithValue(preferences)], child: const ThimmahApp()));
     await tester.pumpAndSettle();
     expect(find.text('ذمّتي'), findsWidgets);
     expect(find.text('صافي المركز المالي'), findsWidgets);

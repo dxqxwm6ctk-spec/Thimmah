@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 import '../../core/theme/app_theme.dart';
 
@@ -25,13 +26,28 @@ class AppPage extends StatelessWidget {
   }
 }
 
+/// رمز الدينار الأردني بلغة الواجهة الحالية — `Intl.defaultLocale`
+/// بينضبط مرة وحدة بـ`app.dart` مع كل تغيير لغة، فكل استدعاء هون
+/// (136 موقع بـ34 ملف) بيتبع اللغة تلقائياً بلا ما نمرّر `l10n`
+/// لكل واحد فيهم — وبلا ما نكسر الاستدعاءات من كود التصدير
+/// (PDF/CSV) اللي أصلاً ما عنده `BuildContext`.
+String get _currencySuffix => _isArabic ? 'د.أ' : 'JOD';
+
+bool get _isArabic => (Intl.defaultLocale ?? 'ar').startsWith('ar');
+
 String formatMoney(double value, {bool signed = false, bool hide = false}) {
   if (hide) return '••••';
   final prefix = signed && value > 0 ? '+' : '';
-  return '$prefix${value.toStringAsFixed(2)} د.أ';
+  return '$prefix${value.toStringAsFixed(2)} $_currencySuffix';
 }
 
-String formatDate(DateTime date) => '${date.day} ${_months[date.month - 1]} ${date.year}';
+/// أسماء الشهور بالعربي هي التسمية المشرقية (كانون الثاني، شباط...)
+/// لا تعريب أسماء الشهور الميلادية اللاتينية، فما منقدر نعتمد على
+/// `DateFormat` الجاهز للعربي هون — منستعمل الجدول اليدوي للعربي
+/// و`DateFormat` للإنجليزي.
+String formatDate(DateTime date) => _isArabic
+    ? '${date.day} ${_months[date.month - 1]} ${date.year}'
+    : DateFormat('d MMMM y', 'en').format(date);
 
 /// حدّ متقطّع (dashed) بلون النحاس — الاتفاقية البصرية لأزرار "إضافة"
 /// الثانوية بكل الشاشات (حسابات، فئات، قوالب...). Flutter ما عنده حدّ

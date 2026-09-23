@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:thimmah/features/splash/presentation/splash_duration.dart';
 import 'package:thimmah/app.dart';
 import 'package:thimmah/core/auth/auth_controller.dart';
 import 'package:thimmah/core/settings/settings_controller.dart';
@@ -34,6 +35,9 @@ Future<AuthController> _pumpApp(WidgetTester tester) async {
 
   await tester.pumpWidget(ProviderScope(
     overrides: [
+      // شاشة البداية بتحجز 3 ثواني بالإنتاج — بصفر هون حتى
+      // يوصل الاختبار للمسار الفعلي فوراً.
+      splashDurationProvider.overrideWithValue(Duration.zero),
       authControllerProvider.overrideWith((ref) => auth),
       peopleRepositoryProvider.overrideWithValue(LocalPeopleRepository(preferences)),
       financeRepositoryProvider.overrideWithValue(LocalFinanceRepository(preferences)),

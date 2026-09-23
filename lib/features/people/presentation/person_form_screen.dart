@@ -42,7 +42,7 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
       body: ListView(padding: const EdgeInsets.all(20), children: [
         _avatarPreview(brightness),
         const SizedBox(height: 22),
-        TextField(controller: _nameController, autofocus: true, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: AppLocalizations.of(context).personName, hintText: 'مثال: أحمد')),
+        TextField(controller: _nameController, autofocus: true, textInputAction: TextInputAction.done, decoration: InputDecoration(labelText: AppLocalizations.of(context).personName, hintText: AppLocalizations.of(context).personNameHint)),
         const SizedBox(height: 18),
         FilledButton(onPressed: _saving ? null : _save, child: Padding(padding: const EdgeInsets.all(14), child: _saving ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator()) : Text(AppLocalizations.of(context).savePerson))),
       ]),
@@ -60,7 +60,7 @@ class _PersonFormScreenState extends ConsumerState<PersonFormScreen> {
         child: Text(derivedInitials, style: AppTheme.figureStyle.copyWith(fontSize: 26, color: AppTheme.brassOn(brightness))),
       ),
       const SizedBox(height: 8),
-      Text('الحرفان الأولان من الاسم', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+      Text(AppLocalizations.of(context).initialsHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
     ]);
   }
 

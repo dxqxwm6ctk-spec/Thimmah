@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../auth/auth_controller.dart';
 import '../settings/settings_controller.dart';
 import '../supabase/supabase_client.dart';
@@ -43,6 +44,7 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
     final settings = ref.watch(settingsControllerProvider);
     final localOnly = settings.localStorageOnly;
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
 
     return Card(
       child: Padding(
@@ -51,21 +53,21 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
           Row(children: [
             Icon(Icons.storage_outlined, color: AppTheme.brassOn(brightness)),
             const SizedBox(width: 10),
-            Expanded(child: Text('مكان حفظ بياناتك', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700))),
+            Expanded(child: Text(l10n.storageLocationTitle, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700))),
           ]),
           const SizedBox(height: 4),
           Text(
-            'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.',
+            l10n.storageLocationHint,
             style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
           ),
           const SizedBox(height: 14),
           if (!cloudReady) ...[
-            Text('المزامنة السحابية غير متاحة حالياً على هذا الإصدار.', style: AppTheme.labelStyle.copyWith(color: AppTheme.negativeOn(brightness))),
+            Text(l10n.storageCloudUnavailable, style: AppTheme.labelStyle.copyWith(color: AppTheme.negativeOn(brightness))),
           ] else ...[
             _optionTile(
               brightness: brightness,
-              title: 'مزامنة مع حسابي',
-              subtitle: 'بياناتك تُحفظ وتُقرأ من حسابك السحابي — نفسها على أي جهاز.',
+              title: l10n.storageSyncTitle,
+              subtitle: l10n.storageSyncHint,
               icon: Icons.cloud_sync_outlined,
               selected: !localOnly,
               onTap: () => ref.read(settingsControllerProvider.notifier).setLocalStorageOnly(false),
@@ -73,8 +75,8 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
             const SizedBox(height: 8),
             _optionTile(
               brightness: brightness,
-              title: 'محلي فقط على هذا الجهاز',
-              subtitle: 'بياناتك تبقى على هذا الجهاز بس، حتى لو حسابك مسجّل دخوله.',
+              title: l10n.storageLocalTitle,
+              subtitle: l10n.storageLocalHint,
               icon: Icons.smartphone_outlined,
               selected: localOnly,
               onTap: () => ref.read(settingsControllerProvider.notifier).setLocalStorageOnly(true),
@@ -88,7 +90,7 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
                   icon: _syncing
                       ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2))
                       : const Icon(Icons.sync_rounded, size: 18),
-                  label: Text(_syncing ? 'جاري المزامنة...' : 'مزامنة الآن'),
+                  label: Text(_syncing ? l10n.storageSyncing : l10n.storageSyncNow),
                 ),
               ),
             ],
@@ -159,10 +161,10 @@ class _StorageLocationCardState extends ConsumerState<StorageLocationCard> {
       ref.invalidate(peopleControllerProvider);
       ref.invalidate(financeControllerProvider);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت المزامنة بنجاح')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).storageSyncSuccess)));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذّرت المزامنة، حاول مرة أخرى ($error)')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).storageSyncFailed('$error'))));
     } finally {
       if (mounted) setState(() => _syncing = false);
     }

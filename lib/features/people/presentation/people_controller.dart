@@ -67,10 +67,10 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
   /// يسجّل فعلاً بسجل التدقيق — بلا ما يوقف العملية الأصلية لو فشل.
   /// سجل التدقيق مساعد لفهم تاريخ التعديلات، مش شرطاً لنجاح أي عملية
   /// مالية؛ فشل شبكة هون ما لازم يمنع المستخدم من تسجيل دَين.
-  void _recordAudit(AuditAction action, {required String entityType, required String entityId, required String summary, Map<String, dynamic>? metadata}) {
+  void _recordAudit(AuditAction action, {required String entityType, required String entityId, required AuditEvent event, Map<String, String> args = const {}, Map<String, dynamic>? metadata}) {
     final repository = auditRepository;
     if (repository == null) return;
-    repository.record(AuditEntry(id: newId(), action: action, entityType: entityType, entityId: entityId, summary: summary, metadata: metadata, createdAt: DateTime.now())).catchError((_) {});
+    repository.record(AuditEntry(id: newId(), action: action, entityType: entityType, entityId: entityId, event: event, args: args, metadata: metadata, createdAt: DateTime.now())).catchError((_) {});
   }
 
   Future<void> load() async {
@@ -101,7 +101,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       updatedAt: DateTime.now(),
     );
     await _mutate([...people, person], () => repository.upsertPerson(person));
-    _recordAudit(AuditAction.created, entityType: 'person', entityId: person.id, summary: 'إضافة شخص: ${person.name}');
+    _recordAudit(AuditAction.created, entityType: 'person', entityId: person.id, event: AuditEvent.personCreated, args: {'name': person.name});
   }
 
   Future<void> replacePeople(List<Person> people) async {
@@ -145,7 +145,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     person.initials = String.fromCharCode(cleanName.runes.first);
     person.updatedAt = DateTime.now();
     await _mutate(updated, () => repository.upsertPerson(person));
-    _recordAudit(AuditAction.updated, entityType: 'person', entityId: person.id, summary: 'تعديل اسم شخص: $previousName ← $cleanName');
+    _recordAudit(AuditAction.updated, entityType: 'person', entityId: person.id, event: AuditEvent.personRenamed, args: {'from': previousName, 'to': cleanName});
   }
 
   Future<void> deletePerson(String id) async {
@@ -158,7 +158,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       people.where((item) => item.id != id).toList(),
       () => repository.deletePerson(id),
     );
-    _recordAudit(AuditAction.deleted, entityType: 'person', entityId: id, summary: 'حذف شخص: ${person.name}', metadata: {'transactionCount': person.transactions.length});
+    _recordAudit(AuditAction.deleted, entityType: 'person', entityId: id, event: AuditEvent.personDeleted, args: {'name': person.name}, metadata: {'transactionCount': person.transactions.length});
   }
 
   Future<void> addDebt({
@@ -192,8 +192,9 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       () => repository.upsertTransaction(personId, transaction),
     );
     await _syncReminder(transaction);
-    final directionLabel = direction == DebtDirection.owedToMe ? 'له' : 'عليه';
-    _recordAudit(AuditAction.created, entityType: 'debtTransaction', entityId: transaction.id, summary: 'دَين جديد $directionLabel: ${person.name}', metadata: {'amount': amount, 'personId': personId});
+    // الاتجاه كرمز لا كنص مترجم — الترجمة بتصير وقت العرض
+    // (`audit_summary.dart`).
+    _recordAudit(AuditAction.created, entityType: 'debtTransaction', entityId: transaction.id, event: AuditEvent.debtCreated, args: {'name': person.name, 'direction': direction.name}, metadata: {'amount': amount, 'personId': personId});
   }
 
   Future<void> addPayment({
@@ -231,7 +232,8 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       settled ? AuditAction.settled : AuditAction.created,
       entityType: 'debtTransaction',
       entityId: payment.id,
-      summary: settled ? 'تسوية كاملة: ${person.name}' : 'دفعة: ${person.name}',
+      event: settled ? AuditEvent.debtSettled : AuditEvent.paymentRecorded,
+      args: {'name': person.name},
       metadata: {'amount': amount, 'personId': personId},
     );
   }

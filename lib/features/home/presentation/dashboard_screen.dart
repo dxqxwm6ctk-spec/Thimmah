@@ -42,7 +42,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         final isFirstRun = people.isEmpty && (finance?.accounts.isEmpty ?? true);
         final greeting = isFirstRun ? l10n.appTitle : _greetingText(auth.user?.displayName, l10n);
         return AppPage(
-          title: isFirstRun ? 'أهلاً بك' : greeting,
+          title: isFirstRun ? l10n.welcomeFirstRun : greeting,
           subtitle: l10n.homeSubtitle,
           actions: [
             _privacyToggle(hideAmounts, brightness),
@@ -61,7 +61,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ] else ...[
               _positionBreakdownCard(financial, hideAmounts, l10n, brightness),
               const SizedBox(height: 16),
-              if (finance != null) ...[_cashFlowCard(finance, brightness), const SizedBox(height: 16)],
+              if (finance != null) ...[_cashFlowCard(finance, brightness, l10n), const SizedBox(height: 16)],
               Text(l10n.recentTransactions, style: AppTheme.sectionStyle),
               const SizedBox(height: 12),
               if (transactions.isEmpty) const _EmptyView(),
@@ -102,7 +102,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   Widget _notificationsButton(BuildContext context, Brightness brightness) {
     final unreadCount = ref.watch(sharedDebtUnreadCountProvider);
     return Stack(clipBehavior: Clip.none, children: [
-      IconButton(onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_outlined), tooltip: 'الإشعارات'),
+      IconButton(onPressed: () => context.push('/notifications'), icon: const Icon(Icons.notifications_outlined), tooltip: AppLocalizations.of(context).notificationsTooltip),
       if (unreadCount > 0)
         PositionedDirectional(
           top: 6,
@@ -120,31 +120,37 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 
   /// خطوتان لبدء الاستخدام — تحل محل قائمة العمليات الفاضية بأول تشغيل.
-  Widget _firstRunChecklist(BuildContext context, Brightness brightness) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-    Text('ابدأ من هنا', style: AppTheme.sectionStyle),
-    const SizedBox(height: 2),
-    Text('خطوتان، أقل من دقيقة.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-    const SizedBox(height: 14),
-    _checklistCard(
-      icon: Icons.person_add_alt_1_rounded,
-      iconBg: AppTheme.proBgOn(brightness),
-      iconColor: AppTheme.brassOn(brightness),
-      title: 'أضف أول شخص',
-      subtitle: 'سجّل سلفة أو ديناً بينك وبين أحدهم.',
-      onTap: () => context.push('/people/new'),
-      brightness: brightness,
-    ),
-    const SizedBox(height: 10),
-    _checklistCard(
-      icon: Icons.savings_outlined,
-      iconBg: AppTheme.neutralBgOn(brightness),
-      iconColor: AppTheme.neutralOn(brightness),
-      title: 'أضف حساباً',
-      subtitle: 'نقداً أو بنكياً، لتتبّع الدخل والمصاريف.',
-      onTap: () => context.push('/money'),
-      brightness: brightness,
-    ),
-  ]);
+  Widget _firstRunChecklist(BuildContext context, Brightness brightness) {
+    final l10n = AppLocalizations.of(context);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(l10n.startHere, style: AppTheme.sectionStyle),
+      const SizedBox(height: 2),
+      Text(l10n.startHereHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+      const SizedBox(height: 14),
+      _checklistCard(
+        icon: Icons.person_add_alt_1_rounded,
+        iconBg: AppTheme.proBgOn(brightness),
+        iconColor: AppTheme.brassOn(brightness),
+        title: l10n.addFirstPerson,
+        subtitle: l10n.addFirstPersonHint,
+        onTap: () => context.push('/people/new'),
+        brightness: brightness,
+      ),
+      const SizedBox(height: 10),
+      _checklistCard(
+        // `Icons.savings` بترسم حصّالة على شكل خنزير — غير مناسبة
+        // ثقافياً لجمهور عربي/مسلم. أيقونة المحفظة بتوصّل نفس المعنى
+        // (حساب/مدّخرات) بلا أي إيحاء.
+        icon: Icons.account_balance_wallet_outlined,
+        iconBg: AppTheme.neutralBgOn(brightness),
+        iconColor: AppTheme.neutralOn(brightness),
+        title: l10n.addAccount,
+        subtitle: l10n.addAccountHint,
+        onTap: () => context.push('/money'),
+        brightness: brightness,
+      ),
+    ]);
+  }
 
   Widget _checklistCard({required IconData icon, required Color iconBg, required Color iconColor, required String title, required String subtitle, required VoidCallback onTap, required Brightness brightness}) => Card(
     child: InkWell(
@@ -172,7 +178,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final rawName = (displayName ?? '').trim();
     if (rawName.isEmpty) return l10n.greeting;
     final firstName = rawName.split(RegExp(r'\s+')).firstWhere((part) => part.isNotEmpty, orElse: () => rawName);
-    return 'مرحباً $firstName 👋';
+    return l10n.greetingNamed(firstName);
   }
 
   /// وضع الخصوصية إشارة مستقلة عن الوضع الداكن الفعلي: لمّا يكون مفعّلاً
@@ -201,11 +207,11 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
           Row(children: [
             Icon(Icons.visibility_off_outlined, size: 17, color: AppTheme.brassOn(brightness)),
             const SizedBox(width: 6),
-            Expanded(child: Text('المبالغ مخفيّة — اضغط العين لإظهارها.', style: AppTheme.labelStyle.copyWith(color: AppTheme.darkCardMutedLight, fontSize: 13))),
+            Expanded(child: Text(l10n.amountsHiddenHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.darkCardMutedLight, fontSize: 13))),
           ])
         else
           Text(
-            isFirstRun ? 'سيمتلئ هذا الرقم بمجرد أن تضيف أول شخص أو أول حساب.' : l10n.netPositionHint,
+            isFirstRun ? l10n.netPositionFirstRunHint : l10n.netPositionHint,
             style: AppTheme.labelStyle.copyWith(color: heroMuted, fontSize: 12),
           ),
       ]),
@@ -229,7 +235,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     const SizedBox(height: 6),
     Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w700, color: color)),
   ])));
-  Widget _cashFlowCard(FinanceSnapshot finance, Brightness brightness) => Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('هذا الشهر', style: AppTheme.sectionStyle), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_flow('الدخل', finance.currentMonthIncome, AppTheme.positiveOn(brightness), brightness), _flow('المصروفات', finance.currentMonthExpenses, AppTheme.negativeOn(brightness), brightness), _flow('الصافي', finance.netCashFlow, finance.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), brightness)])])));
+  Widget _cashFlowCard(FinanceSnapshot finance, Brightness brightness, AppLocalizations l10n) => Card(child: Padding(padding: const EdgeInsets.all(18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(l10n.thisMonth, style: AppTheme.sectionStyle), const SizedBox(height: 14), Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [_flow(l10n.income, finance.currentMonthIncome, AppTheme.positiveOn(brightness), brightness), _flow(l10n.expenses, finance.currentMonthExpenses, AppTheme.negativeOn(brightness), brightness), _flow(l10n.netFlow, finance.netCashFlow, finance.netCashFlow >= 0 ? AppTheme.positiveOn(brightness) : AppTheme.negativeOn(brightness), brightness)])])));
   Widget _flow(String label, double value, Color color, Brightness brightness) => Column(children: [Text(formatMoney(value), style: TextStyle(fontWeight: FontWeight.bold, color: color)), const SizedBox(height: 2), Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)))]);
 }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/errors/user_facing_error.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/finance_models.dart';
@@ -14,12 +15,14 @@ class TemplatesScreen extends ConsumerStatefulWidget {
 }
 
 class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(financeControllerProvider);
     final brightness = Theme.of(context).brightness;
     return Scaffold(
-      appBar: AppBar(title: const Text('القوالب')),
+      appBar: AppBar(title: Text(l10n.templates)),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(child: Text(userFacingError(error))),
@@ -28,14 +31,14 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
           children: [
             if (snapshot.accounts.isNotEmpty) ...[_addTemplateButton(brightness, snapshot), const SizedBox(height: 12)],
             if (snapshot.templates.isEmpty)
-              const Padding(padding: EdgeInsets.all(24), child: Center(child: Text('لا توجد قوالب بعد — أضف قالباً لعملية متكررة لإنشائها بضغطة واحدة.')))
+              Padding(padding: EdgeInsets.all(24), child: Center(child: Text(l10n.noTemplatesYet)))
             else
               ...snapshot.templates.map((template) => Card(
                 child: ListTile(
                   leading: Icon(template.type == FinanceTransactionType.expense ? Icons.arrow_upward : Icons.arrow_downward, color: template.type == FinanceTransactionType.expense ? AppTheme.negativeOn(brightness) : AppTheme.positiveOn(brightness)),
                   title: Text(template.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
                   subtitle: Text(template.note.isEmpty ? formatMoney(template.amount) : '${formatMoney(template.amount)} • ${template.note}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-                  trailing: IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(template.id), tooltip: 'حذف القالب'),
+                  trailing: IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _delete(template.id), tooltip: l10n.deleteTemplate),
                 ),
               )),
           ],
@@ -57,7 +60,7 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(Icons.add, color: AppTheme.brassOn(brightness), size: 20),
             const SizedBox(width: 8),
-            Text('إضافة قالب', style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
+            Text(l10n.addTemplate, style: AppTheme.bodyStyle.copyWith(color: AppTheme.brassOn(brightness), fontWeight: FontWeight.w600)),
           ]),
         ),
       ),
@@ -83,19 +86,19 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
       context: context,
       builder: (dialog) => StatefulBuilder(
         builder: (context, setDialogState) => AlertDialog(
-          title: const Text('إضافة قالب'),
+          title: Text(l10n.addTemplate),
           content: SingleChildScrollView(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              TextField(controller: name, decoration: const InputDecoration(labelText: 'اسم القالب')),
+              TextField(controller: name, decoration: InputDecoration(labelText: l10n.templateName)),
               const SizedBox(height: 10),
-              TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'المبلغ')),
+              TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.amount)),
               const SizedBox(height: 10),
-              TextField(controller: note, decoration: const InputDecoration(labelText: 'الملاحظة (اختياري)')),
+              TextField(controller: note, decoration: InputDecoration(labelText: l10n.noteOptional)),
               const SizedBox(height: 12),
               SegmentedButton<FinanceTransactionType>(
-                segments: const [
-                  ButtonSegment(value: FinanceTransactionType.expense, label: Text('مصروف')),
-                  ButtonSegment(value: FinanceTransactionType.income, label: Text('دخل')),
+                segments: [
+                  ButtonSegment(value: FinanceTransactionType.expense, label: Text(l10n.typeExpense)),
+                  ButtonSegment(value: FinanceTransactionType.income, label: Text(l10n.typeIncome)),
                 ],
                 selected: {type},
                 onSelectionChanged: (value) => setDialogState(() => type = value.first),
@@ -103,11 +106,11 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
             ]),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(dialog), child: const Text('إلغاء')),
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
             FilledButton(
               onPressed: () async {
                 final parsedAmount = double.tryParse(amount.text);
-                if (parsedAmount == null || parsedAmount <= 0) { _message('أدخل مبلغاً أكبر من صفر'); return; }
+                if (parsedAmount == null || parsedAmount <= 0) { _message(l10n.enterAmountAboveZero); return; }
                 try {
                   await ref.read(financeControllerProvider.notifier).addTemplate(name: name.text, amount: parsedAmount, type: type, categoryId: type == FinanceTransactionType.expense ? 'other' : 'income', accountId: accountId, note: note.text);
                   if (dialog.mounted) Navigator.pop(dialog);
@@ -115,7 +118,7 @@ class _TemplatesScreenState extends ConsumerState<TemplatesScreen> {
                   _message(userFacingError(error));
                 }
               },
-              child: const Text('حفظ'),
+              child: Text(l10n.save),
             ),
           ],
         ),

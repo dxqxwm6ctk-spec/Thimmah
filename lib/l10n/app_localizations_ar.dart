@@ -335,7 +335,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noMatchingTransactions => 'لا توجد عمليات مطابقة';
 
   @override
-  String get addAccount => 'إضافة حساب';
+  String get addAccount => 'أضف حساباً';
 
   @override
   String get reconcileAccount => 'تسوية الحساب';
@@ -711,4 +711,968 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get guestReminderAction => 'تسجيل الدخول';
+
+  @override
+  String get splashTagline => 'اعرف مين إلك ومين عليك';
+
+  @override
+  String get sectionAccount => 'الحساب';
+
+  @override
+  String get sectionBusiness => 'المنشأة';
+
+  @override
+  String get sectionSecurity => 'الأمان والخصوصية';
+
+  @override
+  String get sectionData => 'البيانات';
+
+  @override
+  String get sectionFeatures => 'الميزات';
+
+  @override
+  String get sectionAppearance => 'المظهر';
+
+  @override
+  String get sectionDangerZone => 'منطقة الخطر';
+
+  @override
+  String get comingSoon => 'قريباً';
+
+  @override
+  String get profileHint => 'اسمك وصورتك ومعلوماتك';
+
+  @override
+  String get remindersHint => 'مواعيد التنبيه قبل الاستحقاق';
+
+  @override
+  String get hideAmountsHint => 'إخفاء كل المبالغ فوراً عن أي نظرة عابرة';
+
+  @override
+  String get biometricLockTitle => 'القفل بالبصمة';
+
+  @override
+  String get backupHint => 'تصدير نسخة كاملة أو استيرادها';
+
+  @override
+  String get guestAccountTitle => 'تتصفّح كضيف';
+
+  @override
+  String get switchToBusinessTitle => 'التحويل إلى حساب منشأة';
+
+  @override
+  String get switchToIndividualTitle => 'التحويل إلى حساب فردي';
+
+  @override
+  String get switchAccountModeHint =>
+      'بياناتك بالوضع الآخر تبقى محفوظة — التبديل لا يحذف شيئاً.';
+
+  @override
+  String get sharedDebtTitle => 'الذمّة المشتركة';
+
+  @override
+  String get sharedDebtHint => 'دَيون مشتركة بينك وبين أشخاص آخرين';
+
+  @override
+  String get storageLocationTitle => 'مكان حفظ بياناتك';
+
+  @override
+  String get storageLocationHint =>
+      'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.';
+
+  @override
+  String get storageCloudUnavailable =>
+      'المزامنة السحابية غير متاحة حالياً على هذا الإصدار.';
+
+  @override
+  String get storageSyncTitle => 'مزامنة مع حسابي';
+
+  @override
+  String get storageSyncHint =>
+      'بياناتك تُحفظ وتُقرأ من حسابك السحابي — نفسها على أي جهاز.';
+
+  @override
+  String get storageLocalTitle => 'محلي فقط على هذا الجهاز';
+
+  @override
+  String get storageLocalHint =>
+      'بياناتك تبقى على هذا الجهاز بس، حتى لو حسابك مسجّل دخوله.';
+
+  @override
+  String get storageSyncing => 'جاري المزامنة...';
+
+  @override
+  String get storageSyncNow => 'مزامنة الآن';
+
+  @override
+  String get storageSyncSuccess => 'تمت المزامنة بنجاح';
+
+  @override
+  String storageSyncFailed(String error) {
+    return 'تعذّرت المزامنة، حاول مرة أخرى ($error)';
+  }
+
+  @override
+  String get welcomeFirstRun => 'أهلاً بك';
+
+  @override
+  String greetingNamed(String name) {
+    return 'مرحباً $name 👋';
+  }
+
+  @override
+  String get notificationsTooltip => 'الإشعارات';
+
+  @override
+  String get startHere => 'ابدأ من هنا';
+
+  @override
+  String get startHereHint => 'خطوتان، أقل من دقيقة.';
+
+  @override
+  String get addFirstPerson => 'أضف أول شخص';
+
+  @override
+  String get addFirstPersonHint => 'سجّل سلفة أو ديناً بينك وبين أحدهم.';
+
+  @override
+  String get addAccountHint => 'نقداً أو بنكياً، لتتبّع الدخل والمصاريف.';
+
+  @override
+  String get amountsHiddenHint => 'المبالغ مخفيّة — اضغط العين لإظهارها.';
+
+  @override
+  String get netPositionFirstRunHint =>
+      'سيمتلئ هذا الرقم بمجرد أن تضيف أول شخص أو أول حساب.';
+
+  @override
+  String auditPersonCreated(String name) {
+    return 'إضافة شخص: $name';
+  }
+
+  @override
+  String auditPersonRenamed(String from, String to) {
+    return 'تعديل اسم شخص: $from ← $to';
+  }
+
+  @override
+  String auditPersonDeleted(String name) {
+    return 'حذف شخص: $name';
+  }
+
+  @override
+  String auditDebtCreated(String name, String direction) {
+    return 'دَين جديد $direction: $name';
+  }
+
+  @override
+  String auditPaymentRecorded(String name) {
+    return 'دفعة: $name';
+  }
+
+  @override
+  String auditDebtSettled(String name) {
+    return 'تسوية كاملة: $name';
+  }
+
+  @override
+  String auditAccountCreated(String name) {
+    return 'إضافة حساب: $name';
+  }
+
+  @override
+  String auditTransactionCreated(String type, String amount) {
+    return 'عملية $type: $amount';
+  }
+
+  @override
+  String auditTransactionUpdated(String from, String to) {
+    return 'تعديل عملية: $from ← $to';
+  }
+
+  @override
+  String auditTransactionDeleted(String amount) {
+    return 'حذف عملية: $amount';
+  }
+
+  @override
+  String auditRecurringCreated(String name) {
+    return 'قاعدة تكرار جديدة: $name';
+  }
+
+  @override
+  String auditRecurringDeleted(String name) {
+    return 'حذف قاعدة تكرار: $name';
+  }
+
+  @override
+  String get receiptArchive => 'أرشيف الفواتير';
+
+  @override
+  String get captureReceipt => 'تصوير فاتورة';
+
+  @override
+  String get monthlyBurden => 'العبء الشهري';
+
+  @override
+  String get yearlyBurden => 'العبء السنوي';
+
+  @override
+  String get repaymentPlanTooltip => 'خطة سداد الديون';
+
+  @override
+  String get exportTooltip => 'تصدير';
+
+  @override
+  String get shareDebtTooltip => 'شارك هذا الدَّين';
+
+  @override
+  String get loadFailed => 'تعذر تحميل البيانات';
+
+  @override
+  String get currencySuffix => 'د.أ';
+
+  @override
+  String get personNameHint => 'مثال: أحمد';
+
+  @override
+  String get initialsHint => 'الحرفان الأولان من الاسم';
+
+  @override
+  String get auditHistoryEmpty =>
+      'لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.';
+
+  @override
+  String get today => 'اليوم';
+
+  @override
+  String get yesterday => 'أمس';
+
+  @override
+  String get unknownDate => 'غير معروف';
+
+  @override
+  String get txTypeIncome => 'دخل';
+
+  @override
+  String get txTypeExpense => 'مصروف';
+
+  @override
+  String get txTypeTransfer => 'تحويل';
+
+  @override
+  String get txTypeDebt => 'دَين';
+
+  @override
+  String get txTypePayment => 'دفعة';
+
+  @override
+  String get directionOwedToMe => 'له';
+
+  @override
+  String get directionOwedByMe => 'عليه';
+
+  @override
+  String get thisMonth => 'هذا الشهر';
+
+  @override
+  String get income => 'الدخل';
+
+  @override
+  String get expenses => 'المصروفات';
+
+  @override
+  String get netFlow => 'الصافي';
+
+  @override
+  String get aboutSection => 'حول التطبيق';
+
+  @override
+  String get aboutVersion => 'النسخة';
+
+  @override
+  String get aboutDeveloper => 'تطوير';
+
+  @override
+  String aboutCopyright(String year, String developer) {
+    return '© $year $developer — كل الحقوق محفوظة.';
+  }
+
+  @override
+  String developedBy(String developer) {
+    return 'تطوير $developer';
+  }
+
+  @override
+  String get platformCash => 'النقد';
+
+  @override
+  String get platformPeople => 'الأشخاص';
+
+  @override
+  String get platformPlans => 'الخطط';
+
+  @override
+  String get platformInvoices => 'الفواتير';
+
+  @override
+  String get platformSavings => 'التوفير';
+
+  @override
+  String get platformTransfers => 'التحويلات';
+
+  @override
+  String get platformBudget => 'الميزانية';
+
+  @override
+  String get platformSubscriptions => 'الاشتراكات';
+
+  @override
+  String get platformWallet => 'المحفظة';
+
+  @override
+  String get platformReports => 'التقارير';
+
+  @override
+  String get platformDebts => 'الديون';
+
+  @override
+  String get platformGoals => 'الأهداف';
+
+  @override
+  String get platformReceipts => 'الإيصالات';
+
+  @override
+  String get platformReminders => 'التذكيرات';
+
+  @override
+  String get platformAccounts => 'الحسابات';
+
+  @override
+  String get onbNext => 'التالي';
+
+  @override
+  String get onbStart => 'ابدأ الآن';
+
+  @override
+  String get onbHeadline1 => 'كل ما لك وما عليك، في رقم واحد.';
+
+  @override
+  String get onbPeopleTitle => 'الأشخاص';
+
+  @override
+  String get onbPeopleBody => 'تابع مين إلك عنده ومين إلك عليه، بالتفصيل.';
+
+  @override
+  String get onbMoneyTitle => 'المال';
+
+  @override
+  String get onbMoneyBody => 'مصروفاتك، دخلك، وحساباتك بمكان واحد.';
+
+  @override
+  String get onbPlansTitle => 'الخطط';
+
+  @override
+  String get onbPlansBody =>
+      'فواتير، اشتراكات، ميزانيات، وأهداف — كلها مجدولة.';
+
+  @override
+  String get onbHeadline2 => 'الديون بين الناس\nلها دفتر خاص.';
+
+  @override
+  String get onbBody2 =>
+      'سلفة لصديق، حصّة إيجار، قرض من الأهل — كلها تُسجَّل باسم الشخص، لا كمصروف عابر.';
+
+  @override
+  String get onbRemindersTitle => 'تذكيرات';
+
+  @override
+  String get onbRemindersBody => 'تذكيرات قبل موعد الاستحقاق، لك ولهم.';
+
+  @override
+  String get onbFullLogTitle => 'تسجيل كامل';
+
+  @override
+  String get onbFullLogBody => 'كل دفعة تُسجَّل، حتى تصل التسوية الكاملة.';
+
+  @override
+  String get onbSampleName1 => 'رامي مقدادي';
+
+  @override
+  String get onbSampleOwesYou => 'يدين لك';
+
+  @override
+  String get onbSampleName2 => 'لينا خوري';
+
+  @override
+  String get onbSampleYouOwe => 'تدين لها';
+
+  @override
+  String get onbHeadline3 => 'بياناتك\nتبقى عندك.';
+
+  @override
+  String get onbBody3 =>
+      'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وفائدته الوحيدة هي المزامنة بين أجهزتك.';
+
+  @override
+  String get onbPrivacy1 => 'كل شيء محفوظ على الجهاز أولاً.';
+
+  @override
+  String get onbPrivacy2 => 'قفل بالبصمة، وإخفاء فوري لكل المبالغ.';
+
+  @override
+  String get onbPrivacy3 => 'تصدير نسخة كاملة في أي وقت.';
+
+  @override
+  String get onbCashInAccounts => 'النقد في حساباتك';
+
+  @override
+  String get onbPlusOwedToYou => '+ ما لك عند الناس';
+
+  @override
+  String get onbMinusYouOwe => '− ما عليك للناس';
+
+  @override
+  String get onbNetPosition => 'صافي الموقف';
+
+  @override
+  String get onbStepOneOfThree => 'الخطوة 1 من 3';
+
+  @override
+  String get onbHowWillYouUse => 'كيف ستستخدم ذمّة؟';
+
+  @override
+  String get onbChangeLater => 'يمكنك تغيير هذا لاحقاً من الإعدادات.';
+
+  @override
+  String get onbIndividualTitle => 'حساب فردي';
+
+  @override
+  String get onbIndividualBody =>
+      'لتتبّع مصاريفك، والديون بينك وبين من تعرف — سلفة، حصّة إيجار، قرض.';
+
+  @override
+  String get onbTagPeople => 'الناس';
+
+  @override
+  String get onbTagExpenses => 'المصاريف';
+
+  @override
+  String get onbTagBudgets => 'الميزانيات';
+
+  @override
+  String get onbBusinessTitle => 'حساب منشأة';
+
+  @override
+  String get onbBusinessBody =>
+      'لإدارة ذمم العملاء والموردين، والفواتير الضريبية، وفريق العمل.';
+
+  @override
+  String get onbTagCustomers => 'العملاء والموردون';
+
+  @override
+  String get onbTagTaxInvoices => 'فواتير ضريبية';
+
+  @override
+  String get onbTagTeam => 'فريق وصلاحيات';
+
+  @override
+  String get onbContinue => 'متابعة';
+
+  @override
+  String get insightsTitle => 'الرؤى';
+
+  @override
+  String get insightsSubtitle => 'افهم اتجاه أموالك';
+
+  @override
+  String get cashFlowForecast => 'توقّع التدفق النقدي';
+
+  @override
+  String get monthlyReport => 'التقرير الشهري';
+
+  @override
+  String get insightsLoadFailed => 'تعذر تحميل الرؤى';
+
+  @override
+  String get netPositionTrend => 'اتجاه صافي المركز';
+
+  @override
+  String lastNMonths(String count) {
+    return 'آخر $count أشهر';
+  }
+
+  @override
+  String get expensesByCategory => 'المصروفات حسب التصنيف';
+
+  @override
+  String get subscriptionBurden => 'عبء الاشتراكات';
+
+  @override
+  String monthlyYearlyCost(String monthly, String yearly) {
+    return '$monthly شهرياً • $yearly سنوياً';
+  }
+
+  @override
+  String get upcomingBillsTitle => 'لديك فواتير قادمة';
+
+  @override
+  String get upcomingBillsBody => 'راجع التزاماتك قبل موعدها.';
+
+  @override
+  String monthlySubsTitle(String amount) {
+    return 'اشتراكاتك الشهرية $amount';
+  }
+
+  @override
+  String get monthlySubsBody => 'تابع الالتزامات المتكررة.';
+
+  @override
+  String get insightsEmptyHint => 'أضف دخلاً أو مصروفاً حتى تظهر رؤى مفيدة.';
+
+  @override
+  String get financialHealth => 'الصحة المالية';
+
+  @override
+  String get healthGood => 'جيدة';
+
+  @override
+  String get healthNeedsAttention => 'تحتاج انتباهاً';
+
+  @override
+  String get healthDisclaimer =>
+      'مؤشر تقريبي مبني على دخلك ومصروفاتك والتزاماتك القادمة ووضع ديونك والتزامك بميزانياتك وأهدافك — وليس تقييماً موضوعياً لوضعك المالي.';
+
+  @override
+  String get sharedDebts => 'الدَّيون المشتركة';
+
+  @override
+  String get sharedDebtNeedsAuth =>
+      'الدَّين المشترك يحتاج تسجيل دخول ومزامنة سحابية فعّالة.';
+
+  @override
+  String get incomingInvites => 'دعوات واردة';
+
+  @override
+  String get yourSharedDebts => 'دَيونك المشتركة';
+
+  @override
+  String get noSharedDebtsYet =>
+      'ما في دَيون مشتركة بعد. شارك دَيناً من تفاصيل أي شخص بقائمة ذمّتك.';
+
+  @override
+  String get shareDebtInvite => 'دعوة لمشاركة دَين';
+
+  @override
+  String inviteFrom(String name) {
+    return 'دعوة من $name';
+  }
+
+  @override
+  String get sharedDebtScopeNote =>
+      'رح تُشارَك بس بيانات هذا الدَّين وسجل دفعاته — باقي بياناتك المالية تضل خاصة.';
+
+  @override
+  String get decline => 'رفض';
+
+  @override
+  String get accept => 'قبول';
+
+  @override
+  String get acceptInviteFailed => 'تعذر قبول الدعوة، حاول مرة أخرى';
+
+  @override
+  String get awaitingInviteAcceptance => 'بانتظار قبول الدعوة';
+
+  @override
+  String remainingAmount(String amount) {
+    return 'المتبقي: $amount';
+  }
+
+  @override
+  String get notifications => 'الإشعارات';
+
+  @override
+  String get noNotificationsYet =>
+      'ما في إشعارات بعد. أي دعوة دَين مشترك بتوصلك أو بترد عليها بتظهر هون.';
+
+  @override
+  String notifInviteReceived(String suffix) {
+    return 'دعوة لمشاركة دَين$suffix';
+  }
+
+  @override
+  String notifInviteAccepted(String suffix) {
+    return 'قُبلت دعوتك لمشاركة الدَّين$suffix';
+  }
+
+  @override
+  String notifInviteDeclined(String suffix) {
+    return 'رُفضت دعوتك لمشاركة الدَّين$suffix';
+  }
+
+  @override
+  String get authTagline => 'سجّل دخولك لحفظ بياناتك';
+
+  @override
+  String get continueWithGoogle => 'المتابعة باستخدام Google';
+
+  @override
+  String get continueWithApple => 'المتابعة باستخدام Apple';
+
+  @override
+  String get continueWithoutAccount => 'المتابعة بدون حساب';
+
+  @override
+  String get guestDataNote =>
+      'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك';
+
+  @override
+  String get companyProfile => 'بيانات المنشأة';
+
+  @override
+  String get addTaxId => 'أضف الرقم الضريبي';
+
+  @override
+  String taxIdLabel(String id) {
+    return 'الرقم الضريبي: $id';
+  }
+
+  @override
+  String get teamAndPermissions => 'الفريق والصلاحيات';
+
+  @override
+  String get taxAndCurrency => 'الضريبة والعملة';
+
+  @override
+  String get invoiceNumbering => 'ترقيم الفواتير وقالبها';
+
+  @override
+  String get switchModeKeepsData =>
+      'تبقى بيانات المنشأة محفوظة — يمكنك التحويل مرة أخرى في أي وقت بلا فقدان أي شيء.';
+
+  @override
+  String get switchAction => 'تحويل';
+
+  @override
+  String deleteCountsWarning(String people, String transactions) {
+    return 'سيُحذف $people شخصاً و$transactions حركة ولا يمكن التراجع.';
+  }
+
+  @override
+  String get searchByMerchant => 'ابحث باسم التاجر';
+
+  @override
+  String get captureAction => 'تصوير';
+
+  @override
+  String get receiptsLoadFailed => 'تعذّر تحميل الفواتير';
+
+  @override
+  String get unlinkedFilter => 'غير مربوطة';
+
+  @override
+  String receiptsThisMonth(String count) {
+    return '$count فاتورة هذا الشهر';
+  }
+
+  @override
+  String get noReceiptsYet => 'لا توجد فواتير مصوّرة بعد';
+
+  @override
+  String get noReceiptsHint => 'صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك.';
+
+  @override
+  String get proTitle => 'ذمّتي Pro';
+
+  @override
+  String get proBrand => 'ذمّة برو';
+
+  @override
+  String get subsUnavailable =>
+      'الاشتراكات غير متاحة حالياً. تأكد من إعداد RevenueCat وإعادة بناء التطبيق.';
+
+  @override
+  String get subActivated => 'تم تفعيل اشتراكك، شكراً لك';
+
+  @override
+  String get purchaseFailed => 'تعذّر إتمام العملية، حاول مرة أخرى';
+
+  @override
+  String get subRestored => 'تمت استعادة اشتراكك';
+
+  @override
+  String get noPriorSub => 'ما لقينا اشتراكاً سابقاً على هذا الحساب';
+
+  @override
+  String get proTagline => 'بياناتك محفوظة ومتزامنة على كل أجهزتك';
+
+  @override
+  String get subscribeNow => 'اشترك الآن';
+
+  @override
+  String get restorePurchases => 'استعادة المشتريات';
+
+  @override
+  String get renewalCancelled =>
+      'ألغيت التجديد. اشتراكك بيضل شغّال لنهاية المدة، وبياناتك بتضل محفوظة بعدها.';
+
+  @override
+  String get manageSubscription => 'إدارة الاشتراك';
+
+  @override
+  String get manageSubHint => 'تشمل تغيير الخطة، والإلغاء، وتواصل الدعم';
+
+  @override
+  String get planLifetime => 'مدى الحياة';
+
+  @override
+  String get planYearly => 'الخطة السنوية';
+
+  @override
+  String get planMonthly => 'الخطة الشهرية';
+
+  @override
+  String get planPro => 'خطة Pro';
+
+  @override
+  String get statusTrial => 'تجريبي';
+
+  @override
+  String get statusActive => 'نشط';
+
+  @override
+  String get statusCancelled => 'ملغى';
+
+  @override
+  String get renewsOn => 'يتجدد في';
+
+  @override
+  String get yourUsage => 'استخدامك';
+
+  @override
+  String get invoicesThisMonth => 'فاتورة هذا الشهر';
+
+  @override
+  String get totalArchivedInvoices => 'إجمالي الفواتير المؤرشفة';
+
+  @override
+  String get invoiceHistory => 'سجلّ الفواتير';
+
+  @override
+  String get receivablesTitle => 'الذمم';
+
+  @override
+  String get customersAndSuppliers => 'العملاء والموردون';
+
+  @override
+  String get agingReport => 'تقرير الذمم';
+
+  @override
+  String get customersTab => 'العملاء';
+
+  @override
+  String get suppliersTab => 'الموردون';
+
+  @override
+  String get searchByName => 'ابحث بالاسم';
+
+  @override
+  String get filterOverdue => 'متأخرة';
+
+  @override
+  String get filterSettledF => 'مُسوّاة';
+
+  @override
+  String get noCustomersYet => 'لا يوجد عملاء بعد';
+
+  @override
+  String get noSuppliersYet => 'لا يوجد موردون بعد';
+
+  @override
+  String get noInvoicesYet => 'لا توجد فواتير بعد';
+
+  @override
+  String invCountOverdue(String count, String days) {
+    return '$count فاتورة • متأخرة $days يوماً';
+  }
+
+  @override
+  String invCountSettled(String count) {
+    return '$count فاتورة • مُسوّى';
+  }
+
+  @override
+  String invCountDue(String count, String date) {
+    return '$count فاتورة • يستحق $date';
+  }
+
+  @override
+  String invCount(String count) {
+    return '$count فاتورة';
+  }
+
+  @override
+  String get invoicesTitle => 'الفواتير';
+
+  @override
+  String get allCompanyInvoices => 'كل فواتير المنشأة';
+
+  @override
+  String get filterDrafts => 'مسودات';
+
+  @override
+  String get filterOpen => 'مفتوحة';
+
+  @override
+  String get filterPaid => 'مسدَّدة';
+
+  @override
+  String get noInvoicesForFilter => 'لا توجد فواتير بهذا الفلتر';
+
+  @override
+  String get statusDraft => 'مسودة';
+
+  @override
+  String get statusPaid => 'مسدَّدة';
+
+  @override
+  String get statusOpen => 'مفتوحة';
+
+  @override
+  String statusOverdueDays(String days) {
+    return 'متأخرة $days يوماً';
+  }
+
+  @override
+  String get newInvoice => 'فاتورة جديدة';
+
+  @override
+  String get myCompany => 'منشأتي';
+
+  @override
+  String get homeTab => 'الرئيسية';
+
+  @override
+  String get businessLabel => 'أعمال';
+
+  @override
+  String get debitLabel => 'مدينة';
+
+  @override
+  String get creditLabel => 'دائنة';
+
+  @override
+  String get latestInvoices => 'آخر الفواتير';
+
+  @override
+  String get noInvoicesHint =>
+      'لا توجد فواتير بعد — أنشئ أول فاتورة من الزر أدناه.';
+
+  @override
+  String get companyNetPosition => 'صافي مركز المنشأة';
+
+  @override
+  String get companyNetHint => 'النقد، زائد ذمم العملاء، ناقص ذمم الموردين.';
+
+  @override
+  String overdueInvoicesValue(String count, String amount) {
+    return '$count فاتورة متأخرة بقيمة $amount';
+  }
+
+  @override
+  String get viewReport => 'عرض التقرير';
+
+  @override
+  String get showArchivedCategories => 'إظهار التصنيفات المؤرشفة';
+
+  @override
+  String get noCategoriesYet => 'لا توجد تصنيفات بعد — أضف أول تصنيف لك.';
+
+  @override
+  String get editAction => 'تعديل';
+
+  @override
+  String get archiveAction => 'أرشفة';
+
+  @override
+  String get unarchiveAction => 'إلغاء الأرشفة';
+
+  @override
+  String get addCategory => 'إضافة تصنيف';
+
+  @override
+  String get editCategory => 'تعديل التصنيف';
+
+  @override
+  String get typeExpense => 'مصروف';
+
+  @override
+  String get typeIncome => 'دخل';
+
+  @override
+  String get typeBoth => 'كلاهما';
+
+  @override
+  String get typeIncomeExpense => 'دخل ومصروف';
+
+  @override
+  String get noTemplatesYet =>
+      'لا توجد قوالب بعد — أضف قالباً لعملية متكررة لإنشائها بضغطة واحدة.';
+
+  @override
+  String get deleteTemplate => 'حذف القالب';
+
+  @override
+  String get addTemplate => 'إضافة قالب';
+
+  @override
+  String get templateName => 'اسم القالب';
+
+  @override
+  String get noteOptional => 'الملاحظة (اختياري)';
+
+  @override
+  String get enterAmountAboveZero => 'أدخل مبلغاً أكبر من صفر';
+
+  @override
+  String get forecastFailed => 'تعذر بناء التوقّع';
+
+  @override
+  String get forecastDisclaimer =>
+      'هذا توقّع تقديري فقط، مبني على رصيدك الحالي والتزاماتك المعروفة (فواتير غير مدفوعة، اشتراكات نشطة، عمليات متكررة). لا يشمل أي دخل أو مصروف غير متوقَّع، وليس ضماناً لما سيحصل فعلاً.';
+
+  @override
+  String get days30 => '30 يوم';
+
+  @override
+  String get days60 => '60 يوم';
+
+  @override
+  String get days90 => '90 يوم';
+
+  @override
+  String get projectedBalance => 'الرصيد المتوقَّع';
+
+  @override
+  String get currentBalance => 'الرصيد الحالي';
+
+  @override
+  String projectedAfterDays(String days) {
+    return 'الرصيد المتوقَّع بعد $days يوم';
+  }
+
+  @override
+  String get balanceMayGoNegative => 'الرصيد متوقَّع يصير سالباً';
+
+  @override
+  String negativeBalanceHint(String date) {
+    return 'بحسب التزاماتك الحالية، الرصيد ممكن ينزل تحت الصفر بتاريخ $date.';
+  }
+
+  @override
+  String get noCommitmentsInPeriod => 'لا توجد التزامات معروفة ضمن هذه الفترة.';
+
+  @override
+  String get expectedCommitments => 'الالتزامات المتوقَّعة';
 }

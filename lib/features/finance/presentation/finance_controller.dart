@@ -54,10 +54,10 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
   int _generation = 0;
 
   /// يسجّل فعلاً بسجل التدقيق — بلا ما يوقف العملية الأصلية لو فشل.
-  void _recordAudit(AuditAction action, {required String entityType, required String entityId, required String summary, Map<String, dynamic>? metadata}) {
+  void _recordAudit(AuditAction action, {required String entityType, required String entityId, required AuditEvent event, Map<String, String> args = const {}, Map<String, dynamic>? metadata}) {
     final repository = auditRepository;
     if (repository == null) return;
-    repository.record(AuditEntry(id: newId(), action: action, entityType: entityType, entityId: entityId, summary: summary, metadata: metadata, createdAt: DateTime.now())).catchError((_) {});
+    repository.record(AuditEntry(id: newId(), action: action, entityType: entityType, entityId: entityId, event: event, args: args, metadata: metadata, createdAt: DateTime.now())).catchError((_) {});
   }
   Future<void> load() async {
     final generation = ++_generation;
@@ -137,7 +137,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     if (name.trim().isEmpty) throw const FormatException('اسم الحساب مطلوب');
     final account = Account(id: _id(), name: name.trim(), type: type, currency: 'JOD', openingBalance: openingBalance);
     await _saveMeta(_copy(accounts: [..._snapshot.accounts, account]));
-    _recordAudit(AuditAction.created, entityType: 'account', entityId: account.id, summary: 'إضافة حساب: ${account.name}');
+    _recordAudit(AuditAction.created, entityType: 'account', entityId: account.id, event: AuditEvent.accountCreated, args: {'name': account.name});
   }
   Future<void> addTransaction({required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, DateTime? date, String note = '', String? toAccountId}) async {
     if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
@@ -146,7 +146,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     if (type == FinanceTransactionType.transfer && !_snapshot.accounts.any((item) => item.id == toAccountId)) throw const FormatException('الحساب المحول إليه غير موجود');
     final transaction = FinanceTransaction(id: _id(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, date: date ?? DateTime.now(), note: note.trim(), toAccountId: toAccountId, createdAt: DateTime.now());
     await _upsert(_copy(transactions: [transaction, ..._snapshot.transactions]), FinanceCollection.transactions, transaction.id, transaction.toJson());
-    _recordAudit(AuditAction.created, entityType: 'financeTransaction', entityId: transaction.id, summary: 'عملية ${_typeLabel(type)}: ${formatMoney(amount)}', metadata: {'amount': amount, 'type': type.name});
+    _recordAudit(AuditAction.created, entityType: 'financeTransaction', entityId: transaction.id, event: AuditEvent.transactionCreated, args: {'type': type.name, 'amount': formatMoney(amount)}, metadata: {'amount': amount, 'type': type.name});
   }
   Future<void> addBill({required String name, required double amount, required DateTime dueDate, required String accountId, String categoryId = 'bills', Recurrence? recurrence, bool reminderEnabled = false, DateTime? reminderAt}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الفاتورة مطلوب');
@@ -248,13 +248,13 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final updated = FinanceTransaction(id: transaction.id, amount: transaction.amount, type: transaction.type, categoryId: transaction.categoryId, accountId: transaction.accountId, date: transaction.date, note: transaction.note, toAccountId: transaction.toAccountId, personId: transaction.personId, createdAt: transaction.createdAt ?? current.createdAt, updatedAt: DateTime.now());
     final transactions = [..._snapshot.transactions]..[index] = updated;
     await _upsert(_copy(transactions: transactions), FinanceCollection.transactions, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
-    _recordAudit(AuditAction.updated, entityType: 'financeTransaction', entityId: updated.id, summary: 'تعديل عملية: ${formatMoney(current.amount)} ← ${formatMoney(updated.amount)}');
+    _recordAudit(AuditAction.updated, entityType: 'financeTransaction', entityId: updated.id, event: AuditEvent.transactionUpdated, args: {'from': formatMoney(current.amount), 'to': formatMoney(updated.amount)});
   }
 
   Future<void> deleteTransaction(String id) async {
     final current = _snapshot.transactions.where((item) => item.id == id).firstOrNull;
     await _delete(_copy(transactions: _snapshot.transactions.where((item) => item.id != id).toList()), FinanceCollection.transactions, id);
-    if (current != null) _recordAudit(AuditAction.deleted, entityType: 'financeTransaction', entityId: id, summary: 'حذف عملية: ${formatMoney(current.amount)}');
+    if (current != null) _recordAudit(AuditAction.deleted, entityType: 'financeTransaction', entityId: id, event: AuditEvent.transactionDeleted, args: {'amount': formatMoney(current.amount)});
   }
 
   /// يسوّي حساباً مع رصيده الفعلي بإنشاء عملية تصحيحية صريحة — لا يعدّل
@@ -300,7 +300,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final rule = RecurringTransaction(id: _id(), name: name.trim(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, recurrence: recurrence, startDate: startDate, endDate: endDate, note: note.trim());
     await _saveMeta(_copy(recurringTransactions: [..._snapshot.recurringTransactions, rule]));
     await _materializeRecurring(_snapshot);
-    _recordAudit(AuditAction.created, entityType: 'recurringTransaction', entityId: rule.id, summary: 'قاعدة تكرار جديدة: ${rule.name}', metadata: {'amount': amount, 'type': type.name});
+    _recordAudit(AuditAction.created, entityType: 'recurringTransaction', entityId: rule.id, event: AuditEvent.recurringRuleCreated, args: {'name': rule.name}, metadata: {'amount': amount, 'type': type.name});
   }
 
   Future<void> updateRecurringTransaction(RecurringTransaction rule) async {
@@ -327,7 +327,7 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
   Future<void> deleteRecurringTransaction(String id) async {
     final current = _snapshot.recurringTransactions.where((item) => item.id == id).firstOrNull;
     await _saveMeta(_copy(recurringTransactions: _snapshot.recurringTransactions.where((item) => item.id != id).toList()));
-    if (current != null) _recordAudit(AuditAction.deleted, entityType: 'recurringTransaction', entityId: id, summary: 'حذف قاعدة تكرار: ${current.name}');
+    if (current != null) _recordAudit(AuditAction.deleted, entityType: 'recurringTransaction', entityId: id, event: AuditEvent.recurringRuleDeleted, args: {'name': current.name});
   }
 
   Future<void> replaceSnapshot(FinanceSnapshot snapshot) async => _save(snapshot);
@@ -383,11 +383,4 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
   // يعني معرّفات متكرّرة بين الجلسات. UUID v4 بيحلّها نهائياً.
   String _id() => newId();
 
-  String _typeLabel(FinanceTransactionType type) => switch (type) {
-    FinanceTransactionType.income => 'دخل',
-    FinanceTransactionType.expense => 'مصروف',
-    FinanceTransactionType.transfer => 'تحويل',
-    FinanceTransactionType.debt => 'دَين',
-    FinanceTransactionType.payment => 'دفعة',
-  };
 }

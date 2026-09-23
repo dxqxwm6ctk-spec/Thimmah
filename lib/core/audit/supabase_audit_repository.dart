@@ -17,7 +17,8 @@ class SupabaseAuditRepository implements AuditRepository {
       'action': entry.action.name,
       'entity_type': entry.entityType,
       'entity_id': entry.entityId,
-      'summary': entry.summary,
+      'event': entry.event.name,
+      'args': entry.args,
       'metadata': entry.metadata,
     });
   }
@@ -37,7 +38,8 @@ class SupabaseAuditRepository implements AuditRepository {
         'action': data['action'],
         'entityType': data['entity_type'],
         'entityId': data['entity_id'],
-        'summary': data['summary'],
+        'event': data['event'],
+        'args': data['args'],
         'metadata': data['metadata'],
         'createdAt': data['created_at'],
       });

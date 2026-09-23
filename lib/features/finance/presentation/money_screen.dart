@@ -36,12 +36,12 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       actions: [
         IconButton(
           icon: const Icon(Icons.folder_open_outlined),
-          tooltip: 'أرشيف الفواتير',
+          tooltip: l10n.receiptArchive,
           onPressed: () => context.push('/receipts/archive'),
         ),
         IconButton(
           icon: const Icon(Icons.photo_camera_outlined),
-          tooltip: 'تصوير فاتورة',
+          tooltip: l10n.captureReceipt,
           onPressed: () => _openReceiptCapture(context),
         ),
         PopupMenuButton<String>(

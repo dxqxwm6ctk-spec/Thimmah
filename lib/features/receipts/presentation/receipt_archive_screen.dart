@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/receipt.dart';
+import '../../../l10n/app_localizations.dart';
 import 'receipt_capture_screen.dart';
 import 'receipt_controller.dart';
 import 'receipt_viewer_screen.dart';
@@ -21,6 +22,8 @@ class ReceiptArchiveScreen extends ConsumerStatefulWidget {
 }
 
 class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   _ArchiveFilter _filter = _ArchiveFilter.all;
   String _query = '';
   bool _searching = false;
@@ -35,19 +38,19 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
         backgroundColor: AppTheme.screenBgOn(brightness),
         leading: IconButton(icon: const Icon(Icons.arrow_back), onPressed: () => Navigator.of(context).maybePop()),
         title: _searching
-            ? TextField(autofocus: true, decoration: const InputDecoration(hintText: 'ابحث باسم التاجر', border: InputBorder.none), onChanged: (value) => setState(() => _query = value))
-            : const Text('أرشيف الفواتير'),
+            ? TextField(autofocus: true, decoration: InputDecoration(hintText: l10n.searchByMerchant, border: InputBorder.none), onChanged: (value) => setState(() => _query = value))
+            : Text(l10n.receiptArchive),
         actions: [IconButton(icon: Icon(_searching ? Icons.close : Icons.search), onPressed: () => setState(() { _searching = !_searching; if (!_searching) _query = ''; }))],
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceiptCaptureScreen())),
         icon: const Icon(Icons.photo_camera),
-        label: const Text('تصوير'),
+        label: Text(l10n.captureAction),
       ),
       body: SafeArea(
         child: state.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (_, _) => const Center(child: Text('تعذّر تحميل الفواتير')),
+          error: (_, _) => Center(child: Text(l10n.receiptsLoadFailed)),
           data: (receipts) {
             final filtered = _filtered(receipts);
             return Column(children: [
@@ -55,9 +58,9 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
                 child: Row(children: [
-                  _filterPill('الكل', _ArchiveFilter.all, brightness),
+                  _filterPill(l10n.all, _ArchiveFilter.all, brightness),
                   const SizedBox(width: 8),
-                  _filterPill('غير مربوطة', _ArchiveFilter.unlinked, brightness),
+                  _filterPill(l10n.unlinkedFilter, _ArchiveFilter.unlinked, brightness),
                 ]),
               ),
               Expanded(
@@ -98,7 +101,7 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(formatDate(now), style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
             const SizedBox(height: 6),
-            Text('${thisMonth.length} فاتورة هذا الشهر', style: AppTheme.sectionStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
+            Text(l10n.receiptsThisMonth('${thisMonth.length}'), style: AppTheme.sectionStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
           ]),
         ),
         Text(formatMoney(0, hide: false), style: AppTheme.figureStyle.copyWith(fontSize: 20, color: AppTheme.heroOnSurfaceOn(brightness))),
@@ -148,7 +151,7 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
           ),
           const SizedBox(height: 4),
           if (unlinked)
-            Text('غير مربوطة', style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontSize: 11, fontWeight: FontWeight.w700))
+            Text(l10n.unlinkedFilter, style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness), fontSize: 11, fontWeight: FontWeight.w700))
           else
             Text(formatDate(receipt.capturedAt), style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness))),
         ]),
@@ -167,9 +170,9 @@ class _ReceiptArchiveScreenState extends ConsumerState<ReceiptArchiveScreen> {
     child: Column(mainAxisSize: MainAxisSize.min, children: [
       Icon(Icons.receipt_long_outlined, size: 42, color: AppTheme.iconInactive),
       const SizedBox(height: 8),
-      Text('لا توجد فواتير مصوّرة بعد', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+      Text(l10n.noReceiptsYet, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
       const SizedBox(height: 4),
-      Text('صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك.', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)), textAlign: TextAlign.center),
+      Text(l10n.noReceiptsHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)), textAlign: TextAlign.center),
     ]),
   );
 }

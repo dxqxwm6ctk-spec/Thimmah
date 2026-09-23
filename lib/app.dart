@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+// `intl` بيصدّر `TextDirection` خاص فيه بيتعارض مع تبع Flutter
+// المستعمل تحت بـ`Directionality` — منخفيه، منحتاج `Intl` بس.
+import 'package:intl/intl.dart' hide TextDirection;
 
 import 'core/notifications/push_notification_navigation_gate.dart';
 import 'core/notifications/push_notification_token_gate.dart';
@@ -22,6 +25,11 @@ class ThimmahApp extends ConsumerWidget {
     // قنوات Realtime لحالها حسب `syncPolicyProvider` — بلا أي استدعاء
     // إضافي من أي شاشة.
     ref.watch(realtimeSyncControllerProvider);
+    // لغة `intl` الافتراضية لازم تتبع لغة الواجهة: `formatMoney`/
+    // `formatDate` بـ`app_page.dart` دوال عامة بلا `BuildContext`
+    // (مستدعاة 136 مرة، منها كود تصدير PDF/CSV)، فبتقرأ اللغة من هون
+    // بدل ما نمرّرها لكل استدعاء.
+    Intl.defaultLocale = settings.languageCode;
     return MaterialApp.router(
       title: 'ذمّتي', debugShowCheckedModeBanner: false,
       theme: AppTheme.light, darkTheme: AppTheme.dark, themeMode: settings.themeMode,

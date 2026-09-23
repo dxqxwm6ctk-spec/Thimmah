@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:purchases_ui_flutter/purchases_ui_flutter.dart';
 
 import '../../../core/entitlement/entitlement_controller.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/entitlement/entitlement_state.dart';
 import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/entitlement/revenuecat_service.dart';
@@ -24,6 +25,8 @@ class ProScreen extends ConsumerStatefulWidget {
 }
 
 class _ProScreenState extends ConsumerState<ProScreen> {
+  AppLocalizations get l10n => AppLocalizations.of(context);
+
   bool _busy = false;
 
   @override
@@ -31,7 +34,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     final entitlement = ref.watch(entitlementProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('ذمّتي Pro')),
+      appBar: AppBar(title: Text(l10n.proTitle)),
       body: SafeArea(
         child: entitlement.isLoading
             ? const Center(child: CircularProgressIndicator())
@@ -49,7 +52,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
   Future<void> _openPaywall() async {
     final revenueCat = ref.read(revenueCatServiceProvider);
     if (!revenueCat.isConfigured) {
-      _show('الاشتراكات غير متاحة حالياً. تأكد من إعداد RevenueCat وإعادة بناء التطبيق.');
+      _show(l10n.subsUnavailable);
       return;
     }
 
@@ -66,9 +69,9 @@ class _ProScreenState extends ConsumerState<ProScreen> {
         case PaywallResult.restored:
           // نعيد القراءة حتى تنعكس الحالة فوراً بكل الشاشات.
           await ref.read(entitlementProvider.notifier).refresh();
-          if (mounted) _show('تم تفعيل اشتراكك، شكراً لك');
+          if (mounted) _show(l10n.subActivated);
         case PaywallResult.error:
-          _show('تعذّر إتمام العملية، حاول مرة أخرى');
+          _show(l10n.purchaseFailed);
         case PaywallResult.cancelled:
         case PaywallResult.notPresented:
           break; // تصرّف عادي — بلا رسالة
@@ -98,7 +101,7 @@ class _ProScreenState extends ConsumerState<ProScreen> {
     try {
       final restored = await ref.read(entitlementProvider.notifier).restore();
       if (!mounted) return;
-      _show(restored ? 'تمت استعادة اشتراكك' : 'ما لقينا اشتراكاً سابقاً على هذا الحساب');
+      _show(restored ? l10n.subRestored : l10n.noPriorSub);
     } on PurchaseFailure catch (error) {
       if (mounted && !error.cancelled) _show(error.message);
     } finally {
@@ -120,6 +123,7 @@ class _Upsell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
     return ListView(
       padding: const EdgeInsets.fromLTRB(24, 24, 24, 40),
@@ -135,11 +139,11 @@ class _Upsell extends StatelessWidget {
           child: Column(children: [
             Icon(Icons.workspace_premium_outlined, size: 56, color: AppTheme.brassOn(brightness)),
             const SizedBox(height: 16),
-            Text('ذمّتي Pro',
+            Text(l10n.proTitle,
                 textAlign: TextAlign.center,
                 style: AppTheme.titleStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
             const SizedBox(height: 8),
-            Text('بياناتك محفوظة ومتزامنة على كل أجهزتك',
+            Text(l10n.proTagline,
                 textAlign: TextAlign.center,
                 style: AppTheme.bodyStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
           ]),
@@ -165,10 +169,10 @@ class _Upsell extends StatelessWidget {
           ),
           child: busy
               ? SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: brightness == Brightness.dark ? AppTheme.ink : Colors.white))
-              : Text('اشترك الآن', style: AppTheme.bodyStyle.copyWith(fontSize: 17, fontWeight: FontWeight.w600, color: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface)),
+              : Text(l10n.subscribeNow, style: AppTheme.bodyStyle.copyWith(fontSize: 17, fontWeight: FontWeight.w600, color: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface)),
         ),
         const SizedBox(height: 8),
-        TextButton(onPressed: busy ? null : onRestore, child: const Text('استعادة المشتريات')),
+        TextButton(onPressed: busy ? null : onRestore, child: Text(l10n.restorePurchases)),
       ],
     );
   }
@@ -209,6 +213,7 @@ class _ActiveSubscription extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 40),
@@ -230,7 +235,7 @@ class _ActiveSubscription extends ConsumerWidget {
               border: Border.all(color: AppTheme.brassOn(brightness).withValues(alpha: 0.3)),
             ),
             child: Text(
-              'ألغيت التجديد. اشتراكك بيضل شغّال لنهاية المدة، وبياناتك بتضل محفوظة بعدها.',
+              l10n.renewalCancelled,
               textAlign: TextAlign.center,
               style: AppTheme.labelStyle.copyWith(color: AppTheme.brassOn(brightness)),
             ),
@@ -241,7 +246,7 @@ class _ActiveSubscription extends ConsumerWidget {
         OutlinedButton.icon(
           onPressed: busy ? null : onManage,
           icon: const Icon(Icons.manage_accounts_outlined),
-          label: const Text('إدارة الاشتراك'),
+          label: Text(l10n.manageSubscription),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             side: BorderSide(color: AppTheme.cardBorderOn(brightness)),
@@ -250,7 +255,7 @@ class _ActiveSubscription extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          'تشمل تغيير الخطة، والإلغاء، وتواصل الدعم',
+          l10n.manageSubHint,
           textAlign: TextAlign.center,
           style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
         ),
@@ -265,19 +270,20 @@ class _PlanSummaryCard extends StatelessWidget {
   final EntitlementState entitlement;
 
   /// اسم الخطة من `productId` — ما بنفبرك اسماً ما نقدر نستنتجه.
-  String get _planName {
+  String _planName(AppLocalizations l10n) {
     final id = entitlement.productId?.toLowerCase() ?? '';
-    if (entitlement.isLifetime || id.contains('lifetime')) return 'مدى الحياة';
-    if (id.contains('year')) return 'الخطة السنوية';
-    if (id.contains('month')) return 'الخطة الشهرية';
-    return 'خطة Pro';
+    if (entitlement.isLifetime || id.contains('lifetime')) return l10n.planLifetime;
+    if (id.contains('year')) return l10n.planYearly;
+    if (id.contains('month')) return l10n.planMonthly;
+    return l10n.planPro;
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
     final statusActive = !entitlement.isCancelledButActive;
-    final statusLabel = entitlement.isSandbox ? 'تجريبي' : (statusActive ? 'نشط' : 'ملغى');
+    final statusLabel = entitlement.isSandbox ? l10n.statusTrial : (statusActive ? l10n.statusActive : l10n.statusCancelled);
     final statusColor = statusActive && !entitlement.isSandbox
         ? AppTheme.positiveOn(brightness)
         : AppTheme.brassOn(brightness);
@@ -294,7 +300,7 @@ class _PlanSummaryCard extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text('ذمّة برو', style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
+          Text(l10n.proBrand, style: AppTheme.eyebrowStyle.copyWith(color: AppTheme.brassOn(brightness))),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(color: statusBg, borderRadius: BorderRadius.circular(AppTheme.radiusPill)),
@@ -302,13 +308,13 @@ class _PlanSummaryCard extends StatelessWidget {
           ),
         ]),
         const SizedBox(height: 10),
-        Text(_planName, style: AppTheme.titleStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
+        Text(_planName(l10n), style: AppTheme.titleStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness))),
         if (!entitlement.isLifetime && entitlement.expiresAt != null) ...[
           const SizedBox(height: 18),
           Divider(color: AppTheme.heroMutedOn(brightness).withValues(alpha: 0.3), height: 1),
           const SizedBox(height: 16),
           Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Text('يتجدد في', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+            Text(l10n.renewsOn, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
             Text(formatDate(entitlement.expiresAt!), style: AppTheme.bodyStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontWeight: FontWeight.w600)),
           ]),
         ],
@@ -324,6 +330,7 @@ class _UsageStatsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
     final receipts = ref.watch(receiptControllerProvider).valueOrNull ?? const [];
     final now = DateTime.now();
@@ -338,12 +345,12 @@ class _UsageStatsCard extends StatelessWidget {
         border: Border.all(color: AppTheme.cardBorderOn(brightness)),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('استخدامك', style: AppTheme.sectionStyle),
+        Text(l10n.yourUsage, style: AppTheme.sectionStyle),
         const SizedBox(height: 16),
         Row(children: [
-          Expanded(child: _StatItem(value: '$thisMonthCount', label: 'فاتورة هذا الشهر')),
+          Expanded(child: _StatItem(value: '$thisMonthCount', label: l10n.invoicesThisMonth)),
           Container(width: 1, height: 36, color: AppTheme.cardBorderOn(brightness)),
-          Expanded(child: _StatItem(value: '$totalCount', label: 'إجمالي الفواتير المؤرشفة')),
+          Expanded(child: _StatItem(value: '$totalCount', label: l10n.totalArchivedInvoices)),
         ]),
       ]),
     );
@@ -373,6 +380,7 @@ class _SettingsListCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final brightness = Theme.of(context).brightness;
     return Container(
       decoration: BoxDecoration(
@@ -381,9 +389,9 @@ class _SettingsListCard extends StatelessWidget {
         border: Border.all(color: AppTheme.cardBorderOn(brightness)),
       ),
       child: Column(children: [
-        _row(context, icon: Icons.receipt_long_outlined, label: 'سجلّ الفواتير', onTap: () => context.push('/receipts/archive')),
+        _row(context, icon: Icons.receipt_long_outlined, label: l10n.invoiceHistory, onTap: () => context.push('/receipts/archive')),
         Divider(height: 1, color: AppTheme.cardBorderOn(brightness)),
-        _row(context, icon: Icons.restore_outlined, label: 'استعادة المشتريات', onTap: onRestore),
+        _row(context, icon: Icons.restore_outlined, label: l10n.restorePurchases, onTap: onRestore),
       ]),
     );
   }

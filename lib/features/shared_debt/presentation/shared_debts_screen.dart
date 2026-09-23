@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../domain/shared_debt.dart';
 import 'shared_debt_controller.dart';
@@ -16,15 +17,16 @@ class SharedDebtsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final available = ref.watch(sharedDebtAvailableProvider);
     if (!available) {
       return Scaffold(
-        appBar: AppBar(title: const Text('الدَّيون المشتركة')),
+        appBar: AppBar(title: Text(l10n.sharedDebts)),
         body: Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Text(
-              'الدَّين المشترك يحتاج تسجيل دخول ومزامنة سحابية فعّالة.',
+              l10n.sharedDebtNeedsAuth,
               textAlign: TextAlign.center,
               style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
             ),
@@ -36,32 +38,32 @@ class SharedDebtsScreen extends ConsumerWidget {
     final state = ref.watch(sharedDebtControllerProvider);
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
-      appBar: AppBar(title: const Text('الدَّيون المشتركة')),
+      appBar: AppBar(title: Text(l10n.sharedDebts)),
       body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (error, _) => Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
-            child: Text('تعذر تحميل البيانات', style: AppTheme.bodyStyle.copyWith(color: AppTheme.negativeOn(brightness))),
+            child: Text(l10n.loadFailed, style: AppTheme.bodyStyle.copyWith(color: AppTheme.negativeOn(brightness))),
           ),
         ),
         data: (data) => RefreshIndicator(
           onRefresh: () => ref.read(sharedDebtControllerProvider.notifier).load(),
           child: ListView(padding: const EdgeInsets.fromLTRB(20, 12, 20, 100), children: [
             if (data.pendingReceivedInvitations.isNotEmpty) ...[
-              Text('دعوات واردة', style: AppTheme.sectionStyle),
+              Text(l10n.incomingInvites, style: AppTheme.sectionStyle),
               const SizedBox(height: 10),
               ...data.pendingReceivedInvitations.map((invitation) => _InvitationCard(invitation: invitation)),
               const SizedBox(height: 20),
             ],
-            Text('دَيونك المشتركة', style: AppTheme.sectionStyle),
+            Text(l10n.yourSharedDebts, style: AppTheme.sectionStyle),
             const SizedBox(height: 10),
             if (data.debts.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
                   child: Text(
-                    'ما في دَيون مشتركة بعد. شارك دَيناً من تفاصيل أي شخص بقائمة ذمّتك.',
+                    l10n.noSharedDebtsYet,
                     textAlign: TextAlign.center,
                     style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
                   ),
@@ -82,6 +84,7 @@ class _InvitationCard extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final state = ref.watch(sharedDebtControllerProvider).valueOrNull;
     final debt = state?.debtOfInvitation(invitation);
     final inviterName = state?.inviterNameByInvitationId[invitation.id];
@@ -100,7 +103,7 @@ class _InvitationCard extends ConsumerWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                inviterName == null || inviterName.isEmpty ? 'دعوة لمشاركة دَين' : 'دعوة من $inviterName',
+                inviterName == null || inviterName.isEmpty ? l10n.shareDebtInvite : l10n.inviteFrom(inviterName),
                 style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
@@ -117,7 +120,7 @@ class _InvitationCard extends ConsumerWidget {
           ],
           const SizedBox(height: 4),
           Text(
-            'رح تُشارَك بس بيانات هذا الدَّين وسجل دفعاته — باقي بياناتك المالية تضل خاصة.',
+            l10n.sharedDebtScopeNote,
             style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness)),
           ),
           const SizedBox(height: 10),
@@ -127,7 +130,7 @@ class _InvitationCard extends ConsumerWidget {
                 onPressed: () async {
                   await ref.read(sharedDebtControllerProvider.notifier).declineInvitation(invitation.id);
                 },
-                child: const Text('رفض'),
+                child: Text(l10n.decline),
               ),
             ),
             const SizedBox(width: 10),
@@ -138,11 +141,11 @@ class _InvitationCard extends ConsumerWidget {
                     await ref.read(sharedDebtControllerProvider.notifier).acceptInvitation(invitation.id);
                   } catch (error) {
                     if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تعذر قبول الدعوة، حاول مرة أخرى')));
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(l10n.acceptInviteFailed)));
                     }
                   }
                 },
-                child: const Text('قبول'),
+                child: Text(l10n.accept),
               ),
             ),
           ]),
@@ -160,6 +163,7 @@ class _SharedDebtCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
     final statusColor = debt.isSettled
         ? AppTheme.textMutedOn(brightness)
         : debt.isPending
@@ -180,10 +184,10 @@ class _SharedDebtCard extends StatelessWidget {
         ),
         subtitle: Text(
           debt.isPending
-              ? 'بانتظار قبول الدعوة'
+              ? l10n.awaitingInviteAcceptance
               : debt.isSettled
-                  ? 'تمت التسوية'
-                  : 'المتبقي: ${formatMoney(balance.remaining)}',
+                  ? l10n.settled
+                  : l10n.remainingAmount(formatMoney(balance.remaining)),
           style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
         ),
         trailing: Text(formatMoney(debt.originalAmount), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700, color: statusColor)),
