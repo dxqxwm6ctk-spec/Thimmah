@@ -201,6 +201,7 @@ class _ThimmahSplashScreenState extends State<ThimmahSplashScreen> with TickerPr
       },
       child: SizedBox(
         width: double.infinity,
+        height: 240,
         child: AnimatedFinancialPlatforms(
           animate: !_finished,
           rows: [

@@ -18,6 +18,10 @@ class FakePushNotificationService implements PushNotificationService {
   @override
   Stream<String> get onNotificationRoute => _controller.stream;
 
+  @override
+
+  Stream<Map<String, dynamic>> get onForegroundData => const Stream.empty();
+
   void emitRoute(String route) => _controller.add(route);
 
   @override

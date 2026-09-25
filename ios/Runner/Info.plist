@@ -34,6 +34,16 @@
 				<string>com.googleusercontent.apps.587406050957-k8b7h5pcoimcertf1sb1s61nlj1te28a</string>
 			</array>
 		</dict>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Viewer</string>
+			<key>CFBundleURLName</key>
+			<string>com.alhasan.thimmah.deeplink</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>thimmah</string>
+			</array>
+		</dict>
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>

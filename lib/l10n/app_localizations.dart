@@ -3169,6 +3169,2670 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الالتزامات المتوقَّعة'**
   String get expectedCommitments;
+
+  /// No description provided for @reconcileBalanceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية الرصيد'**
+  String get reconcileBalanceTitle;
+
+  /// No description provided for @selectAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الحساب'**
+  String get selectAccount;
+
+  /// No description provided for @recordedBalanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد المسجَّل'**
+  String get recordedBalanceLabel;
+
+  /// No description provided for @actualBalanceLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرصيد الفعلي'**
+  String get actualBalanceLabel;
+
+  /// No description provided for @reconcileIncomeAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بالزيادة (قيد دخل)'**
+  String get reconcileIncomeAdjustment;
+
+  /// No description provided for @reconcileExpenseAdjustment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل بالنقص (قيد مصروف)'**
+  String get reconcileExpenseAdjustment;
+
+  /// No description provided for @reconcileAdjustmentDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُنشأ قيد تسوية بقيمة {amount} لتسوية الرصيد'**
+  String reconcileAdjustmentDetails(String amount);
+
+  /// No description provided for @reconciliationSuccessMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت تسوية الرصيد بنجاح'**
+  String get reconciliationSuccessMessage;
+
+  /// No description provided for @confirmReconciliationButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد تسوية الرصيد'**
+  String get confirmReconciliationButton;
+
+  /// No description provided for @noAccountsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد حسابات مضافة بعد'**
+  String get noAccountsYet;
+
+  /// No description provided for @addExpenseSheetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف جديد'**
+  String get addExpenseSheetTitle;
+
+  /// No description provided for @deleteAccountConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب نهائياً'**
+  String get deleteAccountConfirmTitle;
+
+  /// No description provided for @deleteAccountTypeConfirmHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب «حذف» للتأكيد'**
+  String get deleteAccountTypeConfirmHint;
+
+  /// No description provided for @confirmDeleteForever.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الحساب بشكل دائم'**
+  String get confirmDeleteForever;
+
+  /// No description provided for @rentInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =0{اليوم} =1{غداً} =2{بعد يومين} few{بعد {count} أيام} many{بعد {count} يوماً} other{بعد {count} يوم}}'**
+  String rentInDays(num count);
+
+  /// No description provided for @rentDaysLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{متأخر يوماً} =2{متأخر يومين} few{متأخر {count} أيام} many{متأخر {count} يوماً} other{متأخر {count} يوم}}'**
+  String rentDaysLate(num count);
+
+  /// No description provided for @rentMonthsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{شهر واحد} =2{شهران} few{{count} أشهر} many{{count} شهراً} other{{count} شهر}}'**
+  String rentMonthsCount(num count);
+
+  /// No description provided for @rentPaymentsCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{دفعة واحدة} =2{دفعتين} few{{count} دفعات} many{{count} دفعة} other{{count} دفعة}}'**
+  String rentPaymentsCount(num count);
+
+  /// No description provided for @rentPropertyApartment.
+  ///
+  /// In ar, this message translates to:
+  /// **'شقة'**
+  String get rentPropertyApartment;
+
+  /// No description provided for @rentPropertyHouse.
+  ///
+  /// In ar, this message translates to:
+  /// **'منزل'**
+  String get rentPropertyHouse;
+
+  /// No description provided for @rentPropertyOffice.
+  ///
+  /// In ar, this message translates to:
+  /// **'مكتب'**
+  String get rentPropertyOffice;
+
+  /// No description provided for @rentPropertyShop.
+  ///
+  /// In ar, this message translates to:
+  /// **'محل'**
+  String get rentPropertyShop;
+
+  /// No description provided for @rentPropertyOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get rentPropertyOther;
+
+  /// No description provided for @rentMethodCash.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقداً'**
+  String get rentMethodCash;
+
+  /// No description provided for @rentMethodBankTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل بنكي'**
+  String get rentMethodBankTransfer;
+
+  /// No description provided for @rentMethodCheque.
+  ///
+  /// In ar, this message translates to:
+  /// **'شيك'**
+  String get rentMethodCheque;
+
+  /// No description provided for @rentStatusPaidShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع ✓'**
+  String get rentStatusPaidShort;
+
+  /// No description provided for @rentStatusAwaiting.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التأكيد'**
+  String get rentStatusAwaiting;
+
+  /// No description provided for @rentStatusUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادم'**
+  String get rentStatusUpcoming;
+
+  /// No description provided for @rentLinePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع · {date}'**
+  String rentLinePaid(String date);
+
+  /// No description provided for @rentLineAwaitingLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيد المؤجّر · {date}'**
+  String rentLineAwaitingLandlord(String date);
+
+  /// No description provided for @rentLineDueSoon.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق قريباً · {date}'**
+  String rentLineDueSoon(String date);
+
+  /// No description provided for @rentLineUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادم · {date}'**
+  String rentLineUpcoming(String date);
+
+  /// No description provided for @rentOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري'**
+  String get rentOptional;
+
+  /// No description provided for @rentGenericError.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إتمام العملية، حاول مرة أخرى'**
+  String get rentGenericError;
+
+  /// No description provided for @rentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيجارات'**
+  String get rentTitle;
+
+  /// No description provided for @rentHaveInviteCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديّ رمز دعوة'**
+  String get rentHaveInviteCode;
+
+  /// No description provided for @rentNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجار جديد'**
+  String get rentNew;
+
+  /// No description provided for @rentEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بإضافة أول إيجار لك'**
+  String get rentEmptyTitle;
+
+  /// No description provided for @rentEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحسب الدفعات الشهرية تلقائياً، ونذكّرك قبل كل موعد.'**
+  String get rentEmptyBody;
+
+  /// No description provided for @rentAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة إيجار'**
+  String get rentAdd;
+
+  /// No description provided for @rentHaveLandlordCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك رمز دعوة من المؤجّر؟'**
+  String get rentHaveLandlordCode;
+
+  /// No description provided for @rentLandlordQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤجّر؟'**
+  String get rentLandlordQuestion;
+
+  /// No description provided for @rentLandlordPitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع عقاراتك ومن دفع ومن تأخّر. الدفعات تدخل «المال» كدخل.'**
+  String get rentLandlordPitch;
+
+  /// No description provided for @rentTenantQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستأجر؟'**
+  String get rentTenantQuestion;
+
+  /// No description provided for @rentTenantPitch.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا تفوّت موعداً، واحتفظ بإيصال لكل شهر. الدفعات تدخل كمصروف.'**
+  String get rentTenantPitch;
+
+  /// No description provided for @rentThisMonthLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجارات هذا الشهر'**
+  String get rentThisMonthLandlord;
+
+  /// No description provided for @rentThisMonthTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجارك هذا الشهر'**
+  String get rentThisMonthTenant;
+
+  /// No description provided for @rentCountProperties.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقارات'**
+  String get rentCountProperties;
+
+  /// No description provided for @rentCountContracts.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقود'**
+  String get rentCountContracts;
+
+  /// No description provided for @rentCountTenants.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستأجرين'**
+  String get rentCountTenants;
+
+  /// No description provided for @rentPaidTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدفوع'**
+  String get rentPaidTile;
+
+  /// No description provided for @rentDueTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستحق'**
+  String get rentDueTile;
+
+  /// No description provided for @rentLateTile.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتأخر'**
+  String get rentLateTile;
+
+  /// No description provided for @rentSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالمستأجر أو العقار'**
+  String get rentSearchHint;
+
+  /// No description provided for @rentFilterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get rentFilterAll;
+
+  /// No description provided for @rentFilterPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوع'**
+  String get rentFilterPaid;
+
+  /// No description provided for @rentFilterDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق'**
+  String get rentFilterDue;
+
+  /// No description provided for @rentFilterLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر'**
+  String get rentFilterLate;
+
+  /// No description provided for @rentFilterUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادم'**
+  String get rentFilterUpcoming;
+
+  /// No description provided for @rentNoMatches.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عقود مطابقة'**
+  String get rentNoMatches;
+
+  /// No description provided for @rentDueDayShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day}'**
+  String rentDueDayShort(String day);
+
+  /// No description provided for @rentRoleTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستأجر'**
+  String get rentRoleTenant;
+
+  /// No description provided for @rentEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'منتهٍ'**
+  String get rentEnded;
+
+  /// No description provided for @rentWhoAreYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أنت في هذا العقد؟'**
+  String get rentWhoAreYou;
+
+  /// No description provided for @rentIAmLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا مؤجّر'**
+  String get rentIAmLandlord;
+
+  /// No description provided for @rentIAmLandlordHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أستلم الإيجار — يُسجَّل كدخل'**
+  String get rentIAmLandlordHint;
+
+  /// No description provided for @rentIAmTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا مستأجر'**
+  String get rentIAmTenant;
+
+  /// No description provided for @rentIAmTenantHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدفع الإيجار — يُسجَّل كمصروف'**
+  String get rentIAmTenantHint;
+
+  /// No description provided for @rentContinue.
+  ///
+  /// In ar, this message translates to:
+  /// **'متابعة'**
+  String get rentContinue;
+
+  /// No description provided for @rentTheTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستأجر'**
+  String get rentTheTenant;
+
+  /// No description provided for @rentTheLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤجّر'**
+  String get rentTheLandlord;
+
+  /// No description provided for @rentEditContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العقد'**
+  String get rentEditContract;
+
+  /// No description provided for @rentStepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {step} من {total}'**
+  String rentStepOf(String step, String total);
+
+  /// No description provided for @rentNextContractDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي: تفاصيل العقد'**
+  String get rentNextContractDetails;
+
+  /// No description provided for @rentSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get rentSaveChanges;
+
+  /// No description provided for @rentSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ الإيجار'**
+  String get rentSave;
+
+  /// No description provided for @rentPropertyAndTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقار والمستأجر'**
+  String get rentPropertyAndTenant;
+
+  /// No description provided for @rentPropertyAndLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقار والمؤجّر'**
+  String get rentPropertyAndLandlord;
+
+  /// No description provided for @rentPropertyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العقار'**
+  String get rentPropertyName;
+
+  /// No description provided for @rentPropertyNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: شقة عبدون'**
+  String get rentPropertyNameHint;
+
+  /// No description provided for @rentPropertyType.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get rentPropertyType;
+
+  /// No description provided for @rentAddress.
+  ///
+  /// In ar, this message translates to:
+  /// **'العنوان'**
+  String get rentAddress;
+
+  /// No description provided for @rentAddressHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحي، الشارع'**
+  String get rentAddressHint;
+
+  /// No description provided for @rentUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة'**
+  String get rentUnit;
+
+  /// No description provided for @rentUnitHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'4ب'**
+  String get rentUnitHint;
+
+  /// No description provided for @rentPropertyPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة العقار'**
+  String get rentPropertyPhoto;
+
+  /// No description provided for @rentAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت الإضافة'**
+  String get rentAdded;
+
+  /// No description provided for @rentFromContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'من جهات الاتصال'**
+  String get rentFromContacts;
+
+  /// No description provided for @rentName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get rentName;
+
+  /// No description provided for @rentTenantNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المستأجر'**
+  String get rentTenantNameHint;
+
+  /// No description provided for @rentLandlordNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المؤجّر'**
+  String get rentLandlordNameHint;
+
+  /// No description provided for @rentPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get rentPhone;
+
+  /// No description provided for @rentContractDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'تفاصيل العقد'**
+  String get rentContractDetails;
+
+  /// No description provided for @rentMonthlyExpected.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيجار الشهري المتوقّع'**
+  String get rentMonthlyExpected;
+
+  /// No description provided for @rentMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيجار الشهري'**
+  String get rentMonthly;
+
+  /// No description provided for @rentStartDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'بداية العقد'**
+  String get rentStartDate;
+
+  /// No description provided for @rentEndDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نهاية العقد'**
+  String get rentEndDate;
+
+  /// No description provided for @rentDueDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'موعد الدفع'**
+  String get rentDueDate;
+
+  /// No description provided for @rentDueDayOfMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day} من الشهر'**
+  String rentDueDayOfMonth(String day);
+
+  /// No description provided for @rentDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'التأمين'**
+  String get rentDeposit;
+
+  /// No description provided for @rentAmountType.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيمة الإيجار'**
+  String get rentAmountType;
+
+  /// No description provided for @rentVariable.
+  ///
+  /// In ar, this message translates to:
+  /// **'متغيّرة'**
+  String get rentVariable;
+
+  /// No description provided for @rentFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابتة'**
+  String get rentFixed;
+
+  /// No description provided for @rentAttachContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرفاق العقد'**
+  String get rentAttachContract;
+
+  /// No description provided for @rentImageOrPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة أو PDF'**
+  String get rentImageOrPdf;
+
+  /// No description provided for @rentScheduleWillCreate.
+  ///
+  /// In ar, this message translates to:
+  /// **'سننشئ '**
+  String get rentScheduleWillCreate;
+
+  /// No description provided for @rentScheduleWillBecome.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيصبح الجدول '**
+  String get rentScheduleWillBecome;
+
+  /// No description provided for @rentScheduleAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **' بقيمة {amount}'**
+  String rentScheduleAmount(String amount);
+
+  /// No description provided for @rentScheduleRange.
+  ///
+  /// In ar, this message translates to:
+  /// **'، من {from} حتى {to}.'**
+  String rentScheduleRange(String from, String to);
+
+  /// No description provided for @rentScheduleVariableHint.
+  ///
+  /// In ar, this message translates to:
+  /// **' يمكنك تعديل المبلغ عند تسجيل كل دفعة.'**
+  String get rentScheduleVariableHint;
+
+  /// No description provided for @rentPhoneContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهات اتصال الهاتف'**
+  String get rentPhoneContacts;
+
+  /// No description provided for @rentFromPeople.
+  ///
+  /// In ar, this message translates to:
+  /// **'من «الناس» في ذمّة'**
+  String get rentFromPeople;
+
+  /// No description provided for @rentContactsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح جهات الاتصال'**
+  String get rentContactsFailed;
+
+  /// No description provided for @rentNoPeopleYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أشخاص في قائمة «الناس» بعد'**
+  String get rentNoPeopleYet;
+
+  /// No description provided for @rentEnterPropertyName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم العقار'**
+  String get rentEnterPropertyName;
+
+  /// No description provided for @rentEnterMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل قيمة الإيجار الشهري'**
+  String get rentEnterMonthly;
+
+  /// No description provided for @rentNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد غير موجود'**
+  String get rentNotFound;
+
+  /// No description provided for @rentSharing.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاركة'**
+  String get rentSharing;
+
+  /// No description provided for @rentShareWithTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة مع المستأجر'**
+  String get rentShareWithTenant;
+
+  /// No description provided for @rentReminders.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكيرات'**
+  String get rentReminders;
+
+  /// No description provided for @rentProposeRenewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح تجديد'**
+  String get rentProposeRenewal;
+
+  /// No description provided for @rentDepositSettlement.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية التأمين'**
+  String get rentDepositSettlement;
+
+  /// No description provided for @rentEndContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنهاء العقد'**
+  String get rentEndContract;
+
+  /// No description provided for @rentDeleteContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العقد'**
+  String get rentDeleteContract;
+
+  /// No description provided for @rentEndedSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العقد وتمّت تسوية التأمين.'**
+  String get rentEndedSettled;
+
+  /// No description provided for @rentEndedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى هذا العقد.'**
+  String get rentEndedNote;
+
+  /// No description provided for @rentRecordPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دفعة'**
+  String get rentRecordPayment;
+
+  /// No description provided for @rentIPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت الإيجار'**
+  String get rentIPaid;
+
+  /// No description provided for @rentTenantExpenseNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل دفعة تُسجَّل كمصروف في فئة «{category}».'**
+  String rentTenantExpenseNote(String category);
+
+  /// No description provided for @rentPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات'**
+  String get rentPayments;
+
+  /// No description provided for @rentPaidOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{paid} من {total} مدفوعة'**
+  String rentPaidOf(String paid, String total);
+
+  /// No description provided for @rentSharedActivity.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط المشترك'**
+  String get rentSharedActivity;
+
+  /// No description provided for @rentVisibleToBoth.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراه الطرفان'**
+  String get rentVisibleToBoth;
+
+  /// No description provided for @rentTenantLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستأجر: {name}'**
+  String rentTenantLabel(String name);
+
+  /// No description provided for @rentUnitLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'وحدة {unit}'**
+  String rentUnitLabel(String unit);
+
+  /// No description provided for @rentLandlordLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المؤجّر: {name}'**
+  String rentLandlordLabel(String name);
+
+  /// No description provided for @rentLinkedWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط مع {name}'**
+  String rentLinkedWith(String name);
+
+  /// No description provided for @rentNextPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة القادمة'**
+  String get rentNextPayment;
+
+  /// No description provided for @rentYourNextRent.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجارك القادم'**
+  String get rentYourNextRent;
+
+  /// No description provided for @rentDuration.
+  ///
+  /// In ar, this message translates to:
+  /// **'المدة'**
+  String get rentDuration;
+
+  /// No description provided for @rentEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي'**
+  String get rentEnds;
+
+  /// No description provided for @rentPaidInYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت في {year}'**
+  String rentPaidInYear(String year);
+
+  /// No description provided for @rentContractEnds.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي العقد'**
+  String get rentContractEnds;
+
+  /// No description provided for @rentShowLess.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض أقل'**
+  String get rentShowLess;
+
+  /// No description provided for @rentShowFullHistory.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض السجل الكامل'**
+  String get rentShowFullHistory;
+
+  /// No description provided for @rentFlaggedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب {name} تصحيح المعلومات'**
+  String rentFlaggedBy(String name);
+
+  /// No description provided for @rentInviteExpired.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت صلاحية الدعوة'**
+  String get rentInviteExpired;
+
+  /// No description provided for @rentAwaitingAcceptance.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار قبول الدعوة'**
+  String get rentAwaitingAcceptance;
+
+  /// No description provided for @rentSendNewInviteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل دعوة جديدة ليربط المستأجر العقد.'**
+  String get rentSendNewInviteHint;
+
+  /// No description provided for @rentInviteCodeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز الدعوة: {code}'**
+  String rentInviteCodeLabel(String code);
+
+  /// No description provided for @rentSendNewInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال دعوة جديدة'**
+  String get rentSendNewInvite;
+
+  /// No description provided for @rentResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الإرسال'**
+  String get rentResend;
+
+  /// No description provided for @rentReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرجع {ref}'**
+  String rentReference(String ref);
+
+  /// No description provided for @rentAwaitingYourConfirmation.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيدك'**
+  String get rentAwaitingYourConfirmation;
+
+  /// No description provided for @rentProofAttached.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات التحويل مرفق'**
+  String get rentProofAttached;
+
+  /// No description provided for @rentView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get rentView;
+
+  /// No description provided for @rentConfirmReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الاستلام'**
+  String get rentConfirmReceipt;
+
+  /// No description provided for @rentNotReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يصلني'**
+  String get rentNotReceived;
+
+  /// No description provided for @rentRenewalOfferFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح تجديد من {name}'**
+  String rentRenewalOfferFrom(String name);
+
+  /// No description provided for @rentDepositReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية التأمين جاهزة'**
+  String get rentDepositReady;
+
+  /// No description provided for @rentPerMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} شهرياً'**
+  String rentPerMonth(String amount);
+
+  /// No description provided for @rentReviewDeductions.
+  ///
+  /// In ar, this message translates to:
+  /// **'راجع الخصومات ووافق أو اعترض'**
+  String get rentReviewDeductions;
+
+  /// No description provided for @rentYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت'**
+  String get rentYou;
+
+  /// No description provided for @rentActLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} قبل الدعوة وربط العقد'**
+  String rentActLinked(String name);
+
+  /// No description provided for @rentActProofSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أرسل إثبات دفع {month}'**
+  String rentActProofSent(String month, String name);
+
+  /// No description provided for @rentActReported.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أبلغ بدفع {month}'**
+  String rentActReported(String month, String name);
+
+  /// No description provided for @rentActReceiptSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل إيصال {month} تلقائياً'**
+  String rentActReceiptSent(String month);
+
+  /// No description provided for @rentActConfirmed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أكّد دفعة {month}'**
+  String rentActConfirmed(String month, String name);
+
+  /// No description provided for @rentActRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name}: لم تصل دفعة {month}'**
+  String rentActRejected(String month, String name);
+
+  /// No description provided for @rentActMaintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أرسل طلب صيانة'**
+  String rentActMaintenance(String name);
+
+  /// No description provided for @rentActPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} طلب تأجيل دفعة {month}'**
+  String rentActPostpone(String month, String name);
+
+  /// No description provided for @rentActRenewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} اقترح تجديد العقد'**
+  String rentActRenewal(String name);
+
+  /// No description provided for @rentActDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أرسل تسوية التأمين'**
+  String rentActDeposit(String name);
+
+  /// No description provided for @rentActOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} أرسل طلباً'**
+  String rentActOther(String name);
+
+  /// No description provided for @rentOutRenewalAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُبل التجديد'**
+  String get rentOutRenewalAccepted;
+
+  /// No description provided for @rentOutDepositSettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت تسوية التأمين'**
+  String get rentOutDepositSettled;
+
+  /// No description provided for @rentOutAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُبل الطلب'**
+  String get rentOutAccepted;
+
+  /// No description provided for @rentOutRejected.
+  ///
+  /// In ar, this message translates to:
+  /// **'رُفض الطلب'**
+  String get rentOutRejected;
+
+  /// No description provided for @rentOutDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل طلب الصيانة'**
+  String get rentOutDone;
+
+  /// No description provided for @rentOutUpdated.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدّث الطلب'**
+  String get rentOutUpdated;
+
+  /// No description provided for @rentNoActivity.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد نشاط بعد.'**
+  String get rentNoActivity;
+
+  /// No description provided for @rentOpenRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات المفتوحة'**
+  String get rentOpenRequests;
+
+  /// No description provided for @rentRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات'**
+  String get rentRequests;
+
+  /// No description provided for @rentContractFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف العقد'**
+  String get rentContractFile;
+
+  /// No description provided for @rentContractShareText.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقد {property}'**
+  String rentContractShareText(String property);
+
+  /// No description provided for @rentOpen.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح'**
+  String get rentOpen;
+
+  /// No description provided for @rentRevertTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء تسجيل الدفعة؟'**
+  String get rentRevertTitle;
+
+  /// No description provided for @rentRevertBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحذف حركة {month} من «المال» أيضاً.'**
+  String rentRevertBody(String month);
+
+  /// No description provided for @rentCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع'**
+  String get rentCancel;
+
+  /// No description provided for @rentRevertAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء التسجيل'**
+  String get rentRevertAction;
+
+  /// No description provided for @rentDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف العقد؟'**
+  String get rentDeleteTitle;
+
+  /// No description provided for @rentDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى الدفعات المسجّلة في «المال» كما هي، ويُحذف العقد وجدوله فقط.'**
+  String get rentDeleteBody;
+
+  /// No description provided for @rentDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get rentDelete;
+
+  /// No description provided for @rentJustNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الآن'**
+  String get rentJustNow;
+
+  /// No description provided for @rentMinutesAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل دقيقة} =2{قبل دقيقتين} few{قبل {count} دقائق} other{قبل {count} دقيقة}}'**
+  String rentMinutesAgo(num count);
+
+  /// No description provided for @rentHoursAgo.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قبل ساعة} =2{قبل ساعتين} few{قبل {count} ساعات} other{قبل {count} ساعة}}'**
+  String rentHoursAgo(num count);
+
+  /// No description provided for @rentTodayAt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم · {time}'**
+  String rentTodayAt(String time);
+
+  /// No description provided for @rentImageLoadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تحميل الصورة'**
+  String get rentImageLoadFailed;
+
+  /// No description provided for @rentReportSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل الإبلاغ إلى {name}'**
+  String rentReportSent(String name);
+
+  /// No description provided for @rentRecordRentPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دفعة إيجار'**
+  String get rentRecordRentPayment;
+
+  /// No description provided for @rentAmountReceived.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المستلم'**
+  String get rentAmountReceived;
+
+  /// No description provided for @rentAmountPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ المدفوع'**
+  String get rentAmountPaid;
+
+  /// No description provided for @rentPaymentDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الدفع'**
+  String get rentPaymentDate;
+
+  /// No description provided for @rentTodayDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم، {date}'**
+  String rentTodayDate(String date);
+
+  /// No description provided for @rentPaymentMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة الدفع'**
+  String get rentPaymentMethod;
+
+  /// No description provided for @rentReferenceNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم المرجع'**
+  String get rentReferenceNumber;
+
+  /// No description provided for @rentReferenceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الحوالة أو الشيك'**
+  String get rentReferenceHint;
+
+  /// No description provided for @rentGoesToIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُسجَّل كدخل في «المال»'**
+  String get rentGoesToIncome;
+
+  /// No description provided for @rentGoesToExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُسجَّل كمصروف في «المال»'**
+  String get rentGoesToExpense;
+
+  /// No description provided for @rentAddAccountFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف حساباً في «المال» أولاً'**
+  String get rentAddAccountFirst;
+
+  /// No description provided for @rentAccountCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب: {account} · الفئة: {category}'**
+  String rentAccountCategory(String account, String category);
+
+  /// No description provided for @rentConfirmPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد الدفع'**
+  String get rentConfirmPayment;
+
+  /// No description provided for @rentEnterValidAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً صحيحاً'**
+  String get rentEnterValidAmount;
+
+  /// No description provided for @rentReportTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إبلاغ {name} بالدفع'**
+  String rentReportTo(String name);
+
+  /// No description provided for @rentPaymentProof.
+  ///
+  /// In ar, this message translates to:
+  /// **'إثبات الدفع'**
+  String get rentPaymentProof;
+
+  /// No description provided for @rentTransferScreenshot.
+  ///
+  /// In ar, this message translates to:
+  /// **'لقطة التحويل'**
+  String get rentTransferScreenshot;
+
+  /// No description provided for @rentAttachScreenshot.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرفق لقطة التحويل'**
+  String get rentAttachScreenshot;
+
+  /// No description provided for @rentReportNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسجَّل كمصروف عندك الآن، ويُعلَّم «مؤكّد» بعد موافقة {name}.'**
+  String rentReportNote(String name);
+
+  /// No description provided for @rentSendTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال لـ{name}'**
+  String rentSendTo(String name);
+
+  /// No description provided for @rentStepReport.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُبلغ'**
+  String get rentStepReport;
+
+  /// No description provided for @rentStepConfirms.
+  ///
+  /// In ar, this message translates to:
+  /// **'يؤكّد {name}'**
+  String rentStepConfirms(String name);
+
+  /// No description provided for @rentStepReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصلك الإيصال'**
+  String get rentStepReceipt;
+
+  /// No description provided for @rentTakePhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقاط صورة'**
+  String get rentTakePhoto;
+
+  /// No description provided for @rentFromGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'من المعرض'**
+  String get rentFromGallery;
+
+  /// No description provided for @rentShareNeedsLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاركة تتطلّب تسجيل الدخول لدى الطرفين'**
+  String get rentShareNeedsLogin;
+
+  /// No description provided for @rentWhatTheyWillSee.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما سيراه {name}'**
+  String rentWhatTheyWillSee(String name);
+
+  /// No description provided for @rentSeeTermsStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'القيمة والمواعيد وحالة الدفعات'**
+  String get rentSeeTermsStatus;
+
+  /// No description provided for @rentEssential.
+  ///
+  /// In ar, this message translates to:
+  /// **'أساسي'**
+  String get rentEssential;
+
+  /// No description provided for @rentReceipts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصالات'**
+  String get rentReceipts;
+
+  /// No description provided for @rentNoFileYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُرفق ملف بعد'**
+  String get rentNoFileYet;
+
+  /// No description provided for @rentPrivateNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظاتك الخاصة'**
+  String get rentPrivateNotes;
+
+  /// No description provided for @rentStaysWithYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى عندك فقط'**
+  String get rentStaysWithYou;
+
+  /// No description provided for @rentSendInviteVia.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل الدعوة عبر'**
+  String get rentSendInviteVia;
+
+  /// No description provided for @rentWhatsApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'واتساب'**
+  String get rentWhatsApp;
+
+  /// No description provided for @rentMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة'**
+  String get rentMessage;
+
+  /// No description provided for @rentQrCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز QR'**
+  String get rentQrCode;
+
+  /// No description provided for @rentCodeCreatedOnSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُنشأ الرمز عند الإرسال'**
+  String get rentCodeCreatedOnSend;
+
+  /// No description provided for @rentCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get rentCopy;
+
+  /// No description provided for @rentSharePrivacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يرى {name} حساباتك ولا عقاراتك الأخرى. الرمز صالح 7 أيام، ويحتاج {name} تسجيل الدخول في ذمّة.'**
+  String rentSharePrivacyNote(String name);
+
+  /// No description provided for @rentSendInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوة'**
+  String get rentSendInvite;
+
+  /// No description provided for @rentInviteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعوك لربط عقد إيجار «{property}» ({amount} شهرياً) في تطبيق ذمّة.\nافتح ذمّة ← المال ← الإيجارات ← «لديّ رمز دعوة» وأدخل الرمز:\n{code}\nالرمز صالح 7 أيام.'**
+  String rentInviteMessage(String amount, String code, String property);
+
+  /// No description provided for @rentInviteSubject.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة لربط عقد إيجار'**
+  String get rentInviteSubject;
+
+  /// No description provided for @rentScanToLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح للربط'**
+  String get rentScanToLink;
+
+  /// No description provided for @rentScanHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمسحه {name} بكاميرا هاتفه فيفتح ذمّة على الدعوة مباشرة.'**
+  String rentScanHint(String name);
+
+  /// No description provided for @rentDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ'**
+  String get rentDone;
+
+  /// No description provided for @rentCodeCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخ رمز الدعوة'**
+  String get rentCodeCopied;
+
+  /// No description provided for @rentReceiptNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصال غير موجود'**
+  String get rentReceiptNotFound;
+
+  /// No description provided for @rentAwaitingLandlordConfirmation.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار تأكيد المؤجّر'**
+  String get rentAwaitingLandlordConfirmation;
+
+  /// No description provided for @rentPaidDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّ الدفع'**
+  String get rentPaidDone;
+
+  /// No description provided for @rentReceiptFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال {month}'**
+  String rentReceiptFor(String month);
+
+  /// No description provided for @rentAddedAsIncome.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف كدخل في «المال» · {category}'**
+  String rentAddedAsIncome(String category);
+
+  /// No description provided for @rentAddedAsExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُضيف كمصروف في «المال» · {category}'**
+  String rentAddedAsExpense(String category);
+
+  /// No description provided for @rentReceiptTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيصال استلام إيجار'**
+  String get rentReceiptTitle;
+
+  /// No description provided for @rentBrand.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذمّة'**
+  String get rentBrand;
+
+  /// No description provided for @rentAmountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get rentAmountLabel;
+
+  /// No description provided for @rentSavePdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ PDF'**
+  String get rentSavePdf;
+
+  /// No description provided for @rentShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get rentShare;
+
+  /// No description provided for @rentRowProperty.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقار'**
+  String get rentRowProperty;
+
+  /// No description provided for @rentRowPeriod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفترة'**
+  String get rentRowPeriod;
+
+  /// No description provided for @rentRowMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطريقة'**
+  String get rentRowMethod;
+
+  /// No description provided for @rentRowReference.
+  ///
+  /// In ar, this message translates to:
+  /// **'المرجع'**
+  String get rentRowReference;
+
+  /// No description provided for @rentBeforeDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل موعد الإيجار'**
+  String get rentBeforeDue;
+
+  /// No description provided for @rentRemindMeBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني قبل'**
+  String get rentRemindMeBefore;
+
+  /// No description provided for @rentBefore.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل'**
+  String get rentBefore;
+
+  /// No description provided for @rentDaysBeforeWord.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم} =2{يومين} few{أيام} other{يوماً}}'**
+  String rentDaysBeforeWord(num count);
+
+  /// No description provided for @rentOnDueDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الاستحقاق'**
+  String get rentOnDueDay;
+
+  /// No description provided for @rentWhenLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند التأخّر'**
+  String get rentWhenLate;
+
+  /// No description provided for @rentLateSchedule.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد يوم من الموعد، ثم كل 3 أيام حتى يُسجَّل الدفع.'**
+  String get rentLateSchedule;
+
+  /// No description provided for @rentBeforeExpiry.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل انتهاء العقد'**
+  String get rentBeforeExpiry;
+
+  /// No description provided for @rentPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'معاينة'**
+  String get rentPreview;
+
+  /// No description provided for @rentBrandInitial.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذ'**
+  String get rentBrandInitial;
+
+  /// No description provided for @rentReminderPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجار {property} ({amount}) يستحق {when}.'**
+  String rentReminderPreview(String amount, String property, String when);
+
+  /// No description provided for @rentStatsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصائيات الإيجار'**
+  String get rentStatsTitle;
+
+  /// No description provided for @rentIncomeThisYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل الإيجارات هذه السنة'**
+  String get rentIncomeThisYear;
+
+  /// No description provided for @rentCollected.
+  ///
+  /// In ar, this message translates to:
+  /// **'محصّل'**
+  String get rentCollected;
+
+  /// No description provided for @rentMonthlyAverage.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسط شهري'**
+  String get rentMonthlyAverage;
+
+  /// No description provided for @rentCollectionRate.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسبة التحصيل'**
+  String get rentCollectionRate;
+
+  /// No description provided for @rentSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملخّص'**
+  String get rentSummary;
+
+  /// No description provided for @rentIncomeAsLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل الإيجارات (كمؤجّر)'**
+  String get rentIncomeAsLandlord;
+
+  /// No description provided for @rentExpenseAsTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريف الإيجار (كمستأجر)'**
+  String get rentExpenseAsTenant;
+
+  /// No description provided for @rentCurrentlyLate.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر حالياً'**
+  String get rentCurrentlyLate;
+
+  /// No description provided for @rentNet.
+  ///
+  /// In ar, this message translates to:
+  /// **'صافي الإيجارات'**
+  String get rentNet;
+
+  /// No description provided for @rentInviteNeedsLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة إيجار.'**
+  String get rentInviteNeedsLogin;
+
+  /// No description provided for @rentEnterInviteCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز الدعوة'**
+  String get rentEnterInviteCode;
+
+  /// No description provided for @rentInviteCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز يصلك من المؤجّر عبر رسالة أو واتساب — 6 أحرف وأرقام.'**
+  String get rentInviteCodeHint;
+
+  /// No description provided for @rentViewInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الدعوة'**
+  String get rentViewInvite;
+
+  /// No description provided for @rentInvitesYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدعوك لربط عقد إيجار'**
+  String get rentInvitesYou;
+
+  /// No description provided for @rentPerMonthSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'{currency} / شهرياً'**
+  String rentPerMonthSuffix(String currency);
+
+  /// No description provided for @rentContractTerm.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة العقد'**
+  String get rentContractTerm;
+
+  /// No description provided for @rentOnAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند القبول'**
+  String get rentOnAccept;
+
+  /// No description provided for @rentPromiseExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر الدفعات عندك كمصروف في فئة «{category}».'**
+  String rentPromiseExpense(String category);
+
+  /// No description provided for @rentPromiseReminders.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير قبل كل موعد، وإيصال بعد كل دفعة يؤكّدها {name}.'**
+  String rentPromiseReminders(String name);
+
+  /// No description provided for @rentPromisePrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يرى {name} أي شيء من حساباتك أو مصاريفك.'**
+  String rentPromisePrivacy(String name);
+
+  /// No description provided for @rentSentOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسلت {date}'**
+  String rentSentOn(String date);
+
+  /// No description provided for @rentExpires.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنتهي {when}'**
+  String rentExpires(String when);
+
+  /// No description provided for @rentAcceptAndLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول وربط العقد'**
+  String get rentAcceptAndLink;
+
+  /// No description provided for @rentInfoWrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعلومات غير صحيحة'**
+  String get rentInfoWrong;
+
+  /// No description provided for @rentEnterFullCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل رمز الدعوة كاملاً'**
+  String get rentEnterFullCode;
+
+  /// No description provided for @rentInvalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير صحيح أو انتهت صلاحيته'**
+  String get rentInvalidCode;
+
+  /// No description provided for @rentWhatToCorrect.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما الذي يحتاج تصحيحاً؟'**
+  String get rentWhatToCorrect;
+
+  /// No description provided for @rentCorrectionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الإيجار 240 وليس 250'**
+  String get rentCorrectionHint;
+
+  /// No description provided for @rentSendToLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال للمؤجّر'**
+  String get rentSendToLandlord;
+
+  /// No description provided for @rentReturnedForCorrection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُعيدت الدعوة للمؤجّر ليصحّحها'**
+  String get rentReturnedForCorrection;
+
+  /// No description provided for @rentTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيجار · {month}'**
+  String rentTag(String month);
+
+  /// No description provided for @rentNotLinked.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد غير مرتبط'**
+  String get rentNotLinked;
+
+  /// No description provided for @rentWithName.
+  ///
+  /// In ar, this message translates to:
+  /// **'{property} · مع {name}'**
+  String rentWithName(String name, String property);
+
+  /// No description provided for @rentNewRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب جديد'**
+  String get rentNewRequest;
+
+  /// No description provided for @rentOpenCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفتوحة · {n}'**
+  String rentOpenCount(String n);
+
+  /// No description provided for @rentClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغلقة'**
+  String get rentClosed;
+
+  /// No description provided for @rentNoOpenRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات مفتوحة'**
+  String get rentNoOpenRequests;
+
+  /// No description provided for @rentNoClosedRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد طلبات مغلقة'**
+  String get rentNoClosedRequests;
+
+  /// No description provided for @rentFromYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'منك'**
+  String get rentFromYou;
+
+  /// No description provided for @rentFromName.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {name}'**
+  String rentFromName(String name);
+
+  /// No description provided for @rentPostponeTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأجيل دفعة {month}'**
+  String rentPostponeTitle(String month);
+
+  /// No description provided for @rentPlusDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{+يوم} =2{+يومين} few{+{count} أيام} other{+{count} يوماً}}'**
+  String rentPlusDays(num count);
+
+  /// No description provided for @rentAccept.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول'**
+  String get rentAccept;
+
+  /// No description provided for @rentDecline.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفض'**
+  String get rentDecline;
+
+  /// No description provided for @rentPostponeAcceptNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند القبول يتغيّر موعد الاستحقاق والتذكيرات تلقائياً.'**
+  String get rentPostponeAcceptNote;
+
+  /// No description provided for @rentRenewalLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد العقد · {amount}'**
+  String rentRenewalLine(String amount);
+
+  /// No description provided for @rentDepositLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية التأمين · خصومات {amount}'**
+  String rentDepositLine(String amount);
+
+  /// No description provided for @rentMaintenanceRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب صيانة'**
+  String get rentMaintenanceRequest;
+
+  /// No description provided for @rentRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب'**
+  String get rentRequest;
+
+  /// No description provided for @rentKindMaintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'صيانة'**
+  String get rentKindMaintenance;
+
+  /// No description provided for @rentKindRenewalWish.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلب تجديد'**
+  String get rentKindRenewalWish;
+
+  /// No description provided for @rentKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get rentKindOther;
+
+  /// No description provided for @rentKindPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأجيل دفعة'**
+  String get rentKindPostpone;
+
+  /// No description provided for @rentKindRenewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد العقد'**
+  String get rentKindRenewal;
+
+  /// No description provided for @rentStepSent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل'**
+  String get rentStepSent;
+
+  /// No description provided for @rentStepInProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيد المتابعة'**
+  String get rentStepInProgress;
+
+  /// No description provided for @rentSendRenewalOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال اقتراح تجديد'**
+  String get rentSendRenewalOffer;
+
+  /// No description provided for @rentAwaitingYourReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار ردّك'**
+  String get rentAwaitingYourReply;
+
+  /// No description provided for @rentAwaitingReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار الرد'**
+  String get rentAwaitingReply;
+
+  /// No description provided for @rentCounterOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض مضاد'**
+  String get rentCounterOffer;
+
+  /// No description provided for @rentObjection.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتراض'**
+  String get rentObjection;
+
+  /// No description provided for @rentAccepted.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقبول'**
+  String get rentAccepted;
+
+  /// No description provided for @rentDeclined.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرفوض'**
+  String get rentDeclined;
+
+  /// No description provided for @rentShortReplyOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'ردّ قصير (اختياري)'**
+  String get rentShortReplyOptional;
+
+  /// No description provided for @rentDeclineReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'سبب الرفض'**
+  String get rentDeclineReason;
+
+  /// No description provided for @rentReplyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الفنّي قادم يوم السبت الساعة 10'**
+  String get rentReplyHint;
+
+  /// No description provided for @rentSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال'**
+  String get rentSend;
+
+  /// No description provided for @rentToName.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلى {name} · {property}'**
+  String rentToName(String name, String property);
+
+  /// No description provided for @rentNothingToPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد دفعات غير مسجّلة لتأجيلها.'**
+  String get rentNothingToPostpone;
+
+  /// No description provided for @rentPaymentField.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة'**
+  String get rentPaymentField;
+
+  /// No description provided for @rentNewDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد الجديد'**
+  String get rentNewDate;
+
+  /// No description provided for @rentPickDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر التاريخ'**
+  String get rentPickDate;
+
+  /// No description provided for @rentReason.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبب'**
+  String get rentReason;
+
+  /// No description provided for @rentDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get rentDescription;
+
+  /// No description provided for @rentHintMaintenance.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: تسريب ماء تحت مغسلة المطبخ منذ يومين.'**
+  String get rentHintMaintenance;
+
+  /// No description provided for @rentHintPostpone.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: الراتب يتأخّر هذا الشهر.'**
+  String get rentHintPostpone;
+
+  /// No description provided for @rentHintRenewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: أرغب بتجديد العقد لسنة أخرى.'**
+  String get rentHintRenewal;
+
+  /// No description provided for @rentHintOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب طلبك'**
+  String get rentHintOther;
+
+  /// No description provided for @rentPhotos.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور'**
+  String get rentPhotos;
+
+  /// No description provided for @rentPriority.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأولوية'**
+  String get rentPriority;
+
+  /// No description provided for @rentUrgent.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاجل'**
+  String get rentUrgent;
+
+  /// No description provided for @rentNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get rentNormal;
+
+  /// No description provided for @rentSendRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الطلب'**
+  String get rentSendRequest;
+
+  /// No description provided for @rentDescribeRequest.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب وصفاً للطلب'**
+  String get rentDescribeRequest;
+
+  /// No description provided for @rentPickPaymentAndDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الدفعة والموعد الجديد'**
+  String get rentPickPaymentAndDate;
+
+  /// No description provided for @rentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get rentToday;
+
+  /// No description provided for @rentYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get rentYesterday;
+
+  /// No description provided for @rentOfferNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاقتراح غير موجود'**
+  String get rentOfferNotFound;
+
+  /// No description provided for @rentYourRenewalOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراحك للتجديد'**
+  String get rentYourRenewalOffer;
+
+  /// No description provided for @rentRenewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجديد عقد {property}'**
+  String rentRenewTitle(String property);
+
+  /// No description provided for @rentCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get rentCurrent;
+
+  /// No description provided for @rentProposed.
+  ///
+  /// In ar, this message translates to:
+  /// **'المقترح'**
+  String get rentProposed;
+
+  /// No description provided for @rentRentRow.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيجار'**
+  String get rentRentRow;
+
+  /// No description provided for @rentStarts.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبدأ'**
+  String get rentStarts;
+
+  /// No description provided for @rentYearlyDifference.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفرق على السنة'**
+  String get rentYearlyDifference;
+
+  /// No description provided for @rentYouProposedCounter.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترحت {amount} — بانتظار ردّ {name}'**
+  String rentYouProposedCounter(String amount, String name);
+
+  /// No description provided for @rentTenantProposes.
+  ///
+  /// In ar, this message translates to:
+  /// **'المستأجر يقترح {amount}'**
+  String rentTenantProposes(String amount);
+
+  /// No description provided for @rentReplyBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجى الرد قبل {date}'**
+  String rentReplyBy(String date);
+
+  /// No description provided for @rentRenewalAcceptedNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قُبل التجديد وأُنشئت الدفعات الجديدة للطرفين.'**
+  String get rentRenewalAcceptedNote;
+
+  /// No description provided for @rentOfferClosed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُغلق هذا الاقتراح.'**
+  String get rentOfferClosed;
+
+  /// No description provided for @rentAcceptRenewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول التجديد'**
+  String get rentAcceptRenewal;
+
+  /// No description provided for @rentProposeOtherAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقتراح مبلغ آخر'**
+  String get rentProposeOtherAmount;
+
+  /// No description provided for @rentAcceptCreatesPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'عند القبول ننشئ {payments} جديدة تلقائياً للطرفين.'**
+  String rentAcceptCreatesPayments(String payments);
+
+  /// No description provided for @rentAdoptAndResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتماد {amount} وإعادة الإرسال'**
+  String rentAdoptAndResend(String amount);
+
+  /// No description provided for @rentWithdrawOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب الاقتراح'**
+  String get rentWithdrawOffer;
+
+  /// No description provided for @rentWithdrawnReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'سحب المؤجّر الاقتراح'**
+  String get rentWithdrawnReply;
+
+  /// No description provided for @rentRenewalIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'العقد الحالي ينتهي {end}. التجديد يبدأ {start}.'**
+  String rentRenewalIntro(String end, String start);
+
+  /// No description provided for @rentProposedMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيجار الشهري المقترح'**
+  String get rentProposedMonthly;
+
+  /// No description provided for @rentReplyDeadline.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر موعد للرد'**
+  String get rentReplyDeadline;
+
+  /// No description provided for @rentMessageToTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة للمستأجر'**
+  String get rentMessageToTenant;
+
+  /// No description provided for @rentRenewalNoteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: زيادة بسيطة بسبب ارتفاع رسوم الخدمات.'**
+  String get rentRenewalNoteHint;
+
+  /// No description provided for @rentSendOffer.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الاقتراح'**
+  String get rentSendOffer;
+
+  /// No description provided for @rentEnterProposedRent.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل قيمة الإيجار المقترحة'**
+  String get rentEnterProposedRent;
+
+  /// No description provided for @rentOfferSentReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل اقتراح تجديد بقيمة {amount}'**
+  String rentOfferSentReply(String amount);
+
+  /// No description provided for @rentReplacedReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُبدل باقتراح معدّل'**
+  String get rentReplacedReply;
+
+  /// No description provided for @rentShortMessageOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة قصيرة (اختياري)'**
+  String get rentShortMessageOptional;
+
+  /// No description provided for @rentContractEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهى العقد'**
+  String get rentContractEnded;
+
+  /// No description provided for @rentRefundToYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'المُعاد لك'**
+  String get rentRefundToYou;
+
+  /// No description provided for @rentRefundToTenant.
+  ///
+  /// In ar, this message translates to:
+  /// **'المُعاد للمستأجر'**
+  String get rentRefundToTenant;
+
+  /// No description provided for @rentOutOfDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'من أصل تأمين {amount}'**
+  String rentOutOfDeposit(String amount);
+
+  /// No description provided for @rentDeductions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصومات'**
+  String get rentDeductions;
+
+  /// No description provided for @rentNoDeductions.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا خصومات — يُعاد التأمين كاملاً.'**
+  String get rentNoDeductions;
+
+  /// No description provided for @rentDeductionsTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الخصومات'**
+  String get rentDeductionsTotal;
+
+  /// No description provided for @rentAddDeduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة خصم'**
+  String get rentAddDeduction;
+
+  /// No description provided for @rentDeductionsAddedBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضاف {name} الخصومات · {date}'**
+  String rentDeductionsAddedBy(String date, String name);
+
+  /// No description provided for @rentObjectionTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتراض على «{item}»'**
+  String rentObjectionTo(String item);
+
+  /// No description provided for @rentSettlementDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت التسوية وأُغلق العقد عند الطرفين.'**
+  String get rentSettlementDone;
+
+  /// No description provided for @rentSettlementTenantNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد الموافقة يُسجَّل المبلغ كدخل عندك، ويُغلق العقد عند الطرفين.'**
+  String get rentSettlementTenantNote;
+
+  /// No description provided for @rentSettlementLandlordNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل خصم يحتاج دليلاً أو بنداً في العقد. بعد موافقة المستأجر يُغلق العقد عند الطرفين.'**
+  String get rentSettlementLandlordNote;
+
+  /// No description provided for @rentSendSettlement.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال التسوية للمستأجر'**
+  String get rentSendSettlement;
+
+  /// No description provided for @rentApproveAndReceive.
+  ///
+  /// In ar, this message translates to:
+  /// **'موافقة واستلام {amount}'**
+  String rentApproveAndReceive(String amount);
+
+  /// No description provided for @rentObjectToItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعتراض على بند'**
+  String get rentObjectToItem;
+
+  /// No description provided for @rentDropAndResend.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف البند وإعادة الإرسال'**
+  String get rentDropAndResend;
+
+  /// No description provided for @rentDepositDeduction.
+  ///
+  /// In ar, this message translates to:
+  /// **'خصم من التأمين'**
+  String get rentDepositDeduction;
+
+  /// No description provided for @rentItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'البند'**
+  String get rentItem;
+
+  /// No description provided for @rentItemHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: إصلاح مقبض الباب'**
+  String get rentItemHint;
+
+  /// No description provided for @rentEvidence.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدليل'**
+  String get rentEvidence;
+
+  /// No description provided for @rentEvidenceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة الفنّي / حسب البند 7 في العقد'**
+  String get rentEvidenceHint;
+
+  /// No description provided for @rentAddAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get rentAddAction;
+
+  /// No description provided for @rentEnterItemAndAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب البند والمبلغ'**
+  String get rentEnterItemAndAmount;
+
+  /// No description provided for @rentDeductionNeedsEvidence.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل خصم يحتاج دليلاً أو بنداً في العقد'**
+  String get rentDeductionNeedsEvidence;
+
+  /// No description provided for @rentSendObjection.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الاعتراض'**
+  String get rentSendObjection;
+
+  /// No description provided for @rentReplacedSettlementReply.
+  ///
+  /// In ar, this message translates to:
+  /// **'استُبدلت بتسوية معدّلة'**
+  String get rentReplacedSettlementReply;
+
+  /// No description provided for @rentRoleLandlord.
+  ///
+  /// In ar, this message translates to:
+  /// **'مؤجّر'**
+  String get rentRoleLandlord;
+
+  /// No description provided for @rentLinkedSince.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط منذ {date}'**
+  String rentLinkedSince(String date);
+
+  /// No description provided for @rentActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get rentActive;
+
+  /// No description provided for @rentStopped.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوقف'**
+  String get rentStopped;
+
+  /// No description provided for @rentTheySee.
+  ///
+  /// In ar, this message translates to:
+  /// **'يراه {name}'**
+  String rentTheySee(String name);
+
+  /// No description provided for @rentTheyDontSee.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يراه'**
+  String get rentTheyDontSee;
+
+  /// No description provided for @rentSeesPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعات وحالاتها'**
+  String get rentSeesPayments;
+
+  /// No description provided for @rentSeesReceiptsFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإيصالات وملف العقد'**
+  String get rentSeesReceiptsFile;
+
+  /// No description provided for @rentSeesRequestsActivity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الطلبات والنشاط'**
+  String get rentSeesRequestsActivity;
+
+  /// No description provided for @rentSeesReports.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلاغات الدفع والإثباتات'**
+  String get rentSeesReports;
+
+  /// No description provided for @rentSeesYourRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'طلباتك'**
+  String get rentSeesYourRequests;
+
+  /// No description provided for @rentSeesYourResponses.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبولك أو اعتراضك'**
+  String get rentSeesYourResponses;
+
+  /// No description provided for @rentHiddenAccounts.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك ورصيدك'**
+  String get rentHiddenAccounts;
+
+  /// No description provided for @rentHiddenProperties.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقاراتك الأخرى'**
+  String get rentHiddenProperties;
+
+  /// No description provided for @rentHiddenExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريفك الأخرى'**
+  String get rentHiddenExpenses;
+
+  /// No description provided for @rentHiddenContracts.
+  ///
+  /// In ar, this message translates to:
+  /// **'عقودك الأخرى'**
+  String get rentHiddenContracts;
+
+  /// No description provided for @rentPermissions.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاحيات'**
+  String get rentPermissions;
+
+  /// No description provided for @rentCanReportPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنه الإبلاغ عن دفعة'**
+  String get rentCanReportPayments;
+
+  /// No description provided for @rentCanSendRequests.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمكنه إرسال طلبات'**
+  String get rentCanSendRequests;
+
+  /// No description provided for @rentAutoSendReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الإيصال تلقائياً بعد التأكيد'**
+  String get rentAutoSendReceipt;
+
+  /// No description provided for @rentStopSharing.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المشاركة'**
+  String get rentStopSharing;
+
+  /// No description provided for @rentUnlink.
+  ///
+  /// In ar, this message translates to:
+  /// **'فك الربط'**
+  String get rentUnlink;
+
+  /// No description provided for @rentStopSharingNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى العقد عندك كما هو، ويحتفظ {name} بإيصالاته.'**
+  String rentStopSharingNote(String name);
+
+  /// No description provided for @rentUnlinkNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى نسختك من العقد والإيصالات عندك.'**
+  String get rentUnlinkNote;
+
+  /// No description provided for @rentStopSharingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف المشاركة؟'**
+  String get rentStopSharingTitle;
+
+  /// No description provided for @rentStopSharingBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن يرى {name} أي تحديث جديد على هذا العقد. لا يُحذف أي سجل سابق.'**
+  String rentStopSharingBody(String name);
+
+  /// No description provided for @rentStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف'**
+  String get rentStop;
 }
 
 class _AppLocalizationsDelegate

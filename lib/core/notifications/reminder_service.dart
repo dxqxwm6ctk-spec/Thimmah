@@ -41,8 +41,18 @@ class LocalReminderService implements ReminderService {
       defaultPresentBadge: true,
       defaultPresentSound: true,
     );
+    const windows = WindowsInitializationSettings(
+      appName: 'Thimmah',
+      appUserModelId: 'Thimmah.Thimmah',
+      guid: 'D2B4E2B0-9E7A-4F56-A252-9DD7D7DDB5A2',
+    );
     await _plugin.initialize(
-      const InitializationSettings(android: android, iOS: darwin, macOS: darwin),
+      const InitializationSettings(
+        android: android,
+        iOS: darwin,
+        macOS: darwin,
+        windows: windows,
+      ),
       onDidReceiveNotificationResponse: (response) {
         final payload = response.payload;
         if (payload != null && payload.isNotEmpty) _tapController.add(payload);

@@ -21,6 +21,7 @@ import '../../features/finance/presentation/insights_screen.dart';
 import '../../features/finance/presentation/money_screen.dart';
 import '../../features/finance/presentation/monthly_report_screen.dart';
 import '../../features/finance/presentation/plans_screen.dart';
+import '../../features/finance/presentation/reconciliation_screen.dart';
 import '../../features/finance/presentation/recurring_transactions_screen.dart';
 import '../../features/finance/presentation/templates_screen.dart';
 import '../../features/receipts/presentation/receipt_archive_screen.dart';
@@ -33,6 +34,19 @@ import '../../features/business/presentation/customer_form_screen.dart';
 import '../../features/business/presentation/customers_screen.dart';
 import '../../features/business/presentation/invoices_screen.dart';
 import '../../features/business/presentation/team_invite_screen.dart';
+import '../../features/rent/domain/rent_models.dart';
+import '../../features/rent/presentation/rent_contract_screen.dart';
+import '../../features/rent/presentation/rent_deposit_screen.dart';
+import '../../features/rent/presentation/rent_form_screen.dart';
+import '../../features/rent/presentation/rent_invite_screen.dart';
+import '../../features/rent/presentation/rent_receipt_screen.dart';
+import '../../features/rent/presentation/rent_reminders_screen.dart';
+import '../../features/rent/presentation/rent_renewal_screen.dart';
+import '../../features/rent/presentation/rent_requests_screen.dart';
+import '../../features/rent/presentation/rent_screen.dart';
+import '../../features/rent/presentation/rent_shared_redirect_screen.dart';
+import '../../features/rent/presentation/rent_sharing_screen.dart';
+import '../../features/rent/presentation/rent_stats_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_details_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_notifications_screen.dart';
 import '../../features/shared_debt/presentation/shared_debts_screen.dart';
@@ -242,6 +256,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const RecurringTransactionsScreen(),
           ),
           GoRoute(
+            path: '/reconcile',
+            builder: (context, state) => ReconciliationScreen(accountId: state.uri.queryParameters['accountId']),
+          ),
+          GoRoute(
             path: '/forecast',
             builder: (context, state) => const CashFlowForecastScreen(),
           ),
@@ -257,6 +275,62 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             path: '/people/:id',
             builder: (context, state) =>
                 PersonDetailsScreen(personId: state.pathParameters['id']!),
+          ),
+          // ── الإيجارات: صفحة ثانوية تُفتح من رقاقة «الإيجارات» بتبويب
+          // المال (لا تبويب جديد بالشريط السفلي). المسارات الثابتة قبل
+          // `/rent/:id` حتى ما يلتقطها المعامل.
+          GoRoute(
+            path: '/rent',
+            builder: (context, state) => const RentScreen(),
+          ),
+          GoRoute(
+            path: '/rent/new',
+            builder: (context, state) => RentFormScreen(role: state.uri.queryParameters['role'] == 'tenant' ? RentRole.tenant : RentRole.landlord),
+          ),
+          GoRoute(
+            path: '/rent/stats',
+            builder: (context, state) => const RentStatsScreen(),
+          ),
+          GoRoute(
+            path: '/rent/invite',
+            builder: (context, state) => RentInviteScreen(initialCode: state.uri.queryParameters['code']),
+          ),
+          // هدف إشعارات push للعقد المشترك — يترجم معرّف الخادم للعقد المحلي.
+          GoRoute(
+            path: '/rent/shared/:sharedId',
+            builder: (context, state) => RentSharedRedirectScreen(sharedContractId: state.pathParameters['sharedId']!, to: state.uri.queryParameters['to'], requestId: state.uri.queryParameters['request']),
+          ),
+          GoRoute(
+            path: '/rent/:id',
+            builder: (context, state) => RentContractScreen(contractId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/rent/:id/edit',
+            builder: (context, state) => RentFormScreen(contractId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: '/rent/:id/reminders',
+            builder: (context, state) => RentRemindersScreen(contractId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/rent/:id/requests',
+            builder: (context, state) => RentRequestsScreen(contractId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/rent/:id/sharing',
+            builder: (context, state) => RentSharingScreen(contractId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/rent/:id/renewal/:requestId',
+            builder: (context, state) => RentRenewalScreen(contractId: state.pathParameters['id']!, requestId: state.pathParameters['requestId']!, answeringRequestId: state.uri.queryParameters['answering']),
+          ),
+          GoRoute(
+            path: '/rent/:id/deposit/:requestId',
+            builder: (context, state) => RentDepositScreen(contractId: state.pathParameters['id']!, requestId: state.pathParameters['requestId']!),
+          ),
+          GoRoute(
+            path: '/rent/:id/receipt/:paymentId',
+            builder: (context, state) => RentReceiptScreen(contractId: state.pathParameters['id']!, paymentId: state.pathParameters['paymentId']!, fresh: state.uri.queryParameters['fresh'] == '1'),
           ),
           GoRoute(
             path: '/shared-debts',

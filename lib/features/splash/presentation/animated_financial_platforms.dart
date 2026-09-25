@@ -236,19 +236,37 @@ class AnimatedFinancialPlatforms extends StatelessWidget {
   final bool animate;
 
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    // تدرّج أعرض (18% من كل جهة) — التدرّج الضيّق (8%) كان بيخلي
-    // الكبسولات تنقطع فجأة عند الحافة بدل ما تذوب فيها.
-    shaderCallback: (bounds) => const LinearGradient(
-      begin: Alignment.centerLeft,
-      end: Alignment.centerRight,
-      colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
-      stops: [0.0, 0.18, 0.82, 1.0],
-    ).createShader(bounds),
-    blendMode: BlendMode.dstIn,
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [for (final spec in rows) Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: SizedBox(height: 54, child: _MarqueeRow(spec: spec, animate: animate)))],
-    ),
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final rowCount = rows.length;
+      final contentHeight = constraints.maxHeight > 0 ? constraints.maxHeight : 240.0;
+      final rowHeight = contentHeight / rowCount;
+      return ShaderMask(
+        // تدرّج أعرض (18% من كل جهة) — التدرّج الضيّق (8%) كان بيخلي
+        // الكبسولات تنقطع فجأة عند الحافة بدل ما تذوب فيها.
+        shaderCallback: (bounds) => const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Colors.transparent, Colors.black, Colors.black, Colors.transparent],
+          stops: [0.0, 0.18, 0.82, 1.0],
+        ).createShader(bounds),
+        blendMode: BlendMode.dstIn,
+        child: Column(
+          mainAxisSize: MainAxisSize.max,
+          children: [
+            for (final spec in rows)
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: SizedBox(
+                    height: rowHeight - 8,
+                    child: _MarqueeRow(spec: spec, animate: animate),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      );
+    },
   );
 }

@@ -139,7 +139,9 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     await _saveMeta(_copy(accounts: [..._snapshot.accounts, account]));
     _recordAudit(AuditAction.created, entityType: 'account', entityId: account.id, event: AuditEvent.accountCreated, args: {'name': account.name});
   }
-  Future<void> addTransaction({required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, DateTime? date, String note = '', String? toAccountId}) async {
+  /// يرجّع معرّف العملية الجديدة — الإيجارات (`RentController`) بتحفظه
+  /// لتربط الدفعة بحركتها بـ«المال» بالاتجاهين.
+  Future<String> addTransaction({required double amount, required FinanceTransactionType type, required String categoryId, required String accountId, DateTime? date, String note = '', String? toAccountId}) async {
     if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
     if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
     if (type == FinanceTransactionType.transfer && (toAccountId == null || toAccountId == accountId)) throw const FormatException('اختر حساباً مختلفاً للتحويل');
@@ -147,6 +149,18 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final transaction = FinanceTransaction(id: _id(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, date: date ?? DateTime.now(), note: note.trim(), toAccountId: toAccountId, createdAt: DateTime.now());
     await _upsert(_copy(transactions: [transaction, ..._snapshot.transactions]), FinanceCollection.transactions, transaction.id, transaction.toJson());
     _recordAudit(AuditAction.created, entityType: 'financeTransaction', entityId: transaction.id, event: AuditEvent.transactionCreated, args: {'type': type.name, 'amount': formatMoney(amount)}, metadata: {'amount': amount, 'type': type.name});
+    return transaction.id;
+  }
+
+  /// معرّف تصنيف بالاسم، وينشئه مرة وحدة لو ما كان موجوداً — نفس فكرة
+  /// `_reconciliationCategoryId` بس تصنيف ظاهر عادي («إيجارات»، «سكن»)
+  /// يقدر المستخدم يختاره يدوياً كمان.
+  Future<String> ensureCategoryId({required String name, required FinanceCategoryType type, int iconCode = 0xe574}) async {
+    final existing = _snapshot.categories.where((item) => item.name == name && (item.type == type || item.type == FinanceCategoryType.both)).firstOrNull;
+    if (existing != null) return existing.id;
+    final category = FinanceCategory(id: _id(), name: name, iconCode: iconCode, type: type);
+    await _saveMeta(_copy(categories: [..._snapshot.categories, category]));
+    return category.id;
   }
   Future<void> addBill({required String name, required double amount, required DateTime dueDate, required String accountId, String categoryId = 'bills', Recurrence? recurrence, bool reminderEnabled = false, DateTime? reminderAt}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الفاتورة مطلوب');

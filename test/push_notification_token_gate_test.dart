@@ -24,6 +24,8 @@ class RecordingPushNotificationService implements PushNotificationService {
   @override
   Stream<String> get onNotificationRoute => const Stream.empty();
   @override
+  Stream<Map<String, dynamic>> get onForegroundData => const Stream.empty();
+  @override
   Future<void> initialize() => throw UnimplementedError();
   @override
   Future<String?> getToken() => throw UnimplementedError();

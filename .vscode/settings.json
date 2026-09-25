@@ -1,3 +1,6 @@
 {
-  "cmake.sourceDirectory": "D:/developer/Thimmah/thimmah/linux"
+  "cmake.sourceDirectory": "D:/developer/Thimmah/thimmah/linux",
+  "csharp-dev-tools.solutionViewer.selectedWorkspaceSolutions": [
+    "build/windows/x64/thimmah.slnx"
+  ]
 }

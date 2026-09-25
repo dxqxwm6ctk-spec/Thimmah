@@ -1693,4 +1693,1589 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get expectedCommitments => 'Expected commitments';
+
+  @override
+  String get reconcileBalanceTitle => 'Reconcile Balance';
+
+  @override
+  String get selectAccount => 'Select Account';
+
+  @override
+  String get recordedBalanceLabel => 'Recorded Balance';
+
+  @override
+  String get actualBalanceLabel => 'Actual Balance';
+
+  @override
+  String get reconcileIncomeAdjustment => 'Adjustment (+) Income';
+
+  @override
+  String get reconcileExpenseAdjustment => 'Adjustment (-) Expense';
+
+  @override
+  String reconcileAdjustmentDetails(String amount) {
+    return 'A reconciliation entry of $amount will be created';
+  }
+
+  @override
+  String get reconciliationSuccessMessage => 'Balance reconciled successfully';
+
+  @override
+  String get confirmReconciliationButton => 'Confirm Reconciliation';
+
+  @override
+  String get noAccountsYet => 'No accounts added yet';
+
+  @override
+  String get addExpenseSheetTitle => 'New Expense';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete Account Permanently';
+
+  @override
+  String get deleteAccountTypeConfirmHint => 'Type «حذف» to confirm';
+
+  @override
+  String get confirmDeleteForever => 'Permanently Delete Account';
+
+  @override
+  String rentInDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'In $count days',
+      one: 'Tomorrow',
+      zero: 'Today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentDaysLate(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days late',
+      one: '1 day late',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentMonthsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentPaymentsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments',
+      one: '1 payment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentPropertyApartment => 'Apartment';
+
+  @override
+  String get rentPropertyHouse => 'House';
+
+  @override
+  String get rentPropertyOffice => 'Office';
+
+  @override
+  String get rentPropertyShop => 'Shop';
+
+  @override
+  String get rentPropertyOther => 'Other';
+
+  @override
+  String get rentMethodCash => 'Cash';
+
+  @override
+  String get rentMethodBankTransfer => 'Bank transfer';
+
+  @override
+  String get rentMethodCheque => 'Cheque';
+
+  @override
+  String get rentStatusPaidShort => 'Paid ✓';
+
+  @override
+  String get rentStatusAwaiting => 'Awaiting confirmation';
+
+  @override
+  String get rentStatusUpcoming => 'Upcoming';
+
+  @override
+  String rentLinePaid(String date) {
+    return 'Paid · $date';
+  }
+
+  @override
+  String rentLineAwaitingLandlord(String date) {
+    return 'Awaiting landlord · $date';
+  }
+
+  @override
+  String rentLineDueSoon(String date) {
+    return 'Due soon · $date';
+  }
+
+  @override
+  String rentLineUpcoming(String date) {
+    return 'Upcoming · $date';
+  }
+
+  @override
+  String get rentOptional => 'optional';
+
+  @override
+  String get rentGenericError => 'Something went wrong, please try again';
+
+  @override
+  String get rentTitle => 'Rent';
+
+  @override
+  String get rentHaveInviteCode => 'I have an invite code';
+
+  @override
+  String get rentNew => 'New rent';
+
+  @override
+  String get rentEmptyTitle => 'Add your first rent';
+
+  @override
+  String get rentEmptyBody =>
+      'We work out the monthly payments and remind you before each one.';
+
+  @override
+  String get rentAdd => 'Add rent';
+
+  @override
+  String get rentHaveLandlordCode => 'Got an invite code from your landlord?';
+
+  @override
+  String get rentLandlordQuestion => 'Landlord?';
+
+  @override
+  String get rentLandlordPitch =>
+      'Track your properties, who paid and who is late. Payments go into Money as income.';
+
+  @override
+  String get rentTenantQuestion => 'Tenant?';
+
+  @override
+  String get rentTenantPitch =>
+      'Never miss a due date and keep a receipt for every month. Payments go in as expenses.';
+
+  @override
+  String get rentThisMonthLandlord => 'Rent this month';
+
+  @override
+  String get rentThisMonthTenant => 'Your rent this month';
+
+  @override
+  String get rentCountProperties => 'properties';
+
+  @override
+  String get rentCountContracts => 'contracts';
+
+  @override
+  String get rentCountTenants => 'tenants';
+
+  @override
+  String get rentPaidTile => 'Paid';
+
+  @override
+  String get rentDueTile => 'Due';
+
+  @override
+  String get rentLateTile => 'Late';
+
+  @override
+  String get rentSearchHint => 'Search by tenant or property';
+
+  @override
+  String get rentFilterAll => 'All';
+
+  @override
+  String get rentFilterPaid => 'Paid';
+
+  @override
+  String get rentFilterDue => 'Due';
+
+  @override
+  String get rentFilterLate => 'Late';
+
+  @override
+  String get rentFilterUpcoming => 'Upcoming';
+
+  @override
+  String get rentNoMatches => 'No matching contracts';
+
+  @override
+  String rentDueDayShort(String day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get rentRoleTenant => 'Tenant';
+
+  @override
+  String get rentEnded => 'Ended';
+
+  @override
+  String get rentWhoAreYou => 'What is your role in this contract?';
+
+  @override
+  String get rentIAmLandlord => 'I\'m the landlord';
+
+  @override
+  String get rentIAmLandlordHint => 'I receive the rent — recorded as income';
+
+  @override
+  String get rentIAmTenant => 'I\'m the tenant';
+
+  @override
+  String get rentIAmTenantHint => 'I pay the rent — recorded as an expense';
+
+  @override
+  String get rentContinue => 'Continue';
+
+  @override
+  String get rentTheTenant => 'Tenant';
+
+  @override
+  String get rentTheLandlord => 'Landlord';
+
+  @override
+  String get rentEditContract => 'Edit contract';
+
+  @override
+  String rentStepOf(String step, String total) {
+    return 'Step $step of $total';
+  }
+
+  @override
+  String get rentNextContractDetails => 'Next: contract details';
+
+  @override
+  String get rentSaveChanges => 'Save changes';
+
+  @override
+  String get rentSave => 'Save rent';
+
+  @override
+  String get rentPropertyAndTenant => 'Property & tenant';
+
+  @override
+  String get rentPropertyAndLandlord => 'Property & landlord';
+
+  @override
+  String get rentPropertyName => 'Property name';
+
+  @override
+  String get rentPropertyNameHint => 'e.g. Abdoun apartment';
+
+  @override
+  String get rentPropertyType => 'Type';
+
+  @override
+  String get rentAddress => 'Address';
+
+  @override
+  String get rentAddressHint => 'Area, street';
+
+  @override
+  String get rentUnit => 'Unit';
+
+  @override
+  String get rentUnitHint => '4B';
+
+  @override
+  String get rentPropertyPhoto => 'Property photo';
+
+  @override
+  String get rentAdded => 'added';
+
+  @override
+  String get rentFromContacts => 'From contacts';
+
+  @override
+  String get rentName => 'Name';
+
+  @override
+  String get rentTenantNameHint => 'Tenant\'s name';
+
+  @override
+  String get rentLandlordNameHint => 'Landlord\'s name';
+
+  @override
+  String get rentPhone => 'Phone number';
+
+  @override
+  String get rentContractDetails => 'Contract details';
+
+  @override
+  String get rentMonthlyExpected => 'Expected monthly rent';
+
+  @override
+  String get rentMonthly => 'Monthly rent';
+
+  @override
+  String get rentStartDate => 'Start date';
+
+  @override
+  String get rentEndDate => 'End date';
+
+  @override
+  String get rentDueDate => 'Due date';
+
+  @override
+  String rentDueDayOfMonth(String day) {
+    return 'Day $day of the month';
+  }
+
+  @override
+  String get rentDeposit => 'Deposit';
+
+  @override
+  String get rentAmountType => 'Rent amount';
+
+  @override
+  String get rentVariable => 'Variable';
+
+  @override
+  String get rentFixed => 'Fixed';
+
+  @override
+  String get rentAttachContract => 'Attach contract';
+
+  @override
+  String get rentImageOrPdf => 'image or PDF';
+
+  @override
+  String get rentScheduleWillCreate => 'We will create ';
+
+  @override
+  String get rentScheduleWillBecome => 'The schedule will have ';
+
+  @override
+  String rentScheduleAmount(String amount) {
+    return ' of $amount';
+  }
+
+  @override
+  String rentScheduleRange(String from, String to) {
+    return ', from $from to $to.';
+  }
+
+  @override
+  String get rentScheduleVariableHint =>
+      ' You can adjust the amount when recording each payment.';
+
+  @override
+  String get rentPhoneContacts => 'Phone contacts';
+
+  @override
+  String get rentFromPeople => 'From People in Thimmah';
+
+  @override
+  String get rentContactsFailed => 'Couldn\'t open contacts';
+
+  @override
+  String get rentNoPeopleYet => 'No one in your People list yet';
+
+  @override
+  String get rentEnterPropertyName => 'Enter the property name';
+
+  @override
+  String get rentEnterMonthly => 'Enter the monthly rent';
+
+  @override
+  String get rentNotFound => 'Contract not found';
+
+  @override
+  String get rentSharing => 'Sharing';
+
+  @override
+  String get rentShareWithTenant => 'Share with tenant';
+
+  @override
+  String get rentReminders => 'Reminders';
+
+  @override
+  String get rentProposeRenewal => 'Propose renewal';
+
+  @override
+  String get rentDepositSettlement => 'Deposit settlement';
+
+  @override
+  String get rentEndContract => 'End contract';
+
+  @override
+  String get rentDeleteContract => 'Delete contract';
+
+  @override
+  String get rentEndedSettled =>
+      'The contract ended and the deposit was settled.';
+
+  @override
+  String get rentEndedNote => 'This contract has ended.';
+
+  @override
+  String get rentRecordPayment => 'Record payment';
+
+  @override
+  String get rentIPaid => 'I paid the rent';
+
+  @override
+  String rentTenantExpenseNote(String category) {
+    return 'Each payment is recorded as an expense under “$category”.';
+  }
+
+  @override
+  String get rentPayments => 'Payments';
+
+  @override
+  String rentPaidOf(String paid, String total) {
+    return '$paid of $total paid';
+  }
+
+  @override
+  String get rentSharedActivity => 'Shared activity';
+
+  @override
+  String get rentVisibleToBoth => 'Both sides see this';
+
+  @override
+  String rentTenantLabel(String name) {
+    return 'Tenant: $name';
+  }
+
+  @override
+  String rentUnitLabel(String unit) {
+    return 'Unit $unit';
+  }
+
+  @override
+  String rentLandlordLabel(String name) {
+    return 'Landlord: $name';
+  }
+
+  @override
+  String rentLinkedWith(String name) {
+    return 'Linked with $name';
+  }
+
+  @override
+  String get rentNextPayment => 'Next payment';
+
+  @override
+  String get rentYourNextRent => 'Your next rent';
+
+  @override
+  String get rentDuration => 'Duration';
+
+  @override
+  String get rentEnds => 'Ends';
+
+  @override
+  String rentPaidInYear(String year) {
+    return 'Paid in $year';
+  }
+
+  @override
+  String get rentContractEnds => 'Contract ends';
+
+  @override
+  String get rentShowLess => 'Show less';
+
+  @override
+  String get rentShowFullHistory => 'Show full history';
+
+  @override
+  String rentFlaggedBy(String name) {
+    return '$name asked for a correction';
+  }
+
+  @override
+  String get rentInviteExpired => 'The invite expired';
+
+  @override
+  String get rentAwaitingAcceptance => 'Waiting for the invite to be accepted';
+
+  @override
+  String get rentSendNewInviteHint =>
+      'Send a new invite so the tenant can link the contract.';
+
+  @override
+  String rentInviteCodeLabel(String code) {
+    return 'Invite code: $code';
+  }
+
+  @override
+  String get rentSendNewInvite => 'Send a new invite';
+
+  @override
+  String get rentResend => 'Resend';
+
+  @override
+  String rentReference(String ref) {
+    return 'Ref $ref';
+  }
+
+  @override
+  String get rentAwaitingYourConfirmation => 'Waiting for your confirmation';
+
+  @override
+  String get rentProofAttached => 'Transfer proof attached';
+
+  @override
+  String get rentView => 'View';
+
+  @override
+  String get rentConfirmReceipt => 'Confirm receipt';
+
+  @override
+  String get rentNotReceived => 'Didn\'t get it';
+
+  @override
+  String rentRenewalOfferFrom(String name) {
+    return 'Renewal offer from $name';
+  }
+
+  @override
+  String get rentDepositReady => 'Deposit settlement is ready';
+
+  @override
+  String rentPerMonth(String amount) {
+    return '$amount per month';
+  }
+
+  @override
+  String get rentReviewDeductions =>
+      'Review the deductions, then approve or object';
+
+  @override
+  String get rentYou => 'You';
+
+  @override
+  String rentActLinked(String name) {
+    return '$name accepted the invite and linked the contract';
+  }
+
+  @override
+  String rentActProofSent(String month, String name) {
+    return '$name sent proof of paying $month';
+  }
+
+  @override
+  String rentActReported(String month, String name) {
+    return '$name reported paying $month';
+  }
+
+  @override
+  String rentActReceiptSent(String month) {
+    return '$month receipt sent automatically';
+  }
+
+  @override
+  String rentActConfirmed(String month, String name) {
+    return '$name confirmed the $month payment';
+  }
+
+  @override
+  String rentActRejected(String month, String name) {
+    return '$name: the $month payment didn\'t arrive';
+  }
+
+  @override
+  String rentActMaintenance(String name) {
+    return '$name sent a maintenance request';
+  }
+
+  @override
+  String rentActPostpone(String month, String name) {
+    return '$name asked to postpone the $month payment';
+  }
+
+  @override
+  String rentActRenewal(String name) {
+    return '$name proposed a renewal';
+  }
+
+  @override
+  String rentActDeposit(String name) {
+    return '$name sent the deposit settlement';
+  }
+
+  @override
+  String rentActOther(String name) {
+    return '$name sent a request';
+  }
+
+  @override
+  String get rentOutRenewalAccepted => 'Renewal accepted';
+
+  @override
+  String get rentOutDepositSettled => 'Deposit settled';
+
+  @override
+  String get rentOutAccepted => 'Request accepted';
+
+  @override
+  String get rentOutRejected => 'Request declined';
+
+  @override
+  String get rentOutDone => 'Request completed';
+
+  @override
+  String get rentOutUpdated => 'Request updated';
+
+  @override
+  String get rentNoActivity => 'No activity yet.';
+
+  @override
+  String get rentOpenRequests => 'Open requests';
+
+  @override
+  String get rentRequests => 'Requests';
+
+  @override
+  String get rentContractFile => 'Contract file';
+
+  @override
+  String rentContractShareText(String property) {
+    return '$property contract';
+  }
+
+  @override
+  String get rentOpen => 'Open';
+
+  @override
+  String get rentRevertTitle => 'Undo this payment?';
+
+  @override
+  String rentRevertBody(String month) {
+    return 'The $month transaction will also be removed from Money.';
+  }
+
+  @override
+  String get rentCancel => 'Cancel';
+
+  @override
+  String get rentRevertAction => 'Undo payment';
+
+  @override
+  String get rentDeleteTitle => 'Delete this contract?';
+
+  @override
+  String get rentDeleteBody =>
+      'Recorded payments stay in Money; only the contract and its schedule are deleted.';
+
+  @override
+  String get rentDelete => 'Delete';
+
+  @override
+  String get rentJustNow => 'Just now';
+
+  @override
+  String rentMinutesAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count min ago',
+      one: '1 min ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentHoursAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count hours ago',
+      one: '1 hour ago',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentTodayAt(String time) {
+    return 'Today · $time';
+  }
+
+  @override
+  String get rentImageLoadFailed => 'Couldn\'t load the image';
+
+  @override
+  String rentReportSent(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String get rentRecordRentPayment => 'Record rent payment';
+
+  @override
+  String get rentAmountReceived => 'Amount received';
+
+  @override
+  String get rentAmountPaid => 'Amount paid';
+
+  @override
+  String get rentPaymentDate => 'Payment date';
+
+  @override
+  String rentTodayDate(String date) {
+    return 'Today, $date';
+  }
+
+  @override
+  String get rentPaymentMethod => 'Payment method';
+
+  @override
+  String get rentReferenceNumber => 'Reference number';
+
+  @override
+  String get rentReferenceHint => 'Transfer or cheque number';
+
+  @override
+  String get rentGoesToIncome => 'Recorded as income in Money';
+
+  @override
+  String get rentGoesToExpense => 'Recorded as an expense in Money';
+
+  @override
+  String get rentAddAccountFirst => 'Add an account in Money first';
+
+  @override
+  String rentAccountCategory(String account, String category) {
+    return 'Account: $account · Category: $category';
+  }
+
+  @override
+  String get rentConfirmPayment => 'Confirm payment';
+
+  @override
+  String get rentEnterValidAmount => 'Enter a valid amount';
+
+  @override
+  String rentReportTo(String name) {
+    return 'Tell $name you paid';
+  }
+
+  @override
+  String get rentPaymentProof => 'Proof of payment';
+
+  @override
+  String get rentTransferScreenshot => 'Transfer screenshot';
+
+  @override
+  String get rentAttachScreenshot => 'Attach a transfer screenshot';
+
+  @override
+  String rentReportNote(String name) {
+    return 'It is recorded as your expense now and marked “confirmed” once $name approves.';
+  }
+
+  @override
+  String rentSendTo(String name) {
+    return 'Send to $name';
+  }
+
+  @override
+  String get rentStepReport => 'You report';
+
+  @override
+  String rentStepConfirms(String name) {
+    return '$name confirms';
+  }
+
+  @override
+  String get rentStepReceipt => 'You get a receipt';
+
+  @override
+  String get rentTakePhoto => 'Take a photo';
+
+  @override
+  String get rentFromGallery => 'From gallery';
+
+  @override
+  String get rentShareNeedsLogin => 'Sharing needs both sides to be signed in';
+
+  @override
+  String rentWhatTheyWillSee(String name) {
+    return 'What $name will see';
+  }
+
+  @override
+  String get rentSeeTermsStatus => 'Amount, due dates and payment status';
+
+  @override
+  String get rentEssential => 'Essential';
+
+  @override
+  String get rentReceipts => 'Receipts';
+
+  @override
+  String get rentNoFileYet => 'No file attached yet';
+
+  @override
+  String get rentPrivateNotes => 'Your private notes';
+
+  @override
+  String get rentStaysWithYou => 'Stay with you only';
+
+  @override
+  String get rentSendInviteVia => 'Send the invite via';
+
+  @override
+  String get rentWhatsApp => 'WhatsApp';
+
+  @override
+  String get rentMessage => 'Message';
+
+  @override
+  String get rentQrCode => 'QR code';
+
+  @override
+  String get rentCodeCreatedOnSend => 'The code is created when you send';
+
+  @override
+  String get rentCopy => 'Copy';
+
+  @override
+  String rentSharePrivacyNote(String name) {
+    return '$name won\'t see your accounts or other properties. The code is valid for 7 days, and $name needs to be signed in to Thimmah.';
+  }
+
+  @override
+  String get rentSendInvite => 'Send invite';
+
+  @override
+  String rentInviteMessage(String amount, String code, String property) {
+    return 'You are invited to link the rent contract “$property” ($amount per month) in the Thimmah app.\nOpen Thimmah → Money → Rent → “I have an invite code” and enter:\n$code\nThe code is valid for 7 days.';
+  }
+
+  @override
+  String get rentInviteSubject => 'Invitation to link a rent contract';
+
+  @override
+  String get rentScanToLink => 'Scan to link';
+
+  @override
+  String rentScanHint(String name) {
+    return '$name scans it with their phone camera to open the invite in Thimmah.';
+  }
+
+  @override
+  String get rentDone => 'Done';
+
+  @override
+  String get rentCodeCopied => 'Invite code copied';
+
+  @override
+  String get rentReceiptNotFound => 'Receipt not found';
+
+  @override
+  String get rentAwaitingLandlordConfirmation =>
+      'Waiting for the landlord to confirm';
+
+  @override
+  String get rentPaidDone => 'Payment recorded';
+
+  @override
+  String rentReceiptFor(String month) {
+    return '$month receipt';
+  }
+
+  @override
+  String rentAddedAsIncome(String category) {
+    return 'Added to Money as income · $category';
+  }
+
+  @override
+  String rentAddedAsExpense(String category) {
+    return 'Added to Money as an expense · $category';
+  }
+
+  @override
+  String get rentReceiptTitle => 'Rent receipt';
+
+  @override
+  String get rentBrand => 'Thimmah';
+
+  @override
+  String get rentAmountLabel => 'Amount';
+
+  @override
+  String get rentSavePdf => 'Save PDF';
+
+  @override
+  String get rentShare => 'Share';
+
+  @override
+  String get rentRowProperty => 'Property';
+
+  @override
+  String get rentRowPeriod => 'Period';
+
+  @override
+  String get rentRowMethod => 'Method';
+
+  @override
+  String get rentRowReference => 'Reference';
+
+  @override
+  String get rentBeforeDue => 'Before rent is due';
+
+  @override
+  String get rentRemindMeBefore => 'Remind me';
+
+  @override
+  String get rentBefore => '';
+
+  @override
+  String rentDaysBeforeWord(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'days before',
+      one: 'day before',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentOnDueDay => 'On the due date';
+
+  @override
+  String get rentWhenLate => 'When late';
+
+  @override
+  String get rentLateSchedule =>
+      'A day after the due date, then every 3 days until it is paid.';
+
+  @override
+  String get rentBeforeExpiry => 'Before the contract ends';
+
+  @override
+  String get rentPreview => 'Preview';
+
+  @override
+  String get rentBrandInitial => 'T';
+
+  @override
+  String rentReminderPreview(String amount, String property, String when) {
+    return 'Rent for $property ($amount) — $when.';
+  }
+
+  @override
+  String get rentStatsTitle => 'Rent statistics';
+
+  @override
+  String get rentIncomeThisYear => 'Rental income this year';
+
+  @override
+  String get rentCollected => 'Collected';
+
+  @override
+  String get rentMonthlyAverage => 'Monthly average';
+
+  @override
+  String get rentCollectionRate => 'Collection rate';
+
+  @override
+  String get rentSummary => 'Summary';
+
+  @override
+  String get rentIncomeAsLandlord => 'Rental income (as landlord)';
+
+  @override
+  String get rentExpenseAsTenant => 'Rent paid (as tenant)';
+
+  @override
+  String get rentCurrentlyLate => 'Currently late';
+
+  @override
+  String get rentNet => 'Net rent';
+
+  @override
+  String get rentInviteNeedsLogin =>
+      'Sign in and turn on cloud sync to accept a rent invite.';
+
+  @override
+  String get rentEnterInviteCode => 'Enter the invite code';
+
+  @override
+  String get rentInviteCodeHint =>
+      'Your landlord sends it by message or WhatsApp — 6 letters and numbers.';
+
+  @override
+  String get rentViewInvite => 'View invite';
+
+  @override
+  String get rentInvitesYou => 'invites you to link a rent contract';
+
+  @override
+  String rentPerMonthSuffix(String currency) {
+    return '$currency / month';
+  }
+
+  @override
+  String get rentContractTerm => 'Contract term';
+
+  @override
+  String get rentOnAccept => 'When you accept';
+
+  @override
+  String rentPromiseExpense(String category) {
+    return 'Payments show up as expenses under “$category”.';
+  }
+
+  @override
+  String rentPromiseReminders(String name) {
+    return 'A reminder before each due date, and a receipt for every payment $name confirms.';
+  }
+
+  @override
+  String rentPromisePrivacy(String name) {
+    return '$name can\'t see any of your accounts or expenses.';
+  }
+
+  @override
+  String rentSentOn(String date) {
+    return 'Sent $date';
+  }
+
+  @override
+  String rentExpires(String when) {
+    return 'Expires: $when';
+  }
+
+  @override
+  String get rentAcceptAndLink => 'Accept and link';
+
+  @override
+  String get rentInfoWrong => 'The details are wrong';
+
+  @override
+  String get rentEnterFullCode => 'Enter the full invite code';
+
+  @override
+  String get rentInvalidCode => 'The code is wrong or has expired';
+
+  @override
+  String get rentWhatToCorrect => 'What needs correcting?';
+
+  @override
+  String get rentCorrectionHint => 'e.g. The rent is 240, not 250';
+
+  @override
+  String get rentSendToLandlord => 'Send to landlord';
+
+  @override
+  String get rentReturnedForCorrection =>
+      'Sent back to the landlord to correct';
+
+  @override
+  String rentTag(String month) {
+    return 'Rent · $month';
+  }
+
+  @override
+  String get rentNotLinked => 'This contract is not linked';
+
+  @override
+  String rentWithName(String name, String property) {
+    return '$property · with $name';
+  }
+
+  @override
+  String get rentNewRequest => 'New request';
+
+  @override
+  String rentOpenCount(String n) {
+    return 'Open · $n';
+  }
+
+  @override
+  String get rentClosed => 'Closed';
+
+  @override
+  String get rentNoOpenRequests => 'No open requests';
+
+  @override
+  String get rentNoClosedRequests => 'No closed requests';
+
+  @override
+  String get rentFromYou => 'From you';
+
+  @override
+  String rentFromName(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String rentPostponeTitle(String month) {
+    return 'Postpone the $month payment';
+  }
+
+  @override
+  String rentPlusDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count days',
+      one: '+1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentAccept => 'Accept';
+
+  @override
+  String get rentDecline => 'Decline';
+
+  @override
+  String get rentPostponeAcceptNote =>
+      'Accepting moves the due date and reminders automatically.';
+
+  @override
+  String rentRenewalLine(String amount) {
+    return 'Renewal · $amount';
+  }
+
+  @override
+  String rentDepositLine(String amount) {
+    return 'Deposit settlement · $amount deducted';
+  }
+
+  @override
+  String get rentMaintenanceRequest => 'Maintenance request';
+
+  @override
+  String get rentRequest => 'Request';
+
+  @override
+  String get rentKindMaintenance => 'Maintenance';
+
+  @override
+  String get rentKindRenewalWish => 'Renewal request';
+
+  @override
+  String get rentKindOther => 'Other';
+
+  @override
+  String get rentKindPostpone => 'Postpone a payment';
+
+  @override
+  String get rentKindRenewal => 'Contract renewal';
+
+  @override
+  String get rentStepSent => 'Sent';
+
+  @override
+  String get rentStepInProgress => 'In progress';
+
+  @override
+  String get rentSendRenewalOffer => 'Send a renewal offer';
+
+  @override
+  String get rentAwaitingYourReply => 'Awaiting your reply';
+
+  @override
+  String get rentAwaitingReply => 'Awaiting reply';
+
+  @override
+  String get rentCounterOffer => 'Counter-offer';
+
+  @override
+  String get rentObjection => 'Objection';
+
+  @override
+  String get rentAccepted => 'Accepted';
+
+  @override
+  String get rentDeclined => 'Declined';
+
+  @override
+  String get rentShortReplyOptional => 'Short reply (optional)';
+
+  @override
+  String get rentDeclineReason => 'Reason for declining';
+
+  @override
+  String get rentReplyHint => 'e.g. The technician is coming on Saturday at 10';
+
+  @override
+  String get rentSend => 'Send';
+
+  @override
+  String rentToName(String name, String property) {
+    return 'To $name · $property';
+  }
+
+  @override
+  String get rentNothingToPostpone =>
+      'There are no unpaid payments to postpone.';
+
+  @override
+  String get rentPaymentField => 'Payment';
+
+  @override
+  String get rentNewDate => 'New date';
+
+  @override
+  String get rentPickDate => 'Pick a date';
+
+  @override
+  String get rentReason => 'Reason';
+
+  @override
+  String get rentDescription => 'Description';
+
+  @override
+  String get rentHintMaintenance =>
+      'e.g. Water has been leaking under the kitchen sink for two days.';
+
+  @override
+  String get rentHintPostpone => 'e.g. My salary is late this month.';
+
+  @override
+  String get rentHintRenewal => 'e.g. I would like to renew for another year.';
+
+  @override
+  String get rentHintOther => 'Write your request';
+
+  @override
+  String get rentPhotos => 'Photos';
+
+  @override
+  String get rentPriority => 'Priority';
+
+  @override
+  String get rentUrgent => 'Urgent';
+
+  @override
+  String get rentNormal => 'Normal';
+
+  @override
+  String get rentSendRequest => 'Send request';
+
+  @override
+  String get rentDescribeRequest => 'Describe your request';
+
+  @override
+  String get rentPickPaymentAndDate => 'Choose the payment and the new date';
+
+  @override
+  String get rentToday => 'Today';
+
+  @override
+  String get rentYesterday => 'Yesterday';
+
+  @override
+  String get rentOfferNotFound => 'Offer not found';
+
+  @override
+  String get rentYourRenewalOffer => 'Your renewal offer';
+
+  @override
+  String rentRenewTitle(String property) {
+    return 'Renew $property';
+  }
+
+  @override
+  String get rentCurrent => 'Current';
+
+  @override
+  String get rentProposed => 'Proposed';
+
+  @override
+  String get rentRentRow => 'Rent';
+
+  @override
+  String get rentStarts => 'Starts';
+
+  @override
+  String get rentYearlyDifference => 'Difference over a year';
+
+  @override
+  String rentYouProposedCounter(String amount, String name) {
+    return 'You proposed $amount — waiting for $name';
+  }
+
+  @override
+  String rentTenantProposes(String amount) {
+    return 'The tenant proposes $amount';
+  }
+
+  @override
+  String rentReplyBy(String date) {
+    return 'Please reply by $date';
+  }
+
+  @override
+  String get rentRenewalAcceptedNote =>
+      'Renewal accepted — the new payments were created for both sides.';
+
+  @override
+  String get rentOfferClosed => 'This offer is closed.';
+
+  @override
+  String get rentAcceptRenewal => 'Accept renewal';
+
+  @override
+  String get rentProposeOtherAmount => 'Propose another amount';
+
+  @override
+  String rentAcceptCreatesPayments(String payments) {
+    return 'Accepting creates $payments for both sides automatically.';
+  }
+
+  @override
+  String rentAdoptAndResend(String amount) {
+    return 'Accept $amount and resend';
+  }
+
+  @override
+  String get rentWithdrawOffer => 'Withdraw offer';
+
+  @override
+  String get rentWithdrawnReply => 'The landlord withdrew the offer';
+
+  @override
+  String rentRenewalIntro(String end, String start) {
+    return 'The current contract ends $end. The renewal starts $start.';
+  }
+
+  @override
+  String get rentProposedMonthly => 'Proposed monthly rent';
+
+  @override
+  String get rentReplyDeadline => 'Reply deadline';
+
+  @override
+  String get rentMessageToTenant => 'Message to the tenant';
+
+  @override
+  String get rentRenewalNoteHint =>
+      'e.g. A small increase due to higher service fees.';
+
+  @override
+  String get rentSendOffer => 'Send offer';
+
+  @override
+  String get rentEnterProposedRent => 'Enter the proposed rent';
+
+  @override
+  String rentOfferSentReply(String amount) {
+    return 'A renewal offer of $amount was sent';
+  }
+
+  @override
+  String get rentReplacedReply => 'Replaced by a revised offer';
+
+  @override
+  String get rentShortMessageOptional => 'Short message (optional)';
+
+  @override
+  String get rentContractEnded => 'Contract ended';
+
+  @override
+  String get rentRefundToYou => 'Returned to you';
+
+  @override
+  String get rentRefundToTenant => 'Returned to the tenant';
+
+  @override
+  String rentOutOfDeposit(String amount) {
+    return 'Out of a $amount deposit';
+  }
+
+  @override
+  String get rentDeductions => 'Deductions';
+
+  @override
+  String get rentNoDeductions =>
+      'No deductions — the full deposit is returned.';
+
+  @override
+  String get rentDeductionsTotal => 'Total deductions';
+
+  @override
+  String get rentAddDeduction => 'Add deduction';
+
+  @override
+  String rentDeductionsAddedBy(String date, String name) {
+    return '$name added the deductions · $date';
+  }
+
+  @override
+  String rentObjectionTo(String item) {
+    return 'Objection to “$item”';
+  }
+
+  @override
+  String get rentSettlementDone =>
+      'Settled — the contract is closed for both sides.';
+
+  @override
+  String get rentSettlementTenantNote =>
+      'Once you approve, the amount is recorded as your income and the contract closes for both sides.';
+
+  @override
+  String get rentSettlementLandlordNote =>
+      'Each deduction needs evidence or a contract clause. Once the tenant approves, the contract closes for both sides.';
+
+  @override
+  String get rentSendSettlement => 'Send settlement to the tenant';
+
+  @override
+  String rentApproveAndReceive(String amount) {
+    return 'Approve and receive $amount';
+  }
+
+  @override
+  String get rentObjectToItem => 'Object to an item';
+
+  @override
+  String get rentDropAndResend => 'Remove the item and resend';
+
+  @override
+  String get rentDepositDeduction => 'Deposit deduction';
+
+  @override
+  String get rentItem => 'Item';
+
+  @override
+  String get rentItemHint => 'e.g. Door handle repair';
+
+  @override
+  String get rentEvidence => 'Evidence';
+
+  @override
+  String get rentEvidenceHint =>
+      'Technician\'s invoice / clause 7 of the contract';
+
+  @override
+  String get rentAddAction => 'Add';
+
+  @override
+  String get rentEnterItemAndAmount => 'Enter the item and amount';
+
+  @override
+  String get rentDeductionNeedsEvidence =>
+      'Each deduction needs evidence or a contract clause';
+
+  @override
+  String get rentSendObjection => 'Send objection';
+
+  @override
+  String get rentReplacedSettlementReply => 'Replaced by a revised settlement';
+
+  @override
+  String get rentRoleLandlord => 'Landlord';
+
+  @override
+  String rentLinkedSince(String date) {
+    return 'Linked since $date';
+  }
+
+  @override
+  String get rentActive => 'Active';
+
+  @override
+  String get rentStopped => 'Stopped';
+
+  @override
+  String rentTheySee(String name) {
+    return '$name sees';
+  }
+
+  @override
+  String get rentTheyDontSee => 'Doesn\'t see';
+
+  @override
+  String get rentSeesPayments => 'Payments and their status';
+
+  @override
+  String get rentSeesReceiptsFile => 'Receipts and the contract file';
+
+  @override
+  String get rentSeesRequestsActivity => 'Requests and activity';
+
+  @override
+  String get rentSeesReports => 'Payment reports and proofs';
+
+  @override
+  String get rentSeesYourRequests => 'Your requests';
+
+  @override
+  String get rentSeesYourResponses => 'Your approvals or objections';
+
+  @override
+  String get rentHiddenAccounts => 'Your accounts and balance';
+
+  @override
+  String get rentHiddenProperties => 'Your other properties';
+
+  @override
+  String get rentHiddenExpenses => 'Your other expenses';
+
+  @override
+  String get rentHiddenContracts => 'Your other contracts';
+
+  @override
+  String get rentPermissions => 'Permissions';
+
+  @override
+  String get rentCanReportPayments => 'Can report a payment';
+
+  @override
+  String get rentCanSendRequests => 'Can send requests';
+
+  @override
+  String get rentAutoSendReceipt =>
+      'Send the receipt automatically after confirming';
+
+  @override
+  String get rentStopSharing => 'Stop sharing';
+
+  @override
+  String get rentUnlink => 'Unlink';
+
+  @override
+  String rentStopSharingNote(String name) {
+    return 'The contract stays with you as it is, and $name keeps their receipts.';
+  }
+
+  @override
+  String get rentUnlinkNote =>
+      'Your copy of the contract and receipts stays with you.';
+
+  @override
+  String get rentStopSharingTitle => 'Stop sharing?';
+
+  @override
+  String rentStopSharingBody(String name) {
+    return '$name won\'t see any new updates to this contract. No past records are deleted.';
+  }
+
+  @override
+  String get rentStop => 'Stop';
 }

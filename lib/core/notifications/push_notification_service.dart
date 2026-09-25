@@ -49,6 +49,12 @@ class PushNotificationService {
   final _routeController = StreamController<String>.broadcast();
   Stream<String> get onNotificationRoute => _routeController.stream;
 
+  /// حمولة `data` لكل إشعار يصل والتطبيق بالمقدّمة — للميزات اللي بدها
+  /// تحدّث بياناتها فوراً بلا انتظار نقرة (مثلاً العقد المشترك يعيد
+  /// التحميل لما الطرف الآخر يُبلغ بدفعة وهالمستخدم فاتح الشاشة).
+  final _foregroundDataController = StreamController<Map<String, dynamic>>.broadcast();
+  Stream<Map<String, dynamic>> get onForegroundData => _foregroundDataController.stream;
+
   Future<void> initialize() async {
     if (kIsWeb) return;
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
@@ -58,6 +64,7 @@ class PushNotificationService {
     // (foreground)، لازم نعرضه إحنا بأنفسنا عبر flutter_local_notifications،
     // ونمرّر مسار التنقّل كـpayload حتى نقدر نفتحه لو ضُغط عليه.
     _foregroundSubscription = FirebaseMessaging.onMessage.listen((message) async {
+      if (message.data.isNotEmpty) _foregroundDataController.add(message.data);
       final notification = message.notification;
       if (notification == null) return;
       await reminders.showRemoteNotification(
@@ -128,5 +135,6 @@ class PushNotificationService {
     await _tokenRefreshSubscription?.cancel();
     await _localTapSubscription?.cancel();
     await _routeController.close();
+    await _foregroundDataController.close();
   }
 }

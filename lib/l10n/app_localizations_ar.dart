@@ -1675,4 +1675,1598 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get expectedCommitments => 'الالتزامات المتوقَّعة';
+
+  @override
+  String get reconcileBalanceTitle => 'تسوية الرصيد';
+
+  @override
+  String get selectAccount => 'اختر الحساب';
+
+  @override
+  String get recordedBalanceLabel => 'الرصيد المسجَّل';
+
+  @override
+  String get actualBalanceLabel => 'الرصيد الفعلي';
+
+  @override
+  String get reconcileIncomeAdjustment => 'تعديل بالزيادة (قيد دخل)';
+
+  @override
+  String get reconcileExpenseAdjustment => 'تعديل بالنقص (قيد مصروف)';
+
+  @override
+  String reconcileAdjustmentDetails(String amount) {
+    return 'سيُنشأ قيد تسوية بقيمة $amount لتسوية الرصيد';
+  }
+
+  @override
+  String get reconciliationSuccessMessage => 'تمّت تسوية الرصيد بنجاح';
+
+  @override
+  String get confirmReconciliationButton => 'تأكيد تسوية الرصيد';
+
+  @override
+  String get noAccountsYet => 'لا توجد حسابات مضافة بعد';
+
+  @override
+  String get addExpenseSheetTitle => 'مصروف جديد';
+
+  @override
+  String get deleteAccountConfirmTitle => 'حذف الحساب نهائياً';
+
+  @override
+  String get deleteAccountTypeConfirmHint => 'اكتب «حذف» للتأكيد';
+
+  @override
+  String get confirmDeleteForever => 'حذف الحساب بشكل دائم';
+
+  @override
+  String rentInDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'بعد $count يوم',
+      many: 'بعد $count يوماً',
+      few: 'بعد $count أيام',
+      two: 'بعد يومين',
+      one: 'غداً',
+      zero: 'اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentDaysLate(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'متأخر $count يوم',
+      many: 'متأخر $count يوماً',
+      few: 'متأخر $count أيام',
+      two: 'متأخر يومين',
+      one: 'متأخر يوماً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentMonthsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count شهر',
+      many: '$count شهراً',
+      few: '$count أشهر',
+      two: 'شهران',
+      one: 'شهر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentPaymentsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دفعة',
+      many: '$count دفعة',
+      few: '$count دفعات',
+      two: 'دفعتين',
+      one: 'دفعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentPropertyApartment => 'شقة';
+
+  @override
+  String get rentPropertyHouse => 'منزل';
+
+  @override
+  String get rentPropertyOffice => 'مكتب';
+
+  @override
+  String get rentPropertyShop => 'محل';
+
+  @override
+  String get rentPropertyOther => 'أخرى';
+
+  @override
+  String get rentMethodCash => 'نقداً';
+
+  @override
+  String get rentMethodBankTransfer => 'تحويل بنكي';
+
+  @override
+  String get rentMethodCheque => 'شيك';
+
+  @override
+  String get rentStatusPaidShort => 'مدفوع ✓';
+
+  @override
+  String get rentStatusAwaiting => 'بانتظار التأكيد';
+
+  @override
+  String get rentStatusUpcoming => 'قادم';
+
+  @override
+  String rentLinePaid(String date) {
+    return 'مدفوع · $date';
+  }
+
+  @override
+  String rentLineAwaitingLandlord(String date) {
+    return 'بانتظار تأكيد المؤجّر · $date';
+  }
+
+  @override
+  String rentLineDueSoon(String date) {
+    return 'مستحق قريباً · $date';
+  }
+
+  @override
+  String rentLineUpcoming(String date) {
+    return 'قادم · $date';
+  }
+
+  @override
+  String get rentOptional => 'اختياري';
+
+  @override
+  String get rentGenericError => 'تعذّر إتمام العملية، حاول مرة أخرى';
+
+  @override
+  String get rentTitle => 'الإيجارات';
+
+  @override
+  String get rentHaveInviteCode => 'لديّ رمز دعوة';
+
+  @override
+  String get rentNew => 'إيجار جديد';
+
+  @override
+  String get rentEmptyTitle => 'ابدأ بإضافة أول إيجار لك';
+
+  @override
+  String get rentEmptyBody =>
+      'نحسب الدفعات الشهرية تلقائياً، ونذكّرك قبل كل موعد.';
+
+  @override
+  String get rentAdd => 'إضافة إيجار';
+
+  @override
+  String get rentHaveLandlordCode => 'لديك رمز دعوة من المؤجّر؟';
+
+  @override
+  String get rentLandlordQuestion => 'مؤجّر؟';
+
+  @override
+  String get rentLandlordPitch =>
+      'تتبّع عقاراتك ومن دفع ومن تأخّر. الدفعات تدخل «المال» كدخل.';
+
+  @override
+  String get rentTenantQuestion => 'مستأجر؟';
+
+  @override
+  String get rentTenantPitch =>
+      'لا تفوّت موعداً، واحتفظ بإيصال لكل شهر. الدفعات تدخل كمصروف.';
+
+  @override
+  String get rentThisMonthLandlord => 'إيجارات هذا الشهر';
+
+  @override
+  String get rentThisMonthTenant => 'إيجارك هذا الشهر';
+
+  @override
+  String get rentCountProperties => 'عقارات';
+
+  @override
+  String get rentCountContracts => 'عقود';
+
+  @override
+  String get rentCountTenants => 'مستأجرين';
+
+  @override
+  String get rentPaidTile => 'المدفوع';
+
+  @override
+  String get rentDueTile => 'المستحق';
+
+  @override
+  String get rentLateTile => 'المتأخر';
+
+  @override
+  String get rentSearchHint => 'ابحث بالمستأجر أو العقار';
+
+  @override
+  String get rentFilterAll => 'الكل';
+
+  @override
+  String get rentFilterPaid => 'مدفوع';
+
+  @override
+  String get rentFilterDue => 'مستحق';
+
+  @override
+  String get rentFilterLate => 'متأخر';
+
+  @override
+  String get rentFilterUpcoming => 'قادم';
+
+  @override
+  String get rentNoMatches => 'لا توجد عقود مطابقة';
+
+  @override
+  String rentDueDayShort(String day) {
+    return 'يوم $day';
+  }
+
+  @override
+  String get rentRoleTenant => 'مستأجر';
+
+  @override
+  String get rentEnded => 'منتهٍ';
+
+  @override
+  String get rentWhoAreYou => 'من أنت في هذا العقد؟';
+
+  @override
+  String get rentIAmLandlord => 'أنا مؤجّر';
+
+  @override
+  String get rentIAmLandlordHint => 'أستلم الإيجار — يُسجَّل كدخل';
+
+  @override
+  String get rentIAmTenant => 'أنا مستأجر';
+
+  @override
+  String get rentIAmTenantHint => 'أدفع الإيجار — يُسجَّل كمصروف';
+
+  @override
+  String get rentContinue => 'متابعة';
+
+  @override
+  String get rentTheTenant => 'المستأجر';
+
+  @override
+  String get rentTheLandlord => 'المؤجّر';
+
+  @override
+  String get rentEditContract => 'تعديل العقد';
+
+  @override
+  String rentStepOf(String step, String total) {
+    return 'الخطوة $step من $total';
+  }
+
+  @override
+  String get rentNextContractDetails => 'التالي: تفاصيل العقد';
+
+  @override
+  String get rentSaveChanges => 'حفظ التعديلات';
+
+  @override
+  String get rentSave => 'حفظ الإيجار';
+
+  @override
+  String get rentPropertyAndTenant => 'العقار والمستأجر';
+
+  @override
+  String get rentPropertyAndLandlord => 'العقار والمؤجّر';
+
+  @override
+  String get rentPropertyName => 'اسم العقار';
+
+  @override
+  String get rentPropertyNameHint => 'مثال: شقة عبدون';
+
+  @override
+  String get rentPropertyType => 'النوع';
+
+  @override
+  String get rentAddress => 'العنوان';
+
+  @override
+  String get rentAddressHint => 'الحي، الشارع';
+
+  @override
+  String get rentUnit => 'الوحدة';
+
+  @override
+  String get rentUnitHint => '4ب';
+
+  @override
+  String get rentPropertyPhoto => 'صورة العقار';
+
+  @override
+  String get rentAdded => 'تمت الإضافة';
+
+  @override
+  String get rentFromContacts => 'من جهات الاتصال';
+
+  @override
+  String get rentName => 'الاسم';
+
+  @override
+  String get rentTenantNameHint => 'اسم المستأجر';
+
+  @override
+  String get rentLandlordNameHint => 'اسم المؤجّر';
+
+  @override
+  String get rentPhone => 'رقم الهاتف';
+
+  @override
+  String get rentContractDetails => 'تفاصيل العقد';
+
+  @override
+  String get rentMonthlyExpected => 'الإيجار الشهري المتوقّع';
+
+  @override
+  String get rentMonthly => 'الإيجار الشهري';
+
+  @override
+  String get rentStartDate => 'بداية العقد';
+
+  @override
+  String get rentEndDate => 'نهاية العقد';
+
+  @override
+  String get rentDueDate => 'موعد الدفع';
+
+  @override
+  String rentDueDayOfMonth(String day) {
+    return 'يوم $day من الشهر';
+  }
+
+  @override
+  String get rentDeposit => 'التأمين';
+
+  @override
+  String get rentAmountType => 'قيمة الإيجار';
+
+  @override
+  String get rentVariable => 'متغيّرة';
+
+  @override
+  String get rentFixed => 'ثابتة';
+
+  @override
+  String get rentAttachContract => 'إرفاق العقد';
+
+  @override
+  String get rentImageOrPdf => 'صورة أو PDF';
+
+  @override
+  String get rentScheduleWillCreate => 'سننشئ ';
+
+  @override
+  String get rentScheduleWillBecome => 'سيصبح الجدول ';
+
+  @override
+  String rentScheduleAmount(String amount) {
+    return ' بقيمة $amount';
+  }
+
+  @override
+  String rentScheduleRange(String from, String to) {
+    return '، من $from حتى $to.';
+  }
+
+  @override
+  String get rentScheduleVariableHint =>
+      ' يمكنك تعديل المبلغ عند تسجيل كل دفعة.';
+
+  @override
+  String get rentPhoneContacts => 'جهات اتصال الهاتف';
+
+  @override
+  String get rentFromPeople => 'من «الناس» في ذمّة';
+
+  @override
+  String get rentContactsFailed => 'تعذّر فتح جهات الاتصال';
+
+  @override
+  String get rentNoPeopleYet => 'لا يوجد أشخاص في قائمة «الناس» بعد';
+
+  @override
+  String get rentEnterPropertyName => 'اكتب اسم العقار';
+
+  @override
+  String get rentEnterMonthly => 'أدخل قيمة الإيجار الشهري';
+
+  @override
+  String get rentNotFound => 'العقد غير موجود';
+
+  @override
+  String get rentSharing => 'المشاركة';
+
+  @override
+  String get rentShareWithTenant => 'مشاركة مع المستأجر';
+
+  @override
+  String get rentReminders => 'التذكيرات';
+
+  @override
+  String get rentProposeRenewal => 'اقتراح تجديد';
+
+  @override
+  String get rentDepositSettlement => 'تسوية التأمين';
+
+  @override
+  String get rentEndContract => 'إنهاء العقد';
+
+  @override
+  String get rentDeleteContract => 'حذف العقد';
+
+  @override
+  String get rentEndedSettled => 'انتهى العقد وتمّت تسوية التأمين.';
+
+  @override
+  String get rentEndedNote => 'انتهى هذا العقد.';
+
+  @override
+  String get rentRecordPayment => 'تسجيل دفعة';
+
+  @override
+  String get rentIPaid => 'دفعت الإيجار';
+
+  @override
+  String rentTenantExpenseNote(String category) {
+    return 'كل دفعة تُسجَّل كمصروف في فئة «$category».';
+  }
+
+  @override
+  String get rentPayments => 'الدفعات';
+
+  @override
+  String rentPaidOf(String paid, String total) {
+    return '$paid من $total مدفوعة';
+  }
+
+  @override
+  String get rentSharedActivity => 'النشاط المشترك';
+
+  @override
+  String get rentVisibleToBoth => 'يراه الطرفان';
+
+  @override
+  String rentTenantLabel(String name) {
+    return 'المستأجر: $name';
+  }
+
+  @override
+  String rentUnitLabel(String unit) {
+    return 'وحدة $unit';
+  }
+
+  @override
+  String rentLandlordLabel(String name) {
+    return 'المؤجّر: $name';
+  }
+
+  @override
+  String rentLinkedWith(String name) {
+    return 'مرتبط مع $name';
+  }
+
+  @override
+  String get rentNextPayment => 'الدفعة القادمة';
+
+  @override
+  String get rentYourNextRent => 'إيجارك القادم';
+
+  @override
+  String get rentDuration => 'المدة';
+
+  @override
+  String get rentEnds => 'ينتهي';
+
+  @override
+  String rentPaidInYear(String year) {
+    return 'دفعت في $year';
+  }
+
+  @override
+  String get rentContractEnds => 'ينتهي العقد';
+
+  @override
+  String get rentShowLess => 'عرض أقل';
+
+  @override
+  String get rentShowFullHistory => 'عرض السجل الكامل';
+
+  @override
+  String rentFlaggedBy(String name) {
+    return 'طلب $name تصحيح المعلومات';
+  }
+
+  @override
+  String get rentInviteExpired => 'انتهت صلاحية الدعوة';
+
+  @override
+  String get rentAwaitingAcceptance => 'بانتظار قبول الدعوة';
+
+  @override
+  String get rentSendNewInviteHint => 'أرسل دعوة جديدة ليربط المستأجر العقد.';
+
+  @override
+  String rentInviteCodeLabel(String code) {
+    return 'رمز الدعوة: $code';
+  }
+
+  @override
+  String get rentSendNewInvite => 'إرسال دعوة جديدة';
+
+  @override
+  String get rentResend => 'إعادة الإرسال';
+
+  @override
+  String rentReference(String ref) {
+    return 'مرجع $ref';
+  }
+
+  @override
+  String get rentAwaitingYourConfirmation => 'بانتظار تأكيدك';
+
+  @override
+  String get rentProofAttached => 'إثبات التحويل مرفق';
+
+  @override
+  String get rentView => 'عرض';
+
+  @override
+  String get rentConfirmReceipt => 'تأكيد الاستلام';
+
+  @override
+  String get rentNotReceived => 'لم يصلني';
+
+  @override
+  String rentRenewalOfferFrom(String name) {
+    return 'اقتراح تجديد من $name';
+  }
+
+  @override
+  String get rentDepositReady => 'تسوية التأمين جاهزة';
+
+  @override
+  String rentPerMonth(String amount) {
+    return '$amount شهرياً';
+  }
+
+  @override
+  String get rentReviewDeductions => 'راجع الخصومات ووافق أو اعترض';
+
+  @override
+  String get rentYou => 'أنت';
+
+  @override
+  String rentActLinked(String name) {
+    return '$name قبل الدعوة وربط العقد';
+  }
+
+  @override
+  String rentActProofSent(String month, String name) {
+    return '$name أرسل إثبات دفع $month';
+  }
+
+  @override
+  String rentActReported(String month, String name) {
+    return '$name أبلغ بدفع $month';
+  }
+
+  @override
+  String rentActReceiptSent(String month) {
+    return 'أُرسل إيصال $month تلقائياً';
+  }
+
+  @override
+  String rentActConfirmed(String month, String name) {
+    return '$name أكّد دفعة $month';
+  }
+
+  @override
+  String rentActRejected(String month, String name) {
+    return '$name: لم تصل دفعة $month';
+  }
+
+  @override
+  String rentActMaintenance(String name) {
+    return '$name أرسل طلب صيانة';
+  }
+
+  @override
+  String rentActPostpone(String month, String name) {
+    return '$name طلب تأجيل دفعة $month';
+  }
+
+  @override
+  String rentActRenewal(String name) {
+    return '$name اقترح تجديد العقد';
+  }
+
+  @override
+  String rentActDeposit(String name) {
+    return '$name أرسل تسوية التأمين';
+  }
+
+  @override
+  String rentActOther(String name) {
+    return '$name أرسل طلباً';
+  }
+
+  @override
+  String get rentOutRenewalAccepted => 'قُبل التجديد';
+
+  @override
+  String get rentOutDepositSettled => 'تمّت تسوية التأمين';
+
+  @override
+  String get rentOutAccepted => 'قُبل الطلب';
+
+  @override
+  String get rentOutRejected => 'رُفض الطلب';
+
+  @override
+  String get rentOutDone => 'اكتمل طلب الصيانة';
+
+  @override
+  String get rentOutUpdated => 'تحدّث الطلب';
+
+  @override
+  String get rentNoActivity => 'لا يوجد نشاط بعد.';
+
+  @override
+  String get rentOpenRequests => 'الطلبات المفتوحة';
+
+  @override
+  String get rentRequests => 'الطلبات';
+
+  @override
+  String get rentContractFile => 'ملف العقد';
+
+  @override
+  String rentContractShareText(String property) {
+    return 'عقد $property';
+  }
+
+  @override
+  String get rentOpen => 'فتح';
+
+  @override
+  String get rentRevertTitle => 'إلغاء تسجيل الدفعة؟';
+
+  @override
+  String rentRevertBody(String month) {
+    return 'ستُحذف حركة $month من «المال» أيضاً.';
+  }
+
+  @override
+  String get rentCancel => 'تراجع';
+
+  @override
+  String get rentRevertAction => 'إلغاء التسجيل';
+
+  @override
+  String get rentDeleteTitle => 'حذف العقد؟';
+
+  @override
+  String get rentDeleteBody =>
+      'تبقى الدفعات المسجّلة في «المال» كما هي، ويُحذف العقد وجدوله فقط.';
+
+  @override
+  String get rentDelete => 'حذف';
+
+  @override
+  String get rentJustNow => 'الآن';
+
+  @override
+  String rentMinutesAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count دقيقة',
+      few: 'قبل $count دقائق',
+      two: 'قبل دقيقتين',
+      one: 'قبل دقيقة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentHoursAgo(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'قبل $count ساعة',
+      few: 'قبل $count ساعات',
+      two: 'قبل ساعتين',
+      one: 'قبل ساعة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String rentTodayAt(String time) {
+    return 'اليوم · $time';
+  }
+
+  @override
+  String get rentImageLoadFailed => 'تعذّر تحميل الصورة';
+
+  @override
+  String rentReportSent(String name) {
+    return 'أُرسل الإبلاغ إلى $name';
+  }
+
+  @override
+  String get rentRecordRentPayment => 'تسجيل دفعة إيجار';
+
+  @override
+  String get rentAmountReceived => 'المبلغ المستلم';
+
+  @override
+  String get rentAmountPaid => 'المبلغ المدفوع';
+
+  @override
+  String get rentPaymentDate => 'تاريخ الدفع';
+
+  @override
+  String rentTodayDate(String date) {
+    return 'اليوم، $date';
+  }
+
+  @override
+  String get rentPaymentMethod => 'طريقة الدفع';
+
+  @override
+  String get rentReferenceNumber => 'رقم المرجع';
+
+  @override
+  String get rentReferenceHint => 'رقم الحوالة أو الشيك';
+
+  @override
+  String get rentGoesToIncome => 'تُسجَّل كدخل في «المال»';
+
+  @override
+  String get rentGoesToExpense => 'تُسجَّل كمصروف في «المال»';
+
+  @override
+  String get rentAddAccountFirst => 'أضف حساباً في «المال» أولاً';
+
+  @override
+  String rentAccountCategory(String account, String category) {
+    return 'الحساب: $account · الفئة: $category';
+  }
+
+  @override
+  String get rentConfirmPayment => 'تأكيد الدفع';
+
+  @override
+  String get rentEnterValidAmount => 'أدخل مبلغاً صحيحاً';
+
+  @override
+  String rentReportTo(String name) {
+    return 'إبلاغ $name بالدفع';
+  }
+
+  @override
+  String get rentPaymentProof => 'إثبات الدفع';
+
+  @override
+  String get rentTransferScreenshot => 'لقطة التحويل';
+
+  @override
+  String get rentAttachScreenshot => 'أرفق لقطة التحويل';
+
+  @override
+  String rentReportNote(String name) {
+    return 'يُسجَّل كمصروف عندك الآن، ويُعلَّم «مؤكّد» بعد موافقة $name.';
+  }
+
+  @override
+  String rentSendTo(String name) {
+    return 'إرسال لـ$name';
+  }
+
+  @override
+  String get rentStepReport => 'تُبلغ';
+
+  @override
+  String rentStepConfirms(String name) {
+    return 'يؤكّد $name';
+  }
+
+  @override
+  String get rentStepReceipt => 'يصلك الإيصال';
+
+  @override
+  String get rentTakePhoto => 'التقاط صورة';
+
+  @override
+  String get rentFromGallery => 'من المعرض';
+
+  @override
+  String get rentShareNeedsLogin => 'المشاركة تتطلّب تسجيل الدخول لدى الطرفين';
+
+  @override
+  String rentWhatTheyWillSee(String name) {
+    return 'ما سيراه $name';
+  }
+
+  @override
+  String get rentSeeTermsStatus => 'القيمة والمواعيد وحالة الدفعات';
+
+  @override
+  String get rentEssential => 'أساسي';
+
+  @override
+  String get rentReceipts => 'الإيصالات';
+
+  @override
+  String get rentNoFileYet => 'لم يُرفق ملف بعد';
+
+  @override
+  String get rentPrivateNotes => 'ملاحظاتك الخاصة';
+
+  @override
+  String get rentStaysWithYou => 'تبقى عندك فقط';
+
+  @override
+  String get rentSendInviteVia => 'أرسل الدعوة عبر';
+
+  @override
+  String get rentWhatsApp => 'واتساب';
+
+  @override
+  String get rentMessage => 'رسالة';
+
+  @override
+  String get rentQrCode => 'رمز QR';
+
+  @override
+  String get rentCodeCreatedOnSend => 'يُنشأ الرمز عند الإرسال';
+
+  @override
+  String get rentCopy => 'نسخ';
+
+  @override
+  String rentSharePrivacyNote(String name) {
+    return 'لن يرى $name حساباتك ولا عقاراتك الأخرى. الرمز صالح 7 أيام، ويحتاج $name تسجيل الدخول في ذمّة.';
+  }
+
+  @override
+  String get rentSendInvite => 'إرسال الدعوة';
+
+  @override
+  String rentInviteMessage(String amount, String code, String property) {
+    return 'أدعوك لربط عقد إيجار «$property» ($amount شهرياً) في تطبيق ذمّة.\nافتح ذمّة ← المال ← الإيجارات ← «لديّ رمز دعوة» وأدخل الرمز:\n$code\nالرمز صالح 7 أيام.';
+  }
+
+  @override
+  String get rentInviteSubject => 'دعوة لربط عقد إيجار';
+
+  @override
+  String get rentScanToLink => 'امسح للربط';
+
+  @override
+  String rentScanHint(String name) {
+    return 'يمسحه $name بكاميرا هاتفه فيفتح ذمّة على الدعوة مباشرة.';
+  }
+
+  @override
+  String get rentDone => 'تمّ';
+
+  @override
+  String get rentCodeCopied => 'نُسخ رمز الدعوة';
+
+  @override
+  String get rentReceiptNotFound => 'الإيصال غير موجود';
+
+  @override
+  String get rentAwaitingLandlordConfirmation => 'بانتظار تأكيد المؤجّر';
+
+  @override
+  String get rentPaidDone => 'تمّ الدفع';
+
+  @override
+  String rentReceiptFor(String month) {
+    return 'إيصال $month';
+  }
+
+  @override
+  String rentAddedAsIncome(String category) {
+    return 'أُضيف كدخل في «المال» · $category';
+  }
+
+  @override
+  String rentAddedAsExpense(String category) {
+    return 'أُضيف كمصروف في «المال» · $category';
+  }
+
+  @override
+  String get rentReceiptTitle => 'إيصال استلام إيجار';
+
+  @override
+  String get rentBrand => 'ذمّة';
+
+  @override
+  String get rentAmountLabel => 'المبلغ';
+
+  @override
+  String get rentSavePdf => 'حفظ PDF';
+
+  @override
+  String get rentShare => 'مشاركة';
+
+  @override
+  String get rentRowProperty => 'العقار';
+
+  @override
+  String get rentRowPeriod => 'الفترة';
+
+  @override
+  String get rentRowMethod => 'الطريقة';
+
+  @override
+  String get rentRowReference => 'المرجع';
+
+  @override
+  String get rentBeforeDue => 'قبل موعد الإيجار';
+
+  @override
+  String get rentRemindMeBefore => 'ذكّرني قبل';
+
+  @override
+  String get rentBefore => 'قبل';
+
+  @override
+  String rentDaysBeforeWord(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'يوماً',
+      few: 'أيام',
+      two: 'يومين',
+      one: 'يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentOnDueDay => 'يوم الاستحقاق';
+
+  @override
+  String get rentWhenLate => 'عند التأخّر';
+
+  @override
+  String get rentLateSchedule =>
+      'بعد يوم من الموعد، ثم كل 3 أيام حتى يُسجَّل الدفع.';
+
+  @override
+  String get rentBeforeExpiry => 'قبل انتهاء العقد';
+
+  @override
+  String get rentPreview => 'معاينة';
+
+  @override
+  String get rentBrandInitial => 'ذ';
+
+  @override
+  String rentReminderPreview(String amount, String property, String when) {
+    return 'إيجار $property ($amount) يستحق $when.';
+  }
+
+  @override
+  String get rentStatsTitle => 'إحصائيات الإيجار';
+
+  @override
+  String get rentIncomeThisYear => 'دخل الإيجارات هذه السنة';
+
+  @override
+  String get rentCollected => 'محصّل';
+
+  @override
+  String get rentMonthlyAverage => 'متوسط شهري';
+
+  @override
+  String get rentCollectionRate => 'نسبة التحصيل';
+
+  @override
+  String get rentSummary => 'الملخّص';
+
+  @override
+  String get rentIncomeAsLandlord => 'دخل الإيجارات (كمؤجّر)';
+
+  @override
+  String get rentExpenseAsTenant => 'مصاريف الإيجار (كمستأجر)';
+
+  @override
+  String get rentCurrentlyLate => 'متأخر حالياً';
+
+  @override
+  String get rentNet => 'صافي الإيجارات';
+
+  @override
+  String get rentInviteNeedsLogin =>
+      'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة إيجار.';
+
+  @override
+  String get rentEnterInviteCode => 'أدخل رمز الدعوة';
+
+  @override
+  String get rentInviteCodeHint =>
+      'الرمز يصلك من المؤجّر عبر رسالة أو واتساب — 6 أحرف وأرقام.';
+
+  @override
+  String get rentViewInvite => 'عرض الدعوة';
+
+  @override
+  String get rentInvitesYou => 'يدعوك لربط عقد إيجار';
+
+  @override
+  String rentPerMonthSuffix(String currency) {
+    return '$currency / شهرياً';
+  }
+
+  @override
+  String get rentContractTerm => 'مدة العقد';
+
+  @override
+  String get rentOnAccept => 'عند القبول';
+
+  @override
+  String rentPromiseExpense(String category) {
+    return 'تظهر الدفعات عندك كمصروف في فئة «$category».';
+  }
+
+  @override
+  String rentPromiseReminders(String name) {
+    return 'تذكير قبل كل موعد، وإيصال بعد كل دفعة يؤكّدها $name.';
+  }
+
+  @override
+  String rentPromisePrivacy(String name) {
+    return 'لا يرى $name أي شيء من حساباتك أو مصاريفك.';
+  }
+
+  @override
+  String rentSentOn(String date) {
+    return 'أُرسلت $date';
+  }
+
+  @override
+  String rentExpires(String when) {
+    return 'تنتهي $when';
+  }
+
+  @override
+  String get rentAcceptAndLink => 'قبول وربط العقد';
+
+  @override
+  String get rentInfoWrong => 'المعلومات غير صحيحة';
+
+  @override
+  String get rentEnterFullCode => 'أدخل رمز الدعوة كاملاً';
+
+  @override
+  String get rentInvalidCode => 'الرمز غير صحيح أو انتهت صلاحيته';
+
+  @override
+  String get rentWhatToCorrect => 'ما الذي يحتاج تصحيحاً؟';
+
+  @override
+  String get rentCorrectionHint => 'مثال: الإيجار 240 وليس 250';
+
+  @override
+  String get rentSendToLandlord => 'إرسال للمؤجّر';
+
+  @override
+  String get rentReturnedForCorrection => 'أُعيدت الدعوة للمؤجّر ليصحّحها';
+
+  @override
+  String rentTag(String month) {
+    return 'إيجار · $month';
+  }
+
+  @override
+  String get rentNotLinked => 'العقد غير مرتبط';
+
+  @override
+  String rentWithName(String name, String property) {
+    return '$property · مع $name';
+  }
+
+  @override
+  String get rentNewRequest => 'طلب جديد';
+
+  @override
+  String rentOpenCount(String n) {
+    return 'مفتوحة · $n';
+  }
+
+  @override
+  String get rentClosed => 'مغلقة';
+
+  @override
+  String get rentNoOpenRequests => 'لا توجد طلبات مفتوحة';
+
+  @override
+  String get rentNoClosedRequests => 'لا توجد طلبات مغلقة';
+
+  @override
+  String get rentFromYou => 'منك';
+
+  @override
+  String rentFromName(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String rentPostponeTitle(String month) {
+    return 'تأجيل دفعة $month';
+  }
+
+  @override
+  String rentPlusDays(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '+$count يوماً',
+      few: '+$count أيام',
+      two: '+يومين',
+      one: '+يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get rentAccept => 'قبول';
+
+  @override
+  String get rentDecline => 'رفض';
+
+  @override
+  String get rentPostponeAcceptNote =>
+      'عند القبول يتغيّر موعد الاستحقاق والتذكيرات تلقائياً.';
+
+  @override
+  String rentRenewalLine(String amount) {
+    return 'تجديد العقد · $amount';
+  }
+
+  @override
+  String rentDepositLine(String amount) {
+    return 'تسوية التأمين · خصومات $amount';
+  }
+
+  @override
+  String get rentMaintenanceRequest => 'طلب صيانة';
+
+  @override
+  String get rentRequest => 'طلب';
+
+  @override
+  String get rentKindMaintenance => 'صيانة';
+
+  @override
+  String get rentKindRenewalWish => 'طلب تجديد';
+
+  @override
+  String get rentKindOther => 'أخرى';
+
+  @override
+  String get rentKindPostpone => 'تأجيل دفعة';
+
+  @override
+  String get rentKindRenewal => 'تجديد العقد';
+
+  @override
+  String get rentStepSent => 'أُرسل';
+
+  @override
+  String get rentStepInProgress => 'قيد المتابعة';
+
+  @override
+  String get rentSendRenewalOffer => 'إرسال اقتراح تجديد';
+
+  @override
+  String get rentAwaitingYourReply => 'بانتظار ردّك';
+
+  @override
+  String get rentAwaitingReply => 'بانتظار الرد';
+
+  @override
+  String get rentCounterOffer => 'عرض مضاد';
+
+  @override
+  String get rentObjection => 'اعتراض';
+
+  @override
+  String get rentAccepted => 'مقبول';
+
+  @override
+  String get rentDeclined => 'مرفوض';
+
+  @override
+  String get rentShortReplyOptional => 'ردّ قصير (اختياري)';
+
+  @override
+  String get rentDeclineReason => 'سبب الرفض';
+
+  @override
+  String get rentReplyHint => 'مثال: الفنّي قادم يوم السبت الساعة 10';
+
+  @override
+  String get rentSend => 'إرسال';
+
+  @override
+  String rentToName(String name, String property) {
+    return 'إلى $name · $property';
+  }
+
+  @override
+  String get rentNothingToPostpone => 'لا توجد دفعات غير مسجّلة لتأجيلها.';
+
+  @override
+  String get rentPaymentField => 'الدفعة';
+
+  @override
+  String get rentNewDate => 'الموعد الجديد';
+
+  @override
+  String get rentPickDate => 'اختر التاريخ';
+
+  @override
+  String get rentReason => 'السبب';
+
+  @override
+  String get rentDescription => 'الوصف';
+
+  @override
+  String get rentHintMaintenance =>
+      'مثال: تسريب ماء تحت مغسلة المطبخ منذ يومين.';
+
+  @override
+  String get rentHintPostpone => 'مثال: الراتب يتأخّر هذا الشهر.';
+
+  @override
+  String get rentHintRenewal => 'مثال: أرغب بتجديد العقد لسنة أخرى.';
+
+  @override
+  String get rentHintOther => 'اكتب طلبك';
+
+  @override
+  String get rentPhotos => 'صور';
+
+  @override
+  String get rentPriority => 'الأولوية';
+
+  @override
+  String get rentUrgent => 'عاجل';
+
+  @override
+  String get rentNormal => 'عادي';
+
+  @override
+  String get rentSendRequest => 'إرسال الطلب';
+
+  @override
+  String get rentDescribeRequest => 'اكتب وصفاً للطلب';
+
+  @override
+  String get rentPickPaymentAndDate => 'اختر الدفعة والموعد الجديد';
+
+  @override
+  String get rentToday => 'اليوم';
+
+  @override
+  String get rentYesterday => 'أمس';
+
+  @override
+  String get rentOfferNotFound => 'الاقتراح غير موجود';
+
+  @override
+  String get rentYourRenewalOffer => 'اقتراحك للتجديد';
+
+  @override
+  String rentRenewTitle(String property) {
+    return 'تجديد عقد $property';
+  }
+
+  @override
+  String get rentCurrent => 'الحالي';
+
+  @override
+  String get rentProposed => 'المقترح';
+
+  @override
+  String get rentRentRow => 'الإيجار';
+
+  @override
+  String get rentStarts => 'يبدأ';
+
+  @override
+  String get rentYearlyDifference => 'الفرق على السنة';
+
+  @override
+  String rentYouProposedCounter(String amount, String name) {
+    return 'اقترحت $amount — بانتظار ردّ $name';
+  }
+
+  @override
+  String rentTenantProposes(String amount) {
+    return 'المستأجر يقترح $amount';
+  }
+
+  @override
+  String rentReplyBy(String date) {
+    return 'يرجى الرد قبل $date';
+  }
+
+  @override
+  String get rentRenewalAcceptedNote =>
+      'قُبل التجديد وأُنشئت الدفعات الجديدة للطرفين.';
+
+  @override
+  String get rentOfferClosed => 'أُغلق هذا الاقتراح.';
+
+  @override
+  String get rentAcceptRenewal => 'قبول التجديد';
+
+  @override
+  String get rentProposeOtherAmount => 'اقتراح مبلغ آخر';
+
+  @override
+  String rentAcceptCreatesPayments(String payments) {
+    return 'عند القبول ننشئ $payments جديدة تلقائياً للطرفين.';
+  }
+
+  @override
+  String rentAdoptAndResend(String amount) {
+    return 'اعتماد $amount وإعادة الإرسال';
+  }
+
+  @override
+  String get rentWithdrawOffer => 'سحب الاقتراح';
+
+  @override
+  String get rentWithdrawnReply => 'سحب المؤجّر الاقتراح';
+
+  @override
+  String rentRenewalIntro(String end, String start) {
+    return 'العقد الحالي ينتهي $end. التجديد يبدأ $start.';
+  }
+
+  @override
+  String get rentProposedMonthly => 'الإيجار الشهري المقترح';
+
+  @override
+  String get rentReplyDeadline => 'آخر موعد للرد';
+
+  @override
+  String get rentMessageToTenant => 'رسالة للمستأجر';
+
+  @override
+  String get rentRenewalNoteHint =>
+      'مثال: زيادة بسيطة بسبب ارتفاع رسوم الخدمات.';
+
+  @override
+  String get rentSendOffer => 'إرسال الاقتراح';
+
+  @override
+  String get rentEnterProposedRent => 'أدخل قيمة الإيجار المقترحة';
+
+  @override
+  String rentOfferSentReply(String amount) {
+    return 'أُرسل اقتراح تجديد بقيمة $amount';
+  }
+
+  @override
+  String get rentReplacedReply => 'استُبدل باقتراح معدّل';
+
+  @override
+  String get rentShortMessageOptional => 'رسالة قصيرة (اختياري)';
+
+  @override
+  String get rentContractEnded => 'انتهى العقد';
+
+  @override
+  String get rentRefundToYou => 'المُعاد لك';
+
+  @override
+  String get rentRefundToTenant => 'المُعاد للمستأجر';
+
+  @override
+  String rentOutOfDeposit(String amount) {
+    return 'من أصل تأمين $amount';
+  }
+
+  @override
+  String get rentDeductions => 'الخصومات';
+
+  @override
+  String get rentNoDeductions => 'لا خصومات — يُعاد التأمين كاملاً.';
+
+  @override
+  String get rentDeductionsTotal => 'مجموع الخصومات';
+
+  @override
+  String get rentAddDeduction => 'إضافة خصم';
+
+  @override
+  String rentDeductionsAddedBy(String date, String name) {
+    return 'أضاف $name الخصومات · $date';
+  }
+
+  @override
+  String rentObjectionTo(String item) {
+    return 'اعتراض على «$item»';
+  }
+
+  @override
+  String get rentSettlementDone => 'تمّت التسوية وأُغلق العقد عند الطرفين.';
+
+  @override
+  String get rentSettlementTenantNote =>
+      'بعد الموافقة يُسجَّل المبلغ كدخل عندك، ويُغلق العقد عند الطرفين.';
+
+  @override
+  String get rentSettlementLandlordNote =>
+      'كل خصم يحتاج دليلاً أو بنداً في العقد. بعد موافقة المستأجر يُغلق العقد عند الطرفين.';
+
+  @override
+  String get rentSendSettlement => 'إرسال التسوية للمستأجر';
+
+  @override
+  String rentApproveAndReceive(String amount) {
+    return 'موافقة واستلام $amount';
+  }
+
+  @override
+  String get rentObjectToItem => 'اعتراض على بند';
+
+  @override
+  String get rentDropAndResend => 'حذف البند وإعادة الإرسال';
+
+  @override
+  String get rentDepositDeduction => 'خصم من التأمين';
+
+  @override
+  String get rentItem => 'البند';
+
+  @override
+  String get rentItemHint => 'مثال: إصلاح مقبض الباب';
+
+  @override
+  String get rentEvidence => 'الدليل';
+
+  @override
+  String get rentEvidenceHint => 'فاتورة الفنّي / حسب البند 7 في العقد';
+
+  @override
+  String get rentAddAction => 'إضافة';
+
+  @override
+  String get rentEnterItemAndAmount => 'اكتب البند والمبلغ';
+
+  @override
+  String get rentDeductionNeedsEvidence =>
+      'كل خصم يحتاج دليلاً أو بنداً في العقد';
+
+  @override
+  String get rentSendObjection => 'إرسال الاعتراض';
+
+  @override
+  String get rentReplacedSettlementReply => 'استُبدلت بتسوية معدّلة';
+
+  @override
+  String get rentRoleLandlord => 'مؤجّر';
+
+  @override
+  String rentLinkedSince(String date) {
+    return 'مرتبط منذ $date';
+  }
+
+  @override
+  String get rentActive => 'نشط';
+
+  @override
+  String get rentStopped => 'متوقف';
+
+  @override
+  String rentTheySee(String name) {
+    return 'يراه $name';
+  }
+
+  @override
+  String get rentTheyDontSee => 'لا يراه';
+
+  @override
+  String get rentSeesPayments => 'الدفعات وحالاتها';
+
+  @override
+  String get rentSeesReceiptsFile => 'الإيصالات وملف العقد';
+
+  @override
+  String get rentSeesRequestsActivity => 'الطلبات والنشاط';
+
+  @override
+  String get rentSeesReports => 'بلاغات الدفع والإثباتات';
+
+  @override
+  String get rentSeesYourRequests => 'طلباتك';
+
+  @override
+  String get rentSeesYourResponses => 'قبولك أو اعتراضك';
+
+  @override
+  String get rentHiddenAccounts => 'حساباتك ورصيدك';
+
+  @override
+  String get rentHiddenProperties => 'عقاراتك الأخرى';
+
+  @override
+  String get rentHiddenExpenses => 'مصاريفك الأخرى';
+
+  @override
+  String get rentHiddenContracts => 'عقودك الأخرى';
+
+  @override
+  String get rentPermissions => 'الصلاحيات';
+
+  @override
+  String get rentCanReportPayments => 'يمكنه الإبلاغ عن دفعة';
+
+  @override
+  String get rentCanSendRequests => 'يمكنه إرسال طلبات';
+
+  @override
+  String get rentAutoSendReceipt => 'إرسال الإيصال تلقائياً بعد التأكيد';
+
+  @override
+  String get rentStopSharing => 'إيقاف المشاركة';
+
+  @override
+  String get rentUnlink => 'فك الربط';
+
+  @override
+  String rentStopSharingNote(String name) {
+    return 'يبقى العقد عندك كما هو، ويحتفظ $name بإيصالاته.';
+  }
+
+  @override
+  String get rentUnlinkNote => 'تبقى نسختك من العقد والإيصالات عندك.';
+
+  @override
+  String get rentStopSharingTitle => 'إيقاف المشاركة؟';
+
+  @override
+  String rentStopSharingBody(String name) {
+    return 'لن يرى $name أي تحديث جديد على هذا العقد. لا يُحذف أي سجل سابق.';
+  }
+
+  @override
+  String get rentStop => 'إيقاف';
 }

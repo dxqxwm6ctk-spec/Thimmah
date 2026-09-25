@@ -72,6 +72,12 @@ dependencies:
   google_sign_in: ^7.2.0
   sign_in_with_apple: ^8.1.0
   crypto: ^3.0.7
+  # رمز QR لدعوة ربط عقد إيجار — المستأجر يمسحه بكاميرا الهاتف فيفتح
+  # ذمّة مباشرة على شاشة القبول (thimmah://app/rent/invite?code=...).
+  qr_flutter: ^4.1.0
+  # اختيار المستأجر/المؤجّر من جهات اتصال الهاتف عبر واجهة النظام
+  # الأصلية — بلا إذن READ_CONTACTS، التطبيق يستلم الجهة المختارة فقط.
+  flutter_native_contact_picker: ^0.0.12
 dev_dependencies:
   flutter_test:
     sdk: flutter
