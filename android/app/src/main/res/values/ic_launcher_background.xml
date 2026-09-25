@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- نفس لون navy بالتطبيق (AppColors.navy في lib/core/theme/app_theme.dart). -->
+<!-- لون الحبر (ink) من نظام التصميم الجديد — أيقونة «أنا وأنت» (دائرتان
+     متشابكتان: قرص عاجي وحلقة نحاسية) فوق خلفية داكنة، بدل navy القديم. -->
 <resources>
-    <color name="ic_launcher_background">#172C65</color>
+    <color name="ic_launcher_background">#1E1B17</color>
 </resources>
