@@ -10,6 +10,7 @@ import '../../../shared/widgets/app_page.dart';
 import '../../receipts/presentation/receipt_capture_screen.dart';
 import '../../rent/presentation/rent_controller.dart' show rentPaymentByTransactionProvider;
 import '../../rent/presentation/rent_ui.dart' show rentMonthShort;
+import '../../spaces/presentation/space_controller.dart' show spaceTransactionLinksProvider;
 import '../domain/account_reconciliation.dart';
 import '../domain/finance_filters.dart';
 import '../domain/finance_models.dart';
@@ -47,6 +48,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final brightness = Theme.of(context).brightness;
     final state = ref.watch(financeControllerProvider);
     final rentLinks = ref.watch(rentPaymentByTransactionProvider);
+    final spaceLinks = ref.watch(spaceTransactionLinksProvider);
     return AppPage(
       title: l10n.money,
       subtitle: l10n.moneySubtitle,
@@ -136,6 +138,16 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                   ),
                   icon: const Icon(Icons.home_work_outlined),
                   label: Text(l10n.rentTitle),
+                ),
+                // المساحات المشتركة — نفس فكرة رقاقة الإيجارات (8a).
+                TextButton.icon(
+                  onPressed: () => context.push('/spaces'),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppTheme.neutralBgOn(brightness),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  icon: const Icon(Icons.groups_outlined),
+                  label: const Text('المساحات'),
                 ),
                 TextButton.icon(
                   onPressed: () => context.push('/templates'),
@@ -236,7 +248,12 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                   // حركة إيجار: النقر يفتح عقدها، والوسم يسمّي الشهر اللي تغطيه.
                   onTap: () {
                     final rent = rentLinks[item.id];
-                    context.push(rent == null ? '/money/${item.id}' : '/rent/${rent.contract.id}');
+                    if (rent != null) {
+                      context.push('/rent/${rent.contract.id}');
+                      return;
+                    }
+                    final space = spaceLinks[item.id];
+                    context.push(space == null ? '/money/${item.id}' : '/spaces/${space.space.id}/expense/${space.expense.id}');
                   },
                   leading: CircleAvatar(
                     backgroundColor: tab == 0
@@ -259,27 +276,29 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  subtitle: rentLinks[item.id] == null
+                  subtitle: rentLinks[item.id] == null && spaceLinks[item.id] == null
                       ? Text(
                           formatDate(item.date),
                           style: AppTheme.labelStyle.copyWith(
                             color: AppTheme.textMutedOn(brightness),
                           ),
                         )
-                      : Row(
+      : Row(
                           children: [
                             Container(
                               padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
                               decoration: BoxDecoration(
-                                color: AppTheme.proBgOn(brightness),
+                                color: rentLinks[item.id] != null ? AppTheme.proBgOn(brightness) : AppTheme.neutralBgOn(brightness),
                                 borderRadius: BorderRadius.circular(5),
                               ),
                               child: Text(
-                                l10n.rentTag(rentMonthShort(rentLinks[item.id]!.payment.period)),
+                                rentLinks[item.id] != null
+                                    ? l10n.rentTag(rentMonthShort(rentLinks[item.id]!.payment.period))
+                                    : spaceLinks[item.id]!.space.name,
                                 style: AppTheme.labelStyle.copyWith(
                                   fontSize: 10,
                                   fontWeight: FontWeight.w600,
-                                  color: AppTheme.brassOn(brightness),
+                                  color: rentLinks[item.id] != null ? AppTheme.brassOn(brightness) : AppTheme.neutralOn(brightness),
                                 ),
                               ),
                             ),

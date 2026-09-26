@@ -47,6 +47,25 @@ import '../../features/rent/presentation/rent_screen.dart';
 import '../../features/rent/presentation/rent_shared_redirect_screen.dart';
 import '../../features/rent/presentation/rent_sharing_screen.dart';
 import '../../features/rent/presentation/rent_stats_screen.dart';
+import '../../features/spaces/domain/space_models.dart';
+import '../../features/spaces/presentation/space_archived_screen.dart';
+import '../../features/spaces/presentation/space_edit_screen.dart';
+import '../../features/spaces/presentation/space_entry_screen.dart';
+import '../../features/spaces/presentation/space_expense_detail_screen.dart';
+import '../../features/spaces/presentation/space_expense_form_screen.dart';
+import '../../features/spaces/presentation/space_flat_screen.dart';
+import '../../features/spaces/presentation/space_form_screen.dart';
+import '../../features/spaces/presentation/space_home_screen.dart';
+import '../../features/spaces/presentation/space_invite_screen.dart';
+import '../../features/spaces/presentation/space_payers_screen.dart';
+import '../../features/spaces/presentation/space_pot_screen.dart';
+import '../../features/spaces/presentation/space_receipt_split_screen.dart';
+import '../../features/spaces/presentation/space_settings_screen.dart';
+import '../../features/spaces/presentation/space_settle_screen.dart';
+import '../../features/spaces/presentation/space_shared_redirect_screen.dart';
+import '../../features/spaces/presentation/space_stats_screen.dart';
+import '../../features/spaces/presentation/space_summary_screen.dart';
+import '../../features/spaces/presentation/spaces_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_details_screen.dart';
 import '../../features/shared_debt/presentation/shared_debt_notifications_screen.dart';
 import '../../features/shared_debt/presentation/shared_debts_screen.dart';
@@ -331,6 +350,89 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/rent/:id/receipt/:paymentId',
             builder: (context, state) => RentReceiptScreen(contractId: state.pathParameters['id']!, paymentId: state.pathParameters['paymentId']!, fresh: state.uri.queryParameters['fresh'] == '1'),
+          ),
+          // ── المساحات المشتركة: صفحة ثانوية من رقاقة «المساحات» بتبويب
+          // المال، نفس نمط الإيجارات — المسارات الثابتة قبل `/spaces/:id`.
+          GoRoute(
+            path: '/spaces',
+            builder: (context, state) => const SpacesScreen(),
+          ),
+          GoRoute(
+            path: '/spaces/new',
+            builder: (context, state) => const SpaceFormScreen(),
+          ),
+          GoRoute(
+            path: '/spaces/invite',
+            builder: (context, state) => const SpaceInviteScreen(),
+          ),
+          GoRoute(
+            path: '/spaces/archived',
+            builder: (context, state) => const SpaceArchivedScreen(),
+          ),
+          // هدف إشعارات push للمساحة المشتركة — يترجم معرّف الخادم للمساحة المحلية.
+          GoRoute(
+            path: '/spaces/shared/:sharedId',
+            builder: (context, state) => SpaceSharedRedirectScreen(sharedSpaceId: state.pathParameters['sharedId']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id',
+            builder: (context, state) => SpaceEntryScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/details',
+            builder: (context, state) => SpaceHomeScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/flat',
+            builder: (context, state) => SpaceFlatScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/pot',
+            builder: (context, state) => SpacePotScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/edit',
+            builder: (context, state) => SpaceEditScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/settings',
+            builder: (context, state) => SpaceSettingsScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/stats',
+            builder: (context, state) => SpaceStatsScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/summary',
+            builder: (context, state) => SpaceSummaryScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/settle',
+            builder: (context, state) => SpaceSettleScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/expense/new',
+            builder: (context, state) => SpaceExpenseFormScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/expense/receipt',
+            builder: (context, state) => SpaceReceiptSplitScreen(spaceId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/spaces/:id/expense/payers',
+            builder: (context, state) {
+              final extra = state.extra as Map<String, dynamic>?;
+              return SpacePayersScreen(
+                spaceId: state.pathParameters['id']!,
+                total: (extra?['total'] as num?)?.toDouble() ?? 0,
+                initialSinglePayerId: extra?['singlePayerId'] as String?,
+                initialMultiPayers: extra?['multiPayers'] as List<ExpensePayer>?,
+              );
+            },
+          ),
+          GoRoute(
+            path: '/spaces/:id/expense/:expenseId',
+            builder: (context, state) => SpaceExpenseDetailScreen(spaceId: state.pathParameters['id']!, expenseId: state.pathParameters['expenseId']!),
           ),
           GoRoute(
             path: '/shared-debts',
