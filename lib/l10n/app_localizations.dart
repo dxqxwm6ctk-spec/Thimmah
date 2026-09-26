@@ -5833,6 +5833,1380 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إيقاف'**
   String get rentStop;
+
+  /// No description provided for @spaceKindTrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة'**
+  String get spaceKindTrip;
+
+  /// No description provided for @spaceKindFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكن مشترك'**
+  String get spaceKindFlat;
+
+  /// No description provided for @spaceKindFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'عائلة'**
+  String get spaceKindFamily;
+
+  /// No description provided for @spaceKindFriends.
+  ///
+  /// In ar, this message translates to:
+  /// **'أصدقاء'**
+  String get spaceKindFriends;
+
+  /// No description provided for @spaceKindProject.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشروع'**
+  String get spaceKindProject;
+
+  /// No description provided for @spaceKindOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get spaceKindOther;
+
+  /// No description provided for @spaceCategoryFood.
+  ///
+  /// In ar, this message translates to:
+  /// **'مطاعم'**
+  String get spaceCategoryFood;
+
+  /// No description provided for @spaceCategoryStay.
+  ///
+  /// In ar, this message translates to:
+  /// **'سكن'**
+  String get spaceCategoryStay;
+
+  /// No description provided for @spaceCategoryTransport.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواصلات'**
+  String get spaceCategoryTransport;
+
+  /// No description provided for @spaceCategoryActivities.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشطة'**
+  String get spaceCategoryActivities;
+
+  /// No description provided for @spaceCategoryGroceries.
+  ///
+  /// In ar, this message translates to:
+  /// **'بقالة'**
+  String get spaceCategoryGroceries;
+
+  /// No description provided for @spaceCategoryUtilities.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير'**
+  String get spaceCategoryUtilities;
+
+  /// No description provided for @spaceCategoryOther.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخرى'**
+  String get spaceCategoryOther;
+
+  /// No description provided for @spaceNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة غير موجودة'**
+  String get spaceNotFound;
+
+  /// No description provided for @spaceExpenseNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصروف غير موجود'**
+  String get spaceExpenseNotFound;
+
+  /// No description provided for @spaceArchivedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحات مؤرشفة'**
+  String get spaceArchivedTitle;
+
+  /// No description provided for @spaceNoArchived.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مساحات مؤرشفة'**
+  String get spaceNoArchived;
+
+  /// No description provided for @spaceMembersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{عضو واحد} =2{عضوان} few{{count} أعضاء} many{{count} عضواً} other{{count} أعضاء}}'**
+  String spaceMembersCount(num count);
+
+  /// No description provided for @spaceWhoPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دفع'**
+  String get spaceWhoPaid;
+
+  /// No description provided for @spaceShares.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصص'**
+  String get spaceShares;
+
+  /// No description provided for @spaceGiftNoDebtNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة هدية — بلا ذمّة على أحد.'**
+  String get spaceGiftNoDebtNote;
+
+  /// No description provided for @spaceDeleteExpenseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المصروف؟'**
+  String get spaceDeleteExpenseTitle;
+
+  /// No description provided for @spaceDeleteExpenseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُحذف حركته من «المال» أيضاً لو كانت مسجَّلة.'**
+  String get spaceDeleteExpenseBody;
+
+  /// No description provided for @spaceEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل المساحة'**
+  String get spaceEditTitle;
+
+  /// No description provided for @spaceName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get spaceName;
+
+  /// No description provided for @spaceDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get spaceDate;
+
+  /// No description provided for @spaceBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'الميزانية'**
+  String get spaceBudget;
+
+  /// No description provided for @spaceSaveShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get spaceSaveShort;
+
+  /// No description provided for @spaceFromReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'من إيصال'**
+  String get spaceFromReceipt;
+
+  /// No description provided for @spaceExpenseName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المصروف'**
+  String get spaceExpenseName;
+
+  /// No description provided for @spacePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع'**
+  String get spacePaid;
+
+  /// No description provided for @spacePeopleCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{شخص واحد} =2{شخصان} few{{count} أشخاص} many{{count} شخصاً} other{{count} أشخاص}}'**
+  String spacePeopleCount(num count);
+
+  /// No description provided for @spaceMoreThanOnePerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من شخص'**
+  String get spaceMoreThanOnePerson;
+
+  /// No description provided for @spaceGiftPaymentNoDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة هدية — بلا ذمّة'**
+  String get spaceGiftPaymentNoDebt;
+
+  /// No description provided for @spaceSplitMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة التقسيم'**
+  String get spaceSplitMethod;
+
+  /// No description provided for @spaceSplitEqual.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالتساوي'**
+  String get spaceSplitEqual;
+
+  /// No description provided for @spaceSplitExact.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبالغ'**
+  String get spaceSplitExact;
+
+  /// No description provided for @spaceSplitShares.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصص'**
+  String get spaceSplitShares;
+
+  /// No description provided for @spaceSplitForEveryone.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن الكل'**
+  String get spaceSplitForEveryone;
+
+  /// No description provided for @spaceSharesExceedTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحصص أكبر من المبلغ بـ{amount}'**
+  String spaceSharesExceedTotal(String amount);
+
+  /// No description provided for @spaceRemainingUnassigned.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {amount} لم توزَّع'**
+  String spaceRemainingUnassigned(String amount);
+
+  /// No description provided for @spaceGuestSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get spaceGuestSuffix;
+
+  /// No description provided for @spaceEnterAmountHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل المبلغ لمعرفة الأثر على «المال» والذمم.'**
+  String get spaceEnterAmountHint;
+
+  /// No description provided for @spaceWillRecordGift.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسجَّل {amount} مصروفاً هدية بلا ذمّة على أحد.'**
+  String spaceWillRecordGift(String amount);
+
+  /// No description provided for @spaceWillRecordDebtOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسجَّل {amount} ذمّة عليك بالمساحة، بلا حركة بحسابك.'**
+  String spaceWillRecordDebtOnly(String amount);
+
+  /// No description provided for @spaceWillRecordExpenseAndCredit.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُسجَّل {paid} مصروفاً في حسابك، و{credit} ذمّة لك على {count} {count, plural, =1{شخص} other{أشخاص}}.'**
+  String spaceWillRecordExpenseAndCredit(String paid, String credit, num count);
+
+  /// No description provided for @spaceExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف'**
+  String get spaceExpenses;
+
+  /// No description provided for @spaceExpenseSingular.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get spaceExpenseSingular;
+
+  /// No description provided for @spaceYourTurnTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك في مشتريات البيت'**
+  String get spaceYourTurnTitle;
+
+  /// No description provided for @spaceRecurringBills.
+  ///
+  /// In ar, this message translates to:
+  /// **'فواتير متكرّرة'**
+  String get spaceRecurringBills;
+
+  /// No description provided for @spaceAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get spaceAdd;
+
+  /// No description provided for @spaceNoRecurringBillsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا فواتير متكرّرة بعد — إنترنت، كهرباء، إيجار...'**
+  String get spaceNoRecurringBillsYet;
+
+  /// No description provided for @spaceThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get spaceThisMonth;
+
+  /// No description provided for @spaceWhoPaidWhatNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما دفعه كل شخص من المصاريف المشتركة'**
+  String get spaceWhoPaidWhatNote;
+
+  /// No description provided for @spaceFairnessTurnNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'{most} دفع آخر مرّتين · {least} الأقل مساهمة'**
+  String spaceFairnessTurnNote(String most, String least);
+
+  /// No description provided for @spacePayerSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدفع {name}'**
+  String spacePayerSuffix(String name);
+
+  /// No description provided for @spaceLinkedToRentContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط بعقد الإيجارات'**
+  String get spaceLinkedToRentContract;
+
+  /// No description provided for @spaceVariableAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مبلغ متغيّر'**
+  String get spaceVariableAmount;
+
+  /// No description provided for @spaceFixedMonthlyAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{amount} · شهرياً{payer}'**
+  String spaceFixedMonthlyAmount(String amount, String payer);
+
+  /// No description provided for @spaceDueDayOfMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم {day} من الشهر'**
+  String spaceDueDayOfMonth(String day);
+
+  /// No description provided for @spaceDeleteRecurringBillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الفاتورة المتكرّرة؟'**
+  String get spaceDeleteRecurringBillTitle;
+
+  /// No description provided for @spaceRecurringBillTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة متكرّرة'**
+  String get spaceRecurringBillTitle;
+
+  /// No description provided for @spaceBillNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنترنت، كهرباء، إيجار...'**
+  String get spaceBillNameHint;
+
+  /// No description provided for @spaceAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get spaceAmount;
+
+  /// No description provided for @spaceFixed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثابت'**
+  String get spaceFixed;
+
+  /// No description provided for @spaceVariable.
+  ///
+  /// In ar, this message translates to:
+  /// **'متغيّر'**
+  String get spaceVariable;
+
+  /// No description provided for @spaceDueDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوم الاستحقاق'**
+  String get spaceDueDate;
+
+  /// No description provided for @spaceWhoPays.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يدفع'**
+  String get spaceWhoPays;
+
+  /// No description provided for @spaceLinkToRentContract.
+  ///
+  /// In ar, this message translates to:
+  /// **'ربط بعقد إيجار'**
+  String get spaceLinkToRentContract;
+
+  /// No description provided for @spaceNoLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا ربط'**
+  String get spaceNoLink;
+
+  /// No description provided for @spaceNextInviteMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي: دعوة الأعضاء'**
+  String get spaceNextInviteMembers;
+
+  /// No description provided for @spaceCreateWithMembersCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء المساحة · {count, plural, =1{عضو واحد} =2{عضوان} few{{count} أعضاء} many{{count} عضواً} other{{count} أعضاء}}'**
+  String spaceCreateWithMembersCount(num count);
+
+  /// No description provided for @spaceNewSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحة جديدة'**
+  String get spaceNewSpace;
+
+  /// No description provided for @spaceNameHintTrip.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: رحلة العقبة'**
+  String get spaceNameHintTrip;
+
+  /// No description provided for @spaceNameHintFlat.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: شقة الجبيهة'**
+  String get spaceNameHintFlat;
+
+  /// No description provided for @spaceNameHintFamily.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: مصروف البيت'**
+  String get spaceNameHintFamily;
+
+  /// No description provided for @spaceNameHintGeneric.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم المساحة'**
+  String get spaceNameHintGeneric;
+
+  /// No description provided for @spaceWorkMethod.
+  ///
+  /// In ar, this message translates to:
+  /// **'طريقة العمل'**
+  String get spaceWorkMethod;
+
+  /// No description provided for @spaceModeSplitTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلٌّ يدفع ونتحاسب'**
+  String get spaceModeSplitTitle;
+
+  /// No description provided for @spaceModeSplitBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من يدفع يُسجّل، وذمّة تحسب من له ومن عليه.'**
+  String get spaceModeSplitBody;
+
+  /// No description provided for @spaceModePotTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق مشترك'**
+  String get spaceModePotTitle;
+
+  /// No description provided for @spaceModePotBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل يساهم في رصيد واحد، والمصاريف تُسحب منه.'**
+  String get spaceModePotBody;
+
+  /// No description provided for @spaceWhoIsWithYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'مَن معك؟'**
+  String get spaceWhoIsWithYou;
+
+  /// No description provided for @spaceAdminTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشرف'**
+  String get spaceAdminTag;
+
+  /// No description provided for @spaceGuest.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف'**
+  String get spaceGuest;
+
+  /// No description provided for @spaceFromYourContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ذممك'**
+  String get spaceFromYourContacts;
+
+  /// No description provided for @spaceNoPeopleYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد أشخاص بقائمة «الناس» بعد'**
+  String get spaceNoPeopleYet;
+
+  /// No description provided for @spaceGuestInfoNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الضيف يُحسب في التقسيم من الآن. يصله رابط، وعندما يسجّل تنتقل حصّته إلى حسابه.'**
+  String get spaceGuestInfoNote;
+
+  /// No description provided for @spaceGuestNameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الضيف'**
+  String get spaceGuestNameTitle;
+
+  /// No description provided for @spaceGuestNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: دانة'**
+  String get spaceGuestNameHint;
+
+  /// No description provided for @spaceEnterName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسم المساحة'**
+  String get spaceEnterName;
+
+  /// No description provided for @spaceYourBalanceInSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'رصيدك في المساحة'**
+  String get spaceYourBalanceInSpace;
+
+  /// No description provided for @spaceOwedToYouShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك'**
+  String get spaceOwedToYouShort;
+
+  /// No description provided for @spaceOwedByYouShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك'**
+  String get spaceOwedByYouShort;
+
+  /// No description provided for @spaceYouPaidAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعت {amount}'**
+  String spaceYouPaidAmount(String amount);
+
+  /// No description provided for @spaceYourShareAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حصّتك {amount}'**
+  String spaceYourShareAmount(String amount);
+
+  /// No description provided for @spaceSettleUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية'**
+  String get spaceSettleUp;
+
+  /// No description provided for @spaceRemindEveryone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير الكل'**
+  String get spaceRemindEveryone;
+
+  /// No description provided for @spaceBalances.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرصدة'**
+  String get spaceBalances;
+
+  /// No description provided for @spaceActivity.
+  ///
+  /// In ar, this message translates to:
+  /// **'النشاط'**
+  String get spaceActivity;
+
+  /// No description provided for @spaceDayNumber.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {day}'**
+  String spaceDayNumber(num day);
+
+  /// No description provided for @spaceNoExpensesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مصاريف بعد'**
+  String get spaceNoExpensesYet;
+
+  /// No description provided for @spaceGiftPayerLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} دفع عن الجميع · هديّة'**
+  String spaceGiftPayerLine(String name);
+
+  /// No description provided for @spaceYouPaidVerb.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعتَ'**
+  String get spaceYouPaidVerb;
+
+  /// No description provided for @spacePersonPaidVerb.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع {name}'**
+  String spacePersonPaidVerb(String name);
+
+  /// No description provided for @spacePayersCountLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} دافعين · {amount}'**
+  String spacePayersCountLine(num count, String amount);
+
+  /// No description provided for @spaceNothing.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا شيء'**
+  String get spaceNothing;
+
+  /// No description provided for @spaceEven.
+  ///
+  /// In ar, this message translates to:
+  /// **'متعادل'**
+  String get spaceEven;
+
+  /// No description provided for @spaceActivityAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'{actor} أضاف «{title}»'**
+  String spaceActivityAdded(String actor, String title);
+
+  /// No description provided for @spaceActivityConfirmedReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'{to} أكّد استلام من {from}'**
+  String spaceActivityConfirmedReceipt(String to, String from);
+
+  /// No description provided for @spaceNoActivityYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد نشاط بعد.'**
+  String get spaceNoActivityYet;
+
+  /// No description provided for @spaceReminderSentToAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل تذكير لكل من عليه ذمّة'**
+  String get spaceReminderSentToAll;
+
+  /// No description provided for @spaceSignInToAcceptInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة مساحة.'**
+  String get spaceSignInToAcceptInvite;
+
+  /// No description provided for @spaceInviteCodeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز يصلك من أحد الأعضاء — 6 أحرف وأرقام.'**
+  String get spaceInviteCodeHint;
+
+  /// No description provided for @spacePreviewInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الدعوة'**
+  String get spacePreviewInvite;
+
+  /// No description provided for @spaceOneOfTheMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'أحد الأعضاء'**
+  String get spaceOneOfTheMembers;
+
+  /// No description provided for @spaceInvitesYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدعوك'**
+  String get spaceInvitesYou;
+
+  /// No description provided for @spaceInvitePrivacyNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصاريفك بهالمساحة تدخل حساباتك عندك. لا يرى أحد حساباتك ولا مساحاتك الأخرى.'**
+  String get spaceInvitePrivacyNote;
+
+  /// No description provided for @spaceAcceptAndJoin.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبول والانضمام'**
+  String get spaceAcceptAndJoin;
+
+  /// No description provided for @spaceWhoPaidTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من دفع؟ · {amount} {currency}'**
+  String spaceWhoPaidTitle(String amount, String currency);
+
+  /// No description provided for @spaceSumOfTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sum} من {total}'**
+  String spaceSumOfTotal(String sum, String total);
+
+  /// No description provided for @spaceRemainingAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقٍ {amount}'**
+  String spaceRemainingAmount(String amount);
+
+  /// No description provided for @spaceExcessAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'زيادة {amount}'**
+  String spaceExcessAmount(String amount);
+
+  /// No description provided for @spaceDistributeRemainingFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'وزّع {amount} المتبقية أولاً'**
+  String spaceDistributeRemainingFirst(String amount);
+
+  /// No description provided for @spaceDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم'**
+  String get spaceDone;
+
+  /// No description provided for @spacePotSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صندوق مشترك · {count, plural, =1{عضو واحد} =2{عضوان} few{{count} أعضاء} many{{count} عضواً} other{{count} أعضاء}}'**
+  String spacePotSubtitle(num count);
+
+  /// No description provided for @spaceSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get spaceSettings;
+
+  /// No description provided for @spaceInThePot.
+  ///
+  /// In ar, this message translates to:
+  /// **'في الصندوق'**
+  String get spaceInThePot;
+
+  /// No description provided for @spaceSpentOfBudgetThisMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'صُرف {spent} من {budget} هذا الشهر'**
+  String spaceSpentOfBudgetThisMonth(String spent, String budget);
+
+  /// No description provided for @spaceRunwayDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{يكفي نحو يوم} =2{يكفي نحو يومين} few{يكفي نحو {days} أيام} many{يكفي نحو {days} يوماً} other{يكفي نحو {days} يوم}}'**
+  String spaceRunwayDays(num days);
+
+  /// No description provided for @spaceDeposit.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيداع'**
+  String get spaceDeposit;
+
+  /// No description provided for @spaceWithdrawal.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف'**
+  String get spaceWithdrawal;
+
+  /// No description provided for @spaceMonthContributions.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساهمات الشهر'**
+  String get spaceMonthContributions;
+
+  /// No description provided for @spaceLastSpent.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ما صُرف'**
+  String get spaceLastSpent;
+
+  /// No description provided for @spaceNoPotSpendingYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا مصاريف من الصندوق بعد.'**
+  String get spaceNoPotSpendingYet;
+
+  /// No description provided for @spacePersonalExpenseSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف شخصي'**
+  String get spacePersonalExpenseSuffix;
+
+  /// No description provided for @spaceReminderSentTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُرسل تذكير لـ{name}'**
+  String spaceReminderSentTo(String name);
+
+  /// No description provided for @spaceRemindShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّر'**
+  String get spaceRemindShort;
+
+  /// No description provided for @spaceDepositToPot.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيداع بالصندوق'**
+  String get spaceDepositToPot;
+
+  /// No description provided for @spaceWithdrawalFromPot.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرف من الصندوق'**
+  String get spaceWithdrawalFromPot;
+
+  /// No description provided for @spaceWhoContributed.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين ساهم'**
+  String get spaceWhoContributed;
+
+  /// No description provided for @spaceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get spaceNote;
+
+  /// No description provided for @spaceMonthContributionHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساهمة الشهر'**
+  String get spaceMonthContributionHint;
+
+  /// No description provided for @spacePotSpendingHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كارفور، فاتورة مياه...'**
+  String get spacePotSpendingHint;
+
+  /// No description provided for @spaceSplitByReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقسيم حسب الفاتورة'**
+  String get spaceSplitByReceipt;
+
+  /// No description provided for @spaceTapNamesUnderItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على الأسماء تحت كل بند'**
+  String get spaceTapNamesUnderItem;
+
+  /// No description provided for @spaceAddItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة بند'**
+  String get spaceAddItem;
+
+  /// No description provided for @spaceTaxAndServicePrefix.
+  ///
+  /// In ar, this message translates to:
+  /// **'+ ضريبة وخدمة'**
+  String get spaceTaxAndServicePrefix;
+
+  /// No description provided for @spaceConfirmSplit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد التقسيم'**
+  String get spaceConfirmSplit;
+
+  /// No description provided for @spacePhotographReceiptHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر الفاتورة أو اخترها من المعرض'**
+  String get spacePhotographReceiptHint;
+
+  /// No description provided for @spaceOnDeviceOcrNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقرأ البنود تلقائياً على جهازك — الصورة ما تغادره.'**
+  String get spaceOnDeviceOcrNote;
+
+  /// No description provided for @spaceCamera.
+  ///
+  /// In ar, this message translates to:
+  /// **'كاميرا'**
+  String get spaceCamera;
+
+  /// No description provided for @spaceGallery.
+  ///
+  /// In ar, this message translates to:
+  /// **'المعرض'**
+  String get spaceGallery;
+
+  /// No description provided for @spaceEnterItemsManually.
+  ///
+  /// In ar, this message translates to:
+  /// **'إدخال البنود يدوياً'**
+  String get spaceEnterItemsManually;
+
+  /// No description provided for @spaceNoItemsRead.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم تُقرأ بنود'**
+  String get spaceNoItemsRead;
+
+  /// No description provided for @spaceItemsReadAutomatically.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{قُرئ بند واحد تلقائياً} =2{قُرئ بندان تلقائياً} few{قُرئت {count} بنود تلقائياً} many{قُرئ {count} بنداً تلقائياً} other{قُرئت {count} بنود تلقائياً}}'**
+  String spaceItemsReadAutomatically(num count);
+
+  /// No description provided for @spaceEveryoneTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get spaceEveryoneTag;
+
+  /// No description provided for @spaceReceiptReadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّرت قراءة الفاتورة — أدخل البنود يدوياً'**
+  String get spaceReceiptReadFailed;
+
+  /// No description provided for @spaceNewItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'بند جديد'**
+  String get spaceNewItem;
+
+  /// No description provided for @spaceReceiptDefaultTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة'**
+  String get spaceReceiptDefaultTitle;
+
+  /// No description provided for @spaceSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات المساحة'**
+  String get spaceSettingsTitle;
+
+  /// No description provided for @spaceMembersCountHeading.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء · {count, plural, =1{عضو واحد} =2{عضوان} few{{count} أعضاء} many{{count} عضواً} other{{count} أعضاء}}'**
+  String spaceMembersCountHeading(num count);
+
+  /// No description provided for @spaceAddMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة عضو'**
+  String get spaceAddMember;
+
+  /// No description provided for @spaceSharingAndInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاركة والدعوة'**
+  String get spaceSharingAndInvite;
+
+  /// No description provided for @spaceShareWithOthers.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة مع الآخرين'**
+  String get spaceShareWithOthers;
+
+  /// No description provided for @spaceLeaveSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة المساحة'**
+  String get spaceLeaveSpace;
+
+  /// No description provided for @spaceDeleteSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المساحة'**
+  String get spaceDeleteSpace;
+
+  /// No description provided for @spaceGuestNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضيف بلا حساب'**
+  String get spaceGuestNoAccount;
+
+  /// No description provided for @spaceRemoveMemberTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة {name}؟'**
+  String spaceRemoveMemberTitle(String name);
+
+  /// No description provided for @spaceRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة'**
+  String get spaceRemove;
+
+  /// No description provided for @spaceInviteShareMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدعوك لمساحة «{name}» في ذمّة. افتح ذمّة ← المال ← المساحات ← «لديّ رمز دعوة» وأدخل:\n{code}'**
+  String spaceInviteShareMessage(String name, String code);
+
+  /// No description provided for @spaceLeaveSpaceQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة المساحة؟'**
+  String get spaceLeaveSpaceQuestion;
+
+  /// No description provided for @spaceDeleteSpaceQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف المساحة؟'**
+  String get spaceDeleteSpaceQuestion;
+
+  /// No description provided for @spaceLeaveSpaceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'يبقى سجلّك بها كما هو، ويحتفظ الباقون بنسختهم.'**
+  String get spaceLeaveSpaceNote;
+
+  /// No description provided for @spaceDeleteSpaceNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تبقى المصاريف المسجَّلة في «المال» كما هي.'**
+  String get spaceDeleteSpaceNote;
+
+  /// No description provided for @spaceLeaveShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة'**
+  String get spaceLeaveShort;
+
+  /// No description provided for @spaceSettleTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسوية {name}'**
+  String spaceSettleTitle(String name);
+
+  /// No description provided for @spaceExpensesCountSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} · {count, plural, =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} many{{count} مصروفاً} other{{count} مصروفاً}}'**
+  String spaceExpensesCountSubtitle(String name, num count);
+
+  /// No description provided for @spaceAllSettledNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل الأرصدة متعادلة — لا تحويلات مطلوبة.'**
+  String get spaceAllSettledNote;
+
+  /// No description provided for @spaceTransfersInsteadOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{تحويل واحد فقط} =2{تحويلان فقط} other{{count} تحويلات فقط}} بدل {theoretical}'**
+  String spaceTransfersInsteadOf(num count, num theoretical);
+
+  /// No description provided for @spaceSimplifiedDebtsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'بسّطنا الذمم بين الأعضاء'**
+  String get spaceSimplifiedDebtsNote;
+
+  /// No description provided for @spaceRecordReceivedFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل ما وصلك من {name}'**
+  String spaceRecordReceivedFrom(String name);
+
+  /// No description provided for @spaceSettlementRecordsIncomeNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'التسوية تُسجَّل دخلاً في حسابك وتُغلق الذمّة عند الطرفين.'**
+  String get spaceSettlementRecordsIncomeNote;
+
+  /// No description provided for @spaceMethodTransfer.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحويل'**
+  String get spaceMethodTransfer;
+
+  /// No description provided for @spaceMethodPartial.
+  ///
+  /// In ar, this message translates to:
+  /// **'جزئي'**
+  String get spaceMethodPartial;
+
+  /// No description provided for @spaceFullAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'كامل المبلغ'**
+  String get spaceFullAmount;
+
+  /// No description provided for @spaceReceivedConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم الاستلام'**
+  String get spaceReceivedConfirm;
+
+  /// No description provided for @spaceEnterValidAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً صحيحاً'**
+  String get spaceEnterValidAmount;
+
+  /// No description provided for @spaceSharingRequiresSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاركة تتطلّب تسجيل الدخول'**
+  String get spaceSharingRequiresSignIn;
+
+  /// No description provided for @spaceShareSpaceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة «{name}»'**
+  String spaceShareSpaceTitle(String name);
+
+  /// No description provided for @spaceLocalMembersWillMove.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{عضو محلي واحد سينتقل} =2{عضوان محليان سينتقلان} other{{count} أعضاء محليون سينتقلون}} للمساحة المشتركة'**
+  String spaceLocalMembersWillMove(num count);
+
+  /// No description provided for @spaceLocalMembersGuestNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء المحليون (بدون حساب فعلي) يبقون كضيوف — يدعوهم الأعضاء الحقيقيون لاحقاً بنفس رمز المساحة.'**
+  String get spaceLocalMembersGuestNote;
+
+  /// No description provided for @spaceCodeCreatedOnSend.
+  ///
+  /// In ar, this message translates to:
+  /// **'يُنشأ الرمز عند الإرسال'**
+  String get spaceCodeCreatedOnSend;
+
+  /// No description provided for @spaceCopy.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get spaceCopy;
+
+  /// No description provided for @spaceSendInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'إرسال الدعوة'**
+  String get spaceSendInvite;
+
+  /// No description provided for @spaceInviteCodeCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'نُسخ رمز الدعوة'**
+  String get spaceInviteCodeCopied;
+
+  /// No description provided for @spaceStatisticsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إحصائيات {name}'**
+  String spaceStatisticsTitle(String name);
+
+  /// No description provided for @spaceTotalExpenses.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي المصاريف'**
+  String get spaceTotalExpenses;
+
+  /// No description provided for @spacePerPersonAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحو {amount} للشخص'**
+  String spacePerPersonAmount(String amount);
+
+  /// No description provided for @spaceExpensesCountShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{مصروف واحد} =2{مصروفان} few{{count} مصاريف} many{{count} مصروفاً} other{{count} مصروفاً}}'**
+  String spaceExpensesCountShort(num count);
+
+  /// No description provided for @spaceByCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب الفئة'**
+  String get spaceByCategory;
+
+  /// No description provided for @spaceByMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'حسب العضو'**
+  String get spaceByMember;
+
+  /// No description provided for @spaceShare.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get spaceShare;
+
+  /// No description provided for @spaceTripEnded.
+  ///
+  /// In ar, this message translates to:
+  /// **'انتهت الرحلة'**
+  String get spaceTripEnded;
+
+  /// No description provided for @spaceDaysCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{يوم واحد} =2{يومان} few{{count} أيام} many{{count} يوماً} other{{count} يوم}}'**
+  String spaceDaysCount(num count);
+
+  /// No description provided for @spaceSummaryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملخّص المساحة'**
+  String get spaceSummaryTitle;
+
+  /// No description provided for @spaceCostTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} كلّفت {amount} {currency}'**
+  String spaceCostTotal(String name, String amount, String currency);
+
+  /// No description provided for @spaceUnderBudgetBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقل من الميزانية بـ{amount}'**
+  String spaceUnderBudgetBy(String amount);
+
+  /// No description provided for @spaceOverBudgetBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكثر من الميزانية بـ{amount}'**
+  String spaceOverBudgetBy(String amount);
+
+  /// No description provided for @spaceTopPayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأكثر دفعاً'**
+  String get spaceTopPayer;
+
+  /// No description provided for @spaceMostExpensiveDay.
+  ///
+  /// In ar, this message translates to:
+  /// **'أغلى يوم'**
+  String get spaceMostExpensiveDay;
+
+  /// No description provided for @spaceAllSettledAmongEveryone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمّت التسوية بين الجميع'**
+  String get spaceAllSettledAmongEveryone;
+
+  /// No description provided for @spaceStillUnsettled.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسا في ذمم غير مسوّاة'**
+  String get spaceStillUnsettled;
+
+  /// No description provided for @spaceUnarchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء الأرشفة'**
+  String get spaceUnarchive;
+
+  /// No description provided for @spaceArchiveSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرشفة المساحة'**
+  String get spaceArchiveSpace;
+
+  /// No description provided for @spaceShareSummaryAsPdf.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة الملخّص كـ PDF'**
+  String get spaceShareSummaryAsPdf;
+
+  /// No description provided for @spaceStatistics.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإحصائيات'**
+  String get spaceStatistics;
+
+  /// No description provided for @spacesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحات'**
+  String get spacesTitle;
+
+  /// No description provided for @spaceHaveInviteCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديّ رمز دعوة'**
+  String get spaceHaveInviteCode;
+
+  /// No description provided for @spaceStartFirstSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ أول مساحة مشتركة'**
+  String get spaceStartFirstSpace;
+
+  /// No description provided for @spaceEmptyStateBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رحلة، سكن مشترك، أو عائلة — كل مصروف يُقسَّم لحظة إضافته، والتسوية تصير بأقل عدد تحويلات.'**
+  String get spaceEmptyStateBody;
+
+  /// No description provided for @spaceHaveInviteCodeQuestion.
+  ///
+  /// In ar, this message translates to:
+  /// **'لديك رمز دعوة؟'**
+  String get spaceHaveInviteCodeQuestion;
+
+  /// No description provided for @spaceOwedToYouAcrossSpaces.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك في كل المساحات'**
+  String get spaceOwedToYouAcrossSpaces;
+
+  /// No description provided for @spaceArchivedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'مساحات مؤرشفة · {count}'**
+  String spaceArchivedCount(num count);
+
+  /// No description provided for @spaceNoActivityShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نشاط بعد'**
+  String get spaceNoActivityShort;
+
+  /// No description provided for @spaceLastActivity.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نشاط {date}'**
+  String spaceLastActivity(String date);
+
+  /// No description provided for @spaceSpentOfBudget.
+  ///
+  /// In ar, this message translates to:
+  /// **'{spent} من ميزانية {budget} {currency}'**
+  String spaceSpentOfBudget(String spent, String budget, String currency);
+
+  /// No description provided for @spaceEndsToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'ينتهي اليوم'**
+  String get spaceEndsToday;
+
+  /// No description provided for @spaceDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{باقي يوم واحد} =2{باقي يومان} few{باقي {count} أيام} many{باقي {count} يوماً} other{باقي {count} يوم}}'**
+  String spaceDaysLeft(num count);
 }
 
 class _AppLocalizationsDelegate

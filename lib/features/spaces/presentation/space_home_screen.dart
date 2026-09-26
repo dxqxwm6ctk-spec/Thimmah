@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_pot_screen.dart';
@@ -26,8 +27,9 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == widget.spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     if (space.isPot) return SpacePotScreen(spaceId: space.id);
 
     final me = space.members.isEmpty ? null : space.members.first;
@@ -38,9 +40,9 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
     return Scaffold(
       appBar: AppBar(
         actions: [
-          if (space.kind == SpaceKind.flat) IconButton(tooltip: 'الفواتير المتكرّرة', icon: const Icon(Icons.receipt_long_outlined), onPressed: () => context.push('/spaces/${space.id}/flat')),
-          IconButton(tooltip: 'الإحصائيات', icon: const Icon(Icons.bar_chart_rounded), onPressed: () => context.push('/spaces/${space.id}/stats')),
-          IconButton(tooltip: 'الإعدادات', icon: const Icon(Icons.settings_outlined), onPressed: () => context.push('/spaces/${space.id}/settings')),
+          if (space.kind == SpaceKind.flat) IconButton(tooltip: l.spaceRecurringBills, icon: const Icon(Icons.receipt_long_outlined), onPressed: () => context.push('/spaces/${space.id}/flat')),
+          IconButton(tooltip: l.spaceStatistics, icon: const Icon(Icons.bar_chart_rounded), onPressed: () => context.push('/spaces/${space.id}/stats')),
+          IconButton(tooltip: l.spaceSettings, icon: const Icon(Icons.settings_outlined), onPressed: () => context.push('/spaces/${space.id}/settings')),
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
@@ -48,29 +50,29 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
         backgroundColor: AppTheme.brassOn(b),
         foregroundColor: b == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('مصروف', style: TextStyle(fontWeight: FontWeight.w600)),
+        label: Text(l.spaceExpenseSingular, style: const TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: RefreshIndicator(
         onRefresh: () => ref.read(sharedSpaceControllerProvider.notifier).load(),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(22, 0, 22, 100),
           children: [
-            _header(b, space),
+            _header(l, b, space),
             const SizedBox(height: 14),
             SpaceHero(radius: 22, children: [
-              const SpaceHeroLabel('رصيدك في المساحة'),
+              SpaceHeroLabel(l.spaceYourBalanceInSpace),
               const SizedBox(height: 8),
               Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
                 Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: Text('${net >= 0 ? '+' : '−'}${spaceAmount(net.abs())}', style: spaceFigure(38, color: net >= 0 ? AppTheme.healthBadgeGreen : AppTheme.darkCardSalmon)))),
                 const SizedBox(width: 7),
-                Text('$spaceCurrency ${net >= 0 ? 'لك' : 'عليك'}', style: AppTheme.bodyStyle.copyWith(fontSize: 14, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMuted)),
+                Flexible(child: Text('$spaceCurrency ${net >= 0 ? l.spaceOwedToYouShort : l.spaceOwedByYouShort}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.bodyStyle.copyWith(fontSize: 14, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMuted))),
               ]),
               if (paidByMe > 0 || shareOfMe > 0) ...[
                 const SizedBox(height: 4),
                 Row(children: [
-                  Text('دفعت ${spaceAmount(paidByMe)}', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMutedLight)),
+                  Flexible(child: Text(l.spaceYouPaidAmount(spaceAmount(paidByMe)), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMutedLight))),
                   const SizedBox(width: 16),
-                  Text('حصّتك ${spaceAmount(shareOfMe)}', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMutedLight)),
+                  Flexible(child: Text(l.spaceYourShareAmount(spaceAmount(shareOfMe)), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMutedLight))),
                 ]),
               ],
               const SizedBox(height: 12),
@@ -80,7 +82,7 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
                     onPressed: space.settlementPlan.isEmpty ? null : () => context.push('/spaces/${space.id}/settle'),
                     style: OutlinedButton.styleFrom(backgroundColor: AppTheme.paper, foregroundColor: AppTheme.ink, side: BorderSide.none, padding: const EdgeInsets.symmetric(vertical: 11)),
                     icon: const Icon(Icons.handshake_outlined, size: 18),
-                    label: const Text('تسوية', style: TextStyle(fontWeight: FontWeight.w600)),
+                    label: Text(l.spaceSettleUp, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -89,13 +91,13 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
                     onPressed: () => _remindAll(context, space),
                     style: OutlinedButton.styleFrom(foregroundColor: AppTheme.paper, side: const BorderSide(color: AppTheme.textSecondary), padding: const EdgeInsets.symmetric(vertical: 11)),
                     icon: const Icon(Icons.notifications_none_rounded, size: 18),
-                    label: const Text('تذكير الكل', style: TextStyle(fontWeight: FontWeight.w600)),
+                    label: Text(l.spaceRemindEveryone, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
                 ),
               ]),
             ]),
             const SizedBox(height: 13),
-            SpaceChoicePills<_SpaceTab>(values: _SpaceTab.values, selected: tab, label: (value) => switch (value) { _SpaceTab.expenses => 'المصاريف', _SpaceTab.balances => 'الأرصدة', _SpaceTab.activity => 'النشاط' }, onSelected: (value) => setState(() => tab = value)),
+            SpaceChoicePills<_SpaceTab>(values: _SpaceTab.values, selected: tab, label: (value) => switch (value) { _SpaceTab.expenses => l.spaceExpenses, _SpaceTab.balances => l.spaceBalances, _SpaceTab.activity => l.spaceActivity }, onSelected: (value) => setState(() => tab = value)),
             const SizedBox(height: 13),
             switch (tab) {
               _SpaceTab.expenses => _expensesList(context, b, space),
@@ -108,11 +110,11 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
     );
   }
 
-  Widget _header(Brightness b, Space space) {
+  Widget _header(AppLocalizations l, Brightness b, Space space) {
     final rangeLabel = space.startDate == null
         ? null
         : (space.endDate != null && DateTime.now().isBefore(space.endDate!) && DateTime.now().isAfter(space.startDate!)
-            ? 'اليوم ${DateTime.now().difference(space.startDate!).inDays + 1}'
+            ? l.spaceDayNumber(DateTime.now().difference(space.startDate!).inDays + 1)
             : '${spaceShortDate(space.startDate!)}${space.endDate == null ? '' : ' – ${spaceShortDate(space.endDate!)}'}');
     return Row(children: [
       Expanded(
@@ -139,11 +141,12 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
   }
 
   Widget _expensesList(BuildContext context, Brightness b, Space space) {
+    final l = AppLocalizations.of(context);
     final expenses = space.activeExpenses;
-    if (expenses.isEmpty) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text('لا مصاريف بعد', style: AppTheme.labelStyle.copyWith(color: spaceMutedText(b)))));
+    if (expenses.isEmpty) return Padding(padding: const EdgeInsets.all(30), child: Center(child: Text(l.spaceNoExpensesYet, style: AppTheme.labelStyle.copyWith(color: spaceMutedText(b)))));
     final groups = <String, List<SpaceExpense>>{};
     for (final expense in expenses) {
-      groups.putIfAbsent(_dayLabel(expense.date), () => []).add(expense);
+      groups.putIfAbsent(_dayLabel(l, expense.date), () => []).add(expense);
     }
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final entry in groups.entries) ...[
@@ -158,14 +161,15 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
   }
 
   Widget _expenseRow(BuildContext context, Brightness b, Space space, SpaceExpense expense, {required bool divider}) {
+    final l = AppLocalizations.of(context);
     final me = space.members.isEmpty ? null : space.members.first;
     final net = me == null ? 0.0 : expense.netFor(me.id);
     final payerNames = expense.payers.map((p) => space.memberById(p.memberId)?.name ?? '').where((n) => n.isNotEmpty).toList();
     final payerLine = expense.isGift
-        ? '${payerNames.isEmpty ? '' : spaceFirstName(payerNames.first)} دفع عن الجميع · هديّة'
+        ? l.spaceGiftPayerLine(payerNames.isEmpty ? '' : spaceFirstName(payerNames.first))
         : (payerNames.length == 1
-            ? '${me != null && payerNames.first == me.name ? 'دفعتَ' : 'دفع ${spaceFirstName(payerNames.first)}'} ${spaceAmount(expense.totalPaid)}'
-            : '${payerNames.length} دافعين · ${spaceAmount(expense.totalPaid)}');
+            ? '${me != null && payerNames.first == me.name ? l.spaceYouPaidVerb : l.spacePersonPaidVerb(spaceFirstName(payerNames.first))} ${spaceAmount(expense.totalPaid)}'
+            : l.spacePayersCountLine(payerNames.length, spaceAmount(expense.totalPaid)));
     return InkWell(
       onTap: () => context.push('/spaces/${space.id}/expense/${expense.id}'),
       child: Container(
@@ -182,17 +186,18 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
           ),
           if (!expense.isGift && net.abs() >= 0.01)
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(net >= 0 ? 'لك' : 'عليك', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
+              Text(net >= 0 ? l.spaceOwedToYouShort : l.spaceOwedByYouShort, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
               Text(spaceAmount(net.abs()), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: net >= 0 ? AppTheme.positiveOn(b) : AppTheme.negativeOn(b), fontFeatures: const [FontFeature.tabularFigures()])),
             ])
           else if (expense.isGift)
-            Text('لا شيء', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+            Text(l.spaceNothing, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
         ]),
       ),
     );
   }
 
   Widget _balancesList(Brightness b, Space space) {
+    final l = AppLocalizations.of(context);
     final balances = space.netBalances.entries.toList()..sort((a, c) => c.value.compareTo(a.value));
     return SpaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -205,7 +210,7 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
               if (space.memberById(entry.key) != null) SpaceAvatar(space.memberById(entry.key)!, size: 34, showGuestBadge: false),
               const SizedBox(width: 12),
               Expanded(child: Text(space.memberById(entry.key)?.name ?? '', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w500))),
-              Text(entry.value.abs() < 0.01 ? 'متعادل' : '${entry.value >= 0 ? '+' : '−'}${spaceAmount(entry.value.abs())}', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: entry.value.abs() < 0.01 ? spaceMutedText(b) : (entry.value >= 0 ? AppTheme.positiveOn(b) : AppTheme.negativeOn(b)), fontFeatures: const [FontFeature.tabularFigures()])),
+              Text(entry.value.abs() < 0.01 ? l.spaceEven : '${entry.value >= 0 ? '+' : '−'}${spaceAmount(entry.value.abs())}', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: entry.value.abs() < 0.01 ? spaceMutedText(b) : (entry.value >= 0 ? AppTheme.positiveOn(b) : AppTheme.negativeOn(b)), fontFeatures: const [FontFeature.tabularFigures()])),
             ]),
           ),
       ]),
@@ -213,11 +218,12 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
   }
 
   Widget _activityList(Brightness b, Space space) {
+    final l = AppLocalizations.of(context);
     final events = <({DateTime at, String text})>[
-      for (final expense in space.activeExpenses) (at: expense.createdAt ?? expense.date, text: '${_actorName(space, expense)} أضاف «${expense.title}»'),
-      for (final settlement in space.settlements) (at: settlement.confirmedAt ?? DateTime.now(), text: '${space.memberById(settlement.toMemberId)?.name ?? ''} أكّد استلام من ${space.memberById(settlement.fromMemberId)?.name ?? ''}'),
+      for (final expense in space.activeExpenses) (at: expense.createdAt ?? expense.date, text: l.spaceActivityAdded(_actorName(l, space, expense), expense.title)),
+      for (final settlement in space.settlements) (at: settlement.confirmedAt ?? DateTime.now(), text: l.spaceActivityConfirmedReceipt(space.memberById(settlement.toMemberId)?.name ?? '', space.memberById(settlement.fromMemberId)?.name ?? '')),
     ]..sort((a, c) => c.at.compareTo(a.at));
-    if (events.isEmpty) return SpaceInfoNote.text(Icons.history_rounded, 'لا يوجد نشاط بعد.');
+    if (events.isEmpty) return SpaceInfoNote.text(Icons.history_rounded, l.spaceNoActivityYet);
     return SpaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: Column(children: [
@@ -236,24 +242,24 @@ class _SpaceHomeScreenState extends ConsumerState<SpaceHomeScreen> {
     );
   }
 
-  String _actorName(Space space, SpaceExpense expense) {
+  String _actorName(AppLocalizations l, Space space, SpaceExpense expense) {
     final firstPayer = expense.payers.firstOrNull;
     if (firstPayer == null) return '';
     final member = space.memberById(firstPayer.memberId);
-    return member == null ? '' : (space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : spaceFirstName(member.name));
+    return member == null ? '' : (space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : spaceFirstName(member.name));
   }
 
-  String _dayLabel(DateTime date) {
+  String _dayLabel(AppLocalizations l, DateTime date) {
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final target = DateTime(date.year, date.month, date.day);
     final diff = today.difference(target).inDays;
-    if (diff == 0) return 'اليوم';
-    if (diff == 1) return 'أمس';
+    if (diff == 0) return l.rentToday;
+    if (diff == 1) return l.rentYesterday;
     return spaceDayMonth(date);
   }
 
   Future<void> _remindAll(BuildContext context, Space space) async {
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أُرسل تذكير لكل من عليه ذمّة')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).spaceReminderSentToAll)));
   }
 }

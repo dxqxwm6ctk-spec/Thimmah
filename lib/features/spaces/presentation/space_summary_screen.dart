@@ -7,6 +7,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
@@ -30,8 +31,9 @@ class SpaceSummaryScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final days = space.startDate == null || space.endDate == null ? null : space.endDate!.difference(space.startDate!).inDays + 1;
     final perPerson = space.activeMembers.isEmpty ? 0.0 : space.totalSpent / space.activeMembers.length;
     final diffFromBudget = space.budget == null ? null : space.budget! - space.totalSpent;
@@ -43,7 +45,7 @@ class SpaceSummaryScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.pop()),
-        actions: [IconButton(tooltip: 'مشاركة', icon: const Icon(Icons.ios_share_rounded), onPressed: () => _sharePdf(context, space, days, perPerson, byCategory))],
+        actions: [IconButton(tooltip: l.spaceShare, icon: const Icon(Icons.ios_share_rounded), onPressed: () => _sharePdf(context, space, days, perPerson, byCategory))],
       ),
       body: SafeArea(
         child: Column(children: [
@@ -52,11 +54,11 @@ class SpaceSummaryScreen extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(22, 4, 22, 20),
               children: [
                 Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(space.archived ? 'انتهت الرحلة${days == null ? '' : ' · $days ${days == 1 ? 'يوم' : (days == 2 ? 'يومان' : 'أيام')}'}' : 'ملخّص المساحة', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: spaceBrass(b))),
+                  Text(space.archived ? '${l.spaceTripEnded}${days == null ? '' : ' · ${l.spaceDaysCount(days)}'}' : l.spaceSummaryTitle, style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: spaceBrass(b))),
                   const SizedBox(height: 4),
-                  Text('${space.name} كلّفت ${spaceAmount(space.totalSpent)} $spaceCurrency', style: AppTheme.titleStyle.copyWith(fontSize: 26)),
+                  Text(l.spaceCostTotal(space.name, spaceAmount(space.totalSpent), spaceCurrency), style: AppTheme.titleStyle.copyWith(fontSize: 26)),
                   const SizedBox(height: 4),
-                  Text([if (diffFromBudget != null) (diffFromBudget >= 0 ? 'أقل من الميزانية بـ${spaceAmount(diffFromBudget)}' : 'أكثر من الميزانية بـ${spaceAmount(-diffFromBudget)}'), 'نحو ${spaceAmount(perPerson)} للشخص'].join(' · '), style: AppTheme.bodyStyle.copyWith(fontSize: 14, color: spaceSecondaryText(b))),
+                  Text([if (diffFromBudget != null) (diffFromBudget >= 0 ? l.spaceUnderBudgetBy(spaceAmount(diffFromBudget)) : l.spaceOverBudgetBy(spaceAmount(-diffFromBudget))), l.spacePerPersonAmount(spaceAmount(perPerson))].join(' · '), style: AppTheme.bodyStyle.copyWith(fontSize: 14, color: spaceSecondaryText(b))),
                 ]),
                 const SizedBox(height: 15),
                 if (byCategory.isNotEmpty)
@@ -84,24 +86,24 @@ class SpaceSummaryScreen extends ConsumerWidget {
                   ),
                 const SizedBox(height: 9),
                 Row(children: [
-                  if (topPayer != null) Expanded(child: _factCard(b, 'الأكثر دفعاً', space.members.isNotEmpty && space.members.first.id == topPayer.id ? 'أنت' : topPayer.name, spaceAmount(space.activeExpenses.fold(0.0, (sum, e) => sum + e.payerAmount(topPayer.id))))),
+                  if (topPayer != null) Expanded(child: _factCard(b, l.spaceTopPayer, space.members.isNotEmpty && space.members.first.id == topPayer.id ? l.rentYou : topPayer.name, spaceAmount(space.activeExpenses.fold(0.0, (sum, e) => sum + e.payerAmount(topPayer.id))))),
                   if (topPayer != null && mostExpensiveDay != null) const SizedBox(width: 9),
-                  if (mostExpensiveDay != null) Expanded(child: _factCard(b, 'أغلى يوم', spaceDayMonth(mostExpensiveDay.day), spaceAmount(mostExpensiveDay.amount))),
+                  if (mostExpensiveDay != null) Expanded(child: _factCard(b, l.spaceMostExpensiveDay, spaceDayMonth(mostExpensiveDay.day), spaceAmount(mostExpensiveDay.amount))),
                 ]),
                 const SizedBox(height: 9),
                 if (isSettled)
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(color: AppTheme.positiveBgOn(b), borderRadius: BorderRadius.circular(16)), child: Row(children: [Icon(Icons.task_alt_rounded, size: 22, color: AppTheme.positiveOn(b)), const SizedBox(width: 12), Expanded(child: Text('تمّت التسوية بين الجميع', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.positiveOn(b))))]))
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(color: AppTheme.positiveBgOn(b), borderRadius: BorderRadius.circular(16)), child: Row(children: [Icon(Icons.task_alt_rounded, size: 22, color: AppTheme.positiveOn(b)), const SizedBox(width: 12), Expanded(child: Text(l.spaceAllSettledAmongEveryone, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.positiveOn(b))))]))
                 else
-                  Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(color: AppTheme.proBgOn(b), borderRadius: BorderRadius.circular(16)), child: Row(children: [Icon(Icons.hourglass_top_rounded, size: 22, color: spaceBrass(b)), const SizedBox(width: 12), Expanded(child: Text('لسا في ذمم غير مسوّاة', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: spaceBrass(b))))])),
+                  Container(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14), decoration: BoxDecoration(color: AppTheme.proBgOn(b), borderRadius: BorderRadius.circular(16)), child: Row(children: [Icon(Icons.hourglass_top_rounded, size: 22, color: spaceBrass(b)), const SizedBox(width: 12), Expanded(child: Text(l.spaceStillUnsettled, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: spaceBrass(b))))])),
               ],
             ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 10, 22, 16),
             child: Column(children: [
-              SpacePrimaryButton(label: space.archived ? 'إلغاء الأرشفة' : 'أرشفة المساحة', onPressed: () => _toggleArchive(context, ref, space)),
+              SpacePrimaryButton(label: space.archived ? l.spaceUnarchive : l.spaceArchiveSpace, onPressed: () => _toggleArchive(context, ref, space)),
               const SizedBox(height: 6),
-              TextButton(onPressed: () => _sharePdf(context, space, days, perPerson, byCategory), child: const Text('مشاركة الملخّص كـ PDF')),
+              TextButton(onPressed: () => _sharePdf(context, space, days, perPerson, byCategory), child: Text(l.spaceShareSummaryAsPdf)),
             ]),
           ),
         ]),
@@ -131,6 +133,7 @@ class SpaceSummaryScreen extends ConsumerWidget {
 
   Future<void> _sharePdf(BuildContext context, Space space, int? days, double perPerson, List<MapEntry<ExpenseCategory, double>> byCategory) async {
     try {
+      final l = AppLocalizations.of(context);
       final rtl = Directionality.of(context) == TextDirection.rtl;
       final naskh = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoNaskhArabic-Regular.ttf'));
       final base = rtl ? naskh : pw.Font.helvetica();
@@ -143,7 +146,7 @@ class SpaceSummaryScreen extends ConsumerWidget {
         build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.stretch, children: [
           pw.Text(space.name, style: pw.TextStyle(fontSize: 20, fontWeight: pw.FontWeight.bold)),
           pw.SizedBox(height: 4),
-          pw.Text('${spaceAmount(space.totalSpent)} $spaceCurrency${days == null ? '' : ' · $days أيام'}', style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700)),
+          pw.Text('${spaceAmount(space.totalSpent)} $spaceCurrency${days == null ? '' : ' · ${l.spaceDaysCount(days)}'}', style: const pw.TextStyle(fontSize: 12, color: PdfColors.grey700)),
           pw.Divider(),
           for (final entry in byCategory)
             pw.Padding(padding: const pw.EdgeInsets.symmetric(vertical: 3), child: pw.Row(mainAxisAlignment: pw.MainAxisAlignment.spaceBetween, children: [pw.Text(spaceCategoryLabel(entry.key), style: const pw.TextStyle(fontSize: 11)), pw.Text(spaceAmount(entry.value), style: const pw.TextStyle(fontSize: 11))])),

@@ -8,6 +8,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../../core/data/identifiers.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/receipt_item_parser.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
@@ -44,31 +45,32 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == widget.spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final itemsTotal = items.fold(0.0, (sum, item) => sum + item.amount);
     final grandTotal = itemsTotal + taxAndService;
     final perMember = _perMemberTotals(space, grandTotal);
 
     return Scaffold(
-      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: const Text('تقسيم حسب الفاتورة', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600)), centerTitle: true),
+      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text(l.spaceSplitByReceipt, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)), centerTitle: true),
       body: SafeArea(
         child: Column(children: [
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(22, 12, 22, 20),
               children: [
-                if (image == null && !manualMode) _captureCard(context, b) else if (image != null) _receiptCard(b),
+                if (image == null && !manualMode) _captureCard(context, l, b) else if (image != null) _receiptCard(l, b),
                 if (items.isNotEmpty) ...[
                   const SizedBox(height: 13),
-                  Text('اضغط على الأسماء تحت كل بند', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+                  Text(l.spaceTapNamesUnderItem, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
                   const SizedBox(height: 9),
-                  Column(children: [for (final item in items) ...[_itemCard(b, space, item), const SizedBox(height: 9)]]),
+                  Column(children: [for (final item in items) ...[_itemCard(l, b, space, item), const SizedBox(height: 9)]]),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Expanded(child: TextButton.icon(onPressed: _addItem, icon: const Icon(Icons.add_rounded, size: 18), label: const Text('إضافة بند'))),
+                    Expanded(child: TextButton.icon(onPressed: _addItem, icon: const Icon(Icons.add_rounded, size: 18), label: Text(l.spaceAddItem))),
                     Flexible(
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('+ ضريبة وخدمة', style: AppTheme.labelStyle.copyWith(fontSize: 13, color: spaceMutedText(b))),
+                        Text(l.spaceTaxAndServicePrefix, style: AppTheme.labelStyle.copyWith(fontSize: 13, color: spaceMutedText(b))),
                         SizedBox(width: 70, child: TextField(controller: TextEditingController(text: taxAndService == 0 ? '' : taxAndService.toStringAsFixed(2)), textAlign: TextAlign.end, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(hintText: '0.00', isDense: true, border: InputBorder.none), onChanged: (value) => setState(() => taxAndService = double.tryParse(value.replaceAll(',', '.')) ?? 0))),
                       ]),
                     ),
@@ -85,7 +87,7 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
                           SizedBox(
                             width: 66,
                             child: Column(children: [
-                              Text(space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : spaceFirstName(member.name), style: AppTheme.labelStyle.copyWith(fontSize: 11, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMuted), overflow: TextOverflow.ellipsis),
+                              Text(space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : spaceFirstName(member.name), style: AppTheme.labelStyle.copyWith(fontSize: 11, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMuted), overflow: TextOverflow.ellipsis),
                               Text(spaceAmount(perMember[member.id] ?? 0), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.heroOnSurfaceOn(b), fontFeatures: const [FontFeature.tabularFigures()])),
                             ]),
                           ),
@@ -96,31 +98,31 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
               ],
             ),
           ),
-          if (items.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 16), child: SpacePrimaryButton(label: 'تأكيد التقسيم', busy: saving, onPressed: () => _confirm(space, grandTotal, perMember))),
+          if (items.isNotEmpty) Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 16), child: SpacePrimaryButton(label: l.spaceConfirmSplit, busy: saving, onPressed: () => _confirm(space, grandTotal, perMember))),
         ]),
       ),
     );
   }
 
-  Widget _captureCard(BuildContext context, Brightness b) => Column(children: [
+  Widget _captureCard(BuildContext context, AppLocalizations l, Brightness b) => Column(children: [
     const SizedBox(height: 30),
     SpaceIconTile(icon: Icons.receipt_long_rounded, color: spaceBrass(b), background: AppTheme.proBgOn(b), size: 64, radius: 18, iconSize: 32),
     const SizedBox(height: 16),
-    Text('صوّر الفاتورة أو اخترها من المعرض', textAlign: TextAlign.center, style: AppTheme.sectionStyle.copyWith(fontSize: 17)),
+    Text(l.spacePhotographReceiptHint, textAlign: TextAlign.center, style: AppTheme.sectionStyle.copyWith(fontSize: 17)),
     const SizedBox(height: 6),
-    Text('نقرأ البنود تلقائياً على جهازك — الصورة ما تغادره.', textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+    Text(l.spaceOnDeviceOcrNote, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
     const SizedBox(height: 18),
     Row(children: [
-      Expanded(child: SpaceOutlineButton(label: 'كاميرا', icon: Icons.photo_camera_outlined, strong: true, onPressed: () => _pick(ImageSource.camera))),
+      Expanded(child: SpaceOutlineButton(label: l.spaceCamera, icon: Icons.photo_camera_outlined, strong: true, onPressed: () => _pick(ImageSource.camera))),
       const SizedBox(width: 9),
-      Expanded(child: SpaceOutlineButton(label: 'المعرض', icon: Icons.photo_library_outlined, strong: true, onPressed: () => _pick(ImageSource.gallery))),
+      Expanded(child: SpaceOutlineButton(label: l.spaceGallery, icon: Icons.photo_library_outlined, strong: true, onPressed: () => _pick(ImageSource.gallery))),
     ]),
     if (scanning) ...[const SizedBox(height: 16), const CircularProgressIndicator()],
     const SizedBox(height: 12),
-    TextButton(onPressed: _skipToManual, child: const Text('إدخال البنود يدوياً')),
+    TextButton(onPressed: _skipToManual, child: Text(l.spaceEnterItemsManually)),
   ]);
 
-  Widget _receiptCard(Brightness b) => SpaceCard(
+  Widget _receiptCard(AppLocalizations l, Brightness b) => SpaceCard(
     padding: const EdgeInsets.all(10),
     child: Row(children: [
       ClipRRect(borderRadius: BorderRadius.circular(6), child: Image.file(image!, width: 40, height: 52, fit: BoxFit.cover)),
@@ -128,14 +130,14 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           TextField(controller: title, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600), decoration: const InputDecoration(isDense: true, border: InputBorder.none, contentPadding: EdgeInsets.zero)),
-          Text(items.isEmpty ? 'لم تُقرأ بنود' : 'قُرئت ${items.length} ${items.length == 1 ? 'بند' : 'بنود'} تلقائياً', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+          Text(items.isEmpty ? l.spaceNoItemsRead : l.spaceItemsReadAutomatically(items.length), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
         ]),
       ),
       Text(spaceAmount(items.fold(0.0, (sum, item) => sum + item.amount) + taxAndService), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
     ]),
   );
 
-  Widget _itemCard(Brightness b, Space space, ReceiptSplitItem item) {
+  Widget _itemCard(AppLocalizations l, Brightness b, Space space, ReceiptSplitItem item) {
     final allSelected = item.assignedMemberIds.isEmpty;
     return SpaceCard(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -147,8 +149,8 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
         ]),
         const SizedBox(height: 9),
         Wrap(spacing: 6, runSpacing: 6, children: [
-          _tag(b, 'الكل', allSelected, () => _setItemMembers(item, [])),
-          for (final member in space.activeMembers) _tag(b, space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name, !allSelected && item.assignedMemberIds.contains(member.id), () => _toggleItemMember(item, member.id)),
+          _tag(b, l.spaceEveryoneTag, allSelected, () => _setItemMembers(item, [])),
+          for (final member in space.activeMembers) _tag(b, space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : member.name, !allSelected && item.assignedMemberIds.contains(member.id), () => _toggleItemMember(item, member.id)),
         ]),
       ]),
     );
@@ -195,7 +197,7 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
       });
     } catch (error) {
       setState(() => scanning = false);
-      if (mounted) showSpaceError(context, error is FormatException ? error : const FormatException('تعذّرت قراءة الفاتورة — أدخل البنود يدوياً'));
+      if (mounted) showSpaceError(context, error is FormatException ? error : FormatException(AppLocalizations.of(context).spaceReceiptReadFailed));
     }
   }
 
@@ -205,19 +207,20 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
   }
 
   void _addItem() {
+    final l = AppLocalizations.of(context);
     final labelController = TextEditingController();
     final amountController = TextEditingController();
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('بند جديد'),
+        title: Text(l.spaceNewItem),
         content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: labelController, autofocus: true, decoration: const InputDecoration(labelText: 'الاسم')),
+          TextField(controller: labelController, autofocus: true, decoration: InputDecoration(labelText: l.spaceName)),
           const SizedBox(height: 10),
-          TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'المبلغ', suffixText: spaceCurrency)),
+          TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l.spaceAmount, suffixText: spaceCurrency)),
         ]),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('تراجع')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l.rentCancel)),
           TextButton(
             onPressed: () {
               final amount = double.tryParse(amountController.text.trim().replaceAll(',', '.'));
@@ -225,7 +228,7 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
               setState(() => items.add(ReceiptSplitItem(id: newId(), label: labelController.text.trim(), amount: amount)));
               Navigator.pop(dialogContext);
             },
-            child: const Text('إضافة'),
+            child: Text(l.spaceAdd),
           ),
         ],
       ),
@@ -255,7 +258,7 @@ class _SpaceReceiptSplitScreenState extends ConsumerState<SpaceReceiptSplitScree
       final shares = [for (final entry in perMember.entries) if (entry.value > 0.005) ExpenseShare(memberId: entry.key, amount: (entry.value * 100).round() / 100)];
       final payers = me == null ? const <ExpensePayer>[] : [ExpensePayer(memberId: me.id, amount: grandTotal)];
       final controller = ref.read(spaceControllerProvider.notifier);
-      final expense = await controller.addExpense(spaceId: space.id, title: title.text.trim().isEmpty ? 'فاتورة' : title.text.trim(), amount: grandTotal, payers: payers, shares: shares, category: ExpenseCategory.food, splitType: SplitType.exact, receiptItems: items, taxAndServiceAmount: taxAndService);
+      final expense = await controller.addExpense(spaceId: space.id, title: title.text.trim().isEmpty ? AppLocalizations.of(context).spaceReceiptDefaultTitle : title.text.trim(), amount: grandTotal, payers: payers, shares: shares, category: ExpenseCategory.food, splitType: SplitType.exact, receiptItems: items, taxAndServiceAmount: taxAndService);
       final fresh = controller.byId(space.id)!;
       if (fresh.isShared) await ref.read(sharedSpaceControllerProvider.notifier).pushExpense(fresh, expense);
       if (mounted) context.pop();

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
@@ -16,14 +17,15 @@ class SpaceExpenseDetailScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == spaceId).firstOrNull;
     final expense = space?.expenses.where((item) => item.id == expenseId).firstOrNull;
-    if (space == null || expense == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المصروف غير موجود')));
+    if (space == null || expense == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceExpenseNotFound)));
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()),
-        actions: [IconButton(tooltip: 'حذف', icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _confirmDelete(context, ref, space, expense))],
+        actions: [IconButton(tooltip: l.rentDelete, icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _confirmDelete(context, ref, space, expense))],
       ),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(22, 4, 22, 30),
@@ -40,42 +42,44 @@ class SpaceExpenseDetailScreen extends ConsumerWidget {
             Text(spaceAmount(expense.amount), style: spaceFigure(20)),
           ]),
           const SizedBox(height: 16),
-          Text('من دفع', style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(l.spaceWhoPaid, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
-          SpaceCard(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2), child: Column(children: [for (final (index, payer) in expense.payers.indexed) _memberAmountRow(b, space, payer.memberId, payer.amount, divider: index < expense.payers.length - 1)])),
+          SpaceCard(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2), child: Column(children: [for (final (index, payer) in expense.payers.indexed) _memberAmountRow(context, b, space, payer.memberId, payer.amount, divider: index < expense.payers.length - 1)])),
           if (!expense.isGift) ...[
             const SizedBox(height: 16),
-            Text('الحصص', style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(l.spaceShares, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
             const SizedBox(height: 4),
-            SpaceCard(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2), child: Column(children: [for (final (index, share) in expense.shares.indexed) _memberAmountRow(b, space, share.memberId, share.amount, divider: index < expense.shares.length - 1)])),
+            SpaceCard(padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2), child: Column(children: [for (final (index, share) in expense.shares.indexed) _memberAmountRow(context, b, space, share.memberId, share.amount, divider: index < expense.shares.length - 1)])),
           ],
-          if (expense.isGift) ...[const SizedBox(height: 16), SpaceInfoNote.text(Icons.redeem_rounded, 'دفعة هدية — بلا ذمّة على أحد.')],
+          if (expense.isGift) ...[const SizedBox(height: 16), SpaceInfoNote.text(Icons.redeem_rounded, l.spaceGiftNoDebtNote)],
         ],
       ),
     );
   }
 
-  Widget _memberAmountRow(Brightness b, Space space, String memberId, double amount, {required bool divider}) {
+  Widget _memberAmountRow(BuildContext context, Brightness b, Space space, String memberId, double amount, {required bool divider}) {
     final member = space.memberById(memberId);
+    final l = AppLocalizations.of(context);
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: spaceSoftFill(b))) : null),
       child: Row(children: [
         if (member != null) SpaceAvatar(member, size: 32, showGuestBadge: false),
         const SizedBox(width: 12),
-        Expanded(child: Text(member == null ? '' : (space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name), style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
+        Expanded(child: Text(member == null ? '' : (space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : member.name), style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
         Text(spaceAmount(amount), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
     );
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref, Space space, SpaceExpense expense) async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('حذف المصروف؟'),
-        content: const Text('تُحذف حركته من «المال» أيضاً لو كانت مسجَّلة.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('تراجع')), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حذف'))],
+        title: Text(l.spaceDeleteExpenseTitle),
+        content: Text(l.spaceDeleteExpenseBody),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l.rentCancel)), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l.rentDelete))],
       ),
     );
     if (ok != true) return;

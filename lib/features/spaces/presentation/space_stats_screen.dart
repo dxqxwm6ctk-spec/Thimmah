@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
 
@@ -15,31 +16,32 @@ class SpaceStatsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final byCategory = space.spendByCategory.entries.toList()..sort((a, c) => c.value.compareTo(a.value));
     final perPerson = space.activeMembers.isEmpty ? 0.0 : space.totalSpent / space.activeMembers.length;
     final byMember = <String, double>{for (final member in space.activeMembers) member.id: space.activeExpenses.fold(0.0, (sum, e) => sum + e.payerAmount(member.id))};
     final maxByMember = byMember.values.fold(0.0, (a, c) => a > c ? a : c);
 
     return Scaffold(
-      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text('إحصائيات ${space.name}', style: AppTheme.titleStyle.copyWith(fontSize: 18))),
+      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text(l.spaceStatisticsTitle(space.name), style: AppTheme.titleStyle.copyWith(fontSize: 18))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(22, 4, 22, 30),
         children: [
           SpaceHero(children: [
-            const SpaceHeroLabel('إجمالي المصاريف'),
+            SpaceHeroLabel(l.spaceTotalExpenses),
             const SizedBox(height: 6),
             SpaceHeroAmount(spaceAmount(space.totalSpent), size: 36),
             const SpaceHeroDivider(),
             Row(children: [
-              Expanded(child: Text('نحو ${spaceAmount(perPerson)} للشخص', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(b)))),
-              Text('${space.activeExpenses.length} ${space.activeExpenses.length == 1 ? 'مصروف' : 'مصاريف'}', style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(b))),
+              Expanded(child: Text(l.spacePerPersonAmount(spaceAmount(perPerson)), style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(b)))),
+              Text(l.spaceExpensesCountShort(space.activeExpenses.length), style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(b))),
             ]),
           ]),
           const SizedBox(height: 14),
           if (byCategory.isNotEmpty) ...[
-            Text('حسب الفئة', style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+            Text(l.spaceByCategory, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
             const SizedBox(height: 8),
             SpaceCard(
               padding: const EdgeInsets.all(15),
@@ -47,11 +49,11 @@ class SpaceStatsScreen extends ConsumerWidget {
             ),
             const SizedBox(height: 14),
           ],
-          Text('حسب العضو', style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(l.spaceByMember, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 8),
           SpaceCard(
             padding: const EdgeInsets.all(15),
-            child: Column(children: [for (final member in space.activeMembers) _barRow(b, space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name, byMember[member.id] ?? 0, maxByMember)]),
+            child: Column(children: [for (final member in space.activeMembers) _barRow(b, space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : member.name, byMember[member.id] ?? 0, maxByMember)]),
           ),
         ],
       ),

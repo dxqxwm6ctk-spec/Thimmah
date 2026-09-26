@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
@@ -59,13 +60,14 @@ class _SpacePayersScreenState extends ConsumerState<SpacePayersScreen> {
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == widget.spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final members = space.activeMembers;
     final fraction = widget.total <= 0 ? 0.0 : (_sum / widget.total).clamp(0.0, 1.0);
 
     return Scaffold(
-      appBar: AppBar(title: Text('من دفع؟ · ${spaceAmount(widget.total)} $spaceCurrency', style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600))),
+      appBar: AppBar(title: Text(l.spaceWhoPaidTitle(spaceAmount(widget.total), spaceCurrency), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600))),
       body: SafeArea(
         child: Column(children: [
           Expanded(
@@ -82,7 +84,7 @@ class _SpacePayersScreenState extends ConsumerState<SpacePayersScreen> {
                         child: Row(children: [
                           SpaceAvatar(member, size: 32, showGuestBadge: false),
                           const SizedBox(width: 12),
-                          Expanded(child: Text(space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
+                          Expanded(child: Text(space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
                           SizedBox(
                             width: 92,
                             height: 38,
@@ -106,8 +108,8 @@ class _SpacePayersScreenState extends ConsumerState<SpacePayersScreen> {
                   ClipRRect(borderRadius: BorderRadius.circular(99), child: SizedBox(height: 8, child: LinearProgressIndicator(value: fraction, backgroundColor: spaceSoftFill(b), valueColor: AlwaysStoppedAnimation(_remaining.abs() < 0.01 ? AppTheme.positiveOn(b) : AppTheme.ink)))),
                   const SizedBox(height: 7),
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text('${spaceAmount(_sum)} من ${spaceAmount(widget.total)}', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceSecondaryText(b), fontFeatures: const [FontFeature.tabularFigures()])),
-                    if (_remaining.abs() >= 0.01) Text(_remaining > 0 ? 'باقٍ ${spaceAmount(_remaining)}' : 'زيادة ${spaceAmount(-_remaining)}', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.negativeOn(b))),
+                    Text(l.spaceSumOfTotal(spaceAmount(_sum), spaceAmount(widget.total)), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceSecondaryText(b), fontFeatures: const [FontFeature.tabularFigures()])),
+                    if (_remaining.abs() >= 0.01) Text(_remaining > 0 ? l.spaceRemainingAmount(spaceAmount(_remaining)) : l.spaceExcessAmount(spaceAmount(-_remaining)), style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.negativeOn(b))),
                   ]),
                 ]),
               ],
@@ -116,7 +118,7 @@ class _SpacePayersScreenState extends ConsumerState<SpacePayersScreen> {
           Padding(
             padding: const EdgeInsets.fromLTRB(22, 10, 22, 16),
             child: SpacePrimaryButton(
-              label: _remaining.abs() >= 0.01 ? 'وزّع ${spaceAmount(_remaining.abs())} المتبقية أولاً' : 'تم',
+              label: _remaining.abs() >= 0.01 ? l.spaceDistributeRemainingFirst(spaceAmount(_remaining.abs())) : l.spaceDone,
               onPressed: _remaining.abs() < 0.01 && activePayers.isNotEmpty ? () => _confirm(space) : (_remaining > 0.01 ? () => _distributeRemainder(members) : null),
             ),
           ),

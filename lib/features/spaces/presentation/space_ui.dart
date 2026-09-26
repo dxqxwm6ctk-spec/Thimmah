@@ -29,27 +29,23 @@ String spaceAmount(double value) {
 IconData spaceChevron(BuildContext context) => Directionality.of(context) == TextDirection.rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded;
 IconData spaceBackArrow(BuildContext context) => Directionality.of(context) == TextDirection.rtl ? Icons.arrow_forward_rounded : Icons.arrow_back_rounded;
 
-// ملاحظة: الترجمة (rentL10n-style getters) تُضاف بدفعة أخيرة موحّدة بعد
-// إكمال كل الشاشات — نفس أسلوب ميزة الإيجارات. هالدوال هون تستعمل نصوصاً
-// عربية مباشرة مؤقتاً حتى ذلك الحين، وتُستبدل بمفاتيح ARB لاحقاً بلا
-// تغيير بتوقيعها (فيبقى كل استدعاء بالشاشات صحيحاً بلا لمس).
 String spaceKindLabel(SpaceKind kind) => switch (kind) {
-  SpaceKind.trip => 'رحلة',
-  SpaceKind.flat => 'سكن مشترك',
-  SpaceKind.family => 'عائلة',
-  SpaceKind.friends => 'أصدقاء',
-  SpaceKind.project => 'مشروع',
-  SpaceKind.other => 'أخرى',
+  SpaceKind.trip => spaceL10n.spaceKindTrip,
+  SpaceKind.flat => spaceL10n.spaceKindFlat,
+  SpaceKind.family => spaceL10n.spaceKindFamily,
+  SpaceKind.friends => spaceL10n.spaceKindFriends,
+  SpaceKind.project => spaceL10n.spaceKindProject,
+  SpaceKind.other => spaceL10n.spaceKindOther,
 };
 
 String spaceCategoryLabel(ExpenseCategory category) => switch (category) {
-  ExpenseCategory.food => 'مطاعم',
-  ExpenseCategory.stay => 'سكن',
-  ExpenseCategory.transport => 'مواصلات',
-  ExpenseCategory.activities => 'أنشطة',
-  ExpenseCategory.groceries => 'بقالة',
-  ExpenseCategory.utilities => 'فواتير',
-  ExpenseCategory.other => 'أخرى',
+  ExpenseCategory.food => spaceL10n.spaceCategoryFood,
+  ExpenseCategory.stay => spaceL10n.spaceCategoryStay,
+  ExpenseCategory.transport => spaceL10n.spaceCategoryTransport,
+  ExpenseCategory.activities => spaceL10n.spaceCategoryActivities,
+  ExpenseCategory.groceries => spaceL10n.spaceCategoryGroceries,
+  ExpenseCategory.utilities => spaceL10n.spaceCategoryUtilities,
+  ExpenseCategory.other => spaceL10n.spaceCategoryOther,
 };
 
 Color spaceKindColor(SpaceKind kind, Brightness b) => switch (kind) {
@@ -145,7 +141,7 @@ class SpaceHeroLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
-    return Text(text, style: AppTheme.labelStyle.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMuted));
+    return Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: b == Brightness.dark ? AppTheme.textMuted : AppTheme.darkCardMuted));
   }
 }
 

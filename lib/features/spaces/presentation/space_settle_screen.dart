@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
@@ -33,8 +34,9 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == widget.spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final me = space.members.isEmpty ? null : space.members.first;
     final plan = space.settlementPlan;
     final incomingToMe = me == null ? const <SettlementTransfer>[] : plan.where((item) => item.toMemberId == me.id).toList();
@@ -44,12 +46,12 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
       appBar: AppBar(
         leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()),
         title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('تسوية ${space.name}', style: AppTheme.titleStyle.copyWith(fontSize: 20)),
-          Text('${space.name} · ${space.activeExpenses.length} مصروفاً', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+          Text(l.spaceSettleTitle(space.name), style: AppTheme.titleStyle.copyWith(fontSize: 20)),
+          Text(l.spaceExpensesCountSubtitle(space.name, space.activeExpenses.length), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
         ]),
       ),
       body: plan.isEmpty
-          ? Padding(padding: const EdgeInsets.all(28), child: Center(child: Text('كل الأرصدة متعادلة — لا تحويلات مطلوبة.', textAlign: TextAlign.center, style: AppTheme.bodyStyle.copyWith(color: spaceSecondaryText(b)))))
+          ? Padding(padding: const EdgeInsets.all(28), child: Center(child: Text(l.spaceAllSettledNote, textAlign: TextAlign.center, style: AppTheme.bodyStyle.copyWith(color: spaceSecondaryText(b)))))
           : ListView(
               padding: const EdgeInsets.fromLTRB(22, 4, 22, 30),
               children: [
@@ -62,8 +64,8 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text('${plan.length} ${plan.length == 1 ? 'تحويل' : 'تحويلات'} فقط بدل $theoreticalCount', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.positiveOn(b))),
-                          Text('بسّطنا الذمم بين الأعضاء', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.positiveOn(b))),
+                          Text(l.spaceTransfersInsteadOf(plan.length, theoreticalCount), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.positiveOn(b))),
+                          Text(l.spaceSimplifiedDebtsNote, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.positiveOn(b))),
                         ]),
                       ),
                     ]),
@@ -75,18 +77,19 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
                 ),
                 if (incomingToMe.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  Text('تسجيل ما وصلك من ${spaceFirstName(space.memberById(selected?.fromMemberId ?? incomingToMe.first.fromMemberId)?.name ?? '')}', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+                  Text(l.spaceRecordReceivedFrom(spaceFirstName(space.memberById(selected?.fromMemberId ?? incomingToMe.first.fromMemberId)?.name ?? '')), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
                   const SizedBox(height: 8),
                   _confirmCard(context, b, space, incomingToMe),
                 ],
                 const SizedBox(height: 13),
-                Text('التسوية تُسجَّل دخلاً في حسابك وتُغلق الذمّة عند الطرفين.', style: AppTheme.labelStyle.copyWith(fontSize: 12, height: 1.7, color: spaceMutedText(b))),
+                Text(l.spaceSettlementRecordsIncomeNote, style: AppTheme.labelStyle.copyWith(fontSize: 12, height: 1.7, color: spaceMutedText(b))),
               ],
             ),
     );
   }
 
   Widget _transferRow(Brightness b, Space space, SpaceMember? me, SettlementTransfer transfer, {required bool divider}) {
+    final l = AppLocalizations.of(context);
     final involvesMe = me != null && (transfer.fromMemberId == me.id || transfer.toMemberId == me.id);
     final from = space.memberById(transfer.fromMemberId);
     final to = space.memberById(transfer.toMemberId);
@@ -95,7 +98,7 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: spaceSoftFill(b))) : null),
       child: Row(children: [
-        SizedBox(width: 48, child: Text(me != null && from?.id == me.id ? 'أنت' : (from == null ? '' : spaceFirstName(from.name)), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: involvesMe ? FontWeight.w600 : FontWeight.w500, color: color))),
+        SizedBox(width: 48, child: Text(me != null && from?.id == me.id ? l.rentYou : (from == null ? '' : spaceFirstName(from.name)), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: involvesMe ? FontWeight.w600 : FontWeight.w500, color: color))),
         Expanded(
           child: Row(children: [
             Expanded(child: Container(height: 1.5, color: involvesMe ? spacePillBorder(b) : spaceSoftFill(b))),
@@ -107,11 +110,11 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
             Icon(spaceBackArrow(context), size: 16, color: involvesMe ? (b == Brightness.dark ? AppTheme.darkIconInactive : AppTheme.iconInactive) : spaceSoftFill(b)),
           ]),
         ),
-        SizedBox(width: 44, child: Text(me != null && to?.id == me.id ? 'أنت' : (to == null ? '' : spaceFirstName(to.name)), textAlign: TextAlign.end, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: involvesMe ? FontWeight.w600 : FontWeight.w500, color: color))),
+        SizedBox(width: 44, child: Text(me != null && to?.id == me.id ? l.rentYou : (to == null ? '' : spaceFirstName(to.name)), textAlign: TextAlign.end, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: involvesMe ? FontWeight.w600 : FontWeight.w500, color: color))),
         SizedBox(
           width: 46,
           child: me != null && to?.id == me.id
-              ? TextButton(onPressed: () => setState(() { selected = transfer; amountController.text = transfer.amount.toStringAsFixed(2); }), child: Text('ذكّر', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: spaceBrass(b))))
+              ? TextButton(onPressed: () => setState(() { selected = transfer; amountController.text = transfer.amount.toStringAsFixed(2); }), child: Text(l.spaceRemindShort, style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: spaceBrass(b))))
               : const SizedBox.shrink(),
         ),
       ]),
@@ -119,9 +122,10 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
   }
 
   Widget _confirmCard(BuildContext context, Brightness b, Space space, List<SettlementTransfer> incoming) {
+    final l = AppLocalizations.of(context);
     final transfer = selected ?? incoming.first;
     if (amountController.text.isEmpty) amountController.text = transfer.amount.toStringAsFixed(2);
-    const methods = ['CliQ', 'نقداً', 'تحويل', 'جزئي'];
+    final methods = ['CliQ', l.rentMethodCash, l.spaceMethodTransfer, l.spaceMethodPartial];
     return SpaceYourTurnCard(
       padding: const EdgeInsets.all(15),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -133,12 +137,12 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
           Expanded(
             child: TextField(controller: amountController, keyboardType: const TextInputType.numberWithOptions(decimal: true), style: spaceFigure(28, color: AppTheme.positiveOn(b)), decoration: const InputDecoration(border: InputBorder.none, isDense: true, contentPadding: EdgeInsets.zero)),
           ),
-          Text('كامل المبلغ', style: AppTheme.labelStyle.copyWith(fontSize: 13, color: spaceMutedText(b))),
+          Text(l.spaceFullAmount, style: AppTheme.labelStyle.copyWith(fontSize: 13, color: spaceMutedText(b))),
         ]),
         const SizedBox(height: 12),
         Wrap(spacing: 6, runSpacing: 6, children: [for (final option in methods) _methodPill(b, option)]),
         const SizedBox(height: 12),
-        SpacePrimaryButton(label: 'تم الاستلام', height: 46, busy: saving, onPressed: () => _confirm(space, transfer)),
+        SpacePrimaryButton(label: l.spaceReceivedConfirm, height: 46, busy: saving, onPressed: () => _confirm(space, transfer)),
       ]),
     );
   }
@@ -154,7 +158,7 @@ class _SpaceSettleScreenState extends ConsumerState<SpaceSettleScreen> {
   Future<void> _confirm(Space space, SettlementTransfer transfer) async {
     final amount = double.tryParse(amountController.text.trim().replaceAll(',', '.'));
     if (amount == null || amount <= 0) {
-      showSpaceError(context, const FormatException('أدخل مبلغاً صحيحاً'));
+      showSpaceError(context, FormatException(AppLocalizations.of(context).spaceEnterValidAmount));
       return;
     }
     setState(() => saving = true);

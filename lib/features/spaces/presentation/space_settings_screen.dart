@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_share_sheet.dart';
@@ -18,16 +19,17 @@ class SpaceSettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final sharingAvailable = ref.watch(sharedSpaceAvailableProvider);
 
     return Scaffold(
-      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text('إعدادات المساحة', style: AppTheme.titleStyle.copyWith(fontSize: 20))),
+      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text(l.spaceSettingsTitle, style: AppTheme.titleStyle.copyWith(fontSize: 20))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(22, 4, 22, 30),
         children: [
-          Text('الأعضاء · ${space.activeMembers.length}', style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
+          Text(l.spaceMembersCountHeading(space.activeMembers.length), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
           const SizedBox(height: 4),
           SpaceCard(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -41,8 +43,8 @@ class SpaceSettingsScreen extends ConsumerWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w500)),
-                        if (member.isAdmin) Text('مشرف', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))) else if (member.isGuest) Text('ضيف', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
+                        Text(space.members.isNotEmpty && space.members.first.id == member.id ? l.rentYou : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w500)),
+                        if (member.isAdmin) Text(l.spaceAdminTag, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))) else if (member.isGuest) Text(l.spaceGuest, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
                       ]),
                     ),
                     if (!(space.members.isNotEmpty && space.members.first.id == member.id))
@@ -51,7 +53,7 @@ class SpaceSettingsScreen extends ConsumerWidget {
                 ),
               InkWell(
                 onTap: () => _addMemberDialog(context, ref, space),
-                child: Padding(padding: const EdgeInsets.symmetric(vertical: 13), child: Row(children: [Icon(Icons.add_rounded, size: 20, color: spaceBrass(b)), const SizedBox(width: 12), Text('إضافة عضو', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: spaceBrass(b)))])),
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 13), child: Row(children: [Icon(Icons.add_rounded, size: 20, color: spaceBrass(b)), const SizedBox(width: 12), Text(l.spaceAddMember, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, color: spaceBrass(b)))])),
               ),
             ]),
           ),
@@ -64,7 +66,7 @@ class SpaceSettingsScreen extends ConsumerWidget {
               child: Row(children: [
                 Icon(space.isShared ? Icons.group_rounded : Icons.group_add_outlined, size: 20, color: spaceMutedText(b)),
                 const SizedBox(width: 12),
-                Expanded(child: Text(space.isShared ? 'المشاركة والدعوة' : 'مشاركة مع الآخرين', style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
+                Expanded(child: Text(space.isShared ? l.spaceSharingAndInvite : l.spaceShareWithOthers, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
                 Icon(spaceChevron(context), size: 18, color: b == Brightness.dark ? AppTheme.darkIconInactive : AppTheme.iconInactive),
               ]),
             ),
@@ -74,7 +76,7 @@ class SpaceSettingsScreen extends ConsumerWidget {
             radius: 14,
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
             onTap: () => context.push('/spaces/$spaceId/edit'),
-            child: Row(children: [Icon(Icons.edit_outlined, size: 20, color: spaceMutedText(b)), const SizedBox(width: 12), Expanded(child: Text('تعديل المساحة', style: AppTheme.bodyStyle.copyWith(fontSize: 14))), Icon(spaceChevron(context), size: 18, color: b == Brightness.dark ? AppTheme.darkIconInactive : AppTheme.iconInactive)]),
+            child: Row(children: [Icon(Icons.edit_outlined, size: 20, color: spaceMutedText(b)), const SizedBox(width: 12), Expanded(child: Text(l.spaceEditTitle, style: AppTheme.bodyStyle.copyWith(fontSize: 14))), Icon(spaceChevron(context), size: 18, color: b == Brightness.dark ? AppTheme.darkIconInactive : AppTheme.iconInactive)]),
           ),
           const SizedBox(height: 16),
           Material(
@@ -88,7 +90,7 @@ class SpaceSettingsScreen extends ConsumerWidget {
                 child: Row(children: [
                   Icon(space.isShared ? Icons.logout_rounded : Icons.delete_outline_rounded, size: 20, color: AppTheme.negativeOn(b)),
                   const SizedBox(width: 13),
-                  Expanded(child: Text(space.isShared ? 'مغادرة المساحة' : 'حذف المساحة', style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: AppTheme.negativeOn(b)))),
+                  Expanded(child: Text(space.isShared ? l.spaceLeaveSpace : l.spaceDeleteSpace, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: AppTheme.negativeOn(b)))),
                 ]),
               ),
             ),
@@ -99,18 +101,19 @@ class SpaceSettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _addMemberDialog(BuildContext context, WidgetRef ref, Space space) async {
+    final l = AppLocalizations.of(context);
     final controller = TextEditingController();
     var isGuest = true;
     final result = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setState) => AlertDialog(
-          title: const Text('إضافة عضو'),
+          title: Text(l.spaceAddMember),
           content: Column(mainAxisSize: MainAxisSize.min, children: [
-            TextField(controller: controller, autofocus: true, decoration: const InputDecoration(hintText: 'الاسم')),
-            CheckboxListTile(contentPadding: EdgeInsets.zero, value: isGuest, onChanged: (value) => setState(() => isGuest = value ?? true), title: const Text('ضيف بلا حساب'), controlAffinity: ListTileControlAffinity.leading),
+            TextField(controller: controller, autofocus: true, decoration: InputDecoration(hintText: l.spaceName)),
+            CheckboxListTile(contentPadding: EdgeInsets.zero, value: isGuest, onChanged: (value) => setState(() => isGuest = value ?? true), title: Text(l.spaceGuestNoAccount), controlAffinity: ListTileControlAffinity.leading),
           ]),
-          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('تراجع')), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إضافة'))],
+          actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l.rentCancel)), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l.spaceAdd))],
         ),
       ),
     );
@@ -118,30 +121,33 @@ class SpaceSettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _removeMember(BuildContext context, WidgetRef ref, Space space, SpaceMember member) async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
-      builder: (dialogContext) => AlertDialog(title: Text('إزالة ${spaceFirstName(member.name)}؟'), actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('تراجع')), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('إزالة'))]),
+      builder: (dialogContext) => AlertDialog(title: Text(l.spaceRemoveMemberTitle(spaceFirstName(member.name))), actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l.rentCancel)), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(l.spaceRemove))]),
     );
     if (ok == true) await ref.read(spaceControllerProvider.notifier).removeMember(space.id, member.id);
   }
 
   Future<void> _shareLinkSheet(BuildContext context, WidgetRef ref, Space space) async {
     try {
+      final l = AppLocalizations.of(context);
       final shared = await ref.read(sharedSpaceControllerProvider.notifier).refreshInvite(space.sharedSpaceId!);
       if (!context.mounted || shared.inviteCode == null) return;
-      await Share.share('أدعوك لمساحة «${space.name}» في ذمّة. افتح ذمّة ← المال ← المساحات ← «لديّ رمز دعوة» وأدخل:\n${shared.inviteCode}');
+      await Share.share(l.spaceInviteShareMessage(space.name, shared.inviteCode!));
     } catch (error) {
       if (context.mounted) showSpaceError(context, error);
     }
   }
 
   Future<void> _confirmDelete(BuildContext context, WidgetRef ref, Space space) async {
+    final l = AppLocalizations.of(context);
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: Text(space.isShared ? 'مغادرة المساحة؟' : 'حذف المساحة؟'),
-        content: Text(space.isShared ? 'يبقى سجلّك بها كما هو، ويحتفظ الباقون بنسختهم.' : 'تبقى المصاريف المسجَّلة في «المال» كما هي.'),
-        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('تراجع')), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(space.isShared ? 'مغادرة' : 'حذف', style: TextStyle(color: AppTheme.negativeOn(Theme.of(dialogContext).brightness))))],
+        title: Text(space.isShared ? l.spaceLeaveSpaceQuestion : l.spaceDeleteSpaceQuestion),
+        content: Text(space.isShared ? l.spaceLeaveSpaceNote : l.spaceDeleteSpaceNote),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: Text(l.rentCancel)), TextButton(onPressed: () => Navigator.pop(dialogContext, true), child: Text(space.isShared ? l.spaceLeaveShort : l.rentDelete, style: TextStyle(color: AppTheme.negativeOn(Theme.of(dialogContext).brightness))))],
       ),
     );
     if (ok != true || !context.mounted) return;

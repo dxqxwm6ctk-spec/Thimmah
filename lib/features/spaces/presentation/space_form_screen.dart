@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../people/presentation/people_controller.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
@@ -58,19 +59,20 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     return PopScope(
       canPop: step == 0,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => step = 0);
       },
       child: Scaffold(
-        appBar: AppBar(title: Text('${step + 1} من 2', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: spaceMutedText(b))), leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => step == 0 ? context.pop() : setState(() => step = 0))),
+        appBar: AppBar(title: Text(l.rentStepOf('${step + 1}', '2'), style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: spaceMutedText(b))), leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => step == 0 ? context.pop() : setState(() => step = 0))),
         body: SafeArea(
           child: Column(children: [
             Expanded(child: step == 0 ? _detailsStep(context, b) : _inviteStep(context, b)),
             Padding(
               padding: const EdgeInsets.fromLTRB(22, 10, 22, 16),
-              child: step == 0 ? SpacePrimaryButton(label: 'التالي: دعوة الأعضاء', onPressed: _next) : SpacePrimaryButton(label: 'إنشاء المساحة · ${memberNames.length + guestNames.length + 1} أعضاء', busy: saving, onPressed: _save),
+              child: step == 0 ? SpacePrimaryButton(label: l.spaceNextInviteMembers, onPressed: _next) : SpacePrimaryButton(label: l.spaceCreateWithMembersCount(memberNames.length + guestNames.length + 1), busy: saving, onPressed: _save),
             ),
           ]),
         ),
@@ -80,10 +82,12 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
 
   // ── S2 التفاصيل ─────────────────────────────────────────────────
 
-  Widget _detailsStep(BuildContext context, Brightness b) => ListView(
+  Widget _detailsStep(BuildContext context, Brightness b) {
+    final l = AppLocalizations.of(context);
+    return ListView(
     padding: const EdgeInsets.fromLTRB(22, 4, 22, 20),
     children: [
-      Text('مساحة جديدة', style: AppTheme.titleStyle.copyWith(fontSize: 26)),
+      Text(l.spaceNewSpace, style: AppTheme.titleStyle.copyWith(fontSize: 26)),
       const SizedBox(height: 16),
       GridView.count(
         crossAxisCount: 3,
@@ -95,15 +99,15 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
         children: [for (final value in SpaceKind.values) _kindTile(b, value)],
       ),
       const SizedBox(height: 16),
-      const SpaceFieldLabel('الاسم'),
-      TextField(controller: name, textInputAction: TextInputAction.next, decoration: InputDecoration(hintText: switch (kind) { SpaceKind.trip => 'مثال: رحلة العقبة', SpaceKind.flat => 'مثال: شقة الجبيهة', SpaceKind.family => 'مثال: مصروف البيت', _ => 'اسم المساحة' })),
+      SpaceFieldLabel(l.spaceName),
+      TextField(controller: name, textInputAction: TextInputAction.next, decoration: InputDecoration(hintText: switch (kind) { SpaceKind.trip => l.spaceNameHintTrip, SpaceKind.flat => l.spaceNameHintFlat, SpaceKind.family => l.spaceNameHintFamily, _ => l.spaceNameHintGeneric })),
       const SizedBox(height: 13),
       Row(children: [
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SpaceFieldLabel('التاريخ', optional: true),
+            SpaceFieldLabel(l.spaceDate, optional: true),
             SpacePickerField(
-              text: startDate == null ? 'اختياري' : (endDate == null ? spaceShortDate(startDate!) : '${spaceShortDate(startDate!)} – ${spaceShortDate(endDate!)}'),
+              text: startDate == null ? l.rentOptional : (endDate == null ? spaceShortDate(startDate!) : '${spaceShortDate(startDate!)} – ${spaceShortDate(endDate!)}'),
               placeholder: startDate == null,
               leading: Icons.calendar_month_outlined,
               trailing: null,
@@ -114,20 +118,21 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const SpaceFieldLabel('الميزانية', optional: true),
+            SpaceFieldLabel(l.spaceBudget, optional: true),
             TextField(controller: budget, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(hintText: '0.00', suffixText: spaceCurrency, isDense: true, contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14))),
           ]),
         ),
       ]),
       const SizedBox(height: 16),
-      const SpaceFieldLabel('طريقة العمل'),
+      SpaceFieldLabel(l.spaceWorkMethod),
       Column(children: [
-        _modeTile(b, SpaceMode.splitAndSettle, 'كلٌّ يدفع ونتحاسب', 'من يدفع يُسجّل، وذمّة تحسب من له ومن عليه.'),
+        _modeTile(b, SpaceMode.splitAndSettle, l.spaceModeSplitTitle, l.spaceModeSplitBody),
         const SizedBox(height: 9),
-        _modeTile(b, SpaceMode.sharedPot, 'صندوق مشترك', 'الكل يساهم في رصيد واحد، والمصاريف تُسحب منه.'),
+        _modeTile(b, SpaceMode.sharedPot, l.spaceModePotTitle, l.spaceModePotBody),
       ]),
     ],
   );
+  }
 
   Widget _kindTile(Brightness b, SpaceKind value) {
     final selected = kind == value;
@@ -183,17 +188,18 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
   // ── S3 دعوة الأعضاء ─────────────────────────────────────────────
 
   Widget _inviteStep(BuildContext context, Brightness b) {
+    final l = AppLocalizations.of(context);
     final people = ref.watch(peopleControllerProvider).valueOrNull ?? const [];
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 4, 22, 20),
       children: [
-        Text('مَن معك؟', style: AppTheme.titleStyle.copyWith(fontSize: 26)),
+        Text(l.spaceWhoIsWithYou, style: AppTheme.titleStyle.copyWith(fontSize: 26)),
         const SizedBox(height: 16),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _memberChip(b, 'أنت', 'مشرف', AppTheme.ink, AppTheme.paper, removable: false),
+              _memberChip(b, l.rentYou, l.spaceAdminTag, AppTheme.ink, AppTheme.paper, removable: false),
               for (final memberName in memberNames) _memberChip(b, memberName, null, AppTheme.positiveBgOn(b), AppTheme.positiveOn(b), onRemove: () => setState(() => memberNames.remove(memberName))),
               for (final guestName in guestNames) _memberChip(b, guestName, null, AppTheme.negativeBgOn(b), AppTheme.negativeOn(b), onRemove: () => setState(() => guestNames.remove(guestName))),
               GestureDetector(
@@ -201,16 +207,16 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Container(width: 52, height: 52, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: spacePillBorder(b), width: 1.5)), child: Icon(Icons.add_rounded, color: spaceMutedText(b))),
                   const SizedBox(height: 6),
-                  Text('ضيف', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
+                  Text(l.spaceGuest, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
                 ]),
               ),
             ],
           ),
         ),
         const SizedBox(height: 18),
-        const SpaceFieldLabel('من ذممك'),
+        SpaceFieldLabel(l.spaceFromYourContacts),
         if (people.isEmpty)
-          Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text('لا يوجد أشخاص بقائمة «الناس» بعد', style: AppTheme.labelStyle.copyWith(color: spaceMutedText(b))))
+          Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(l.spaceNoPeopleYet, style: AppTheme.labelStyle.copyWith(color: spaceMutedText(b))))
         else
           SpaceCard(
             padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 2),
@@ -237,7 +243,7 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
             ]),
           ),
         const SizedBox(height: 13),
-        SpaceInfoNote.text(Icons.person_add_alt_1_rounded, 'الضيف يُحسب في التقسيم من الآن. يصله رابط، وعندما يسجّل تنتقل حصّته إلى حسابه.'),
+        SpaceInfoNote.text(Icons.person_add_alt_1_rounded, l.spaceGuestInfoNote),
       ],
     );
   }
@@ -260,15 +266,16 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
   );
 
   Future<void> _addGuestDialog(BuildContext context) async {
+    final l = AppLocalizations.of(context);
     guestInput.clear();
     final result = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('اسم الضيف'),
-        content: TextField(controller: guestInput, autofocus: true, decoration: const InputDecoration(hintText: 'مثال: دانة')),
+        title: Text(l.spaceGuestNameTitle),
+        content: TextField(controller: guestInput, autofocus: true, decoration: InputDecoration(hintText: l.spaceGuestNameHint)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('تراجع')),
-          TextButton(onPressed: () => Navigator.pop(dialogContext, guestInput.text.trim()), child: const Text('إضافة')),
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: Text(l.rentCancel)),
+          TextButton(onPressed: () => Navigator.pop(dialogContext, guestInput.text.trim()), child: Text(l.spaceAdd)),
         ],
       ),
     );
@@ -277,7 +284,7 @@ class _SpaceFormScreenState extends ConsumerState<SpaceFormScreen> {
 
   void _next() {
     if (name.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('اكتب اسم المساحة')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).spaceEnterName)));
       return;
     }
     setState(() => step = 1);

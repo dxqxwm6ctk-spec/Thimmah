@@ -3278,4 +3278,900 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rentStop => 'Stop';
+
+  @override
+  String get spaceKindTrip => 'Trip';
+
+  @override
+  String get spaceKindFlat => 'Shared flat';
+
+  @override
+  String get spaceKindFamily => 'Family';
+
+  @override
+  String get spaceKindFriends => 'Friends';
+
+  @override
+  String get spaceKindProject => 'Project';
+
+  @override
+  String get spaceKindOther => 'Other';
+
+  @override
+  String get spaceCategoryFood => 'Restaurants';
+
+  @override
+  String get spaceCategoryStay => 'Stay';
+
+  @override
+  String get spaceCategoryTransport => 'Transport';
+
+  @override
+  String get spaceCategoryActivities => 'Activities';
+
+  @override
+  String get spaceCategoryGroceries => 'Groceries';
+
+  @override
+  String get spaceCategoryUtilities => 'Utilities';
+
+  @override
+  String get spaceCategoryOther => 'Other';
+
+  @override
+  String get spaceNotFound => 'Space not found';
+
+  @override
+  String get spaceExpenseNotFound => 'Expense not found';
+
+  @override
+  String get spaceArchivedTitle => 'Archived spaces';
+
+  @override
+  String get spaceNoArchived => 'No archived spaces';
+
+  @override
+  String spaceMembersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceWhoPaid => 'Who paid';
+
+  @override
+  String get spaceShares => 'Shares';
+
+  @override
+  String get spaceGiftNoDebtNote => 'A gift payment — no debt on anyone.';
+
+  @override
+  String get spaceDeleteExpenseTitle => 'Delete this expense?';
+
+  @override
+  String get spaceDeleteExpenseBody =>
+      'Its Money transaction will be deleted too, if one was recorded.';
+
+  @override
+  String get spaceEditTitle => 'Edit space';
+
+  @override
+  String get spaceName => 'Name';
+
+  @override
+  String get spaceDate => 'Date';
+
+  @override
+  String get spaceBudget => 'Budget';
+
+  @override
+  String get spaceSaveShort => 'Save';
+
+  @override
+  String get spaceFromReceipt => 'From receipt';
+
+  @override
+  String get spaceExpenseName => 'Expense name';
+
+  @override
+  String get spacePaid => 'Paid';
+
+  @override
+  String spacePeopleCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count people',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceMoreThanOnePerson => 'More than one person';
+
+  @override
+  String get spaceGiftPaymentNoDebt => 'Gift payment — no debt';
+
+  @override
+  String get spaceSplitMethod => 'Split method';
+
+  @override
+  String get spaceSplitEqual => 'Equally';
+
+  @override
+  String get spaceSplitExact => 'Amounts';
+
+  @override
+  String get spaceSplitShares => 'Shares';
+
+  @override
+  String get spaceSplitForEveryone => 'For everyone';
+
+  @override
+  String spaceSharesExceedTotal(String amount) {
+    return 'Shares exceed the total by $amount';
+  }
+
+  @override
+  String spaceRemainingUnassigned(String amount) {
+    return '$amount still unassigned';
+  }
+
+  @override
+  String get spaceGuestSuffix => 'guest';
+
+  @override
+  String get spaceEnterAmountHint =>
+      'Enter the amount to see the effect on Money and balances.';
+
+  @override
+  String spaceWillRecordGift(String amount) {
+    return '$amount will be recorded as a gift expense with no debt on anyone.';
+  }
+
+  @override
+  String spaceWillRecordDebtOnly(String amount) {
+    return '$amount will be recorded as a debt on you in the space, with no transaction in your account.';
+  }
+
+  @override
+  String spaceWillRecordExpenseAndCredit(
+    String paid,
+    String credit,
+    num count,
+  ) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'people',
+      one: 'person',
+    );
+    return '$paid will be recorded as an expense in your account, and $credit owed to you by $count $_temp0.';
+  }
+
+  @override
+  String get spaceExpenses => 'Expenses';
+
+  @override
+  String get spaceExpenseSingular => 'Expense';
+
+  @override
+  String get spaceYourTurnTitle => 'Your turn for household shopping';
+
+  @override
+  String get spaceRecurringBills => 'Recurring bills';
+
+  @override
+  String get spaceAdd => 'Add';
+
+  @override
+  String get spaceNoRecurringBillsYet =>
+      'No recurring bills yet — internet, electricity, rent...';
+
+  @override
+  String get spaceThisMonth => 'This month';
+
+  @override
+  String get spaceWhoPaidWhatNote =>
+      'What each person paid toward shared expenses';
+
+  @override
+  String spaceFairnessTurnNote(String most, String least) {
+    return '$most paid the last two times · $least contributed least';
+  }
+
+  @override
+  String spacePayerSuffix(String name) {
+    return '$name pays';
+  }
+
+  @override
+  String get spaceLinkedToRentContract => 'Linked to a rent contract';
+
+  @override
+  String get spaceVariableAmount => 'Variable amount';
+
+  @override
+  String spaceFixedMonthlyAmount(String amount, String payer) {
+    return '$amount · monthly$payer';
+  }
+
+  @override
+  String spaceDueDayOfMonth(String day) {
+    return 'Day $day of the month';
+  }
+
+  @override
+  String get spaceDeleteRecurringBillTitle => 'Delete this recurring bill?';
+
+  @override
+  String get spaceRecurringBillTitle => 'Recurring bill';
+
+  @override
+  String get spaceBillNameHint => 'Internet, electricity, rent...';
+
+  @override
+  String get spaceAmount => 'Amount';
+
+  @override
+  String get spaceFixed => 'Fixed';
+
+  @override
+  String get spaceVariable => 'Variable';
+
+  @override
+  String get spaceDueDate => 'Due day';
+
+  @override
+  String get spaceWhoPays => 'Who pays';
+
+  @override
+  String get spaceLinkToRentContract => 'Link to a rent contract';
+
+  @override
+  String get spaceNoLink => 'No link';
+
+  @override
+  String get spaceNextInviteMembers => 'Next: invite members';
+
+  @override
+  String spaceCreateWithMembersCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return 'Create space · $_temp0';
+  }
+
+  @override
+  String get spaceNewSpace => 'New space';
+
+  @override
+  String get spaceNameHintTrip => 'e.g. Aqaba trip';
+
+  @override
+  String get spaceNameHintFlat => 'e.g. Jubeiha flat';
+
+  @override
+  String get spaceNameHintFamily => 'e.g. Household budget';
+
+  @override
+  String get spaceNameHintGeneric => 'Space name';
+
+  @override
+  String get spaceWorkMethod => 'How it works';
+
+  @override
+  String get spaceModeSplitTitle => 'Everyone pays, then we settle';
+
+  @override
+  String get spaceModeSplitBody =>
+      'Whoever pays is recorded, and a balance tracks who\'s owed and who owes.';
+
+  @override
+  String get spaceModePotTitle => 'Shared pot';
+
+  @override
+  String get spaceModePotBody =>
+      'Everyone contributes to one balance, and expenses are drawn from it.';
+
+  @override
+  String get spaceWhoIsWithYou => 'Who\'s with you?';
+
+  @override
+  String get spaceAdminTag => 'Admin';
+
+  @override
+  String get spaceGuest => 'Guest';
+
+  @override
+  String get spaceFromYourContacts => 'From your contacts';
+
+  @override
+  String get spaceNoPeopleYet => 'No one in your People list yet';
+
+  @override
+  String get spaceGuestInfoNote =>
+      'A guest is included in the split right away. They\'ll get a link, and once they sign up their share moves to their own account.';
+
+  @override
+  String get spaceGuestNameTitle => 'Guest name';
+
+  @override
+  String get spaceGuestNameHint => 'e.g. Dana';
+
+  @override
+  String get spaceEnterName => 'Type the space\'s name';
+
+  @override
+  String get spaceYourBalanceInSpace => 'Your balance in the space';
+
+  @override
+  String get spaceOwedToYouShort => 'owed to you';
+
+  @override
+  String get spaceOwedByYouShort => 'you owe';
+
+  @override
+  String spaceYouPaidAmount(String amount) {
+    return 'You paid $amount';
+  }
+
+  @override
+  String spaceYourShareAmount(String amount) {
+    return 'Your share $amount';
+  }
+
+  @override
+  String get spaceSettleUp => 'Settle up';
+
+  @override
+  String get spaceRemindEveryone => 'Remind everyone';
+
+  @override
+  String get spaceBalances => 'Balances';
+
+  @override
+  String get spaceActivity => 'Activity';
+
+  @override
+  String spaceDayNumber(num day) {
+    return 'Day $day';
+  }
+
+  @override
+  String get spaceNoExpensesYet => 'No expenses yet';
+
+  @override
+  String spaceGiftPayerLine(String name) {
+    return '$name paid for everyone · gift';
+  }
+
+  @override
+  String get spaceYouPaidVerb => 'You paid';
+
+  @override
+  String spacePersonPaidVerb(String name) {
+    return '$name paid';
+  }
+
+  @override
+  String spacePayersCountLine(num count, String amount) {
+    return '$count payers · $amount';
+  }
+
+  @override
+  String get spaceNothing => 'Nothing';
+
+  @override
+  String get spaceEven => 'Even';
+
+  @override
+  String spaceActivityAdded(String actor, String title) {
+    return '$actor added “$title”';
+  }
+
+  @override
+  String spaceActivityConfirmedReceipt(String to, String from) {
+    return '$to confirmed receiving from $from';
+  }
+
+  @override
+  String get spaceNoActivityYet => 'No activity yet.';
+
+  @override
+  String get spaceReminderSentToAll =>
+      'A reminder was sent to everyone who owes';
+
+  @override
+  String get spaceSignInToAcceptInvite =>
+      'Sign in and enable cloud sync to accept a space invite.';
+
+  @override
+  String get spaceInviteCodeHint =>
+      'The code comes from one of the members — 6 letters and numbers.';
+
+  @override
+  String get spacePreviewInvite => 'Preview invite';
+
+  @override
+  String get spaceOneOfTheMembers => 'one of the members';
+
+  @override
+  String get spaceInvitesYou => 'invites you';
+
+  @override
+  String get spaceInvitePrivacyNote =>
+      'Your expenses in this space go into your own accounts. No one sees your accounts or your other spaces.';
+
+  @override
+  String get spaceAcceptAndJoin => 'Accept and join';
+
+  @override
+  String spaceWhoPaidTitle(String amount, String currency) {
+    return 'Who paid? · $amount $currency';
+  }
+
+  @override
+  String spaceSumOfTotal(String sum, String total) {
+    return '$sum of $total';
+  }
+
+  @override
+  String spaceRemainingAmount(String amount) {
+    return '$amount left';
+  }
+
+  @override
+  String spaceExcessAmount(String amount) {
+    return '$amount extra';
+  }
+
+  @override
+  String spaceDistributeRemainingFirst(String amount) {
+    return 'Distribute the remaining $amount first';
+  }
+
+  @override
+  String get spaceDone => 'Done';
+
+  @override
+  String spacePotSubtitle(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return 'Shared pot · $_temp0';
+  }
+
+  @override
+  String get spaceSettings => 'Settings';
+
+  @override
+  String get spaceInThePot => 'In the pot';
+
+  @override
+  String spaceSpentOfBudgetThisMonth(String spent, String budget) {
+    return '$spent of $budget spent this month';
+  }
+
+  @override
+  String spaceRunwayDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'lasts about $days days',
+      one: 'lasts about 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceDeposit => 'Deposit';
+
+  @override
+  String get spaceWithdrawal => 'Withdrawal';
+
+  @override
+  String get spaceMonthContributions => 'This month\'s contributions';
+
+  @override
+  String get spaceLastSpent => 'Last spent';
+
+  @override
+  String get spaceNoPotSpendingYet => 'No pot spending yet.';
+
+  @override
+  String get spacePersonalExpenseSuffix => 'personal expense';
+
+  @override
+  String spaceReminderSentTo(String name) {
+    return 'A reminder was sent to $name';
+  }
+
+  @override
+  String get spaceRemindShort => 'Remind';
+
+  @override
+  String get spaceDepositToPot => 'Deposit to the pot';
+
+  @override
+  String get spaceWithdrawalFromPot => 'Withdrawal from the pot';
+
+  @override
+  String get spaceWhoContributed => 'Who contributed';
+
+  @override
+  String get spaceNote => 'Note';
+
+  @override
+  String get spaceMonthContributionHint => 'This month\'s contribution';
+
+  @override
+  String get spacePotSpendingHint => 'Carrefour, water bill...';
+
+  @override
+  String get spaceSplitByReceipt => 'Split by receipt';
+
+  @override
+  String get spaceTapNamesUnderItem => 'Tap the names under each item';
+
+  @override
+  String get spaceAddItem => 'Add item';
+
+  @override
+  String get spaceTaxAndServicePrefix => '+ tax and service';
+
+  @override
+  String get spaceConfirmSplit => 'Confirm split';
+
+  @override
+  String get spacePhotographReceiptHint =>
+      'Photograph the receipt or pick it from your gallery';
+
+  @override
+  String get spaceOnDeviceOcrNote =>
+      'Items are read automatically on your device — the photo never leaves it.';
+
+  @override
+  String get spaceCamera => 'Camera';
+
+  @override
+  String get spaceGallery => 'Gallery';
+
+  @override
+  String get spaceEnterItemsManually => 'Enter items manually';
+
+  @override
+  String get spaceNoItemsRead => 'No items read';
+
+  @override
+  String spaceItemsReadAutomatically(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items read automatically',
+      one: '1 item read automatically',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceEveryoneTag => 'Everyone';
+
+  @override
+  String get spaceReceiptReadFailed =>
+      'Couldn\'t read the receipt — enter the items manually';
+
+  @override
+  String get spaceNewItem => 'New item';
+
+  @override
+  String get spaceReceiptDefaultTitle => 'Receipt';
+
+  @override
+  String get spaceSettingsTitle => 'Space settings';
+
+  @override
+  String spaceMembersCountHeading(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return 'Members · $_temp0';
+  }
+
+  @override
+  String get spaceAddMember => 'Add member';
+
+  @override
+  String get spaceSharingAndInvite => 'Sharing and invite';
+
+  @override
+  String get spaceShareWithOthers => 'Share with others';
+
+  @override
+  String get spaceLeaveSpace => 'Leave space';
+
+  @override
+  String get spaceDeleteSpace => 'Delete space';
+
+  @override
+  String get spaceGuestNoAccount => 'Guest without an account';
+
+  @override
+  String spaceRemoveMemberTitle(String name) {
+    return 'Remove $name?';
+  }
+
+  @override
+  String get spaceRemove => 'Remove';
+
+  @override
+  String spaceInviteShareMessage(String name, String code) {
+    return 'I\'m inviting you to the space “$name” on Thimmah. Open Thimmah ← Money ← Spaces ← “I have an invite code” and enter:\n$code';
+  }
+
+  @override
+  String get spaceLeaveSpaceQuestion => 'Leave the space?';
+
+  @override
+  String get spaceDeleteSpaceQuestion => 'Delete the space?';
+
+  @override
+  String get spaceLeaveSpaceNote =>
+      'Your record of it stays as is, and the others keep their copy.';
+
+  @override
+  String get spaceDeleteSpaceNote =>
+      'The expenses recorded in Money stay as they are.';
+
+  @override
+  String get spaceLeaveShort => 'Leave';
+
+  @override
+  String spaceSettleTitle(String name) {
+    return 'Settle $name';
+  }
+
+  @override
+  String spaceExpensesCountSubtitle(String name, num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$name · $_temp0';
+  }
+
+  @override
+  String get spaceAllSettledNote =>
+      'All balances are even — no transfers needed.';
+
+  @override
+  String spaceTransfersInsteadOf(num count, num theoretical) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count transfers',
+      one: '1 transfer',
+    );
+    return 'Only $_temp0 instead of $theoretical';
+  }
+
+  @override
+  String get spaceSimplifiedDebtsNote =>
+      'We simplified the balances between members';
+
+  @override
+  String spaceRecordReceivedFrom(String name) {
+    return 'Record what you received from $name';
+  }
+
+  @override
+  String get spaceSettlementRecordsIncomeNote =>
+      'Settling records income in your account and closes the balance for both sides.';
+
+  @override
+  String get spaceMethodTransfer => 'Transfer';
+
+  @override
+  String get spaceMethodPartial => 'Partial';
+
+  @override
+  String get spaceFullAmount => 'Full amount';
+
+  @override
+  String get spaceReceivedConfirm => 'Confirm received';
+
+  @override
+  String get spaceEnterValidAmount => 'Enter a valid amount';
+
+  @override
+  String get spaceSharingRequiresSignIn => 'Sharing requires signing in';
+
+  @override
+  String spaceShareSpaceTitle(String name) {
+    return 'Share “$name”';
+  }
+
+  @override
+  String spaceLocalMembersWillMove(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count local members will move',
+      one: '1 local member will move',
+    );
+    return '$_temp0 to the shared space';
+  }
+
+  @override
+  String get spaceLocalMembersGuestNote =>
+      'Local members (without a real account) stay as guests — the real members can invite them later with the same space code.';
+
+  @override
+  String get spaceCodeCreatedOnSend => 'The code is created when you send';
+
+  @override
+  String get spaceCopy => 'Copy';
+
+  @override
+  String get spaceSendInvite => 'Send invite';
+
+  @override
+  String get spaceInviteCodeCopied => 'Invite code copied';
+
+  @override
+  String spaceStatisticsTitle(String name) {
+    return '$name statistics';
+  }
+
+  @override
+  String get spaceTotalExpenses => 'Total expenses';
+
+  @override
+  String spacePerPersonAmount(String amount) {
+    return 'About $amount per person';
+  }
+
+  @override
+  String spaceExpensesCountShort(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count expenses',
+      one: '1 expense',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceByCategory => 'By category';
+
+  @override
+  String get spaceByMember => 'By member';
+
+  @override
+  String get spaceShare => 'Share';
+
+  @override
+  String get spaceTripEnded => 'The trip ended';
+
+  @override
+  String spaceDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get spaceSummaryTitle => 'Space summary';
+
+  @override
+  String spaceCostTotal(String name, String amount, String currency) {
+    return '$name cost $amount $currency';
+  }
+
+  @override
+  String spaceUnderBudgetBy(String amount) {
+    return '$amount under budget';
+  }
+
+  @override
+  String spaceOverBudgetBy(String amount) {
+    return '$amount over budget';
+  }
+
+  @override
+  String get spaceTopPayer => 'Top payer';
+
+  @override
+  String get spaceMostExpensiveDay => 'Most expensive day';
+
+  @override
+  String get spaceAllSettledAmongEveryone => 'Everyone is settled up';
+
+  @override
+  String get spaceStillUnsettled => 'There are still unsettled balances';
+
+  @override
+  String get spaceUnarchive => 'Unarchive';
+
+  @override
+  String get spaceArchiveSpace => 'Archive space';
+
+  @override
+  String get spaceShareSummaryAsPdf => 'Share summary as PDF';
+
+  @override
+  String get spaceStatistics => 'Statistics';
+
+  @override
+  String get spacesTitle => 'Spaces';
+
+  @override
+  String get spaceHaveInviteCode => 'I have an invite code';
+
+  @override
+  String get spaceStartFirstSpace => 'Start your first shared space';
+
+  @override
+  String get spaceEmptyStateBody =>
+      'A trip, a shared flat, or a family — every expense is split the moment it\'s added, and settling up takes the fewest transfers.';
+
+  @override
+  String get spaceHaveInviteCodeQuestion => 'Have an invite code?';
+
+  @override
+  String get spaceOwedToYouAcrossSpaces => 'Owed to you across all spaces';
+
+  @override
+  String spaceArchivedCount(num count) {
+    return 'Archived spaces · $count';
+  }
+
+  @override
+  String get spaceNoActivityShort => 'No activity yet';
+
+  @override
+  String spaceLastActivity(String date) {
+    return 'Last activity $date';
+  }
+
+  @override
+  String spaceSpentOfBudget(String spent, String budget, String currency) {
+    return '$spent of $budget $currency budget';
+  }
+
+  @override
+  String get spaceEndsToday => 'Ends today';
+
+  @override
+  String spaceDaysLeft(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days left',
+      one: '1 day left',
+    );
+    return '$_temp0';
+  }
 }

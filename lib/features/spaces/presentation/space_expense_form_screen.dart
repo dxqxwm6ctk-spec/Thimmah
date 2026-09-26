@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
@@ -63,19 +64,20 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == widget.spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     final total = double.tryParse(amount.text.trim().replaceAll(',', '')) ?? 0;
     final shares = _computeShares(space, total);
     final shareSum = shares.fold(0.0, (sum, item) => sum + item.amount);
-    final payerLabel = singlePayerId == null ? '' : (space.members.isNotEmpty && space.members.first.id == singlePayerId ? 'أنت' : (space.memberById(singlePayerId!)?.name ?? ''));
+    final payerLabel = singlePayerId == null ? '' : (space.members.isNotEmpty && space.members.first.id == singlePayerId ? l.rentYou : (space.memberById(singlePayerId!)?.name ?? ''));
 
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(icon: const Icon(Icons.close_rounded), onPressed: () => context.pop()),
         title: Text(space.name, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600)),
         centerTitle: true,
-        actions: [IconButton(tooltip: 'من إيصال', icon: const Icon(Icons.photo_camera_outlined), onPressed: () => context.push('/spaces/${space.id}/expense/receipt'))],
+        actions: [IconButton(tooltip: l.spaceFromReceipt, icon: const Icon(Icons.photo_camera_outlined), onPressed: () => context.push('/spaces/${space.id}/expense/receipt'))],
       ),
       body: SafeArea(
         child: Column(children: [
@@ -86,7 +88,7 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
                 Column(children: [
                   SpaceAmountField(controller: amount, autofocus: true, fontSize: 46),
                   const SizedBox(height: 4),
-                  TextField(controller: title, textAlign: TextAlign.center, decoration: const InputDecoration(hintText: 'اسم المصروف', border: InputBorder.none, isDense: true), style: AppTheme.bodyStyle.copyWith(fontSize: 15)),
+                  TextField(controller: title, textAlign: TextAlign.center, decoration: InputDecoration(hintText: l.spaceExpenseName, border: InputBorder.none, isDense: true), style: AppTheme.bodyStyle.copyWith(fontSize: 15)),
                 ]),
                 const SizedBox(height: 6),
                 SpaceChoicePills<ExpenseCategory>(values: ExpenseCategory.values, selected: category, label: spaceCategoryLabel, onSelected: (value) => setState(() => category = value)),
@@ -95,16 +97,16 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
                   onTap: () => _pickPayers(context, space, total),
                   child: Row(children: [
-                    SizedBox(width: 48, child: Text('دفع', style: AppTheme.labelStyle.copyWith(fontSize: 13, color: spaceMutedText(b)))),
+                    SizedBox(width: 48, child: Text(l.spacePaid, style: AppTheme.labelStyle.copyWith(fontSize: 13, color: spaceMutedText(b)))),
                     if (multiPayers == null && space.memberById(singlePayerId ?? '') != null) SpaceAvatar(space.memberById(singlePayerId!)!, size: 32),
                     const SizedBox(width: 10),
-                    Expanded(child: Text(multiPayers != null ? '${multiPayers!.length} أشخاص' : payerLabel, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600))),
-                    Text('أكثر من شخص', style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: spaceBrass(b))),
+                    Expanded(child: Text(multiPayers != null ? l.spacePeopleCount(multiPayers!.length) : payerLabel, style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600))),
+                    Text(l.spaceMoreThanOnePerson, style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: spaceBrass(b))),
                   ]),
                 ),
                 const SizedBox(height: 14),
                 Row(children: [
-                  Expanded(child: SpaceFieldLabel(isGift ? 'دفعة هدية — بلا ذمّة' : 'طريقة التقسيم')),
+                  Expanded(child: SpaceFieldLabel(isGift ? l.spaceGiftPaymentNoDebt : l.spaceSplitMethod)),
                   Switch(value: isGift, onChanged: (value) => setState(() => isGift = value), activeTrackColor: AppTheme.positiveOn(b)),
                 ]),
                 if (!isGift) ...[
@@ -112,27 +114,27 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
                     values: SplitType.values,
                     selected: splitType,
                     onSelected: (value) => setState(() => splitType = value),
-                    builder: (value, selected) => Text(_splitLabel(value), style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? null : spaceMutedText(b))),
+                    builder: (value, selected) => Text(_splitLabel(l, value), style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: selected ? FontWeight.w600 : FontWeight.w500, color: selected ? null : spaceMutedText(b))),
                   ),
                   const SizedBox(height: 14),
                   _splitEditor(context, b, space, total),
                   if ((shareSum - total).abs() > 0.02) ...[
                     const SizedBox(height: 10),
-                    Text(shareSum > total ? 'الحصص أكبر من المبلغ بـ${spaceAmount(shareSum - total)}' : 'باقي ${spaceAmount(total - shareSum)} لم توزَّع', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.negativeOn(b))),
+                    Text(shareSum > total ? l.spaceSharesExceedTotal(spaceAmount(shareSum - total)) : l.spaceRemainingUnassigned(spaceAmount(total - shareSum)), style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.negativeOn(b))),
                   ],
                 ],
                 const SizedBox(height: 14),
-                SpaceInfoNote.text(Icons.sync_alt_rounded, _summaryText(space, total, shares)),
+                SpaceInfoNote.text(Icons.sync_alt_rounded, _summaryText(l, space, total, shares)),
               ],
             ),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 16), child: SpacePrimaryButton(label: 'حفظ', busy: saving, onPressed: () => _save(space, total, shares))),
+          Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 16), child: SpacePrimaryButton(label: l.spaceSaveShort, busy: saving, onPressed: () => _save(space, total, shares))),
         ]),
       ),
     );
   }
 
-  String _splitLabel(SplitType type) => switch (type) { SplitType.equal => 'بالتساوي', SplitType.exact => 'مبالغ', SplitType.shares => 'حصص', SplitType.forEveryoneElse => 'عن الكل' };
+  String _splitLabel(AppLocalizations l, SplitType type) => switch (type) { SplitType.equal => l.spaceSplitEqual, SplitType.exact => l.spaceSplitExact, SplitType.shares => l.spaceSplitShares, SplitType.forEveryoneElse => l.spaceSplitForEveryone };
 
   Widget _splitEditor(BuildContext context, Brightness b, Space space, double total) {
     final members = space.activeMembers;
@@ -161,7 +163,7 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
       child: Row(children: [
         Container(width: 24, height: 24, decoration: BoxDecoration(borderRadius: BorderRadius.circular(7), color: included ? AppTheme.ink : null, border: included ? null : Border.all(color: spacePillBorder(b), width: 1.5)), child: included ? const Icon(Icons.check_rounded, size: 16, color: AppTheme.paper) : null),
         const SizedBox(width: 12),
-        Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name), if (member.isGuest) TextSpan(text: ' ضيف', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b)))]), style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
+        Expanded(child: Text.rich(TextSpan(children: [TextSpan(text: space.members.isNotEmpty && space.members.first.id == member.id ? AppLocalizations.of(context).rentYou : member.name), if (member.isGuest) TextSpan(text: ' ${AppLocalizations.of(context).spaceGuestSuffix}', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b)))]), style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
         Text(included ? spaceAmount(SpaceController.equalShares(double.tryParse(amount.text.trim().replaceAll(',', '')) ?? 0, includedMemberIds.toList()).firstOrNull?.amount ?? 0) : '—', style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
     );
@@ -172,7 +174,7 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
   Widget _exactRow(Brightness b, SpaceMember member) {
     final controller = exactControllers.putIfAbsent(member.id, () => TextEditingController());
     return Row(children: [
-      Expanded(child: Text(space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
+      Expanded(child: Text(space.members.isNotEmpty && space.members.first.id == member.id ? AppLocalizations.of(context).rentYou : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
       SizedBox(width: 86, height: 36, child: TextField(controller: controller, textAlign: TextAlign.center, keyboardType: const TextInputType.numberWithOptions(decimal: true), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600), decoration: InputDecoration(isDense: true, contentPadding: const EdgeInsets.symmetric(vertical: 8), border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: BorderSide(color: spacePillBorder(b)))), onChanged: (_) => setState(() {}))),
     ]);
   }
@@ -180,7 +182,7 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
   Widget _sharesRow(Brightness b, SpaceMember member) {
     final weight = shareWeights[member.id] ?? 1;
     return Row(children: [
-      Expanded(child: Text(space.members.isNotEmpty && space.members.first.id == member.id ? 'أنت' : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
+      Expanded(child: Text(space.members.isNotEmpty && space.members.first.id == member.id ? AppLocalizations.of(context).rentYou : member.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14))),
       Row(mainAxisSize: MainAxisSize.min, children: [
         IconButton(visualDensity: VisualDensity.compact, onPressed: weight <= 0 ? null : () => setState(() => shareWeights[member.id] = weight - 1), icon: const Icon(Icons.remove_circle_outline_rounded, size: 20)),
         SizedBox(width: 24, child: Text('$weight', textAlign: TextAlign.center, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600))),
@@ -203,15 +205,15 @@ class _SpaceExpenseFormScreenState extends ConsumerState<SpaceExpenseFormScreen>
     }
   }
 
-  String _summaryText(Space space, double total, List<ExpenseShare> shares) {
-    if (total <= 0) return 'أدخل المبلغ لمعرفة الأثر على «المال» والذمم.';
-    if (isGift) return 'يُسجَّل ${spaceAmount(total)} مصروفاً هدية بلا ذمّة على أحد.';
+  String _summaryText(AppLocalizations l, Space space, double total, List<ExpenseShare> shares) {
+    if (total <= 0) return l.spaceEnterAmountHint;
+    if (isGift) return l.spaceWillRecordGift(spaceAmount(total));
     final me = space.members.isEmpty ? null : space.members.first;
     final myShare = me == null ? 0.0 : (shares.where((item) => item.memberId == me.id).firstOrNull?.amount ?? 0);
     final othersCount = shares.where((item) => me == null || item.memberId != me.id).length;
     final myPaid = multiPayers?.where((item) => me != null && item.memberId == me.id).fold(0.0, (sum, item) => sum + item.amount) ?? (singlePayerId == me?.id ? total : 0.0);
-    if (myPaid <= 0) return 'يُسجَّل ${spaceAmount(total)} ذمّة عليك بالمساحة، بلا حركة بحسابك.';
-    return 'يُسجَّل ${spaceAmount(myPaid)} مصروفاً في حسابك، و${spaceAmount((myPaid - myShare).clamp(0, double.infinity))} ذمّة لك على $othersCount ${othersCount == 1 ? 'شخص' : 'أشخاص'}.';
+    if (myPaid <= 0) return l.spaceWillRecordDebtOnly(spaceAmount(total));
+    return l.spaceWillRecordExpenseAndCredit(spaceAmount(myPaid), spaceAmount((myPaid - myShare).clamp(0, double.infinity)), othersCount);
   }
 
   Future<void> _pickPayers(BuildContext context, Space space, double total) async {

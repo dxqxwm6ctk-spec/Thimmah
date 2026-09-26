@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_controller.dart';
 import 'space_ui.dart';
@@ -33,8 +34,9 @@ class _SpaceEditScreenState extends ConsumerState<SpaceEditScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
     final space = ref.watch(spaceControllerProvider).valueOrNull?.where((item) => item.id == widget.spaceId).firstOrNull;
-    if (space == null) return Scaffold(appBar: AppBar(), body: const Center(child: Text('المساحة غير موجودة')));
+    if (space == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(l.spaceNotFound)));
     if (!_initialized) {
       _initialized = true;
       name.text = space.name;
@@ -43,17 +45,17 @@ class _SpaceEditScreenState extends ConsumerState<SpaceEditScreen> {
       endDate = space.endDate;
     }
     return Scaffold(
-      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text('تعديل المساحة', style: AppTheme.titleStyle.copyWith(fontSize: 20))),
+      appBar: AppBar(leading: IconButton(icon: Icon(spaceBackArrow(context)), onPressed: () => context.pop()), title: Text(l.spaceEditTitle, style: AppTheme.titleStyle.copyWith(fontSize: 20))),
       body: SafeArea(
         child: Column(children: [
           Expanded(
             child: ListView(padding: const EdgeInsets.fromLTRB(22, 4, 22, 20), children: [
-              const SpaceFieldLabel('الاسم'),
+              SpaceFieldLabel(l.spaceName),
               TextField(controller: name),
               const SizedBox(height: 13),
-              const SpaceFieldLabel('التاريخ', optional: true),
+              SpaceFieldLabel(l.spaceDate, optional: true),
               SpacePickerField(
-                text: startDate == null ? 'اختياري' : (endDate == null ? spaceShortDate(startDate!) : '${spaceShortDate(startDate!)} – ${spaceShortDate(endDate!)}'),
+                text: startDate == null ? l.rentOptional : (endDate == null ? spaceShortDate(startDate!) : '${spaceShortDate(startDate!)} – ${spaceShortDate(endDate!)}'),
                 placeholder: startDate == null,
                 leading: Icons.calendar_month_outlined,
                 trailing: null,
@@ -63,11 +65,11 @@ class _SpaceEditScreenState extends ConsumerState<SpaceEditScreen> {
                 },
               ),
               const SizedBox(height: 13),
-              const SpaceFieldLabel('الميزانية', optional: true),
+              SpaceFieldLabel(l.spaceBudget, optional: true),
               TextField(controller: budget, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(suffixText: spaceCurrency)),
             ]),
           ),
-          Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 16), child: SpacePrimaryButton(label: 'حفظ', busy: saving, onPressed: () => _save(space))),
+          Padding(padding: const EdgeInsets.fromLTRB(22, 10, 22, 16), child: SpacePrimaryButton(label: l.spaceSaveShort, busy: saving, onPressed: () => _save(space))),
         ]),
       ),
     );

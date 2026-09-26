@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart' show DashedRoundedBorder;
 import '../domain/space_models.dart';
 import 'space_controller.dart';
@@ -30,11 +31,12 @@ class SpacesScreen extends ConsumerWidget {
       if (net < 0) totalOwedByMe += -net;
     }
 
+    final l = AppLocalizations.of(context);
     return Scaffold(
       appBar: AppBar(
-        title: Text('المساحات', style: AppTheme.titleStyle.copyWith(fontSize: 22)),
+        title: Text(l.spacesTitle, style: AppTheme.titleStyle.copyWith(fontSize: 22)),
         actions: [
-          if (sharingAvailable) IconButton(tooltip: 'لديّ رمز دعوة', onPressed: () => context.push('/spaces/invite'), icon: const Icon(Icons.vpn_key_outlined)),
+          if (sharingAvailable) IconButton(tooltip: l.spaceHaveInviteCode, onPressed: () => context.push('/spaces/invite'), icon: const Icon(Icons.vpn_key_outlined)),
         ],
       ),
       floatingActionButton: FloatingActionButton(
@@ -57,34 +59,39 @@ class SpacesScreen extends ConsumerWidget {
     return net < 0 ? 0 : 1;
   }
 
-  Widget _empty(BuildContext context, Brightness b, bool sharingAvailable) => ListView(
+  Widget _empty(BuildContext context, Brightness b, bool sharingAvailable) {
+    final l = AppLocalizations.of(context);
+    return ListView(
     padding: const EdgeInsets.fromLTRB(22, 40, 22, 40),
     children: [
       DashedRoundedBox(
         child: Column(children: [
           SpaceIconTile(icon: Icons.groups_rounded, color: spaceBrass(b), background: AppTheme.proBgOn(b), size: 64, radius: 18, iconSize: 32),
           const SizedBox(height: 16),
-          Text('ابدأ أول مساحة مشتركة', textAlign: TextAlign.center, style: AppTheme.sectionStyle.copyWith(fontSize: 19, fontWeight: FontWeight.w700)),
+          Text(l.spaceStartFirstSpace, textAlign: TextAlign.center, style: AppTheme.sectionStyle.copyWith(fontSize: 19, fontWeight: FontWeight.w700)),
           const SizedBox(height: 8),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 280),
-            child: Text('رحلة، سكن مشترك، أو عائلة — كل مصروف يُقسَّم لحظة إضافته، والتسوية تصير بأقل عدد تحويلات.', textAlign: TextAlign.center, style: AppTheme.bodyStyle.copyWith(fontSize: 14, height: 1.7, color: spaceSecondaryText(b))),
+            child: Text(l.spaceEmptyStateBody, textAlign: TextAlign.center, style: AppTheme.bodyStyle.copyWith(fontSize: 14, height: 1.7, color: spaceSecondaryText(b))),
           ),
           const SizedBox(height: 18),
-          FilledButton.icon(onPressed: () => context.push('/spaces/new'), icon: const Icon(Icons.add_rounded, size: 19), label: const Text('مساحة جديدة')),
-          if (sharingAvailable) ...[const SizedBox(height: 6), TextButton(onPressed: () => context.push('/spaces/invite'), child: const Text('لديك رمز دعوة؟'))],
+          FilledButton.icon(onPressed: () => context.push('/spaces/new'), icon: const Icon(Icons.add_rounded, size: 19), label: Text(l.spaceNewSpace)),
+          if (sharingAvailable) ...[const SizedBox(height: 6), TextButton(onPressed: () => context.push('/spaces/invite'), child: Text(l.spaceHaveInviteCodeQuestion))],
         ]),
       ),
     ],
   );
+  }
 
-  Widget _list(BuildContext context, Brightness b, List<Space> active, int archivedCount, double owedToMe, double owedByMe) => ListView(
+  Widget _list(BuildContext context, Brightness b, List<Space> active, int archivedCount, double owedToMe, double owedByMe) {
+    final l = AppLocalizations.of(context);
+    return ListView(
     padding: const EdgeInsets.fromLTRB(22, 4, 22, 100),
     children: [
       SpaceHero(children: [
         Row(children: [
-          Expanded(child: SpaceHeroLabel('لك في كل المساحات')),
-          Expanded(child: SpaceHeroLabel('عليك')),
+          Expanded(child: SpaceHeroLabel(l.spaceOwedToYouAcrossSpaces)),
+          Expanded(child: SpaceHeroLabel(l.spaceOwedByYouShort)),
         ]),
         const SizedBox(height: 6),
         Row(children: [
@@ -101,7 +108,7 @@ class SpacesScreen extends ConsumerWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(children: [
-              Expanded(child: Text('مساحات مؤرشفة · $archivedCount', style: AppTheme.labelStyle.copyWith(color: spaceMutedText(b)))),
+              Expanded(child: Text(l.spaceArchivedCount(archivedCount), style: AppTheme.labelStyle.copyWith(color: spaceMutedText(b)))),
               Icon(spaceChevron(context), size: 18, color: b == Brightness.dark ? AppTheme.darkIconInactive : AppTheme.iconInactive),
             ]),
           ),
@@ -109,59 +116,61 @@ class SpacesScreen extends ConsumerWidget {
       ],
     ],
   );
+  }
 
   Widget _spaceRow(BuildContext context, Brightness b, Space space) {
+    final l = AppLocalizations.of(context);
     final me = space.members.isEmpty ? null : space.members.first;
     final net = me == null ? 0.0 : space.netBalanceOf(me.id);
     final isPot = space.isPot;
     return SpaceCard(
       padding: const EdgeInsets.all(15),
       onTap: () => context.push('/spaces/${space.id}'),
-      child: isPot ? _potRow(b, space) : _splitRow(b, space, net),
+      child: isPot ? _potRow(l, b, space) : _splitRow(l, b, space, net),
     );
   }
 
-  Widget _splitRow(Brightness b, Space space, double net) => Row(children: [
+  Widget _splitRow(AppLocalizations l, Brightness b, Space space, double net) => Row(children: [
     SpaceIconTile(icon: spaceKindIcon(space.kind), color: spaceKindColor(space.kind, b), background: spaceKindBg(space.kind, b)),
     const SizedBox(width: 12),
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(space.name, style: AppTheme.bodyStyle.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
+        Text(space.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.bodyStyle.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
-        Text('${space.activeMembers.length} أعضاء · ${space.activeExpenses.isEmpty ? 'لا نشاط بعد' : 'آخر نشاط ${spaceShortDate(space.activeExpenses.first.date)}'}', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+        Text('${l.spaceMembersCount(space.activeMembers.length)} · ${space.activeExpenses.isEmpty ? l.spaceNoActivityShort : l.spaceLastActivity(spaceShortDate(space.activeExpenses.first.date))}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
         if (space.budget != null) ...[
           const SizedBox(height: 8),
-          _budgetBar(b, space),
+          _budgetBar(l, b, space),
         ],
       ]),
     ),
     if (net.abs() >= 0.01) ...[
       const SizedBox(width: 8),
       Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-        Text(net >= 0 ? 'لك' : 'عليك', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
+        Text(net >= 0 ? l.spaceOwedToYouShort : l.spaceOwedByYouShort, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
         Text(spaceAmount(net.abs()), style: AppTheme.bodyStyle.copyWith(fontSize: 16, fontWeight: FontWeight.w600, color: net >= 0 ? AppTheme.positiveOn(b) : AppTheme.negativeOn(b), fontFeatures: const [FontFeature.tabularFigures()])),
       ]),
     ],
   ]);
 
-  Widget _potRow(Brightness b, Space space) => Row(children: [
+  Widget _potRow(AppLocalizations l, Brightness b, Space space) => Row(children: [
     SpaceIconTile(icon: spaceKindIcon(space.kind), color: spaceKindColor(space.kind, b), background: spaceKindBg(space.kind, b)),
     const SizedBox(width: 12),
     Expanded(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text(space.name, style: AppTheme.bodyStyle.copyWith(fontSize: 16, fontWeight: FontWeight.w600)),
         const SizedBox(height: 2),
-        Text('صندوق مشترك · ${space.activeMembers.length} أعضاء', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
+        Text(l.spacePotSubtitle(space.activeMembers.length), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: spaceMutedText(b))),
       ]),
     ),
     const SizedBox(width: 8),
     Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-      Text('في الصندوق', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
+      Text(l.spaceInThePot, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
       Text(spaceAmount(space.potBalance), style: AppTheme.bodyStyle.copyWith(fontSize: 16, fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
     ]),
   ]);
 
-  Widget _budgetBar(Brightness b, Space space) {
+  Widget _budgetBar(AppLocalizations l, Brightness b, Space space) {
     final budget = space.budget!;
     final fraction = budget <= 0 ? 0.0 : (space.totalSpent / budget).clamp(0.0, 1.0);
     final daysLeft = space.endDate?.difference(DateTime.now()).inDays;
@@ -173,11 +182,11 @@ class SpacesScreen extends ConsumerWidget {
       const SizedBox(height: 6),
       Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
         Expanded(
-          child: Text('${spaceAmount(space.totalSpent)} من ميزانية ${spaceAmount(budget)} $spaceCurrency', overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b), fontFeatures: const [FontFeature.tabularFigures()])),
+          child: Text(l.spaceSpentOfBudget(spaceAmount(space.totalSpent), spaceAmount(budget), spaceCurrency), overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b), fontFeatures: const [FontFeature.tabularFigures()])),
         ),
         if (daysLeft != null && daysLeft >= 0) ...[
           const SizedBox(width: 6),
-          Text(daysLeft == 0 ? 'ينتهي اليوم' : 'باقي $daysLeft ${daysLeft == 1 ? 'يوم' : (daysLeft == 2 ? 'يومان' : 'أيام')}', style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b))),
+          Flexible(child: Text(daysLeft == 0 ? l.spaceEndsToday : l.spaceDaysLeft(daysLeft), maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: spaceMutedText(b)))),
         ],
       ]),
     ]);

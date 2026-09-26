@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../../core/theme/app_theme.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/space_models.dart';
 import 'space_ui.dart';
 import 'shared_space_controller.dart';
@@ -11,7 +12,7 @@ import 'shared_space_controller.dart';
 /// مشاركة مساحة محلية لأول مرة — ينشئها على الخادم ويرسل رمز دعوة.
 Future<void> showSpaceShareSheet(BuildContext context, WidgetRef ref, Space space) async {
   if (!ref.read(sharedSpaceAvailableProvider)) {
-    showSpaceError(context, const FormatException('المشاركة تتطلّب تسجيل الدخول'));
+    showSpaceError(context, FormatException(AppLocalizations.of(context).spaceSharingRequiresSignIn));
     return;
   }
   await showSpaceSheet<void>(context, builder: (_) => _ShareSheet(space: space));
@@ -31,11 +32,12 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
   @override
   Widget build(BuildContext context) {
     final b = Theme.of(context).brightness;
+    final l = AppLocalizations.of(context);
     final space = widget.space;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SpaceSheetHeader(title: 'مشاركة «${space.name}»', subtitle: '${space.activeMembers.length} أعضاء محليون سينتقلون للمساحة المشتركة'),
+      SpaceSheetHeader(title: l.spaceShareSpaceTitle(space.name), subtitle: l.spaceLocalMembersWillMove(space.activeMembers.length)),
       const SizedBox(height: 15),
-      SpaceInfoNote.text(Icons.info_outline_rounded, 'الأعضاء المحليون (بدون حساب فعلي) يبقون كضيوف — يدعوهم الأعضاء الحقيقيون لاحقاً بنفس رمز المساحة.'),
+      SpaceInfoNote.text(Icons.info_outline_rounded, l.spaceLocalMembersGuestNote),
       const SizedBox(height: 15),
       Container(
         height: 46,
@@ -44,12 +46,12 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
         child: Row(children: [
           Icon(Icons.vpn_key_outlined, size: 18, color: spaceMutedText(b)),
           const SizedBox(width: 10),
-          Expanded(child: Text(inviteCode ?? 'يُنشأ الرمز عند الإرسال', style: inviteCode == null ? AppTheme.labelStyle.copyWith(color: spaceMutedText(b)) : AppTheme.eyebrowMonoStyle.copyWith(fontSize: 15, letterSpacing: 3, color: spaceSecondaryText(b)))),
-          if (inviteCode != null) TextButton(onPressed: _copy, child: const Text('نسخ')),
+          Expanded(child: Text(inviteCode ?? l.spaceCodeCreatedOnSend, style: inviteCode == null ? AppTheme.labelStyle.copyWith(color: spaceMutedText(b)) : AppTheme.eyebrowMonoStyle.copyWith(fontSize: 15, letterSpacing: 3, color: spaceSecondaryText(b)))),
+          if (inviteCode != null) TextButton(onPressed: _copy, child: Text(l.spaceCopy)),
         ]),
       ),
       const SizedBox(height: 15),
-      SpacePrimaryButton(label: 'إرسال الدعوة', busy: busy, onPressed: _send),
+      SpacePrimaryButton(label: l.spaceSendInvite, busy: busy, onPressed: _send),
     ]);
   }
 
@@ -70,14 +72,14 @@ class _ShareSheetState extends ConsumerState<_ShareSheet> {
 
   Future<void> _send() async {
     final code = await _ensureInvite();
-    if (code == null) return;
-    await Share.share('أدعوك لمساحة «${widget.space.name}» في ذمّة.\nافتح ذمّة ← المال ← المساحات ← «لديّ رمز دعوة» وأدخل الرمز:\n$code');
+    if (code == null || !mounted) return;
+    await Share.share(AppLocalizations.of(context).spaceInviteShareMessage(widget.space.name, code));
   }
 
   Future<void> _copy() async {
     final code = await _ensureInvite();
     if (code == null) return;
     await Clipboard.setData(ClipboardData(text: code));
-    if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('نُسخ رمز الدعوة')));
+    if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).spaceInviteCodeCopied)));
   }
 }
