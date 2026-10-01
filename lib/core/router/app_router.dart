@@ -13,6 +13,7 @@ import '../../features/people/presentation/people_screen.dart';
 import '../../features/people/presentation/repayment_planner_screen.dart';
 import '../../features/pro/presentation/pro_screen.dart';
 import '../../features/settings/presentation/audit_history_screen.dart';
+import '../../features/settings/presentation/profile_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/finance/presentation/cash_flow_forecast_screen.dart';
 import '../../features/finance/presentation/categories_screen.dart';
@@ -259,6 +260,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             builder: (context, state) => const AuditHistoryScreen(),
           ),
           GoRoute(
+            path: '/profile',
+            builder: (context, state) => const ProfileScreen(),
+          ),
+          GoRoute(
             path: '/calendar',
             builder: (context, state) => const FinancialCalendarScreen(),
           ),
@@ -487,13 +492,18 @@ class AppScaffold extends ConsumerWidget {
   static const _businessPaths = ['/home', '/business/customers', '/money', '/business/invoices', '/settings'];
 
   /// الـFAB يظهر بس بالتبويبات اللي فيها إجراء "إضافة" أساسي واحد
-  /// وواضح (شخص جديد، أو عميل جديد بالوضع التجاري). Money وPlans/
-  /// Invoices عندهم أكتر من نوع إضافة أو أزرار إضافة inline خاصة بيهم
-  /// — FAB عام بينفعش يحدد أيّها بلا التباس. Insights ماله أي إجراء
-  /// إنشاء أصلاً. صفحة الرئيسية بالوضع التجاري (`CompanyHomeScreen`)
-  /// عندها FAB خاص فيها ("فاتورة جديدة")، فهون منستثنيها حتى ما يصير
-  /// فيه FAB مكرّر فوق فاتورة.
-  static const _fabPaths = {'/home', '/people', '/business/customers'};
+  /// وواضح (عميل جديد بالوضع التجاري). Money وPlans/Invoices عندهم
+  /// أكتر من نوع إضافة أو أزرار إضافة inline خاصة بيهم — FAB عام
+  /// بينفعش يحدد أيّها بلا التباس. Insights ماله أي إجراء إنشاء
+  /// أصلاً. صفحة الرئيسية بالوضع التجاري (`CompanyHomeScreen`) عندها
+  /// FAB خاص فيها ("فاتورة جديدة")، فهون منستثنيها حتى ما يصير فيه
+  /// FAB مكرّر فوق فاتورة.
+  ///
+  /// **`/people` مستثناة عمداً**: `PeopleScreen` عندها `Scaffold`
+  /// وFAB خاصّين فيها (زر "شخص +" الممتد بأسفل الشاشة) — لو ضفناها
+  /// هون بيطلع فوقه زر دائري تاني بنفس الوظيفة (عطل حقيقي انلقط
+  /// بالتطبيق: زرّين متلاصقين بأسفل شاشة الأشخاص).
+  static const _fabPaths = {'/home', '/business/customers'};
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -502,53 +512,85 @@ class AppScaffold extends ConsumerWidget {
     final isBusiness = ref.watch(accountModeProvider) == AccountMode.business;
     final paths = isBusiness ? _businessPaths : _individualPaths;
     final selectedIndex = paths.indexWhere((path) => location == path);
+    final safeIndex = selectedIndex < 0 ? 0 : selectedIndex;
     // FAB "الذمم" بالوضع التجاري بيفتح نموذج عميل جديد، والرئيسية
     // التجارية عندها FAB خاص فيها ("فاتورة جديدة") — فما منكرّره هون.
     final showFab = _fabPaths.contains(location) && location != '/home';
     final brightness = Theme.of(context).brightness;
+    final destinations = _destinations(l10n, isBusiness);
+    final fab = showFab
+        ? FloatingActionButton(
+            onPressed: () => context.push(isBusiness && location == '/business/customers' ? '/business/customers/new' : '/people/new'),
+            backgroundColor: AppTheme.brassOn(brightness),
+            foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
+            shape: const StadiumBorder(),
+            child: const Icon(Icons.person_add_alt_1_rounded, size: 26),
+          )
+        : null;
+
+    // الوضع التجاري: تخطيط سطح مكتب حقيقي — sidebar ثابت جانبي بدل
+    // شريط سفلي، والمحتوى بالعرض الكامل المتبقي (بلا تحديد أقصى عرض
+    // من `app.dart`، شوف تعليقها). موجود بأي منصّة طالما الوضع تجاري
+    // (شوف قرار المستخدم بالمحادثة) — لا حسب المنصّة أو عرض النافذة.
+    if (isBusiness) {
+      return Scaffold(
+        body: SafeArea(
+          child: Row(children: [
+            NavigationRail(
+              selectedIndex: safeIndex,
+              onDestinationSelected: (index) => context.go(paths[index]),
+              labelType: NavigationRailLabelType.all,
+              backgroundColor: AppTheme.cardBgOn(brightness),
+              leading: fab == null ? null : Padding(padding: const EdgeInsets.only(bottom: 12), child: fab),
+              destinations: [
+                for (final destination in destinations)
+                  NavigationRailDestination(icon: destination.icon, selectedIcon: destination.selectedIcon!, label: Text(destination.label)),
+              ],
+            ),
+            const VerticalDivider(width: 1),
+            Expanded(child: child),
+          ]),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(child: child),
-      floatingActionButton: showFab
-          ? FloatingActionButton(
-              onPressed: () => context.push(isBusiness && location == '/business/customers' ? '/business/customers/new' : '/people/new'),
-              backgroundColor: AppTheme.brassOn(brightness),
-              foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
-              shape: const StadiumBorder(),
-              child: const Icon(Icons.person_add_alt_1_rounded, size: 26),
-            )
-          : null,
+      floatingActionButton: fab,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
       bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedIndex < 0 ? 0 : selectedIndex,
+        selectedIndex: safeIndex,
         onDestinationSelected: (index) => context.go(paths[index]),
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.grid_view_outlined),
-            selectedIcon: const Icon(Icons.grid_view_rounded),
-            label: l10n.homeSubtitle,
-          ),
-          NavigationDestination(
-            icon: Icon(isBusiness ? Icons.groups_outlined : Icons.people_alt_outlined),
-            selectedIcon: Icon(isBusiness ? Icons.groups_rounded : Icons.people_alt_rounded),
-            label: isBusiness ? 'الذمم' : l10n.people,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
-            label: l10n.money,
-          ),
-          NavigationDestination(
-            icon: Icon(isBusiness ? Icons.receipt_long_outlined : Icons.event_note_outlined),
-            selectedIcon: Icon(isBusiness ? Icons.receipt_long_rounded : Icons.event_note_rounded),
-            label: isBusiness ? 'الفواتير' : l10n.plans,
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.settings_outlined),
-            selectedIcon: const Icon(Icons.settings_rounded),
-            label: l10n.settings,
-          ),
-        ],
+        destinations: destinations,
       ),
     );
   }
+
+  List<NavigationDestination> _destinations(AppLocalizations l10n, bool isBusiness) => [
+        NavigationDestination(
+          icon: const Icon(Icons.grid_view_outlined),
+          selectedIcon: const Icon(Icons.grid_view_rounded),
+          label: l10n.homeSubtitle,
+        ),
+        NavigationDestination(
+          icon: Icon(isBusiness ? Icons.groups_outlined : Icons.people_alt_outlined),
+          selectedIcon: Icon(isBusiness ? Icons.groups_rounded : Icons.people_alt_rounded),
+          label: isBusiness ? 'الذمم' : l10n.people,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.account_balance_wallet_outlined),
+          selectedIcon: const Icon(Icons.account_balance_wallet_rounded),
+          label: l10n.money,
+        ),
+        NavigationDestination(
+          icon: Icon(isBusiness ? Icons.receipt_long_outlined : Icons.event_note_outlined),
+          selectedIcon: Icon(isBusiness ? Icons.receipt_long_rounded : Icons.event_note_rounded),
+          label: isBusiness ? 'الفواتير' : l10n.plans,
+        ),
+        NavigationDestination(
+          icon: const Icon(Icons.settings_outlined),
+          selectedIcon: const Icon(Icons.settings_rounded),
+          label: l10n.settings,
+        ),
+      ];
 }

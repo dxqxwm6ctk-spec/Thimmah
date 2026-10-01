@@ -13,3 +13,11 @@ const appDeveloperName = 'Alhasan Farag';
 /// كاملة (وقناة منصّة) لعرض سطر واحد نصّي مبالغة، والقيمة بتتغير مرة
 /// كل إصدار مع تعديل `pubspec.yaml` نفسه.
 const appVersionLabel = '1.0.1';
+
+/// روابط موقع الدعم الثابت (`support-site/`) — نفس القيمة المضبوطة
+/// بـ`support-site/site-config.js`. مصدر واحد حتى ما تتفرّق الروابط
+/// بين الموقع والتطبيق مع أي تغيير مستقبلي.
+const _supportSiteUrl = 'https://thimmah.netlify.app';
+const supportHelpUrl = _supportSiteUrl;
+const supportPrivacyUrl = '$_supportSiteUrl/privacy';
+const supportTermsUrl = '$_supportSiteUrl/terms';

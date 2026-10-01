@@ -16,8 +16,12 @@ final biometricLockServiceProvider = Provider<BiometricLockService>((ref) => Noo
 /// بمصادقة Firebase ولا بجلسة Supabase. لو فشل أو مش متاح، التطبيق
 /// بيضل شغّالاً عادي — القفل اختياري وراحة، مش شرط دخول.
 class AppLockGate extends ConsumerStatefulWidget {
-  const AppLockGate({super.key, required this.child});
+  const AppLockGate({super.key, required this.child, DateTime Function()? now}) : _now = now ?? DateTime.now;
   final Widget child;
+
+  /// مصدر الوقت الحالي — قابل للتبديل بالاختبارات فقط (محاكاة مرور
+  /// الوقت بلا انتظار حقيقي). الاستعمال الفعلي دايماً `DateTime.now`.
+  final DateTime Function() _now;
 
   @override
   ConsumerState<AppLockGate> createState() => _AppLockGateState();
@@ -26,6 +30,11 @@ class AppLockGate extends ConsumerStatefulWidget {
 class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingObserver {
   bool _unlocked = false;
   bool _authenticating = false;
+
+  /// وقت الخروج للخلفية — يُستعمل لحساب مدة الغياب عند الرجوع، حتى
+  /// نقارنها بمدة السماح المختارة (`autoLockDelay`) بدل القفل الفوري
+  /// دائماً.
+  DateTime? _pausedAt;
 
   @override
   void initState() {
@@ -45,15 +54,30 @@ class _AppLockGateState extends ConsumerState<AppLockGate> with WidgetsBindingOb
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
-      // نقفل فوراً عند الخروج للخلفية — ما ننتظر لحد الرجوع، حتى لقطة
-      // شاشة (App Switcher) ما تعرض محتوى مالي قبل ما يعيد المستخدم فتحه.
-      if (_locked && _unlocked) setState(() => _unlocked = false);
+      if (!_locked) return;
+      _pausedAt ??= widget._now();
+      // "فوراً" فقط: نقفل الشاشة هون قبل عرض App Switcher، بدل الانتظار
+      // لحد الرجوع. أي مدة سماح أطول تبقى الشاشة مفتوحة بالخلفية —
+      // مقايضة مقصودة (المستخدم اختار مدة أطول من الفوري بنفسه).
+      if (_unlocked && _autoLockDelay == AutoLockDelay.immediate) setState(() => _unlocked = false);
     } else if (state == AppLifecycleState.resumed) {
-      if (_locked && !_unlocked && !_authenticating) _authenticate();
+      final pausedAt = _pausedAt;
+      _pausedAt = null;
+      if (!_locked || !_unlocked) {
+        if (_locked && !_unlocked && !_authenticating) _authenticate();
+        return;
+      }
+      if (pausedAt == null) return;
+      final awayFor = widget._now().difference(pausedAt);
+      if (awayFor >= _autoLockDelay.duration && !_authenticating) {
+        setState(() => _unlocked = false);
+        _authenticate();
+      }
     }
   }
 
   bool get _locked => ref.watch(settingsControllerProvider).biometricLockEnabled;
+  AutoLockDelay get _autoLockDelay => ref.watch(settingsControllerProvider).autoLockDelay;
 
   @override
   Widget build(BuildContext context) {

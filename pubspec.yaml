@@ -37,6 +37,7 @@ dependencies:
   shared_preferences: ^2.5.3
   file_picker: ^8.1.7
   share_plus: ^10.1.4
+  url_launcher: ^6.3.1
   flutter_local_notifications: ^19.4.1
   timezone: ^0.10.1
   # لتصدير التقارير كملف PDF فعلي — Flutter بلا مكتبة ما فيه كاتب PDF أصلاً.
@@ -105,6 +106,7 @@ flutter:
 
   assets:
     - assets/fonts/NotoNaskhArabic-Regular.ttf
+    - assets/images/auth_orbit/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

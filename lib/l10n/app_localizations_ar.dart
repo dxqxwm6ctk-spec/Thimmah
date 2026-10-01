@@ -743,6 +743,48 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileHint => 'اسمك وصورتك ومعلوماتك';
 
   @override
+  String get profileScreenTitle => 'الملف الشخصي';
+
+  @override
+  String get profilePhotoHint => 'اضغط لتغيير الصورة';
+
+  @override
+  String get profileNameLabel => 'الاسم';
+
+  @override
+  String get profileNameHint => 'اكتب اسمك';
+
+  @override
+  String get profilePhoneLabel => 'رقم الهاتف';
+
+  @override
+  String get profilePhoneHint => 'مثال: 0790000000';
+
+  @override
+  String get profileEmailLabel => 'البريد الإلكتروني';
+
+  @override
+  String get profileEmailReadOnlyHint =>
+      'مرتبط بحساب الدخول، لا يمكن تغييره هنا';
+
+  @override
+  String get profileSaveAction => 'حفظ';
+
+  @override
+  String get profileSavedMessage => 'تم حفظ الملف الشخصي';
+
+  @override
+  String get profileSaveFailedMessage =>
+      'تعذّر حفظ الملف الشخصي، حاول مرة أخرى';
+
+  @override
+  String get profilePhotoUploadFailedMessage =>
+      'تعذّر رفع الصورة، حاول مرة أخرى';
+
+  @override
+  String get profileNameRequiredMessage => 'الاسم مطلوب';
+
+  @override
   String get remindersHint => 'مواعيد التنبيه قبل الاستحقاق';
 
   @override
@@ -1312,7 +1354,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get authTagline => 'سجّل دخولك لحفظ بياناتك';
+  String get authTagline => 'ديونك، إيجاراتك، ومساحاتك المشتركة';
 
   @override
   String get continueWithGoogle => 'المتابعة باستخدام Google';
@@ -4194,4 +4236,338 @@ class AppLocalizationsAr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get debtsAndPeopleShortcut => 'الديون والأشخاص';
+
+  @override
+  String get sharedSpacesShortcut => 'المساحات';
+
+  @override
+  String get searchByNoteOrPerson => 'ابحث بالملاحظة أو الشخص';
+
+  @override
+  String get personShort => 'شخص';
+
+  @override
+  String get needsFollowUp => 'بحاجة لمتابعة';
+
+  @override
+  String get theRest => 'الباقي';
+
+  @override
+  String get owedToMeTotal => 'لك عند الناس';
+
+  @override
+  String get owedByMeTotal => 'عليك للناس';
+
+  @override
+  String netInYourFavor(String amount) {
+    return 'الصافي $amount لصالحك';
+  }
+
+  @override
+  String netAgainstYou(String amount) {
+    return 'الصافي $amount عليك';
+  }
+
+  @override
+  String get recordFirstDebt => 'سجّل أول ذمّة';
+
+  @override
+  String get recordFirstDebtHint =>
+      'أضف شخص أعطيته أو أخذت منه مصاري، وذمّة بتحفظ الحساب وبتذكّر الطرفين.';
+
+  @override
+  String get addPersonAction => 'إضافة شخص';
+
+  @override
+  String get chooseFromContacts => 'اختيار من جهات الاتصال';
+
+  @override
+  String get orStartWith => 'أو ابدأ بـ';
+
+  @override
+  String get iGaveSomeoneMoney => 'أعطيت حدا مصاري';
+
+  @override
+  String get iTookMoneyFromSomeone => 'أخذت من حدا مصاري';
+
+  @override
+  String get sharedExpenseWithGroup => 'مصروف مشترك مع مجموعة';
+
+  @override
+  String get contactPickFailed => 'تعذّر اختيار جهة الاتصال';
+
+  @override
+  String get owedToMeShort => 'لك';
+
+  @override
+  String get owedByMeShort => 'عليك';
+
+  @override
+  String overdueByDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'متأخر $days يوم',
+      many: 'متأخر $days يوماً',
+      few: 'متأخر $days أيام',
+      two: 'متأخر يومين',
+      one: 'متأخر يوماً',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueTodayLabel => 'مستحق اليوم';
+
+  @override
+  String dueInDaysLabel(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'مستحق بعد $days يوم',
+      many: 'مستحق بعد $days يوماً',
+      few: 'مستحق بعد $days أيام',
+      two: 'مستحق بعد يومين',
+      one: 'مستحق بعد يوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billShort => 'فاتورة';
+
+  @override
+  String get overdueSection => 'متأخرة';
+
+  @override
+  String get thisWeekSection => 'هذا الأسبوع';
+
+  @override
+  String get laterSection => 'لاحقاً';
+
+  @override
+  String get dueWithin7Days => 'مستحق خلال 7 أيام';
+
+  @override
+  String billsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count فواتير',
+      many: '$count فاتورة',
+      few: '$count فواتير',
+      two: 'فاتورتان',
+      one: 'فاتورة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count متأخرة',
+      many: '$count متأخرة',
+      few: '$count متأخرة',
+      two: 'متأخرتان',
+      one: 'متأخرة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wasDueOn(String date) {
+    return 'كان مستحق $date';
+  }
+
+  @override
+  String get electricityBill => 'كهرباء';
+
+  @override
+  String get waterBill => 'مياه';
+
+  @override
+  String get internetBill => 'إنترنت';
+
+  @override
+  String get mobileBill => 'موبايل';
+
+  @override
+  String get gasBill => 'غاز';
+
+  @override
+  String get schoolInstallmentBill => 'قسط مدرسة';
+
+  @override
+  String get noBillsYet => 'ما في فواتير لسا';
+
+  @override
+  String get noBillsYetHint =>
+      'أضف فواتيرك الشهرية، وذمّة بتذكّرك قبل موعدها وبتسجّلها بمصاريفك لما تدفعها.';
+
+  @override
+  String get startWithOneOfThese => 'ابدأ بواحدة من هدول';
+
+  @override
+  String get scanBill => 'تصوير فاتورة';
+
+  @override
+  String get createAccountAction => 'إنشاء حساب';
+
+  @override
+  String get accountTypeSetting => 'نوع الحساب';
+
+  @override
+  String get accountTypeBusinessHint => 'التبديل لا يحذف أي بيانات';
+
+  @override
+  String get accountTypePersonalHint => 'التبديل لا يحذف أي بيانات';
+
+  @override
+  String get accountTypeBusiness => 'أعمال';
+
+  @override
+  String get accountTypePersonal => 'شخصي';
+
+  @override
+  String get privateModeSetting => 'الوضع الخاص';
+
+  @override
+  String get privateModeHint => 'إخفاء المبالغ في كل الشاشات';
+
+  @override
+  String get appLockSetting => 'قفل التطبيق';
+
+  @override
+  String get appLockOnHint => 'Face ID أو بصمة الإصبع';
+
+  @override
+  String get autoLockSetting => 'القفل التلقائي';
+
+  @override
+  String get autoLockAfterMinute => 'بعد دقيقة';
+
+  @override
+  String get sectionNotifications => 'الإشعارات';
+
+  @override
+  String get remindersSetting => 'التذكيرات';
+
+  @override
+  String get enabledLabel => 'مفعّلة';
+
+  @override
+  String get sectionPreferences => 'التفضيلات';
+
+  @override
+  String get defaultCurrencySetting => 'العملة الافتراضية';
+
+  @override
+  String get defaultCurrencyHint => 'العملة المستعملة بكل الشاشات';
+
+  @override
+  String get backupAndRestoreSetting => 'النسخ الاحتياطي والاستعادة';
+
+  @override
+  String get editHistorySetting => 'سجلّ التعديلات';
+
+  @override
+  String get sectionSupport => 'الدعم';
+
+  @override
+  String get helpAndSupportSetting => 'المساعدة والدعم';
+
+  @override
+  String get privacyAndTermsSetting => 'الخصوصية والشروط';
+
+  @override
+  String aboutVersionLine(String version) {
+    return 'ذمّة · الإصدار $version';
+  }
+
+  @override
+  String get couldNotOpenLink => 'تعذّر فتح الرابط';
+
+  @override
+  String get letsStart => 'لنبدأ';
+
+  @override
+  String get welcomeToApp => 'أهلاً بك في ذمّة';
+
+  @override
+  String get needsYourAttention => 'يحتاج انتباهك';
+
+  @override
+  String allCountLabel(num count) {
+    return 'الكل · $count';
+  }
+
+  @override
+  String get viewAllAction => 'عرض الكل';
+
+  @override
+  String get remindAction => 'ذكّره';
+
+  @override
+  String get viewAction => 'عرض';
+
+  @override
+  String get expenseAction => 'مصروف';
+
+  @override
+  String get incomeAction => 'دخل';
+
+  @override
+  String get newDebtAction => 'ذمّة جديدة';
+
+  @override
+  String get scanAction => 'تصوير';
+
+  @override
+  String get setUpYourThimmah => 'جهّز ذمّتك';
+
+  @override
+  String stepOfThree(num step) {
+    return '$step من 3';
+  }
+
+  @override
+  String get addCurrentBalance => 'أضف رصيدك الحالي';
+
+  @override
+  String get addCurrentBalanceHint => 'نقد أو حساب بنكي';
+
+  @override
+  String get recordFirstDebtStep => 'سجّل أول ذمّة';
+
+  @override
+  String get recordFirstDebtStepHint => 'مين إلك عنده أو مين إله عندك';
+
+  @override
+  String get addBillOrRentStep => 'أضف فاتورة أو إيجار';
+
+  @override
+  String get addBillOrRentStepHint => 'وذمّة بتذكّرك قبل الموعد';
+
+  @override
+  String get startAction => 'ابدأ';
+
+  @override
+  String get autoLockImmediate => 'فوراً';
+
+  @override
+  String get autoLockOneMinute => 'بعد دقيقة';
+
+  @override
+  String get autoLockFiveMinutes => 'بعد 5 دقائق';
+
+  @override
+  String get autoLockFifteenMinutes => 'بعد 15 دقيقة';
+
+  @override
+  String get orSeparator => 'أو';
 }

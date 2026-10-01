@@ -150,7 +150,9 @@ bool Win32Window::Create(const std::wstring& title,
 }
 
 bool Win32Window::Show() {
-  return ShowWindow(window_handle_, SW_SHOWNORMAL);
+  // مكبّرة على كامل الشاشة من أول فتح — التطبيق موبايل أصلاً وبيبين
+  // صغير جداً بمنتصف الشاشة لو فتح بالحجم الافتراضي (1280×720).
+  return ShowWindow(window_handle_, SW_SHOWMAXIMIZED);
 }
 
 // static

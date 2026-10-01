@@ -116,6 +116,27 @@ class AuthController extends StateNotifier<AuthState> {
 
   Future<void> logout() => FirebaseAuth.instance.signOut();
 
+  /// تحديث اسم العرض من شاشة الملف الشخصي.
+  ///
+  /// بيحدّث Firebase (مصدر الحقيقة لباقي التطبيق — `user.displayName`
+  /// المستعمل بالأفاتار وغيره) ثم يعكسها بسجل Supabase المرافق حتى
+  /// ما يضلّوا غير متزامنين. رقم الهاتف وصورة الحساب مش عند Firebase
+  /// (Google/Apple ما بترجّعهم بشكل قابل للتحديث)، فبيضلّوا بمستودع
+  /// Supabase فقط — شوف [SupabaseUserProfileRepository.updateDetails].
+  Future<void> updateProfile({required String displayName, required String phone}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+    await user.updateDisplayName(displayName);
+    await user.reload();
+    final refreshed = FirebaseAuth.instance.currentUser;
+    await SupabaseUserProfileRepository().updateDetails(
+      uid: user.uid,
+      displayName: displayName,
+      phone: phone,
+    );
+    state = AuthState(status: AuthStatus.authenticated, user: refreshed ?? user);
+  }
+
   Future<void> _run(Future<void> Function() action) async {
     state = AuthState(status: AuthStatus.loading, user: state.user);
     try {

@@ -748,6 +748,48 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileHint => 'Your name, photo and details';
 
   @override
+  String get profileScreenTitle => 'Profile';
+
+  @override
+  String get profilePhotoHint => 'Tap to change photo';
+
+  @override
+  String get profileNameLabel => 'Name';
+
+  @override
+  String get profileNameHint => 'Enter your name';
+
+  @override
+  String get profilePhoneLabel => 'Phone number';
+
+  @override
+  String get profilePhoneHint => 'e.g. 0790000000';
+
+  @override
+  String get profileEmailLabel => 'Email';
+
+  @override
+  String get profileEmailReadOnlyHint =>
+      'Linked to your sign-in account, cannot be changed here';
+
+  @override
+  String get profileSaveAction => 'Save';
+
+  @override
+  String get profileSavedMessage => 'Profile saved';
+
+  @override
+  String get profileSaveFailedMessage =>
+      'Could not save profile, please try again';
+
+  @override
+  String get profilePhotoUploadFailedMessage =>
+      'Could not upload photo, please try again';
+
+  @override
+  String get profileNameRequiredMessage => 'Name is required';
+
+  @override
   String get remindersHint => 'When to notify you before a due date';
 
   @override
@@ -1325,7 +1367,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get authTagline => 'Sign in to keep your data safe';
+  String get authTagline => 'Your debts, rent, and shared spaces';
 
   @override
   String get continueWithGoogle => 'Continue with Google';
@@ -4174,4 +4216,327 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get debtsAndPeopleShortcut => 'Debts & people';
+
+  @override
+  String get sharedSpacesShortcut => 'Shared spaces';
+
+  @override
+  String get searchByNoteOrPerson => 'Search by note or person';
+
+  @override
+  String get personShort => 'Person';
+
+  @override
+  String get needsFollowUp => 'Needs follow-up';
+
+  @override
+  String get theRest => 'The rest';
+
+  @override
+  String get owedToMeTotal => 'Owed to you';
+
+  @override
+  String get owedByMeTotal => 'You owe others';
+
+  @override
+  String netInYourFavor(String amount) {
+    return 'Net $amount in your favor';
+  }
+
+  @override
+  String netAgainstYou(String amount) {
+    return 'Net $amount against you';
+  }
+
+  @override
+  String get recordFirstDebt => 'Record your first debt';
+
+  @override
+  String get recordFirstDebtHint =>
+      'Add a person you gave or took money from, and Thimmah keeps the account and reminds both sides.';
+
+  @override
+  String get addPersonAction => 'Add person';
+
+  @override
+  String get chooseFromContacts => 'Choose from contacts';
+
+  @override
+  String get orStartWith => 'Or start with';
+
+  @override
+  String get iGaveSomeoneMoney => 'I gave someone money';
+
+  @override
+  String get iTookMoneyFromSomeone => 'I took money from someone';
+
+  @override
+  String get sharedExpenseWithGroup => 'Shared expense with a group';
+
+  @override
+  String get contactPickFailed => 'Couldn\'t pick the contact';
+
+  @override
+  String get owedToMeShort => 'owed to you';
+
+  @override
+  String get owedByMeShort => 'you owe';
+
+  @override
+  String overdueByDays(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Overdue $days days',
+      one: 'Overdue 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dueTodayLabel => 'Due today';
+
+  @override
+  String dueInDaysLabel(num days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Due in $days days',
+      one: 'Due in 1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get billShort => 'Bill';
+
+  @override
+  String get overdueSection => 'Overdue';
+
+  @override
+  String get thisWeekSection => 'This week';
+
+  @override
+  String get laterSection => 'Later';
+
+  @override
+  String get dueWithin7Days => 'Due within 7 days';
+
+  @override
+  String billsCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bills',
+      one: '1 bill',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String overdueCountLabel(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count overdue',
+      one: '1 overdue',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String wasDueOn(String date) {
+    return 'Was due $date';
+  }
+
+  @override
+  String get electricityBill => 'Electricity';
+
+  @override
+  String get waterBill => 'Water';
+
+  @override
+  String get internetBill => 'Internet';
+
+  @override
+  String get mobileBill => 'Mobile';
+
+  @override
+  String get gasBill => 'Gas';
+
+  @override
+  String get schoolInstallmentBill => 'School installment';
+
+  @override
+  String get noBillsYet => 'No bills yet';
+
+  @override
+  String get noBillsYetHint =>
+      'Add your monthly bills, and Thimmah reminds you before they\'re due and logs them as expenses once paid.';
+
+  @override
+  String get startWithOneOfThese => 'Start with one of these';
+
+  @override
+  String get scanBill => 'Scan bill';
+
+  @override
+  String get createAccountAction => 'Create account';
+
+  @override
+  String get accountTypeSetting => 'Account type';
+
+  @override
+  String get accountTypeBusinessHint => 'Switching doesn\'t delete any data';
+
+  @override
+  String get accountTypePersonalHint => 'Switching doesn\'t delete any data';
+
+  @override
+  String get accountTypeBusiness => 'Business';
+
+  @override
+  String get accountTypePersonal => 'Personal';
+
+  @override
+  String get privateModeSetting => 'Private mode';
+
+  @override
+  String get privateModeHint => 'Hide amounts on all screens';
+
+  @override
+  String get appLockSetting => 'App lock';
+
+  @override
+  String get appLockOnHint => 'Face ID or fingerprint';
+
+  @override
+  String get autoLockSetting => 'Auto-lock';
+
+  @override
+  String get autoLockAfterMinute => 'After 1 minute';
+
+  @override
+  String get sectionNotifications => 'Notifications';
+
+  @override
+  String get remindersSetting => 'Reminders';
+
+  @override
+  String get enabledLabel => 'Enabled';
+
+  @override
+  String get sectionPreferences => 'Preferences';
+
+  @override
+  String get defaultCurrencySetting => 'Default currency';
+
+  @override
+  String get defaultCurrencyHint => 'The currency used across all screens';
+
+  @override
+  String get backupAndRestoreSetting => 'Backup & restore';
+
+  @override
+  String get editHistorySetting => 'Edit history';
+
+  @override
+  String get sectionSupport => 'Support';
+
+  @override
+  String get helpAndSupportSetting => 'Help & support';
+
+  @override
+  String get privacyAndTermsSetting => 'Privacy & terms';
+
+  @override
+  String aboutVersionLine(String version) {
+    return 'Thimmah · Version $version';
+  }
+
+  @override
+  String get couldNotOpenLink => 'Couldn\'t open the link';
+
+  @override
+  String get letsStart => 'Let\'s start';
+
+  @override
+  String get welcomeToApp => 'Welcome to Thimmah';
+
+  @override
+  String get needsYourAttention => 'Needs your attention';
+
+  @override
+  String allCountLabel(num count) {
+    return 'All · $count';
+  }
+
+  @override
+  String get viewAllAction => 'View all';
+
+  @override
+  String get remindAction => 'Remind him';
+
+  @override
+  String get viewAction => 'View';
+
+  @override
+  String get expenseAction => 'Expense';
+
+  @override
+  String get incomeAction => 'Income';
+
+  @override
+  String get newDebtAction => 'New debt';
+
+  @override
+  String get scanAction => 'Scan';
+
+  @override
+  String get setUpYourThimmah => 'Set up your Thimmah';
+
+  @override
+  String stepOfThree(num step) {
+    return '$step of 3';
+  }
+
+  @override
+  String get addCurrentBalance => 'Add your current balance';
+
+  @override
+  String get addCurrentBalanceHint => 'Cash or bank account';
+
+  @override
+  String get recordFirstDebtStep => 'Record your first debt';
+
+  @override
+  String get recordFirstDebtStepHint => 'Who owes you or who you owe';
+
+  @override
+  String get addBillOrRentStep => 'Add a bill or rent';
+
+  @override
+  String get addBillOrRentStepHint =>
+      'And Thimmah reminds you before the due date';
+
+  @override
+  String get startAction => 'Start';
+
+  @override
+  String get autoLockImmediate => 'Immediately';
+
+  @override
+  String get autoLockOneMinute => 'After 1 minute';
+
+  @override
+  String get autoLockFiveMinutes => 'After 5 minutes';
+
+  @override
+  String get autoLockFifteenMinutes => 'After 15 minutes';
+
+  @override
+  String get orSeparator => 'or';
 }

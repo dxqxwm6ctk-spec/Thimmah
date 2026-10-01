@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/app_info.dart';
 import '../../../core/theme/app_theme.dart';
@@ -40,51 +41,41 @@ class SettingsScreen extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
         Text(l10n.settings, style: AppTheme.titleStyle),
-        Text(l10n.settingsSubtitle, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
 
-        // ── 1. الحساب ──────────────────────────────────────────────
-        // حالة الحساب وتسجيل الدخول/الخروج بنفس المجموعة: كانوا
-        // مفصولين ببطاقتين بعيدتين رغم إنهم نفس الموضوع.
-        _sectionLabel(l10n.sectionAccount, brightness),
-        Card(
-          child: Column(
-            children: [
-              ListTile(
-                leading: isAuthenticated
-                    // صورة حساب جوجل لو متوفرة. Apple ما بتعطي صورة
-                    // إطلاقاً، فبيظهر بديل الأحرف — مقصود لا عطل.
-                    ? AccountAvatar(photoUrl: auth.user?.photoURL, fallbackLabel: accountLabel)
-                    : Icon(Icons.person_outline, color: AppTheme.textMutedOn(brightness)),
-                title: Text(
-                  isAuthenticated ? l10n.registeredAccount : l10n.guestAccountTitle,
-                  style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Text(
-                  isAuthenticated ? accountLabel : l10n.loginHint,
-                  style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
-                ),
+        // ── بطاقة حالة الحساب — سطح حبر داكن بزرّين، لا سطر عادي وسطر
+        // دخول/خروج منفصلين. توضّح فوراً وين محفوظة بياناتك (16a).
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCardLarge)),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              isAuthenticated
+                  ? AccountAvatar(photoUrl: auth.user?.photoURL, fallbackLabel: accountLabel)
+                  : CircleAvatar(radius: 24, backgroundColor: AppTheme.heroMutedOn(brightness).withValues(alpha: .2), child: Icon(Icons.person_outline, color: AppTheme.heroOnSurfaceOn(brightness))),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(isAuthenticated ? l10n.registeredAccount : l10n.guestAccountTitle, style: AppTheme.bodyStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 2),
+                  Text(isAuthenticated ? accountLabel : l10n.loginHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness), fontSize: 12), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ]),
               ),
-              Divider(height: 1, color: AppTheme.cardBorderOn(brightness)),
-              // go() لا push(): شوف نفس الملاحظة بـdashboard_screen.dart —
-              // push() كان بيمنع الـredirect التلقائي من إخراج المستخدم
-              // من شاشة الدخول بعد نجاح المصادقة.
-              ListTile(
-                leading: Icon(isAuthenticated ? Icons.logout_rounded : Icons.login_rounded, color: AppTheme.brassOn(brightness)),
-                title: Text(
-                  isAuthenticated ? l10n.logout : l10n.login,
-                  style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600),
-                ),
-                trailing: const Icon(Icons.chevron_left_rounded),
-                onTap: isAuthenticated ? () => _logout(ref) : () => context.go('/auth'),
-              ),
-              _setting(brightness, Icons.badge_outlined, l10n.profile, l10n.comingSoon, enabled: false),
-            ],
-          ),
+            ]),
+            const SizedBox(height: 14),
+            if (isAuthenticated)
+              SizedBox(width: double.infinity, child: OutlinedButton(onPressed: () => _logout(ref), style: OutlinedButton.styleFrom(foregroundColor: AppTheme.heroOnSurfaceOn(brightness), side: BorderSide(color: AppTheme.heroMutedOn(brightness).withValues(alpha: .4))), child: Text(l10n.logout)))
+            else
+              Row(children: [
+                Expanded(child: FilledButton(onPressed: () => context.go('/auth'), style: FilledButton.styleFrom(backgroundColor: AppTheme.heroOnSurfaceOn(brightness), foregroundColor: AppTheme.heroSurfaceOn(brightness)), child: Text(l10n.createAccountAction))),
+                const SizedBox(width: 8),
+                Expanded(child: OutlinedButton(onPressed: () => context.go('/auth'), style: OutlinedButton.styleFrom(foregroundColor: AppTheme.heroOnSurfaceOn(brightness), side: BorderSide(color: AppTheme.heroMutedOn(brightness).withValues(alpha: .4))), child: Text(l10n.login))),
+              ]),
+          ]),
         ),
         const SizedBox(height: 20),
 
-        // ── 2. المنشأة (الوضع التجاري فقط) ─────────────────────────
+        // ── المنشأة (الوضع التجاري فقط) ────────────────────────────
         if (isBusiness) ...[
           _sectionLabel(l10n.sectionBusiness, brightness),
           Card(
@@ -104,54 +95,81 @@ class SettingsScreen extends ConsumerWidget {
           const SizedBox(height: 20),
         ],
 
-        // ── 3. نوع الحساب ──────────────────────────────────────────
+        // ── 1. الحساب ──────────────────────────────────────────────
+        _sectionLabel(l10n.sectionAccount, brightness),
         Card(
-          child: ListTile(
-            leading: Icon(isBusiness ? Icons.person_outline : Icons.storefront_outlined, color: AppTheme.brassOn(brightness)),
-            title: Text(isBusiness ? l10n.switchToIndividualTitle : l10n.switchToBusinessTitle, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-            subtitle: Text(l10n.switchAccountModeHint, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-            trailing: const Icon(Icons.chevron_left_rounded),
-            onTap: () => _switchAccountMode(context, ref, isBusiness),
-          ),
+          child: Column(children: [
+            _setting(brightness, Icons.badge_outlined, l10n.profile, l10n.profileHint, onTap: () => context.push('/profile')),
+            _setting(brightness, isBusiness ? Icons.person_outline : Icons.storefront_outlined, l10n.accountTypeSetting, isBusiness ? l10n.accountTypeBusinessHint : l10n.accountTypePersonalHint,
+              trailing: Text(isBusiness ? l10n.accountTypeBusiness : l10n.accountTypePersonal, style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w600, color: AppTheme.textPrimaryOn(brightness))),
+              onTap: () => _switchAccountMode(context, ref, isBusiness),
+            ),
+          ]),
         ),
         const SizedBox(height: 20),
 
-        // ── 4. الأمان والخصوصية ────────────────────────────────────
-        // كان العنصرين تحت نفس العنوان («الخصوصية») مرتين — صار كل
-        // واحد بعنوانه الفعلي ووصف بيشرح شو بيعمل.
+        // ── 2. الأمان والخصوصية ────────────────────────────────────
         _sectionLabel(l10n.sectionSecurity, brightness),
         Card(
-          child: Column(
-            children: [
-              _setting(brightness, Icons.visibility_off_outlined, l10n.hideAmounts, l10n.hideAmountsHint,
-                trailing: Switch(
-                  value: settings.hideAmounts,
-                  onChanged: (value) => ref.read(settingsControllerProvider.notifier).setHideAmounts(value),
-                ),
+          child: Column(children: [
+            _setting(brightness, Icons.visibility_off_outlined, l10n.privateModeSetting, l10n.privateModeHint,
+              trailing: Switch(value: settings.hideAmounts, onChanged: (value) => ref.read(settingsControllerProvider.notifier).setHideAmounts(value)),
+            ),
+            _setting(brightness, Icons.fingerprint_rounded, l10n.appLockSetting, biometricAvailable ? l10n.appLockOnHint : l10n.biometricLockUnavailable,
+              trailing: Switch(value: settings.biometricLockEnabled && biometricAvailable, onChanged: biometricAvailable ? (value) => ref.read(settingsControllerProvider.notifier).setBiometricLockEnabled(value) : null),
+            ),
+            _setting(brightness, Icons.timer_outlined, l10n.autoLockSetting, _autoLockLabel(l10n, settings.autoLockDelay),
+              enabled: settings.biometricLockEnabled && biometricAvailable,
+              onTap: settings.biometricLockEnabled && biometricAvailable ? () => _pickAutoLockDelay(context, ref, settings.autoLockDelay) : null,
+            ),
+          ]),
+        ),
+        const SizedBox(height: 20),
+
+        // ── 3. الإشعارات ───────────────────────────────────────────
+        _sectionLabel(l10n.sectionNotifications, brightness),
+        Card(
+          child: Column(children: [
+            _setting(brightness, Icons.notifications_none_rounded, l10n.remindersSetting, l10n.remindersHint, trailing: Text(l10n.enabledLabel, style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w600))),
+            if (isAuthenticated) _setting(brightness, Icons.group_outlined, l10n.sharedDebtTitle, l10n.sharedDebtHint, onTap: () => context.push('/shared-debts')),
+          ]),
+        ),
+        const SizedBox(height: 20),
+
+        // ── 4. التفضيلات ───────────────────────────────────────────
+        _sectionLabel(l10n.sectionPreferences, brightness),
+        Card(
+          child: Column(children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Row(children: [
+                Icon(Icons.contrast_rounded, color: AppTheme.brassOn(brightness)),
+                const SizedBox(width: 14),
+                Expanded(child: Text(l10n.darkMode, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600))),
+                _themeSegmented(brightness, l10n, settings.themeChoice, ref),
+              ]),
+            ),
+            Divider(height: 1, color: AppTheme.cardBorderOn(brightness)),
+            _setting(brightness, Icons.language_outlined, l10n.language, settings.languageCode == 'ar' ? l10n.arabic : l10n.english,
+              trailing: DropdownButton<String>(
+                value: settings.languageCode,
+                underline: const SizedBox.shrink(),
+                items: [DropdownMenuItem(value: 'ar', child: Text(l10n.arabic)), DropdownMenuItem(value: 'en', child: Text(l10n.english))],
+                onChanged: (value) { if (value != null) ref.read(settingsControllerProvider.notifier).setLanguage(value); },
               ),
-              _setting(brightness, Icons.fingerprint_rounded, l10n.biometricLockTitle,
-                biometricAvailable ? l10n.biometricLockOn : l10n.biometricLockUnavailable,
-                trailing: Switch(
-                  value: settings.biometricLockEnabled && biometricAvailable,
-                  onChanged: biometricAvailable
-                      ? (value) => ref.read(settingsControllerProvider.notifier).setBiometricLockEnabled(value)
-                      : null,
-                ),
-              ),
-            ],
-          ),
+            ),
+            _setting(brightness, Icons.payments_outlined, l10n.defaultCurrencySetting, l10n.defaultCurrencyHint, trailing: Text('د.أ', style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w600)), enabled: false),
+          ]),
         ),
         const SizedBox(height: 20),
 
         // ── 5. البيانات ────────────────────────────────────────────
         _sectionLabel(l10n.sectionData, brightness),
         Card(
-          child: Column(
-            children: [
-              _setting(brightness, Icons.cloud_outlined, l10n.backup, l10n.backupHint, onTap: () => _backupMenu(context, ref)),
-              _setting(brightness, Icons.history_rounded, l10n.auditHistory, l10n.auditHistorySubtitle, onTap: () => context.push('/audit-history')),
-            ],
-          ),
+          child: Column(children: [
+            _setting(brightness, Icons.cloud_sync_outlined, l10n.backupAndRestoreSetting, l10n.backupHint, onTap: () => _backupMenu(context, ref)),
+            _setting(brightness, Icons.history_rounded, l10n.editHistorySetting, l10n.auditHistorySubtitle, onTap: () => context.push('/audit-history')),
+          ]),
         ),
         if (isAuthenticated) ...[
           const SizedBox(height: 12),
@@ -159,61 +177,24 @@ class SettingsScreen extends ConsumerWidget {
         ],
         const SizedBox(height: 20),
 
-        // ── 6. الميزات ─────────────────────────────────────────────
-        _sectionLabel(l10n.sectionFeatures, brightness),
+        // ── 6. الدعم ───────────────────────────────────────────────
+        _sectionLabel(l10n.sectionSupport, brightness),
         Card(
-          child: Column(
-            children: [
-              if (isAuthenticated)
-                _setting(brightness, Icons.group_outlined, l10n.sharedDebtTitle, l10n.sharedDebtHint, onTap: () => context.push('/shared-debts')),
-              _setting(brightness, Icons.notifications_none_rounded, l10n.reminders, l10n.comingSoon, enabled: false),
-            ],
-          ),
+          child: Column(children: [
+            _setting(brightness, Icons.help_outline_rounded, l10n.helpAndSupportSetting, '', onTap: () => _openExternal(context, supportHelpUrl)),
+            _setting(brightness, Icons.shield_outlined, l10n.privacyAndTermsSetting, '', onTap: () => _openExternal(context, supportPrivacyUrl)),
+          ]),
         ),
-        const SizedBox(height: 20),
-
-        // ── 7. المظهر ──────────────────────────────────────────────
-        _sectionLabel(l10n.sectionAppearance, brightness),
-        Card(
-          child: Column(
-            children: [
-              _setting(brightness, Icons.dark_mode_outlined, l10n.darkMode, _themeLabel(settings.themeChoice, l10n),
-                trailing: DropdownButton<ThemeChoice>(
-                  value: settings.themeChoice,
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    DropdownMenuItem(value: ThemeChoice.system, child: Text(l10n.themeSystem)),
-                    DropdownMenuItem(value: ThemeChoice.light, child: Text(l10n.themeLight)),
-                    DropdownMenuItem(value: ThemeChoice.dark, child: Text(l10n.themeDark)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) ref.read(settingsControllerProvider.notifier).setTheme(value);
-                  },
-                ),
-              ),
-              _setting(brightness, Icons.language_outlined, l10n.language,
-                settings.languageCode == 'ar' ? l10n.arabic : l10n.english,
-                trailing: DropdownButton<String>(
-                  value: settings.languageCode,
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    DropdownMenuItem(value: 'ar', child: Text(l10n.arabic)),
-                    DropdownMenuItem(value: 'en', child: Text(l10n.english)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) ref.read(settingsControllerProvider.notifier).setLanguage(value);
-                  },
-                ),
-              ),
-            ],
-          ),
+        const SizedBox(height: 16),
+        Center(
+          child: Column(children: [
+            Text(l10n.aboutVersionLine(appVersionLabel), style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
+            const SizedBox(height: 2),
+            Text(l10n.aboutCopyright('${DateTime.now().year}', appDeveloperName), style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness))),
+          ]),
         ),
-        const SizedBox(height: 20),
 
-        // ── 8. حول التطبيق ─────────────────────────────────────────
-        _aboutCard(brightness, l10n),
-
-        // ── 9. منطقة الخطر — آخر شي بالصفحة، معزولة بعنوان خاص ────
+        // ── منطقة الخطر — آخر شي بالصفحة، معزولة بعنوان خاص ────
         // حذف الحساب شرط من آبل لأي تطبيق فيه تسجيل حساب
         // (App Store Review Guideline 5.1.1(v))، ولازم يكون داخل
         // التطبيق نفسه لا برابط لموقع خارجي. مكانه بالآخر مقصود:
@@ -247,6 +228,28 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
+  /// مفتاح ثلاثي (تلقائي/فاتح/داكن) بدل قائمة منسدلة — نفس النمط
+  /// المعتمد بشرائح التقسيم بباقي الشاشات (16b).
+  Widget _themeSegmented(Brightness brightness, AppLocalizations l10n, ThemeChoice current, WidgetRef ref) {
+    final options = [(ThemeChoice.system, l10n.themeSystem), (ThemeChoice.light, l10n.themeLight), (ThemeChoice.dark, l10n.themeDark)];
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(color: brightness == Brightness.dark ? AppTheme.darkCardHairline : AppTheme.dividerLight, borderRadius: BorderRadius.circular(10)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        for (final (choice, label) in options)
+          GestureDetector(
+            onTap: () => ref.read(settingsControllerProvider.notifier).setTheme(choice),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 160),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+              decoration: BoxDecoration(color: current == choice ? AppTheme.cardBgOn(brightness) : Colors.transparent, borderRadius: BorderRadius.circular(8), boxShadow: current == choice ? AppTheme.cardShadowOn(brightness) : null),
+              child: Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: current == choice ? FontWeight.w600 : FontWeight.w500, color: current == choice ? AppTheme.textPrimaryOn(brightness) : AppTheme.textMutedOn(brightness))),
+            ),
+          ),
+      ]),
+    );
+  }
+
   /// عنوان مجموعة فوق كل بطاقة — بيقسّم الصفحة لأقسام مفهومة بدل
   /// كومة بطاقات بلا سياق.
   Widget _sectionLabel(String text, Brightness brightness, {Color? color}) => Padding(
@@ -261,43 +264,14 @@ class SettingsScreen extends ConsumerWidget {
     ),
   );
 
-  /// «حول التطبيق» — النسخة واسم المطوّر وحقوق النشر. آخر بطاقة
-  /// بالقائمة عمداً: معلومة مرجعية يلاقيها المهتم، بلا ما تزاحم أي
-  /// إعداد فعلي فوق.
-  Widget _aboutCard(Brightness brightness, AppLocalizations l10n) => Card(
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(Icons.info_outline_rounded, size: 20, color: AppTheme.brassOn(brightness)),
-              const SizedBox(width: 10),
-              Text(l10n.aboutSection, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _aboutRow(brightness, l10n.aboutVersion, appVersionLabel),
-          const SizedBox(height: 8),
-          _aboutRow(brightness, l10n.aboutDeveloper, appDeveloperName),
-          const SizedBox(height: 12),
-          Text(
-            l10n.aboutCopyright('${DateTime.now().year}', appDeveloperName),
-            style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness), fontSize: 11),
-          ),
-        ],
-      ),
-    ),
-  );
-
-  Widget _aboutRow(Brightness brightness, String label, String value) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    children: [
-      Text(label, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-      Text(value, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, fontSize: 14)),
-    ],
-  );
+  /// يفتح رابط دعم خارجي (موقع الدعم الثابت) بمتصفح الجهاز.
+  Future<void> _openExternal(BuildContext context, String url) async {
+    final uri = Uri.parse(url);
+    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(AppLocalizations.of(context).couldNotOpenLink)));
+    }
+  }
 
   /// تسجيل الخروج مع فكّ ربط RevenueCat.
   ///
@@ -331,13 +305,6 @@ class SettingsScreen extends ConsumerWidget {
     await preferences.setString(accountModeKey, nextMode.name);
     if (context.mounted) context.go('/home');
   }
-
-  String _themeLabel(ThemeChoice choice, AppLocalizations l10n) =>
-      switch (choice) {
-        ThemeChoice.system => l10n.themeSystem,
-        ThemeChoice.light => l10n.themeLight,
-        ThemeChoice.dark => l10n.themeDark,
-      };
 
   /// [enabled] false = ميزة لسه ما انبنت: العنصر بيضل ظاهر (حتى يعرف
   /// المستخدم إنها جاية) بس باهت وبلا سهم وبلا استجابة للضغط — بدل
@@ -522,6 +489,42 @@ class SettingsScreen extends ConsumerWidget {
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+
+  String _autoLockLabel(AppLocalizations l10n, AutoLockDelay delay) => switch (delay) {
+        AutoLockDelay.immediate => l10n.autoLockImmediate,
+        AutoLockDelay.oneMinute => l10n.autoLockOneMinute,
+        AutoLockDelay.fiveMinutes => l10n.autoLockFiveMinutes,
+        AutoLockDelay.fifteenMinutes => l10n.autoLockFifteenMinutes,
+      };
+
+  /// ورقة اختيار مدة السماح — صف نصّي بعلامة ✓ للمختار حالياً، نفس
+  /// أسلوب `_backupMenu` (قائمة بطاقات بلا حوار منبثق).
+  Future<void> _pickAutoLockDelay(BuildContext context, WidgetRef ref, AutoLockDelay current) async {
+    final l10n = AppLocalizations.of(context);
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final delay in AutoLockDelay.values)
+                ListTile(
+                  title: Text(_autoLockLabel(l10n, delay)),
+                  trailing: delay == current ? const Icon(Icons.check_rounded) : null,
+                  onTap: () {
+                    ref.read(settingsControllerProvider.notifier).setAutoLockDelay(delay);
+                    Navigator.pop(sheetContext);
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _backupMenu(BuildContext context, WidgetRef ref) async {

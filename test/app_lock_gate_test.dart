@@ -144,6 +144,67 @@ void main() {
     });
   });
 
+  group('AppLockGate with autoLockDelay', () {
+    testWidgets('does not re-lock on resume within the grace period', (tester) async {
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': true, 'thimmah.autoLockDelay': 'fiveMinutes'});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService(available: true, authenticateResult: true);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: const MaterialApp(home: AppLockGate(child: Text('المحتوى'))),
+      ));
+      await tester.pumpAndSettle();
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(fakeService.authenticateCalls, 1, reason: 'مصادقة أول فتح');
+
+      // يروح للخلفية ويرجع فوراً (أقل من 5 دقائق) — ما لازم يُطلب قفل
+      // جديد، والمحتوى يضل ظاهراً بلا شاشة قفل تتوسّط.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(fakeService.authenticateCalls, 1, reason: 'ما لازم مصادقة إضافية داخل مدة السماح');
+    });
+
+    testWidgets('re-locks on resume after the grace period has elapsed', (tester) async {
+      SharedPreferences.setMockInitialValues({'thimmah.biometricLock': true, 'thimmah.autoLockDelay': 'oneMinute'});
+      final preferences = await SharedPreferences.getInstance();
+      final fakeService = _FakeBiometricLockService(available: true, authenticateResult: true);
+      // ساعة مزيَّفة تتقدّم يدوياً — بديل عن انتظار حقيقي أو
+      // `tester.binding.delayed` (اللي ما بيقدّم `DateTime.now()` الفعلي).
+      var now = DateTime(2026, 1, 1, 12, 0);
+
+      await tester.pumpWidget(ProviderScope(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(preferences),
+          biometricLockServiceProvider.overrideWithValue(fakeService),
+        ],
+        child: MaterialApp(home: AppLockGate(now: () => now, child: const Text('المحتوى'))),
+      ));
+      await tester.pumpAndSettle();
+      expect(fakeService.authenticateCalls, 1);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      // مدة أطول من مدة السماح (دقيقة) قبل الرجوع.
+      now = now.add(const Duration(minutes: 2));
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      // المصادقة تنجح فوراً هنا (نفس الخدمة المزيَّفة)، فشاشة القفل
+      // تظهر وتنفتح خلال نفس `pumpAndSettle` — العدد هو الدليل الحقيقي
+      // إنه طُلبت مصادقة جديدة، لا مجرّد استمرار الجلسة المفتوحة.
+      expect(find.text('المحتوى'), findsOneWidget);
+      expect(fakeService.authenticateCalls, 2, reason: 'مدة الغياب تجاوزت مدة السماح، فلازم قفل جديد');
+    });
+  });
+
   group('NoopBiometricLockService', () {
     test('is unavailable and always authenticates (safe default before override)', () async {
       final service = NoopBiometricLockService();

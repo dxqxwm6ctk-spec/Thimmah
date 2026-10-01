@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../core/errors/user_facing_error.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../receipts/presentation/receipt_capture_screen.dart';
 import '../domain/finance_filters.dart';
 import '../domain/finance_models.dart';
 import 'finance_controller.dart';
@@ -25,23 +27,54 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
     final state = ref.watch(financeControllerProvider);
-    return AppPage(title: l10n.plans, subtitle: l10n.plansSubtitle, actions: [IconButton(onPressed: () => context.push('/calendar'), icon: const Icon(Icons.calendar_month_outlined), tooltip: l10n.financialCalendar)], child: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (error, _) => Center(child: Text(userFacingError(error))), data: (snapshot) => ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
-      SegmentedButton<int>(segments: [ButtonSegment(value: 0, label: Text(l10n.billsTab)), ButtonSegment(value: 1, label: Text(l10n.subscriptionsTab)), ButtonSegment(value: 2, label: Text(l10n.budgetsTab)), ButtonSegment(value: 3, label: Text(l10n.goalsTab))], selected: {tab}, onSelectionChanged: (value) => setState(() => tab = value.first)),
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.plans, style: AppTheme.titleStyle.copyWith(fontSize: 22)),
+        actions: [
+          if (tab == 0) IconButton(onPressed: () => setState(() => billQuery = billQuery.isEmpty ? ' ' : ''), icon: const Icon(Icons.search_rounded), tooltip: l10n.searchByBillName),
+          IconButton(onPressed: () => context.push('/calendar'), icon: const Icon(Icons.calendar_month_outlined), tooltip: l10n.financialCalendar),
+        ],
+      ),
+      floatingActionButton: state.valueOrNull == null || tab != 0
+          ? (tab == 0
+              ? null
+              : FloatingActionButton(
+                  onPressed: () => switch (tab) { 1 => _addSubscription(state.valueOrNull!), 2 => _addBudget(), _ => _addGoal() },
+                  backgroundColor: AppTheme.brassOn(brightness),
+                  foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
+                  shape: const StadiumBorder(),
+                  child: const Icon(Icons.add_rounded),
+                ))
+          : (_filteredBills(state.valueOrNull!).isEmpty
+              ? null
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  FloatingActionButton(
+                    heroTag: 'plans-scan',
+                    onPressed: () => _addBill(state.valueOrNull!),
+                    backgroundColor: AppTheme.cardBgOn(brightness),
+                    foregroundColor: AppTheme.textPrimaryOn(brightness),
+                    shape: const CircleBorder(),
+                    elevation: 0,
+                    child: const Icon(Icons.document_scanner_outlined),
+                  ),
+                  const SizedBox(width: 10),
+                  FloatingActionButton.extended(
+                    heroTag: 'plans-add',
+                    onPressed: () => _addBill(state.valueOrNull!),
+                    backgroundColor: AppTheme.brassOn(brightness),
+                    foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
+                    shape: const StadiumBorder(),
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.billShort),
+                  ),
+                ])),
+      body: state.when(loading: () => const Center(child: CircularProgressIndicator()), error: (error, _) => Center(child: Text(userFacingError(error))), data: (snapshot) => ListView(padding: const EdgeInsets.fromLTRB(20, 8, 20, 100), children: [
+      _sectionTabBar(l10n),
       const SizedBox(height: 16),
-      if (tab == 0) ...[
-        _addButton(l10n.addBill, () => _addBill(snapshot)),
-        const SizedBox(height: 12),
-        _searchField(l10n.searchByBillName, (value) => setState(() => billQuery = value)),
-        const SizedBox(height: 8),
-        SegmentedButton<BillStatus>(segments: [ButtonSegment(value: BillStatus.all, label: Text(l10n.billStatusAll)), ButtonSegment(value: BillStatus.unpaid, label: Text(l10n.billStatusUnpaid)), ButtonSegment(value: BillStatus.overdue, label: Text(l10n.billStatusOverdue)), ButtonSegment(value: BillStatus.paid, label: Text(l10n.billStatusPaid))], selected: {billStatus}, onSelectionChanged: (value) => setState(() => billStatus = value.first)),
-        const SizedBox(height: 12),
-        ..._filteredBills(snapshot).map((bill) => ListTile(onTap: () => _editBill(snapshot, bill), leading: Icon(bill.reminderEnabled ? Icons.notifications_active_outlined : Icons.receipt_long_outlined), title: Text(bill.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)), subtitle: Text(l10n.billDueDateLabel(formatDate(bill.dueDate)), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(Theme.of(context).brightness))), trailing: Row(mainAxisSize: MainAxisSize.min, children: [Text(formatMoney(bill.amount), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)), IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBill(bill.id), tooltip: l10n.deleteBillTooltip)]))),
-        if (_filteredBills(snapshot).isEmpty) _emptyState(l10n.noMatchingBills, l10n.tryChangingSearchOrFilter),
-      ],
+      if (tab == 0) _billsTab(l10n, brightness, snapshot),
       if (tab == 1) ...[
-        _addButton(l10n.addSubscription, () => _addSubscription(snapshot)),
-        const SizedBox(height: 12),
         if (_filteredSubscriptions(snapshot).isNotEmpty) ...[_subscriptionsBurdenCard(snapshot), const SizedBox(height: 14)],
         _searchField(l10n.searchBySubscriptionName, (value) => setState(() => subscriptionQuery = value)),
         const SizedBox(height: 8),
@@ -51,13 +84,249 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         if (_filteredSubscriptions(snapshot).isEmpty) _emptyState(l10n.noMatchingSubscriptions, l10n.tryChangingSearchOrFilter),
       ],
       if (tab == 2) ...[
-        _addButton(l10n.addBudget, () => _addBudget()),
-        const SizedBox(height: 8),
         if (snapshot.budgets.isEmpty) _emptyState(l10n.noBudgetsYet, l10n.addBudgetHint),
         ...snapshot.budgets.map((budget) => _budgetCard(snapshot, budget)),
       ],
-      if (tab == 3) ...[_addButton(l10n.addGoal, () => _addGoal()), ...snapshot.goals.map((goal) => _goalCard(goal))],
+      if (tab == 3) ...snapshot.goals.map((goal) => _goalCard(goal)),
     ])));
+  }
+
+  /// شريط أقسام مقطّع بدل صفَّي تبويبات متشابهين — قسم واحد بالأعلى
+  /// يجمع الأربعة (فواتير/اشتراكات/ميزانيات/أهداف) بلون موحّد.
+  Widget _sectionTabBar(AppLocalizations l10n) {
+    final brightness = Theme.of(context).brightness;
+    final options = [(0, l10n.billsTab, Icons.receipt_long_rounded), (1, l10n.subscriptionsTab, null), (2, l10n.budgetsTab, null), (3, l10n.goalsTab, null)];
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: brightness == Brightness.dark ? AppTheme.darkCardHairline : AppTheme.dividerLight, borderRadius: BorderRadius.circular(13)),
+      child: Row(children: [
+        for (final (value, label, icon) in options)
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => tab = value),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 160),
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: tab == value ? AppTheme.cardBgOn(brightness) : Colors.transparent, borderRadius: BorderRadius.circular(10), boxShadow: tab == value ? AppTheme.cardShadowOn(brightness) : null),
+                child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
+                  if (icon != null && tab == value) ...[Icon(icon, size: 15, color: AppTheme.textPrimaryOn(brightness)), const SizedBox(width: 5)],
+                  Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: tab == value ? FontWeight.w600 : FontWeight.w500, color: tab == value ? AppTheme.textPrimaryOn(brightness) : AppTheme.textMutedOn(brightness))),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  /// تبويب الفواتير الكامل (14a/14b) — بطاقة "مستحق خلال 7 أيام" وشريط
+  /// تقويم أسبوعي عند وجود فواتير، أو حالة فراغ بستة اقتراحات سريعة.
+  Widget _billsTab(AppLocalizations l10n, Brightness brightness, FinanceSnapshot snapshot) {
+    final allBills = snapshot.bills;
+    if (allBills.isEmpty) return _billsEmptyState(l10n, brightness, snapshot);
+    final now = DateTime.now();
+    final upcoming = allBills.where((b) => !b.paid && !b.dueDate.isBefore(DateTime(now.year, now.month, now.day)) && b.dueDate.isBefore(now.add(const Duration(days: 7)))).toList();
+    final overdueCount = allBills.where((b) => !b.paid && b.dueDate.isBefore(now)).length;
+    final dueSoonTotal = upcoming.fold(0.0, (sum, b) => sum + b.amount);
+    final filtered = _filteredBills(snapshot);
+    final overdueBills = filtered.where((b) => !b.paid && b.dueDate.isBefore(now)).toList()..sort((a, c) => a.dueDate.compareTo(c.dueDate));
+    final thisWeekBills = filtered.where((b) => !b.paid && !b.dueDate.isBefore(DateTime(now.year, now.month, now.day)) && b.dueDate.isBefore(now.add(const Duration(days: 7)))).toList()..sort((a, c) => a.dueDate.compareTo(c.dueDate));
+    final laterBills = filtered.where((b) => !overdueBills.contains(b) && !thisWeekBills.contains(b)).toList()..sort((a, c) => a.dueDate.compareTo(c.dueDate));
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _billsSummaryCard(l10n, brightness, dueSoonTotal, upcoming.length, overdueCount, allBills),
+      const SizedBox(height: 14),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(children: [
+          _billFilterChip(l10n.billStatusAll, filtered.length, BillStatus.all),
+          _billFilterChip(l10n.billStatusOverdue, allBills.where((b) => !b.paid && b.dueDate.isBefore(now)).length, BillStatus.overdue),
+          _billFilterChip(l10n.billStatusUnpaid, allBills.where((b) => !b.paid && b.dueDate.isAfter(now)).length, BillStatus.unpaid),
+          _billFilterChip(l10n.billStatusPaid, allBills.where((b) => b.paid).length, BillStatus.paid, isLast: true),
+        ]),
+      ),
+      const SizedBox(height: 16),
+      if (overdueBills.isNotEmpty) ...[
+        Text(l10n.overdueSection, style: AppTheme.sectionStyle.copyWith(fontSize: 15, color: AppTheme.negativeOn(brightness))),
+        const SizedBox(height: 6),
+        Card(child: Column(children: [for (final (index, bill) in overdueBills.indexed) _billRow(l10n, brightness, snapshot, bill, divider: index < overdueBills.length - 1)])),
+        const SizedBox(height: 16),
+      ],
+      if (thisWeekBills.isNotEmpty) ...[
+        Text(l10n.thisWeekSection, style: AppTheme.sectionStyle.copyWith(fontSize: 15)),
+        const SizedBox(height: 6),
+        Card(child: Column(children: [for (final (index, bill) in thisWeekBills.indexed) _billRow(l10n, brightness, snapshot, bill, divider: index < thisWeekBills.length - 1)])),
+        const SizedBox(height: 16),
+      ],
+      if (laterBills.isNotEmpty) ...[
+        Text(l10n.laterSection, style: AppTheme.sectionStyle.copyWith(fontSize: 15)),
+        const SizedBox(height: 6),
+        Card(child: Column(children: [for (final (index, bill) in laterBills.indexed) _billRow(l10n, brightness, snapshot, bill, divider: index < laterBills.length - 1)])),
+      ],
+      if (filtered.isEmpty) _emptyState(l10n.noMatchingBills, l10n.tryChangingSearchOrFilter),
+    ]);
+  }
+
+  Widget _billFilterChip(String label, int count, BillStatus status, {bool isLast = false}) {
+    final brightness = Theme.of(context).brightness;
+    final selected = billStatus == status;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(end: isLast ? 0 : 8),
+      child: GestureDetector(
+        onTap: () => setState(() => billStatus = status),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+          decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), color: selected ? AppTheme.textPrimaryOn(brightness) : null, border: selected ? null : Border.all(color: AppTheme.cardBorderOn(brightness))),
+          child: Text('$label $count', style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: selected ? FontWeight.w600 : FontWeight.w400, color: selected ? AppTheme.screenBgOn(brightness) : AppTheme.textMutedOn(brightness))),
+        ),
+      ),
+    );
+  }
+
+  /// بطاقة سطح الحبر: مستحق خلال 7 أيام + شريط تقويم أسبوعي بنقطة تحت
+  /// كل يوم فيه فاتورة مستحقة (14a).
+  Widget _billsSummaryCard(AppLocalizations l10n, Brightness brightness, double dueSoonTotal, int upcomingCount, int overdueCount, List<Bill> allBills) {
+    final now = DateTime.now();
+    final weekDays = List.generate(7, (i) => now.add(Duration(days: i)));
+    final dueDays = allBills.where((b) => !b.paid).map((b) => DateTime(b.dueDate.year, b.dueDate.month, b.dueDate.day)).toSet();
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(l10n.dueWithin7Days, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+              const SizedBox(height: 6),
+              Text(formatMoney(dueSoonTotal), style: AppTheme.figureStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontSize: 28)),
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(l10n.billsCountLabel(upcomingCount), style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+            if (overdueCount > 0) ...[const SizedBox(height: 4), Text(l10n.overdueCountLabel(overdueCount), style: AppTheme.labelStyle.copyWith(color: AppTheme.darkCardSalmon, fontWeight: FontWeight.w600))],
+          ]),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          for (final day in weekDays)
+            Expanded(
+              child: Column(children: [
+                Container(
+                  width: 30,
+                  height: 30,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: _isSameDay(day, now) ? AppTheme.heroMutedOn(brightness).withValues(alpha: .18) : null),
+                  child: Text('${day.day}', style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: _isSameDay(day, now) ? FontWeight.w700 : FontWeight.w500, color: AppTheme.heroOnSurfaceOn(brightness))),
+                ),
+                const SizedBox(height: 3),
+                Container(width: 5, height: 5, decoration: BoxDecoration(shape: BoxShape.circle, color: dueDays.contains(DateTime(day.year, day.month, day.day)) ? AppTheme.brassOn(brightness) : Colors.transparent)),
+              ]),
+            ),
+        ]),
+      ]),
+    );
+  }
+
+  bool _isSameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// أيقونة حسب اسم الفاتورة — كهرباء/مياه/إنترنت/موبايل/غاز/مدرسة،
+  /// وإلا أيقونة فاتورة عامة. مطابقة نصية على الاسم لأنه ما في حقل
+  /// نوع مخصّص للفواتير حالياً.
+  IconData _billIcon(String name) {
+    final lower = name.toLowerCase();
+    if (name.contains('كهرباء') || lower.contains('electric')) return Icons.bolt_rounded;
+    if (name.contains('مياه') || name.contains('ماء') || lower.contains('water')) return Icons.water_drop_rounded;
+    if (name.contains('إنترنت') || name.contains('انترنت') || lower.contains('internet') || lower.contains('wifi')) return Icons.wifi_rounded;
+    if (name.contains('موبايل') || name.contains('جوال') || lower.contains('mobile') || lower.contains('phone')) return Icons.smartphone_rounded;
+    if (name.contains('غاز') || lower.contains('gas')) return Icons.local_gas_station_rounded;
+    if (name.contains('مدرسة') || name.contains('قسط') || lower.contains('school')) return Icons.school_rounded;
+    return Icons.receipt_long_rounded;
+  }
+
+  Widget _billRow(AppLocalizations l10n, Brightness brightness, FinanceSnapshot snapshot, Bill bill, {required bool divider}) {
+    final now = DateTime.now();
+    final days = DateTime(bill.dueDate.year, bill.dueDate.month, bill.dueDate.day).difference(DateTime(now.year, now.month, now.day)).inDays;
+    final overdue = !bill.paid && days < 0;
+    final tagText = bill.paid ? l10n.billStatusPaid : (overdue ? l10n.overdueByDays(-days) : (days == 0 ? l10n.dueTodayLabel : l10n.dueInDaysLabel(days)));
+    final tagColor = bill.paid ? AppTheme.positiveOn(brightness) : (overdue ? AppTheme.negativeOn(brightness) : (days <= 2 ? AppTheme.brassOn(brightness) : AppTheme.textMutedOn(brightness)));
+    final tagBg = bill.paid ? AppTheme.positiveBgOn(brightness) : (overdue ? AppTheme.negativeBgOn(brightness) : (days <= 2 ? AppTheme.proBgOn(brightness) : AppTheme.cardBorderOn(brightness).withValues(alpha: .3)));
+    return InkWell(
+      onTap: () => _editBill(snapshot, bill),
+      onLongPress: () => _deleteBill(bill.id),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+        decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: AppTheme.cardBorderOn(brightness))) : null),
+        child: Row(children: [
+          Container(width: 38, height: 38, decoration: BoxDecoration(color: overdue ? AppTheme.negativeBgOn(brightness) : AppTheme.neutralBgOn(brightness), borderRadius: BorderRadius.circular(12)), child: Icon(_billIcon(bill.name), size: 19, color: overdue ? AppTheme.negativeOn(brightness) : AppTheme.neutralOn(brightness))),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(bill.name, style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+              Text(overdue ? l10n.wasDueOn(formatDate(bill.dueDate)) : l10n.billDueDateLabel(formatDate(bill.dueDate)), style: AppTheme.labelStyle.copyWith(fontSize: 11, color: AppTheme.textMutedOn(brightness))),
+            ]),
+          ),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(formatMoney(bill.amount), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 3),
+            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: tagBg, borderRadius: BorderRadius.circular(6)), child: Text(tagText, style: AppTheme.labelStyle.copyWith(fontSize: 10, fontWeight: FontWeight.w600, color: tagColor))),
+          ]),
+        ]),
+      ),
+    );
+  }
+
+  /// حالة فراغ الفواتير — شرح بسيط وستة اقتراحات سريعة (كهرباء/مياه/
+  /// إنترنت/موبايل/غاز/قسط مدرسة) بدل قائمة فاضية بلا تفسير (14b).
+  Widget _billsEmptyState(AppLocalizations l10n, Brightness brightness, FinanceSnapshot snapshot) {
+    final quickAdds = [(l10n.electricityBill, Icons.bolt_rounded), (l10n.waterBill, Icons.water_drop_rounded), (l10n.internetBill, Icons.wifi_rounded), (l10n.mobileBill, Icons.smartphone_rounded), (l10n.gasBill, Icons.local_gas_station_rounded), (l10n.schoolInstallmentBill, Icons.school_rounded)];
+    return Column(children: [
+      const SizedBox(height: 20),
+      Container(width: 64, height: 64, decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(18)), child: Icon(Icons.receipt_long_rounded, size: 32, color: AppTheme.brassOn(brightness))),
+      const SizedBox(height: 16),
+      Text(l10n.noBillsYet, textAlign: TextAlign.center, style: AppTheme.sectionStyle.copyWith(fontSize: 17)),
+      const SizedBox(height: 6),
+      Text(l10n.noBillsYetHint, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(fontSize: 13, height: 1.6, color: AppTheme.textMutedOn(brightness))),
+      const SizedBox(height: 18),
+      Text(l10n.startWithOneOfThese, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness), fontWeight: FontWeight.w600)),
+      const SizedBox(height: 10),
+      GridView.count(
+        crossAxisCount: 3,
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        mainAxisSpacing: 10,
+        crossAxisSpacing: 10,
+        childAspectRatio: 1.05,
+        children: [for (final (label, icon) in quickAdds) _quickAddTile(brightness, icon, label, snapshot)],
+      ),
+      const SizedBox(height: 20),
+      FilledButton.icon(onPressed: () => _addBill(snapshot), icon: const Icon(Icons.add_rounded, size: 19), label: Text(l10n.addBill)),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(onPressed: () => _openReceiptCapture(context), icon: const Icon(Icons.document_scanner_outlined, size: 19), label: Text(l10n.scanBill)),
+    ]);
+  }
+
+  Widget _quickAddTile(Brightness brightness, IconData icon, String label, FinanceSnapshot snapshot) => Material(
+    color: AppTheme.cardBgOn(brightness),
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: () => _addBill(snapshot, prefilledName: label),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+          Icon(icon, size: 22, color: AppTheme.brassOn(brightness)),
+          const SizedBox(height: 6),
+          Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.labelStyle.copyWith(fontSize: 11, fontWeight: FontWeight.w600)),
+        ]),
+      ),
+    ),
+  );
+
+  Future<void> _openReceiptCapture(BuildContext context) async {
+    if (!await requireFeature(context, ref, PremiumFeature.receiptCapture)) return;
+    if (!context.mounted) return;
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReceiptCaptureScreen()));
   }
 
   List<Bill> _filteredBills(FinanceSnapshot snapshot) => filterBills(snapshot.bills, query: billQuery, status: billStatus);
@@ -117,7 +386,6 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     decoration: InputDecoration(hintText: hint, prefixIcon: const Icon(Icons.search), isDense: true),
     onChanged: onChanged,
   );
-  Widget _addButton(String text, VoidCallback onTap) => FilledButton.icon(onPressed: onTap, icon: const Icon(Icons.add), label: Text(text));
   Widget _emptyState(String title, String subtitle) {
     final brightness = Theme.of(context).brightness;
     return Padding(
@@ -282,10 +550,10 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
       _message(failureMessage);
     }
   }
-  Future<void> _addBill(FinanceSnapshot snapshot) async {
+  Future<void> _addBill(FinanceSnapshot snapshot, {String? prefilledName}) async {
     final l10n = AppLocalizations.of(context);
     if (snapshot.accounts.isEmpty) { _message(l10n.addAccountFirst); return; }
-    await _billSheet(title: l10n.addBillTitle, accountId: snapshot.accounts.first.id, onSave: ({required name, required amount, required dueDate, required reminderEnabled, required reminderAt, required accountId, bool paid = false}) => ref.read(financeControllerProvider.notifier).addBill(name: name, amount: amount, dueDate: dueDate, accountId: accountId, reminderEnabled: reminderEnabled, reminderAt: reminderAt));
+    await _billSheet(title: l10n.addBillTitle, accountId: snapshot.accounts.first.id, initialName: prefilledName ?? '', onSave: ({required name, required amount, required dueDate, required reminderEnabled, required reminderAt, required accountId, bool paid = false}) => ref.read(financeControllerProvider.notifier).addBill(name: name, amount: amount, dueDate: dueDate, accountId: accountId, reminderEnabled: reminderEnabled, reminderAt: reminderAt));
   }
 
   Future<void> _editBill(FinanceSnapshot snapshot, Bill bill) async {

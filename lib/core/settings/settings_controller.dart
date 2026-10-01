@@ -4,8 +4,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 enum ThemeChoice { system, light, dark }
 
+/// مدة السماح قبل طلب القفل التلقائي مجدداً — قيمة `Duration.zero`
+/// تعني قفل فوري عند كل رجوع للتطبيق (السلوك الأصلي قبل هالخيار).
+enum AutoLockDelay { immediate, oneMinute, fiveMinutes, fifteenMinutes }
+
+extension AutoLockDelayX on AutoLockDelay {
+  Duration get duration => switch (this) {
+        AutoLockDelay.immediate => Duration.zero,
+        AutoLockDelay.oneMinute => const Duration(minutes: 1),
+        AutoLockDelay.fiveMinutes => const Duration(minutes: 5),
+        AutoLockDelay.fifteenMinutes => const Duration(minutes: 15),
+      };
+}
+
 class SettingsState {
-  const SettingsState({this.themeChoice = ThemeChoice.system, this.hideAmounts = false, this.languageCode = 'ar', this.biometricLockEnabled = false, this.localStorageOnly = false});
+  const SettingsState({this.themeChoice = ThemeChoice.system, this.hideAmounts = false, this.languageCode = 'ar', this.biometricLockEnabled = false, this.autoLockDelay = AutoLockDelay.immediate, this.localStorageOnly = false});
   final ThemeChoice themeChoice;
   final bool hideAmounts;
   final String languageCode;
@@ -14,6 +27,11 @@ class SettingsState {
   /// بلا علاقة بالحساب أو الاشتراك. الحفاظ على بيانات اعتماد بيومترية
   /// نفسها من مسؤولية نظام التشغيل، لا هالتطبيق.
   final bool biometricLockEnabled;
+
+  /// مدة السماح قبل طلب القفل مجدداً بعد الرجوع من الخلفية — قفل
+  /// التطبيق نفسه لازم يكون مفعّلاً حتى يُطبَّق هالخيار أصلاً
+  /// (`AppLockGate._locked` يتحقّق من الاثنين معاً).
+  final AutoLockDelay autoLockDelay;
 
   /// المستخدم اختار صراحة إبقاء بيانات هذا الجهاز محلية فقط، حتى لو
   /// مسجّل دخوله — بدل الافتراض التلقائي (مسجّل دخول = سحابي دايماً).
@@ -29,7 +47,7 @@ class SettingsState {
         ThemeChoice.dark => ThemeMode.dark,
       };
 
-  SettingsState copyWith({ThemeChoice? themeChoice, bool? hideAmounts, String? languageCode, bool? biometricLockEnabled, bool? localStorageOnly}) => SettingsState(themeChoice: themeChoice ?? this.themeChoice, hideAmounts: hideAmounts ?? this.hideAmounts, languageCode: languageCode ?? this.languageCode, biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled, localStorageOnly: localStorageOnly ?? this.localStorageOnly);
+  SettingsState copyWith({ThemeChoice? themeChoice, bool? hideAmounts, String? languageCode, bool? biometricLockEnabled, AutoLockDelay? autoLockDelay, bool? localStorageOnly}) => SettingsState(themeChoice: themeChoice ?? this.themeChoice, hideAmounts: hideAmounts ?? this.hideAmounts, languageCode: languageCode ?? this.languageCode, biometricLockEnabled: biometricLockEnabled ?? this.biometricLockEnabled, autoLockDelay: autoLockDelay ?? this.autoLockDelay, localStorageOnly: localStorageOnly ?? this.localStorageOnly);
 }
 
 final settingsControllerProvider = StateNotifierProvider<SettingsController, SettingsState>((ref) {
@@ -49,6 +67,7 @@ class SettingsController extends StateNotifier<SettingsState> {
         hideAmounts: preferences.getBool('thimmah.hideAmounts') ?? false,
         languageCode: preferences.getString('thimmah.language') ?? 'ar',
         biometricLockEnabled: preferences.getBool('thimmah.biometricLock') ?? false,
+        autoLockDelay: AutoLockDelay.values.firstWhere((choice) => choice.name == preferences.getString('thimmah.autoLockDelay'), orElse: () => AutoLockDelay.immediate),
         localStorageOnly: preferences.getBool('thimmah.localStorageOnly') ?? false,
       );
 
@@ -65,6 +84,11 @@ class SettingsController extends StateNotifier<SettingsState> {
   Future<void> setBiometricLockEnabled(bool value) async {
     state = state.copyWith(biometricLockEnabled: value);
     await preferences.setBool('thimmah.biometricLock', value);
+  }
+
+  Future<void> setAutoLockDelay(AutoLockDelay value) async {
+    state = state.copyWith(autoLockDelay: value);
+    await preferences.setString('thimmah.autoLockDelay', value.name);
   }
 
   Future<void> setLanguage(String code) async {

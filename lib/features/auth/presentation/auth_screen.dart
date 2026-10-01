@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,13 +8,16 @@ import 'package:go_router/go_router.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../shared/widgets/app_page.dart' show DashedRoundedBorder;
 
-/// شاشة تسجيل الدخول — Google وApple حصراً، بلا بريد إلكتروني/كلمة مرور.
+/// شاشة تسجيل الدخول — Google وApple حصراً، بلا بريد إلكتروني/كلمة مرور
+/// ولا رقم هاتف (لا آلية Firebase Phone Auth أصلاً بهالتطبيق، فالتصميم
+/// اقتصر على المزوّدين الجاهزين فقط).
 ///
 /// **قرار مقصود**: التطبيق ما بيحتاج نظام حسابات خاص فيه — الهوية
 /// بالكامل عند مزوّدين خارجيين موثوقين (Google/Apple)، فأبسط وأأمن
 /// من إدارة كلمات مرور. Apple يظهر بس على iOS (شرط آبل نفسها لأي
-/// تطبيق فيه Google Sign-In).
+/// تطبيق فيه Google Sign-In)، وبيسبق Google بالترتيب (نفس تصميم D18).
 class AuthScreen extends ConsumerStatefulWidget {
   const AuthScreen({super.key});
 
@@ -29,54 +34,53 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final busy = state.status == AuthStatus.loading;
     final showApple = !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
     final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
+    // خلفية الشاشة كلّها لازم تتبع السطوع الفعلي مباشرة — لا `heroSurfaceOn`
+    // (تلك مقصودة معكوسة لبطاقات ملخّص *داخل* شاشة، مو للشاشة نفسها).
+    // استعمالها هون كان يعرض شاشة فاتحة بالوضع الداكن والعكس بالصح.
+    // `ink` (#1E1B17) مطابقة بالضبط لخلفية D18a بالتصميم — لا
+    // `darkScreenBg` (#14120E) الأغمق المستعمل بباقي شاشات التطبيق.
+    final muted = isDark ? AppTheme.darkCardMutedLight : AppTheme.textSecondary;
     return Scaffold(
-      backgroundColor: AppTheme.screenBgOn(brightness),
+      backgroundColor: isDark ? AppTheme.ink : AppTheme.paper,
       body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(28),
+        child: Column(children: [
+          Expanded(
+            child: Center(
+              child: _LogoWithOrbit(brightness: brightness),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Text(
-                    l10n.appTitle,
-                    textAlign: TextAlign.center,
-                    style: AppTheme.figureStyle.copyWith(color: AppTheme.textPrimaryOn(brightness)),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    l10n.authTagline,
-                    textAlign: TextAlign.center,
-                    style: AppTheme.bodyStyle.copyWith(color: AppTheme.textMutedOn(brightness)),
-                  ),
-                  const SizedBox(height: 36),
-                  FilledButton.icon(
-                    onPressed: busy ? null : _googleLogin,
-                    icon: const Icon(Icons.account_circle_outlined),
-                    label: Text(l10n.continueWithGoogle),
-                    style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(52),
-                      backgroundColor: AppTheme.heroSurfaceOn(brightness),
-                      foregroundColor: AppTheme.heroOnSurfaceOn(brightness),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
-                    ),
-                  ),
                   if (showApple) ...[
-                    const SizedBox(height: 12),
-                    OutlinedButton.icon(
+                    _providerButton(
                       onPressed: busy ? null : _appleLogin,
-                      icon: const Icon(Icons.apple),
-                      label: Text(l10n.continueWithApple),
-                      style: OutlinedButton.styleFrom(
-                        minimumSize: const Size.fromHeight(52),
-                        foregroundColor: AppTheme.textPrimaryOn(brightness),
-                        side: BorderSide(color: AppTheme.cardBorderOn(brightness)),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
-                      ),
+                      label: l10n.continueWithApple,
+                      icon: Icons.apple,
+                      filled: isDark,
+                      brightness: brightness,
                     ),
-                  ],
+                    const SizedBox(height: 10),
+                    _providerButton(
+                      onPressed: busy ? null : _googleLogin,
+                      label: l10n.continueWithGoogle,
+                      icon: Icons.g_mobiledata_rounded,
+                      filled: !isDark,
+                      brightness: brightness,
+                    ),
+                  ] else
+                    _providerButton(
+                      onPressed: busy ? null : _googleLogin,
+                      label: l10n.continueWithGoogle,
+                      icon: Icons.g_mobiledata_rounded,
+                      filled: !isDark,
+                      brightness: brightness,
+                    ),
                   if (state.error != null) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -89,22 +93,56 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                     const SizedBox(height: 18),
                     Center(child: CircularProgressIndicator(color: AppTheme.brassOn(brightness))),
                   ],
-                  const SizedBox(height: 18),
-                  TextButton(
-                    onPressed: busy ? null : () => context.go('/home'),
-                    style: TextButton.styleFrom(foregroundColor: AppTheme.brassOn(brightness)),
-                    child: Text(l10n.continueWithoutAccount),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Expanded(child: Divider(color: muted.withValues(alpha: .3))),
+                    Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text(l10n.orSeparator, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: muted))),
+                    Expanded(child: Divider(color: muted.withValues(alpha: .3))),
+                  ]),
+                  const SizedBox(height: 6),
+                  Center(
+                    child: TextButton(
+                      onPressed: busy ? null : () => context.go('/home'),
+                      style: TextButton.styleFrom(foregroundColor: AppTheme.brassOn(brightness)),
+                      child: Text(l10n.continueWithoutAccount, style: const TextStyle(fontWeight: FontWeight.w600)),
+                    ),
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: 4),
                   Text(
                     l10n.guestDataNote,
                     textAlign: TextAlign.center,
-                    style: AppTheme.labelStyle.copyWith(fontSize: 12),
+                    style: AppTheme.labelStyle.copyWith(fontSize: 11, color: muted),
                   ),
                 ],
               ),
             ),
           ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _providerButton({required VoidCallback? onPressed, required String label, required IconData icon, required bool filled, required Brightness brightness}) {
+    final isDark = brightness == Brightness.dark;
+    // ألوان مباشرة غير معكوسة — نفس تصحيح خلفية الشاشة والشعار: زر
+    // Apple الممتلئ أبيض بالداكن (يبرز على الخلفية الغامقة) وأسود
+    // بالفاتح، وزر Google المحدَّد بالعكس تماماً.
+    final onSurface = isDark ? AppTheme.paper : AppTheme.inkText;
+    final surface = isDark ? AppTheme.ink : AppTheme.paper;
+    final muted = isDark ? AppTheme.darkCardMutedLight : AppTheme.textSecondary;
+    final bg = filled ? onSurface : Colors.transparent;
+    final fg = filled ? surface : onSurface;
+    return SizedBox(
+      height: 54,
+      child: OutlinedButton.icon(
+        onPressed: onPressed,
+        icon: Icon(icon, size: 20),
+        label: Text(label, style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600)),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: bg,
+          foregroundColor: fg,
+          side: filled ? BorderSide.none : BorderSide(color: muted.withValues(alpha: .4)),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusButton)),
         ),
       ),
     );
@@ -139,5 +177,98 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         context,
       ).showSnackBar(SnackBar(content: Text(message)));
     }
+  }
+}
+
+/// الشعار («أنا وأنت» — دائرتان متشابكتان، نفس أيقونة التطبيق) بحلقة
+/// من 8 رقاقات زخرفية دوّارة حواليه — نفس رقاقات تصميم D18 بالضبط
+/// (مقصوصة كصور PNG حقيقية من `signin-light.png`، لا أيقونات Material
+/// تقريبية). الألوان مطابقة بالوضعين فبلا حاجة لنسخة منفصلة للداكن.
+class _LogoWithOrbit extends StatelessWidget {
+  const _LogoWithOrbit({required this.brightness});
+  final Brightness brightness;
+
+  static const _tileAssets = [
+    'assets/images/auth_orbit/tile_1.png',
+    'assets/images/auth_orbit/tile_2.png',
+    'assets/images/auth_orbit/tile_3.png',
+    'assets/images/auth_orbit/tile_4.png',
+    'assets/images/auth_orbit/tile_5.png',
+    'assets/images/auth_orbit/tile_6.png',
+    'assets/images/auth_orbit/tile_7.png',
+    'assets/images/auth_orbit/tile_8.png',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = brightness == Brightness.dark;
+    // ألوان مباشرة غير معكوسة (لا `heroOnSurfaceOn`/`heroMutedOn`) —
+    // نفس سبب تصحيح خلفية الشاشة: هاي الدوال معكوسة لبطاقات *داخل*
+    // شاشة، مو للشاشة نفسها.
+    final onSurface = isDark ? AppTheme.paper : AppTheme.inkText;
+    final muted = isDark ? AppTheme.darkCardMutedLight : AppTheme.textSecondary;
+    const orbitSize = 230.0;
+    const ringSize = 156.0;
+    return Column(mainAxisSize: MainAxisSize.min, children: [
+      // الحلقة والشعار طبقة مستقلة بحجمها الخاص — بلا أي عنصر تاني
+      // بنفس الـStack، حتى ما يصير تراكب مع النص تحتها.
+      SizedBox(
+        width: orbitSize,
+        height: orbitSize,
+        child: Stack(alignment: Alignment.center, children: [
+          // خط الحلقة المنقّط الفعلي — دائرة بحدّ متقطّع حقيقي (لا خط
+          // متصل)، مطابق للتصميم. `DashedRoundedBorder` مبني لمستطيلات
+          // بزوايا مدوّرة أصلاً، فنصف قطر كبير جداً بيحوّلها لدائرة.
+          DashedRoundedBorder(
+            color: muted.withValues(alpha: .35),
+            radius: ringSize / 2,
+            strokeWidth: 1,
+            dashWidth: 4,
+            gapWidth: 4,
+            child: SizedBox(width: ringSize, height: ringSize),
+          ),
+          for (final (index, asset) in _tileAssets.indexed)
+            Builder(builder: (context) {
+              // زاوية البداية من الأعلى (لا اليمين)، حتى تطابق ترتيب
+              // الرقاقات الثماني بالتصميم.
+              final angle = (index / _tileAssets.length) * 2 * math.pi - math.pi / 2;
+              final radius = ringSize / 2;
+              final dx = radius * math.cos(angle);
+              final dy = radius * math.sin(angle);
+              return Positioned(
+                left: orbitSize / 2 + dx - 25,
+                top: orbitSize / 2 + dy - 25,
+                child: Container(
+                  width: 50,
+                  height: 50,
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), boxShadow: AppTheme.cardShadowOn(brightness)),
+                  clipBehavior: Clip.antiAlias,
+                  child: Image.asset(asset, fit: BoxFit.cover),
+                ),
+              );
+            }),
+          // الشعار نفسه — دائرة مليئة ودائرة بحدّ متراكبتان («أنا وأنت»).
+          SizedBox(
+            width: 92,
+            height: 56,
+            child: Stack(children: [
+              Container(width: 56, height: 56, decoration: BoxDecoration(shape: BoxShape.circle, color: onSurface)),
+              PositionedDirectional(
+                start: 36,
+                child: Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: AppTheme.brassOn(brightness), width: 7)),
+                ),
+              ),
+            ]),
+          ),
+        ]),
+      ),
+      const SizedBox(height: 22),
+      Text(AppLocalizations.of(context).appTitle, style: AppTheme.titleStyle.copyWith(fontSize: 32, color: onSurface)),
+      const SizedBox(height: 6),
+      Text(AppLocalizations.of(context).authTagline, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(fontSize: 14, color: muted)),
+    ]);
   }
 }

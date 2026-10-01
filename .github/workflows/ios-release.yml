@@ -346,7 +346,15 @@ jobs:
           rm -f "$RUNNER_TEMP/cert.p12"
 
           echo "الهويات المتاحة للتوقيع:"
-          security find-identity -v -p codesigning "$KEYCHAIN"
+          SIGNING_IDENTITIES="$(security find-identity -v -p codesigning "$KEYCHAIN" || true)"
+          printf '%s\n' "$SIGNING_IDENTITIES"
+          if ! grep -q 'Apple Distribution' <<<"$SIGNING_IDENTITIES"; then
+            echo "::error::ما في هوية Apple Distribution صالحة على سلسلة المفاتيح المؤقتة."
+            echo "الشهادة المستوردة من IOS_CERT_P12_BASE64 منتهية أو ملغاة أو ليست شهادة توزيع."
+            echo "أنشئ Apple Distribution جديدة، صدّرها مع مفتاحها الخاص إلى P12،"
+            echo "ثم حدّث IOS_CERT_P12_BASE64 وIOS_CERT_PASSWORD في GitHub Secrets."
+            exit 1
+          fi
 
       # ══════════════════════════════════════════════════════════════════
       # تركيب البروفايل — وقراءة بياناته من الملف نفسه.

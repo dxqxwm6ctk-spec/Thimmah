@@ -49,118 +49,90 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final state = ref.watch(financeControllerProvider);
     final rentLinks = ref.watch(rentPaymentByTransactionProvider);
     final spaceLinks = ref.watch(spaceTransactionLinksProvider);
-    return AppPage(
-      title: l10n.money,
-      subtitle: l10n.moneySubtitle,
-      actions: [
-        IconButton(
-          icon: const Icon(Icons.folder_open_outlined),
-          tooltip: l10n.receiptArchive,
-          onPressed: () => context.push('/receipts/archive'),
-        ),
-        IconButton(
-          icon: const Icon(Icons.photo_camera_outlined),
-          tooltip: l10n.captureReceipt,
-          onPressed: () => _openReceiptCapture(context),
-        ),
-        PopupMenuButton<String>(
-          icon: const Icon(Icons.ios_share_outlined),
-          tooltip: l10n.exportTransactions,
-          onSelected: (value) =>
-              _exportTransactions(context, state.valueOrNull, value),
-          itemBuilder: (context) => [
-            PopupMenuItem(value: 'pdf', child: Text(l10n.exportPdf)),
-            PopupMenuItem(value: 'csv', child: Text(l10n.exportCsv)),
-          ],
-        ),
-      ],
-      child: state.when(
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.money, style: AppTheme.titleStyle.copyWith(fontSize: 22)),
+        actions: [
+          IconButton(icon: const Icon(Icons.photo_camera_outlined), tooltip: l10n.captureReceipt, onPressed: () => _openReceiptCapture(context)),
+          IconButton(icon: const Icon(Icons.folder_open_outlined), tooltip: l10n.receiptArchive, onPressed: () => context.push('/receipts/archive')),
+          PopupMenuButton<String>(
+            icon: const Icon(Icons.ios_share_outlined),
+            tooltip: l10n.exportTransactions,
+            onSelected: (value) => _exportTransactions(context, state.valueOrNull, value),
+            itemBuilder: (context) => [PopupMenuItem(value: 'pdf', child: Text(l10n.exportPdf)), PopupMenuItem(value: 'csv', child: Text(l10n.exportCsv))],
+          ),
+        ],
+      ),
+      floatingActionButton: state.valueOrNull == null || tab >= 2
+          ? null
+          : Row(mainAxisSize: MainAxisSize.min, children: [
+              FloatingActionButton(
+                heroTag: 'money-scan',
+                onPressed: () => _openReceiptCapture(context),
+                backgroundColor: AppTheme.cardBgOn(brightness),
+                foregroundColor: AppTheme.textPrimaryOn(brightness),
+                shape: const CircleBorder(),
+                elevation: 0,
+                child: const Icon(Icons.photo_camera_outlined),
+              ),
+              const SizedBox(width: 10),
+              FloatingActionButton.extended(
+                heroTag: 'money-add',
+                onPressed: state.valueOrNull!.accounts.isEmpty ? () => _addAccount(context) : () => _addTransaction(context, state.valueOrNull!, tab == 0),
+                backgroundColor: AppTheme.brassOn(brightness),
+                foregroundColor: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface,
+                shape: const StadiumBorder(),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(tab == 0 ? l10n.addExpense : l10n.addIncome),
+              ),
+            ]),
+      body: state.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (e, _) => Center(child: Text(userFacingError(e))),
         data: (snapshot) => ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
           children: [
+            // بطاقة الرصيد المضغوطة — الشهر جنب الرصيد الكلي بلا أزرار
+            // إجراء داخلها (الإجراءات صارت بالـFAB تحت)، حتى تاخد قائمة
+            // العمليات أكبر مساحة ممكنة (13b «list-first»).
             Container(
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                color: AppTheme.heroSurfaceOn(brightness),
-                borderRadius: BorderRadius.circular(AppTheme.radiusHero),
-                boxShadow: AppTheme.cardShadowOn(brightness),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    l10n.totalBalance,
-                    style: AppTheme.labelStyle.copyWith(
-                      color: AppTheme.heroMutedOn(brightness),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    formatMoney(snapshot.totalBalance),
-                    style: AppTheme.figureStyle.copyWith(
-                      color: AppTheme.heroOnSurfaceOn(brightness),
-                      fontSize: 32,
-                    ),
-                  ),
-                ],
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+              decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(l10n.totalBalance, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+                    const SizedBox(height: 6),
+                    Text(formatMoney(snapshot.totalBalance), style: AppTheme.figureStyle.copyWith(color: AppTheme.heroOnSurfaceOn(brightness), fontSize: 28)),
+                  ]),
+                ),
+                const SizedBox(width: 16),
+                Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  Text(l10n.thisMonth, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
+                  const SizedBox(height: 6),
+                  Row(children: [
+                    Text('+${snapshot.currentMonthIncome.toStringAsFixed(2)}', style: AppTheme.labelStyle.copyWith(color: AppTheme.positiveOn(brightness), fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
+                    const SizedBox(width: 6),
+                    Text('−${snapshot.currentMonthExpenses.toStringAsFixed(2)}', style: AppTheme.labelStyle.copyWith(color: AppTheme.negativeOn(brightness), fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
+                  ]),
+                ]),
+              ]),
+            ),
+            const SizedBox(height: 14),
+            // صف الاختصارات الستة — رقاقات قابلة للتمرير أفقياً بدل شبكة
+            // ثابتة، حتى تفضل قائمة العمليات هي الأكبر بالشاشة.
+            SizedBox(
+              height: 40,
+              child: ListView(scrollDirection: Axis.horizontal, children: [
+                _shortcutPill(context, brightness, icon: Icons.people_alt_outlined, color: AppTheme.negativeOn(brightness), bg: AppTheme.negativeBgOn(brightness), label: l10n.debtsAndPeopleShortcut, onTap: () => context.push('/people')),
+                _shortcutPill(context, brightness, icon: Icons.home_work_outlined, color: AppTheme.brassOn(brightness), bg: AppTheme.proBgOn(brightness), label: l10n.rentTitle, onTap: () => context.push('/rent')),
+                _shortcutPill(context, brightness, icon: Icons.groups_outlined, color: AppTheme.neutralOn(brightness), bg: AppTheme.neutralBgOn(brightness), label: l10n.sharedSpacesShortcut, onTap: () => context.push('/spaces')),
+                _shortcutPill(context, brightness, icon: Icons.repeat_rounded, color: AppTheme.positiveOn(brightness), bg: AppTheme.positiveBgOn(brightness), label: l10n.recurringTransactions, onTap: () => context.push('/recurring')),
+                _shortcutPill(context, brightness, icon: Icons.bolt_outlined, color: AppTheme.textMutedOn(brightness), bg: brightness == Brightness.dark ? AppTheme.darkCardHairline : AppTheme.dividerLight, label: l10n.templates, onTap: () => context.push('/templates')),
+                _shortcutPill(context, brightness, icon: Icons.category_outlined, color: AppTheme.textMutedOn(brightness), bg: brightness == Brightness.dark ? AppTheme.darkCardHairline : AppTheme.dividerLight, label: l10n.categories, onTap: () => context.push('/categories'), isLast: true),
+              ]),
             ),
             const SizedBox(height: 16),
-            Row(
-              children: [
-                Expanded(
-                  child: TextButton.icon(
-                    onPressed: () => context.push('/people'),
-                    icon: const Icon(Icons.people_alt_outlined),
-                    label: Text(l10n.manageDebtsAndPeople),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => context.push('/categories'),
-                  icon: const Icon(Icons.category_outlined),
-                  label: Text(l10n.categories),
-                ),
-              ],
-            ),
-            Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 4,
-              children: [
-                // الإيجارات تدخل من صف الاختصارات الموجود — رقاقة واحدة
-                // جديدة، لا تبويب جديد (T11).
-                TextButton.icon(
-                  onPressed: () => context.push('/rent'),
-                  style: TextButton.styleFrom(
-                    backgroundColor: AppTheme.proBgOn(brightness),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  icon: const Icon(Icons.home_work_outlined),
-                  label: Text(l10n.rentTitle),
-                ),
-                // المساحات المشتركة — نفس فكرة رقاقة الإيجارات (8a).
-                TextButton.icon(
-                  onPressed: () => context.push('/spaces'),
-                  style: TextButton.styleFrom(
-                    backgroundColor: AppTheme.neutralBgOn(brightness),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                  ),
-                  icon: const Icon(Icons.groups_outlined),
-                  label: const Text('المساحات'),
-                ),
-                TextButton.icon(
-                  onPressed: () => context.push('/templates'),
-                  icon: const Icon(Icons.bolt_outlined),
-                  label: Text(l10n.templates),
-                ),
-                TextButton.icon(
-                  onPressed: () => context.push('/recurring'),
-                  icon: const Icon(Icons.repeat_rounded),
-                  label: Text(l10n.recurringTransactions),
-                ),
-              ],
-            ),
             SegmentedButton<int>(
               segments: [
                 ButtonSegment(value: 0, label: Text(l10n.expensesTab)),
@@ -172,15 +144,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             ),
             const SizedBox(height: 16),
             if (tab < 2) ...[
-              FilledButton.icon(
-                onPressed: snapshot.accounts.isEmpty
-                    ? () => _addAccount(context)
-                    : () => _addTransaction(context, snapshot, tab == 0),
-                icon: const Icon(Icons.add),
-                label: Text(tab == 0 ? l10n.addExpense : l10n.addIncome),
-              ),
               if (_templatesFor(snapshot, tab == 0).isNotEmpty) ...[
-                const SizedBox(height: 12),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
@@ -196,14 +160,14 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                       )
                       .toList(),
                 ),
+                const SizedBox(height: 12),
               ],
-              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
                     child: TextField(
                       decoration: InputDecoration(
-                        hintText: l10n.searchByNote,
+                        hintText: l10n.searchByNoteOrPerson,
                         prefixIcon: const Icon(Icons.search),
                         isDense: true,
                       ),
@@ -384,6 +348,28 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       ),
     );
   }
+
+  /// رقاقة اختصار واحدة بصف التمرير الأفقي فوق تبويبات المصروفات/الدخل/
+  /// الحسابات — أيقونة ملوّنة صغيرة + اسم، بلا حدود شبكة ثابتة.
+  Widget _shortcutPill(BuildContext context, Brightness brightness, {required IconData icon, required Color color, required Color bg, required String label, required VoidCallback onTap, bool isLast = false}) => Padding(
+    padding: EdgeInsetsDirectional.only(end: isLast ? 0 : 8),
+    child: Material(
+      color: AppTheme.cardBgOn(brightness),
+      shape: StadiumBorder(side: BorderSide(color: AppTheme.cardBorderOn(brightness))),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 6, 14, 6),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Container(width: 26, height: 26, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, size: 15, color: color)),
+            const SizedBox(width: 8),
+            Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryOn(brightness))),
+          ]),
+        ),
+      ),
+    ),
+  );
 
   /// بطاقة حساب: الاسم/الرصيد بالأعلى، وتحتهم زران متساويا العرض
   /// (تسوية الرصيد / تصدير) — الاتفاقية المعتمدة لكل بطاقة حساب.

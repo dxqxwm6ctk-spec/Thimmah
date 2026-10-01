@@ -1490,6 +1490,84 @@ abstract class AppLocalizations {
   /// **'اسمك وصورتك ومعلوماتك'**
   String get profileHint;
 
+  /// No description provided for @profileScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get profileScreenTitle;
+
+  /// No description provided for @profilePhotoHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتغيير الصورة'**
+  String get profilePhotoHint;
+
+  /// No description provided for @profileNameLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get profileNameLabel;
+
+  /// No description provided for @profileNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب اسمك'**
+  String get profileNameHint;
+
+  /// No description provided for @profilePhoneLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الهاتف'**
+  String get profilePhoneLabel;
+
+  /// No description provided for @profilePhoneHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثال: 0790000000'**
+  String get profilePhoneHint;
+
+  /// No description provided for @profileEmailLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'البريد الإلكتروني'**
+  String get profileEmailLabel;
+
+  /// No description provided for @profileEmailReadOnlyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرتبط بحساب الدخول، لا يمكن تغييره هنا'**
+  String get profileEmailReadOnlyHint;
+
+  /// No description provided for @profileSaveAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get profileSaveAction;
+
+  /// No description provided for @profileSavedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الملف الشخصي'**
+  String get profileSavedMessage;
+
+  /// No description provided for @profileSaveFailedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر حفظ الملف الشخصي، حاول مرة أخرى'**
+  String get profileSaveFailedMessage;
+
+  /// No description provided for @profilePhotoUploadFailedMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر رفع الصورة، حاول مرة أخرى'**
+  String get profilePhotoUploadFailedMessage;
+
+  /// No description provided for @profileNameRequiredMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم مطلوب'**
+  String get profileNameRequiredMessage;
+
   /// No description provided for @remindersHint.
   ///
   /// In ar, this message translates to:
@@ -2501,7 +2579,7 @@ abstract class AppLocalizations {
   /// No description provided for @authTagline.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل دخولك لحفظ بياناتك'**
+  /// **'ديونك، إيجاراتك، ومساحاتك المشتركة'**
   String get authTagline;
 
   /// No description provided for @continueWithGoogle.
@@ -7207,6 +7285,558 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'{count, plural, =1{باقي يوم واحد} =2{باقي يومان} few{باقي {count} أيام} many{باقي {count} يوماً} other{باقي {count} يوم}}'**
   String spaceDaysLeft(num count);
+
+  /// No description provided for @debtsAndPeopleShortcut.
+  ///
+  /// In ar, this message translates to:
+  /// **'الديون والأشخاص'**
+  String get debtsAndPeopleShortcut;
+
+  /// No description provided for @sharedSpacesShortcut.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحات'**
+  String get sharedSpacesShortcut;
+
+  /// No description provided for @searchByNoteOrPerson.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث بالملاحظة أو الشخص'**
+  String get searchByNoteOrPerson;
+
+  /// No description provided for @personShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخص'**
+  String get personShort;
+
+  /// No description provided for @needsFollowUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحاجة لمتابعة'**
+  String get needsFollowUp;
+
+  /// No description provided for @theRest.
+  ///
+  /// In ar, this message translates to:
+  /// **'الباقي'**
+  String get theRest;
+
+  /// No description provided for @owedToMeTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك عند الناس'**
+  String get owedToMeTotal;
+
+  /// No description provided for @owedByMeTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك للناس'**
+  String get owedByMeTotal;
+
+  /// No description provided for @netInYourFavor.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي {amount} لصالحك'**
+  String netInYourFavor(String amount);
+
+  /// No description provided for @netAgainstYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصافي {amount} عليك'**
+  String netAgainstYou(String amount);
+
+  /// No description provided for @recordFirstDebt.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أول ذمّة'**
+  String get recordFirstDebt;
+
+  /// No description provided for @recordFirstDebtHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف شخص أعطيته أو أخذت منه مصاري، وذمّة بتحفظ الحساب وبتذكّر الطرفين.'**
+  String get recordFirstDebtHint;
+
+  /// No description provided for @addPersonAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة شخص'**
+  String get addPersonAction;
+
+  /// No description provided for @chooseFromContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار من جهات الاتصال'**
+  String get chooseFromContacts;
+
+  /// No description provided for @orStartWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو ابدأ بـ'**
+  String get orStartWith;
+
+  /// No description provided for @iGaveSomeoneMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعطيت حدا مصاري'**
+  String get iGaveSomeoneMoney;
+
+  /// No description provided for @iTookMoneyFromSomeone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخذت من حدا مصاري'**
+  String get iTookMoneyFromSomeone;
+
+  /// No description provided for @sharedExpenseWithGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف مشترك مع مجموعة'**
+  String get sharedExpenseWithGroup;
+
+  /// No description provided for @contactPickFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر اختيار جهة الاتصال'**
+  String get contactPickFailed;
+
+  /// No description provided for @owedToMeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'لك'**
+  String get owedToMeShort;
+
+  /// No description provided for @owedByMeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'عليك'**
+  String get owedByMeShort;
+
+  /// No description provided for @overdueByDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{متأخر يوماً} =2{متأخر يومين} few{متأخر {days} أيام} many{متأخر {days} يوماً} other{متأخر {days} يوم}}'**
+  String overdueByDays(num days);
+
+  /// No description provided for @dueTodayLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق اليوم'**
+  String get dueTodayLabel;
+
+  /// No description provided for @dueInDaysLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{days, plural, =1{مستحق بعد يوم} =2{مستحق بعد يومين} few{مستحق بعد {days} أيام} many{مستحق بعد {days} يوماً} other{مستحق بعد {days} يوم}}'**
+  String dueInDaysLabel(num days);
+
+  /// No description provided for @billShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة'**
+  String get billShort;
+
+  /// No description provided for @overdueSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخرة'**
+  String get overdueSection;
+
+  /// No description provided for @thisWeekSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الأسبوع'**
+  String get thisWeekSection;
+
+  /// No description provided for @laterSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get laterSection;
+
+  /// No description provided for @dueWithin7Days.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحق خلال 7 أيام'**
+  String get dueWithin7Days;
+
+  /// No description provided for @billsCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{فاتورة واحدة} =2{فاتورتان} few{{count} فواتير} many{{count} فاتورة} other{{count} فواتير}}'**
+  String billsCountLabel(num count);
+
+  /// No description provided for @overdueCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, =1{متأخرة واحدة} =2{متأخرتان} few{{count} متأخرة} many{{count} متأخرة} other{{count} متأخرة}}'**
+  String overdueCountLabel(num count);
+
+  /// No description provided for @wasDueOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'كان مستحق {date}'**
+  String wasDueOn(String date);
+
+  /// No description provided for @electricityBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'كهرباء'**
+  String get electricityBill;
+
+  /// No description provided for @waterBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'مياه'**
+  String get waterBill;
+
+  /// No description provided for @internetBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنترنت'**
+  String get internetBill;
+
+  /// No description provided for @mobileBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'موبايل'**
+  String get mobileBill;
+
+  /// No description provided for @gasBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'غاز'**
+  String get gasBill;
+
+  /// No description provided for @schoolInstallmentBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسط مدرسة'**
+  String get schoolInstallmentBill;
+
+  /// No description provided for @noBillsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في فواتير لسا'**
+  String get noBillsYet;
+
+  /// No description provided for @noBillsYetHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف فواتيرك الشهرية، وذمّة بتذكّرك قبل موعدها وبتسجّلها بمصاريفك لما تدفعها.'**
+  String get noBillsYetHint;
+
+  /// No description provided for @startWithOneOfThese.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بواحدة من هدول'**
+  String get startWithOneOfThese;
+
+  /// No description provided for @scanBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير فاتورة'**
+  String get scanBill;
+
+  /// No description provided for @createAccountAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء حساب'**
+  String get createAccountAction;
+
+  /// No description provided for @accountTypeSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع الحساب'**
+  String get accountTypeSetting;
+
+  /// No description provided for @accountTypeBusinessHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'التبديل لا يحذف أي بيانات'**
+  String get accountTypeBusinessHint;
+
+  /// No description provided for @accountTypePersonalHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'التبديل لا يحذف أي بيانات'**
+  String get accountTypePersonalHint;
+
+  /// No description provided for @accountTypeBusiness.
+  ///
+  /// In ar, this message translates to:
+  /// **'أعمال'**
+  String get accountTypeBusiness;
+
+  /// No description provided for @accountTypePersonal.
+  ///
+  /// In ar, this message translates to:
+  /// **'شخصي'**
+  String get accountTypePersonal;
+
+  /// No description provided for @privateModeSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع الخاص'**
+  String get privateModeSetting;
+
+  /// No description provided for @privateModeHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء المبالغ في كل الشاشات'**
+  String get privateModeHint;
+
+  /// No description provided for @appLockSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'قفل التطبيق'**
+  String get appLockSetting;
+
+  /// No description provided for @appLockOnHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'Face ID أو بصمة الإصبع'**
+  String get appLockOnHint;
+
+  /// No description provided for @autoLockSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'القفل التلقائي'**
+  String get autoLockSetting;
+
+  /// No description provided for @autoLockAfterMinute.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد دقيقة'**
+  String get autoLockAfterMinute;
+
+  /// No description provided for @sectionNotifications.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات'**
+  String get sectionNotifications;
+
+  /// No description provided for @remindersSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'التذكيرات'**
+  String get remindersSetting;
+
+  /// No description provided for @enabledLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّلة'**
+  String get enabledLabel;
+
+  /// No description provided for @sectionPreferences.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفضيلات'**
+  String get sectionPreferences;
+
+  /// No description provided for @defaultCurrencySetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة الافتراضية'**
+  String get defaultCurrencySetting;
+
+  /// No description provided for @defaultCurrencyHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'العملة المستعملة بكل الشاشات'**
+  String get defaultCurrencyHint;
+
+  /// No description provided for @backupAndRestoreSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي والاستعادة'**
+  String get backupAndRestoreSetting;
+
+  /// No description provided for @editHistorySetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجلّ التعديلات'**
+  String get editHistorySetting;
+
+  /// No description provided for @sectionSupport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدعم'**
+  String get sectionSupport;
+
+  /// No description provided for @helpAndSupportSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساعدة والدعم'**
+  String get helpAndSupportSetting;
+
+  /// No description provided for @privacyAndTermsSetting.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والشروط'**
+  String get privacyAndTermsSetting;
+
+  /// No description provided for @aboutVersionLine.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذمّة · الإصدار {version}'**
+  String aboutVersionLine(String version);
+
+  /// No description provided for @couldNotOpenLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الرابط'**
+  String get couldNotOpenLink;
+
+  /// No description provided for @letsStart.
+  ///
+  /// In ar, this message translates to:
+  /// **'لنبدأ'**
+  String get letsStart;
+
+  /// No description provided for @welcomeToApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلاً بك في ذمّة'**
+  String get welcomeToApp;
+
+  /// No description provided for @needsYourAttention.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج انتباهك'**
+  String get needsYourAttention;
+
+  /// No description provided for @allCountLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل · {count}'**
+  String allCountLabel(num count);
+
+  /// No description provided for @viewAllAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض الكل'**
+  String get viewAllAction;
+
+  /// No description provided for @remindAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّره'**
+  String get remindAction;
+
+  /// No description provided for @viewAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض'**
+  String get viewAction;
+
+  /// No description provided for @expenseAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get expenseAction;
+
+  /// No description provided for @incomeAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get incomeAction;
+
+  /// No description provided for @newDebtAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذمّة جديدة'**
+  String get newDebtAction;
+
+  /// No description provided for @scanAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصوير'**
+  String get scanAction;
+
+  /// No description provided for @setUpYourThimmah.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهّز ذمّتك'**
+  String get setUpYourThimmah;
+
+  /// No description provided for @stepOfThree.
+  ///
+  /// In ar, this message translates to:
+  /// **'{step} من 3'**
+  String stepOfThree(num step);
+
+  /// No description provided for @addCurrentBalance.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف رصيدك الحالي'**
+  String get addCurrentBalance;
+
+  /// No description provided for @addCurrentBalanceHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقد أو حساب بنكي'**
+  String get addCurrentBalanceHint;
+
+  /// No description provided for @recordFirstDebtStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل أول ذمّة'**
+  String get recordFirstDebtStep;
+
+  /// No description provided for @recordFirstDebtStepHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مين إلك عنده أو مين إله عندك'**
+  String get recordFirstDebtStepHint;
+
+  /// No description provided for @addBillOrRentStep.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف فاتورة أو إيجار'**
+  String get addBillOrRentStep;
+
+  /// No description provided for @addBillOrRentStepHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'وذمّة بتذكّرك قبل الموعد'**
+  String get addBillOrRentStepHint;
+
+  /// No description provided for @startAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ'**
+  String get startAction;
+
+  /// No description provided for @autoLockImmediate.
+  ///
+  /// In ar, this message translates to:
+  /// **'فوراً'**
+  String get autoLockImmediate;
+
+  /// No description provided for @autoLockOneMinute.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد دقيقة'**
+  String get autoLockOneMinute;
+
+  /// No description provided for @autoLockFiveMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد 5 دقائق'**
+  String get autoLockFiveMinutes;
+
+  /// No description provided for @autoLockFifteenMinutes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد 15 دقيقة'**
+  String get autoLockFifteenMinutes;
+
+  /// No description provided for @orSeparator.
+  ///
+  /// In ar, this message translates to:
+  /// **'أو'**
+  String get orSeparator;
 }
 
 class _AppLocalizationsDelegate

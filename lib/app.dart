@@ -9,6 +9,7 @@ import 'core/notifications/push_notification_navigation_gate.dart';
 import 'core/notifications/push_notification_token_gate.dart';
 import 'core/router/app_router.dart';
 import 'core/security/app_lock_gate.dart';
+import 'core/settings/account_mode.dart';
 import 'core/settings/settings_controller.dart';
 import 'core/sync/local_data_migration_gate.dart';
 import 'core/sync/realtime_sync_controller.dart';
@@ -21,6 +22,7 @@ class ThimmahApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(appRouterProvider);
     final settings = ref.watch(settingsControllerProvider);
+    final isBusiness = ref.watch(accountModeProvider) == AccountMode.business;
     // بمجرد قراءتها بتتبنى وتضل حية طول عمر التطبيق، وبتدير اشتراك
     // قنوات Realtime لحالها حسب `syncPolicyProvider` — بلا أي استدعاء
     // إضافي من أي شاشة.
@@ -38,13 +40,41 @@ class ThimmahApp extends ConsumerWidget {
         routerConfig: router,
         builder: (context, child) => Directionality(
           textDirection: settings.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          child: AppLockGate(
-            child: LocalDataMigrationGate(
-              child: PushNotificationTokenGate(
-                child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
-              ),
-            ),
-          ),
+          // الوضع الفردي مصمَّم لعرض موبايل (~390px) بس — على ويندوز
+          // (نافذة مكبّرة بعرض شاشة حاسوب كامل) هذا التخطيط ينكسر
+          // (RenderFlex/ListTile overflow). بدل تعديل كل شاشة، منحدّ
+          // أقصى عرض للمحتوى كله من هون ومنوسّطه، فكل شاشات الوضع
+          // الفردي تشتغل بنفس عرض الموبايل المصمَّمة له دون أي تعديل
+          // عليها، وبس تُتوسّط بمساحة فاضية على الجانبين بالشاشات
+          // الواسعة.
+          //
+          // الوضع التجاري مختلف تماماً: شاشاته (منشأة/فواتير/ذمم)
+          // مبنية أصلاً لتستفيد من عرض سطح مكتب كامل (جداول، sidebar) —
+          // فما منحدّ عرضها هون، AppScaffold هو اللي بيقرر شكل التنقّل
+          // (sidebar لا شريط سفلي) حسب نفس هذا العَلَم.
+          child: isBusiness
+              ? AppLockGate(
+                  child: LocalDataMigrationGate(
+                    child: PushNotificationTokenGate(
+                      child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
+                    ),
+                  ),
+                )
+              : ColoredBox(
+                  color: AppTheme.screenBgOn(Theme.of(context).brightness),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 560),
+                      child: AppLockGate(
+                        child: LocalDataMigrationGate(
+                          child: PushNotificationTokenGate(
+                            child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
         ),
     );
   }
