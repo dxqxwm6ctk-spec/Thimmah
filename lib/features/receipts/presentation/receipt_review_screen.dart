@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mlkit_text_recognition/google_mlkit_text_recognition.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../core/errors/user_facing_error.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../finance/domain/finance_models.dart';
@@ -541,12 +542,20 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
       );
       return;
     }
+    if (!await widget.imageFile.exists()) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('صورة الفاتورة غير متاحة، أعد التصوير')),
+        );
+      }
+      return;
+    }
     setState(() => _saving = true);
     try {
       final note = _merchant.text.trim();
-      final categoryId = _categoryId ?? 'other';
       final financeController = ref.read(financeControllerProvider.notifier);
       final receiptController = ref.read(receiptControllerProvider.notifier);
+      final categoryId = _categoryId ?? await financeController.ensureCategoryId(name: 'Other', type: FinanceCategoryType.expense);
 
       String? linkedTransactionId = widget.transactionId;
       if (linkedTransactionId == null) {
@@ -578,10 +587,11 @@ class _ReceiptReviewScreenState extends ConsumerState<ReceiptReviewScreen> {
         );
         context.go('/money');
       }
-    } catch (_) {
+    } catch (error, stackTrace) {
+      debugPrint('Receipt save failed: $error\n$stackTrace');
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذّر حفظ الفاتورة، حاول مرة ثانية')),
+          SnackBar(content: Text(userFacingError(error))),
         );
         setState(() => _saving = false);
       }

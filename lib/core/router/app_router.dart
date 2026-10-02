@@ -114,12 +114,41 @@ class _AuthRouterRefresh extends ChangeNotifier {
   }
 }
 
+class _KeyboardDismissNavigationObserver extends NavigatorObserver {
+  void _dismissKeyboard() => FocusManager.instance.primaryFocus?.unfocus();
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _dismissKeyboard();
+    super.didPush(route, previousRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _dismissKeyboard();
+    super.didPop(route, previousRoute);
+  }
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _dismissKeyboard();
+    super.didRemove(route, previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    _dismissKeyboard();
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+  }
+}
+
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refresh = _AuthRouterRefresh(ref);
   ref.onDispose(refresh.dispose);
 
   return GoRouter(
     initialLocation: '/splash',
+    observers: [_KeyboardDismissNavigationObserver()],
     refreshListenable: refresh,
     redirect: (context, state) {
       final path = state.uri.path;
@@ -181,6 +210,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       ShellRoute(
         builder: (context, state, child) => AppScaffold(child: child),
+        observers: [_KeyboardDismissNavigationObserver()],
         routes: [
           GoRoute(
             path: '/home',

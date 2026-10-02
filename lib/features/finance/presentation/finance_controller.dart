@@ -146,7 +146,8 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
     if (type == FinanceTransactionType.transfer && (toAccountId == null || toAccountId == accountId)) throw const FormatException('اختر حساباً مختلفاً للتحويل');
     if (type == FinanceTransactionType.transfer && !_snapshot.accounts.any((item) => item.id == toAccountId)) throw const FormatException('الحساب المحول إليه غير موجود');
-    final transaction = FinanceTransaction(id: _id(), amount: amount, type: type, categoryId: categoryId, accountId: accountId, date: date ?? DateTime.now(), note: note.trim(), toAccountId: toAccountId, createdAt: DateTime.now());
+    final resolvedCategoryId = await _resolveCategoryId(categoryId, type);
+    final transaction = FinanceTransaction(id: _id(), amount: amount, type: type, categoryId: resolvedCategoryId, accountId: accountId, date: date ?? DateTime.now(), note: note.trim(), toAccountId: toAccountId, createdAt: DateTime.now());
     await _upsert(_copy(transactions: [transaction, ..._snapshot.transactions]), FinanceCollection.transactions, transaction.id, transaction.toJson());
     _recordAudit(AuditAction.created, entityType: 'financeTransaction', entityId: transaction.id, event: AuditEvent.transactionCreated, args: {'type': type.name, 'amount': formatMoney(amount)}, metadata: {'amount': amount, 'type': type.name});
     return transaction.id;
@@ -162,21 +163,37 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     await _saveMeta(_copy(categories: [..._snapshot.categories, category]));
     return category.id;
   }
+  Future<String> _resolveCategoryId(String categoryId, FinanceTransactionType type) async {
+    final existing = _snapshot.categories.where((item) => item.id == categoryId && item.active).firstOrNull;
+    if (existing != null) return existing.id;
+    final categoryType = type == FinanceTransactionType.income ? FinanceCategoryType.income : type == FinanceTransactionType.transfer ? FinanceCategoryType.both : FinanceCategoryType.expense;
+    final name = categoryId.trim().isEmpty ? (categoryType == FinanceCategoryType.income ? 'Income' : 'Other') : categoryId;
+    return ensureCategoryId(name: name, type: categoryType);
+  }
+
   Future<void> addBill({required String name, required double amount, required DateTime dueDate, required String accountId, String categoryId = 'bills', Recurrence? recurrence, bool reminderEnabled = false, DateTime? reminderAt}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الفاتورة مطلوب');
     if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
+    if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
     if (reminderEnabled && reminderAt == null) throw const FormatException('اختر وقت التذكير');
-    final bill = Bill(id: _id(), name: name.trim(), amount: amount, dueDate: dueDate, categoryId: categoryId, accountId: accountId, recurrence: recurrence, reminderEnabled: reminderEnabled, reminderAt: reminderAt);
+    final resolvedCategoryId = await ensureCategoryId(name: categoryId == 'bills' ? 'Bills' : categoryId, type: FinanceCategoryType.expense);
+    final bill = Bill(id: _id(), name: name.trim(), amount: amount, dueDate: dueDate, categoryId: resolvedCategoryId, accountId: accountId, recurrence: recurrence, reminderEnabled: reminderEnabled, reminderAt: reminderAt);
     await _upsert(_copy(bills: [..._snapshot.bills, bill]), FinanceCollection.bills, bill.id, bill.toJson());
     await _syncBillReminder(bill);
   }
   Future<void> addSubscription({required String name, required double amount, required DateTime nextPayment, required String accountId, Recurrence recurrence = Recurrence.monthly}) async {
     if (name.trim().isEmpty) throw const FormatException('اسم الاشتراك مطلوب');
     if (amount <= 0) throw const FormatException('أدخل مبلغاً أكبر من صفر');
-    final subscription = Subscription(id: _id(), name: name.trim(), amount: amount, nextPayment: nextPayment, categoryId: 'subscriptions', accountId: accountId, recurrence: recurrence);
+    if (!_snapshot.accounts.any((item) => item.id == accountId)) throw const FormatException('الحساب غير موجود');
+    final categoryId = await ensureCategoryId(name: 'Subscriptions', type: FinanceCategoryType.expense);
+    final subscription = Subscription(id: _id(), name: name.trim(), amount: amount, nextPayment: nextPayment, categoryId: categoryId, accountId: accountId, recurrence: recurrence);
     await _upsert(_copy(subscriptions: [..._snapshot.subscriptions, subscription]), FinanceCollection.subscriptions, subscription.id, subscription.toJson());
   }
-  Future<void> addBudget({required String categoryId, required double amount, DateTime? month}) async { if (amount <= 0) throw const FormatException('أدخل ميزانية أكبر من صفر'); await _saveMeta(_copy(budgets: [..._snapshot.budgets, Budget(id: _id(), categoryId: categoryId, amount: amount, month: month ?? DateTime.now())])); }
+  Future<void> addBudget({required String categoryId, required double amount, DateTime? month}) async {
+    if (amount <= 0) throw const FormatException('أدخل ميزانية أكبر من صفر');
+    final resolvedCategoryId = await ensureCategoryId(name: categoryId, type: FinanceCategoryType.expense);
+    await _saveMeta(_copy(budgets: [..._snapshot.budgets, Budget(id: _id(), categoryId: resolvedCategoryId, amount: amount, month: month ?? DateTime.now())]));
+  }
 
   Future<void> updateBudget(Budget budget) async {
     if (budget.amount <= 0) throw const FormatException('أدخل ميزانية أكبر من صفر');

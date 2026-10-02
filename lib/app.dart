@@ -38,43 +38,53 @@ class ThimmahApp extends ConsumerWidget {
       locale: Locale(settings.languageCode), supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: [...AppLocalizations.localizationsDelegates, ...GlobalMaterialLocalizations.delegates],
         routerConfig: router,
-        builder: (context, child) => Directionality(
-          textDirection: settings.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
-          // الوضع الفردي مصمَّم لعرض موبايل (~390px) بس — على ويندوز
-          // (نافذة مكبّرة بعرض شاشة حاسوب كامل) هذا التخطيط ينكسر
-          // (RenderFlex/ListTile overflow). بدل تعديل كل شاشة، منحدّ
-          // أقصى عرض للمحتوى كله من هون ومنوسّطه، فكل شاشات الوضع
-          // الفردي تشتغل بنفس عرض الموبايل المصمَّمة له دون أي تعديل
-          // عليها، وبس تُتوسّط بمساحة فاضية على الجانبين بالشاشات
-          // الواسعة.
-          //
-          // الوضع التجاري مختلف تماماً: شاشاته (منشأة/فواتير/ذمم)
-          // مبنية أصلاً لتستفيد من عرض سطح مكتب كامل (جداول، sidebar) —
-          // فما منحدّ عرضها هون، AppScaffold هو اللي بيقرر شكل التنقّل
-          // (sidebar لا شريط سفلي) حسب نفس هذا العَلَم.
-          child: isBusiness
-              ? AppLockGate(
-                  child: LocalDataMigrationGate(
-                    child: PushNotificationTokenGate(
-                      child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => Listener(
+          behavior: HitTestBehavior.translucent,
+          onPointerDown: (event) {
+            final focus = FocusManager.instance.primaryFocus;
+            final renderObject = focus?.context?.findRenderObject();
+            if (renderObject is! RenderBox || !renderObject.hasSize) return;
+            final fieldRect = renderObject.localToGlobal(Offset.zero) & renderObject.size;
+            if (!fieldRect.contains(event.position)) focus?.unfocus();
+          },
+          child: Directionality(
+            textDirection: settings.languageCode == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+            // الوضع الفردي مصمَّم لعرض موبايل (~390px) بس — على ويندوز
+            // (نافذة مكبّرة بعرض شاشة حاسوب كامل) هذا التخطيط ينكسر
+            // (RenderFlex/ListTile overflow). بدل تعديل كل شاشة، منحدّ
+            // أقصى عرض للمحتوى كله من هون ومنوسّطه، فكل شاشات الوضع
+            // الفردي تشتغل بنفس عرض الموبايل المصمَّمة له دون أي تعديل
+            // عليها، وبس تُتوسّط بمساحة فاضية على الجانبين بالشاشات
+            // الواسعة.
+            //
+            // الوضع التجاري مختلف تماماً: شاشاته (منشأة/فواتير/ذمم)
+            // مبنية أصلاً لتستفيد من عرض سطح مكتب كامل (جداول، sidebar) —
+            // فما منحدّ عرضها هون، AppScaffold هو اللي بيقرر شكل التنقّل
+            // (sidebar لا شريط سفلي) حسب نفس هذا العَلَم.
+            child: isBusiness
+                ? AppLockGate(
+                    child: LocalDataMigrationGate(
+                      child: PushNotificationTokenGate(
+                        child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
+                      ),
                     ),
-                  ),
-                )
-              : ColoredBox(
-                  color: AppTheme.screenBgOn(Theme.of(context).brightness),
-                  child: Center(
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 560),
-                      child: AppLockGate(
-                        child: LocalDataMigrationGate(
-                          child: PushNotificationTokenGate(
-                            child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
+                  )
+                : ColoredBox(
+                    color: AppTheme.screenBgOn(Theme.of(context).brightness),
+                    child: Center(
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 560),
+                        child: AppLockGate(
+                          child: LocalDataMigrationGate(
+                            child: PushNotificationTokenGate(
+                              child: PushNotificationNavigationGate(child: child ?? const SizedBox.shrink()),
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
+          ),
         ),
     );
   }

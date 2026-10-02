@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/identifiers.dart';
+import '../../../core/errors/sync_failure_reporter.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../shared/widgets/app_page.dart' show formatMoney;
@@ -334,11 +335,10 @@ class RentController extends StateNotifier<AsyncValue<List<RentContract>>> {
         final end = DateTime(contract.endDate.year, contract.endDate.month, contract.endDate.day, 9);
         await reminderService.schedule(id: 'rent:${contract.id}:expiry', title: title, body: 'عقد ${contract.propertyName} ينتهي بعد ${settings.expiryDays} يوماً.', at: end.subtract(Duration(days: settings.expiryDays)));
       }
-    } catch (_) {
-      // فشل جدولة التذكير (صلاحيات إشعارات مرفوضة مثلاً) ما لازم يوقف
-      // حفظ العقد نفسه — نفس سلوك `_syncBillReminder`.
+    } catch (error, stackTrace) {
+      reportSyncFailure('RentController._syncReminders', error, stackTrace);
     }
-  }
+}
 }
 
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;

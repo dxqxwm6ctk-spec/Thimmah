@@ -44,7 +44,7 @@ void main() {
   test('budget and goal create go to meta only', () async {
     await controller.addBudget(categoryId: 'food', amount: 200);
     await controller.addGoal(name: 'سفر', target: 1000, deadline: DateTime(2027));
-    expect(repo.ops, ['saveMeta', 'saveMeta']);
+    expect(repo.ops, ['saveMeta', 'saveMeta', 'saveMeta']);
     expect(get().budgets.single.amount, 200);
     expect(get().goals.single.name, 'سفر');
   });
@@ -107,7 +107,7 @@ void main() {
 
     await controller.addTransaction(amount: 50, type: FinanceTransactionType.expense,
         categoryId: 'c', accountId: get().accounts.single.id);
-    expect(repo.ops, ['upsert:transactions']);
+    expect(repo.ops, ['saveMeta', 'upsert:transactions']);
 
     final tx = get().transactions.single;
     await controller.updateTransaction(FinanceTransaction(id: tx.id, amount: 75,
@@ -116,7 +116,23 @@ void main() {
 
     await controller.deleteTransaction(tx.id);
     expect(get().transactions, isEmpty);
-    expect(repo.ops, ['upsert:transactions', 'upsert:transactions', 'delete:transactions']);
+    expect(repo.ops, ['saveMeta', 'upsert:transactions', 'upsert:transactions', 'delete:transactions']);
+  });
+
+  test('legacy transaction category labels resolve to UUID categories', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+    final accountId = get().accounts.single.id;
+
+    await controller.addTransaction(
+      amount: 0.5,
+      type: FinanceTransactionType.expense,
+      categoryId: 'other',
+      accountId: accountId,
+    );
+
+    final transaction = get().transactions.single;
+    expect(transaction.categoryId, isNot('other'));
+    expect(get().categories.any((item) => item.id == transaction.categoryId), isTrue);
   });
 
   test('bill create/update/delete each write one record', () async {
@@ -135,7 +151,22 @@ void main() {
 
     await controller.deleteBill(bill.id);
     expect(get().bills, isEmpty);
-    expect(repo.ops, ['upsert:bills', 'upsert:bills', 'delete:bills']);
+    expect(repo.ops, ['saveMeta', 'upsert:bills', 'upsert:bills', 'delete:bills']);
+  });
+
+  test('bill default category resolves to a UUID category', () async {
+    await controller.addAccount(name: 'ك', type: AccountType.cash);
+
+    await controller.addBill(
+      name: 'فواتير',
+      amount: 13.5,
+      dueDate: DateTime(2026, 10),
+      accountId: get().accounts.single.id,
+    );
+
+    final bill = get().bills.single;
+    expect(bill.categoryId, isNot('bills'));
+    expect(get().categories.any((item) => item.id == bill.categoryId), isTrue);
   });
 
   test('goal delete and completion update meta snapshot', () async {
@@ -173,7 +204,7 @@ void main() {
 
     await controller.deleteSubscription(sub.id);
     expect(get().subscriptions, isEmpty);
-    expect(repo.ops, ['upsert:subscriptions', 'upsert:subscriptions', 'delete:subscriptions']);
+    expect(repo.ops, ['saveMeta', 'upsert:subscriptions', 'upsert:subscriptions', 'delete:subscriptions']);
   });
 
   test('no full save() during ordinary editing', () async {

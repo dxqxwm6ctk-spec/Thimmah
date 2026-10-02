@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -111,7 +111,7 @@ class SupabaseRealtimeChannelFactory implements RealtimeChannelFactory {
 ///
 /// بيشترك بقناة واحدة لكل مجموعة جداول (أشخاص/مالية) بدل قناة لكل
 /// جدول — أبسط لإدارة الاشتراك/الإلغاء عند تغيّر السياسة.
-class RealtimeSyncController {
+class RealtimeSyncController with WidgetsBindingObserver {
   RealtimeSyncController(
     this._ref, {
     RealtimeChannelFactory? channelFactory,
@@ -122,6 +122,12 @@ class RealtimeSyncController {
         _uidReader = uidReader ?? (() => _ref.read(authControllerProvider).user?.uid),
         _debounce = debounce ?? realtimeReloadDebounce,
         _fallbackPollInterval = fallbackPollInterval ?? realtimeFallbackPollInterval {
+    try {
+      WidgetsBinding.instance.addObserver(this);
+      _lifecycleObserverRegistered = true;
+    } on FlutterError {
+      // Pure controller tests may not initialize a Flutter binding.
+    }
     _ref.listen<SyncPolicy>(syncPolicyProvider, (previous, next) {
       if (next.realtimeSyncEnabled == previous?.realtimeSyncEnabled) return;
       if (next.realtimeSyncEnabled) {
@@ -145,8 +151,18 @@ class RealtimeSyncController {
   Timer? _sharedDebtDebounce;
   Timer? _fallbackPoll;
   bool _disposed = false;
+  bool _lifecycleObserverRegistered = false;
 
   bool get isSubscribed => _peopleChannel != null || _financeChannel != null;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.detached) {
+      _unsubscribe();
+    } else if (state == AppLifecycleState.resumed && _ref.read(syncPolicyProvider).realtimeSyncEnabled) {
+      _subscribe();
+    }
+  }
 
   void _subscribe() {
     if (isSubscribed) return;
@@ -237,6 +253,7 @@ class RealtimeSyncController {
 
   void dispose() {
     _disposed = true;
+    if (_lifecycleObserverRegistered) WidgetsBinding.instance.removeObserver(this);
     _unsubscribe();
   }
 }
