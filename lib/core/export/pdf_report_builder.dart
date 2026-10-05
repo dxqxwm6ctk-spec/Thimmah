@@ -79,7 +79,7 @@ class PdfReportBuilder {
     }).toList();
 
     final budgetRows = report.budgetPerformance.map((performance) => [
-      performance.budget.categoryId,
+      finance.categoryName(performance.budget.categoryId),
       _formatMoney(performance.budget.amount),
       _formatMoney(performance.spent),
       performance.isOverBudget ? 'تجاوز' : 'ضمن الحد',

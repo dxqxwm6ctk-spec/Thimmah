@@ -10,6 +10,7 @@ import '../../receipts/presentation/receipt_capture_screen.dart';
 import '../domain/finance_filters.dart';
 import '../domain/finance_models.dart';
 import 'finance_controller.dart';
+import 'add_budget_dialog.dart';
 
 class PlansScreen extends ConsumerStatefulWidget {
   const PlansScreen({super.key});
@@ -415,8 +416,8 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Expanded(child: Text(budget.categoryId, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold))),
-                IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editBudget(budget), tooltip: l10n.editBudgetTooltip),
+                Expanded(child: Text(snapshot.categoryName(budget.categoryId), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold))),
+                IconButton(icon: const Icon(Icons.edit_outlined), onPressed: () => _editBudget(snapshot, budget), tooltip: l10n.editBudgetTooltip),
                 IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteBudget(budget.id), tooltip: l10n.deleteBudgetTooltip),
               ],
             ),
@@ -646,63 +647,60 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
   }
 
   Future<void> _addBudget() async {
-    final l10n = AppLocalizations.of(context);
-    final category = TextEditingController();
-    final amount = TextEditingController();
-    await showDialog<void>(
-      context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.addBudget),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: category, decoration: InputDecoration(labelText: l10n.categoryLabel)),
-          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.monthlyAmount)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () async {
-              if (category.text.trim().isEmpty) { _message(l10n.enterCategoryName); return; }
-              try {
-                await ref.read(financeControllerProvider.notifier).addBudget(categoryId: category.text.trim(), amount: double.parse(amount.text));
-                if (dialog.mounted) Navigator.pop(dialog);
-              } catch (_) {
-                _message(l10n.budgetSaveFailed);
-              }
-            },
-            child: Text(l10n.save),
-          ),
-        ],
-      ),
-    );
+    await AddBudgetDialog.show(context);
   }
 
-  Future<void> _editBudget(Budget budget) async {
+  Future<void> _editBudget(FinanceSnapshot snapshot, Budget budget) async {
     final l10n = AppLocalizations.of(context);
-    final category = TextEditingController(text: budget.categoryId);
     final amount = TextEditingController(text: budget.amount.toStringAsFixed(0));
+    String selectedCategoryId = budget.categoryId;
     await showDialog<void>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.editBudgetTitle),
-        content: Column(mainAxisSize: MainAxisSize.min, children: [
-          TextField(controller: category, decoration: InputDecoration(labelText: l10n.categoryLabel)),
-          TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.monthlyAmount)),
-        ]),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
-          FilledButton(
-            onPressed: () async {
-              if (category.text.trim().isEmpty) { _message(l10n.enterCategoryName); return; }
-              try {
-                await ref.read(financeControllerProvider.notifier).updateBudget(Budget(id: budget.id, categoryId: category.text.trim(), amount: double.parse(amount.text), month: budget.month));
-                if (dialog.mounted) Navigator.pop(dialog);
-              } catch (_) {
-                _message(l10n.budgetUpdateFailed);
-              }
-            },
-            child: Text(l10n.save),
+      builder: (dialog) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Text(l10n.editBudgetTitle),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (snapshot.categories.isNotEmpty) ...[
+                Text(l10n.categories, style: AppTheme.labelStyle),
+                const SizedBox(height: 6),
+                DropdownButtonFormField<String>(
+                  initialValue: snapshot.categories.any((c) => c.id == selectedCategoryId) ? selectedCategoryId : snapshot.categories.first.id,
+                  items: snapshot.categories
+                      .map((cat) => DropdownMenuItem(
+                            value: cat.id,
+                            child: Text(cat.name),
+                          ))
+                      .toList(),
+                  onChanged: (val) {
+                    if (val != null) setDialogState(() => selectedCategoryId = val);
+                  },
+                  decoration: const InputDecoration(isDense: true),
+                ),
+                const SizedBox(height: 12),
+              ],
+              TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.monthlyAmount)),
+            ],
           ),
-        ],
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dialog), child: Text(l10n.cancel)),
+            FilledButton(
+              onPressed: () async {
+                final parsedAmount = double.tryParse(amount.text);
+                if (parsedAmount == null || parsedAmount <= 0) return;
+                try {
+                  await ref.read(financeControllerProvider.notifier).updateBudget(Budget(id: budget.id, categoryId: selectedCategoryId, amount: parsedAmount, month: budget.month));
+                  if (dialog.mounted) Navigator.pop(dialog);
+                } catch (_) {
+                  _message(l10n.budgetUpdateFailed);
+                }
+              },
+              child: Text(l10n.save),
+            ),
+          ],
+        ),
       ),
     );
   }

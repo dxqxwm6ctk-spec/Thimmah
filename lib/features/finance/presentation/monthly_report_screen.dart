@@ -76,7 +76,7 @@ class _MonthlyReportScreenState extends ConsumerState<MonthlyReportScreen> {
                 Text('أداء الميزانيات', style: AppTheme.sectionStyle),
                 const SizedBox(height: 16),
                 ...report.budgetPerformance.map((performance) => HorizontalBarRow(
-                  label: performance.budget.categoryId,
+                  label: finance.categoryName(performance.budget.categoryId),
                   value: performance.spent,
                   total: performance.budget.amount,
                   color: performance.isOverBudget ? AppTheme.negativeOn(brightness) : AppTheme.brassOn(brightness),

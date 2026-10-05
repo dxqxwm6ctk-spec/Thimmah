@@ -149,6 +149,15 @@ class FinanceSnapshot {
       .where((item) => item.type == FinanceTransactionType.expense && item.categoryId == budget.categoryId && item.date.year == budget.month.year && item.date.month == budget.month.month)
       .fold(0, (sum, item) => sum + item.amount);
 
+  FinanceCategory? categoryFor(String categoryId) =>
+      categories.where((item) => item.id == categoryId).firstOrNull;
+
+  String categoryName(String categoryId) {
+    final cat = categoryFor(categoryId);
+    if (cat != null) return cat.name;
+    return categoryId;
+  }
+
   double remainingFor(Budget budget) => (budget.amount - spentFor(budget)).clamp(0, double.infinity);
   double percentUsedFor(Budget budget) => budget.amount <= 0 ? 0 : (spentFor(budget) / budget.amount).clamp(0, double.infinity);
   bool isOverBudget(Budget budget) => spentFor(budget) > budget.amount;
