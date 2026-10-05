@@ -18,10 +18,16 @@ final supabaseEnabledProvider = StateProvider<bool>((ref) => false);
 ///   flutter run --dart-define=SUPABASE_URL=https://xxx.supabase.co \
 ///               --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_xxx
 class SupabaseConfig {
-  static const url = String.fromEnvironment('SUPABASE_URL');
+  static const url = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://xfsmleirqyumvritagat.supabase.co',
+  );
   static const publishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
-    defaultValue: String.fromEnvironment('SUPABASE_ANON_KEY'),
+    defaultValue: String.fromEnvironment(
+      'SUPABASE_ANON_KEY',
+      defaultValue: 'sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM',
+    ),
   );
 
   static bool get isConfigured => url.isNotEmpty && publishableKey.isNotEmpty;
