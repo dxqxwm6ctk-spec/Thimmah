@@ -97,8 +97,8 @@ jobs:
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
           REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://xfsmleirqyumvritagat.supabase.co' }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM' }}
         run: |
           set -euo pipefail
           ARGS=(build ios --release --no-codesign)
