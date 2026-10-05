@@ -185,7 +185,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
       if (auth.status == AuthStatus.loading) return null;
       final isAuthRoute = path == '/auth';
-      if (auth.status == AuthStatus.unauthenticated) return null;
+      if (auth.status == AuthStatus.unauthenticated) return isAuthRoute ? null : '/auth';
       return isAuthRoute ? '/home' : null;
     },
     routes: [

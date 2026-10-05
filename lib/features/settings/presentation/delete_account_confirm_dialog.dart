@@ -111,7 +111,7 @@ class _DeleteAccountConfirmDialogState extends ConsumerState<DeleteAccountConfir
                     final service = ref.read(accountDeletionServiceProvider);
                     await service.deleteAccount();
                     if (mounted) {
-                      nav.pop(true);
+                      if (nav.canPop()) nav.pop(true);
                     }
                   } catch (e) {
                     if (mounted) {

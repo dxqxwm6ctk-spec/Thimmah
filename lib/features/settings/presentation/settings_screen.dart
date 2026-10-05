@@ -473,15 +473,20 @@ class SettingsScreen extends ConsumerWidget {
     try {
       await ref.read(accountDeletionServiceProvider).deleteAccount();
       if (!context.mounted) return;
-      Navigator.of(context).pop(); // نسكّر مؤشّر الانتظار
-      // حذف حساب المصادقة بيطلق authStateChanges، والراوتر بيرجّع
-      // المستخدم لشاشة الدخول لحاله — فما منتنقّل يدوياً.
+      final nav = Navigator.of(context, rootNavigator: true);
+      if (nav.canPop()) {
+        nav.pop();
+      }
+      context.go('/auth');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.accountDeleted)),
       );
     } catch (error) {
       if (!context.mounted) return;
-      Navigator.of(context).pop();
+      final nav = Navigator.of(context, rootNavigator: true);
+      if (nav.canPop()) {
+        nav.pop();
+      }
       final message = error is FormatException
           ? error.message
           : l10n.accountDeleteFailed;
