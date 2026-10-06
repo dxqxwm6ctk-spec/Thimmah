@@ -378,15 +378,11 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
   Future<void> _apply(FinanceSnapshot snapshot, Future<void> Function() operation) async {
     final generation = ++_generation;
     final previous = state;
+    // تحديث متفائل فوري (Local-first): نحدّث الواجهة فوراً (0ms) لتكون استجابة سريعة جداً للمستخدم
+    if (mounted) state = AsyncData(snapshot);
     try {
       await operation();
-      // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت
-      // وخلصت أثناء ما كنا ننتظر — هالنتيجة صارت قديمة، منتجاهلها بلا
-      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث. `mounted`
-      // بيحمي من حالة ثانية: الكونترولر تصرّف (dispose) أثناء الانتظار
-      // — كتابة `state` بعدها بترمي "Bad state: used after dispose".
       if (!mounted || generation != _generation) return;
-      state = AsyncData(snapshot);
     } catch (error, stack) {
       if (mounted && generation == _generation) state = previous;
       reportSyncFailure('FinanceController._apply', error, stack);

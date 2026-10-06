@@ -311,20 +311,13 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
   ) async {
     final generation = ++_generation;
     final previous = state;
+    // تحديث متفائل فوري (Local-first): نحدّث الواجهة فوراً (0ms) ليراها المستخدم لحظياً
+    if (mounted) state = AsyncData(next);
     try {
       await operation();
-      // عملية أحدث (كتابة تانية، أو `load()` من حدث Realtime) بدأت
-      // وخلصت أثناء ما كنا ننتظر — هالنتيجة صارت قديمة، منتجاهلها بلا
-      // ما نلمس `state` حتى ما نرجّعها للخلف فوق نتيجة أحدث. `mounted`
-      // بيحمي من حالة ثانية: الكونترولر تصرّف (dispose) أثناء الانتظار
-      // — كتابة `state` بعدها بترمي "Bad state: used after dispose".
       if (!mounted || generation != _generation) return;
-      state = AsyncData(next);
     } catch (error, stackTrace) {
       if (mounted && generation == _generation) state = previous;
-      // بلا هالسطر، فشل كتابة سحابية (RLS، شبكة، توكن منتهي) كان بيختفي
-      // كلياً — الواجهة بتعرض رسالة عامة والمستخدم ما إله طريقة يشوف
-      // السبب الحقيقي، ولا إحنا. Crashlytics بيلتقط الاستثناء الفعلي.
       reportSyncFailure('PeopleController._mutate', error, stackTrace);
       Error.throwWithStackTrace(error, stackTrace);
     }
