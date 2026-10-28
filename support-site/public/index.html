@@ -1,1 +1,351 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ذمّة | الدعم الرسمي</title><meta name="description" content="الدعم الرسمي لتطبيق ذمّة لإدارة المال والديون والالتزامات الشخصية."><meta property="og:title" content="ذمّة | الدعم الرسمي"><meta property="og:description" content="مركز الدعم والمعلومات القانونية لتطبيق ذمّة."><meta property="og:type" content="website"><link rel="canonical" href=""><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2317624f'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='white'%3Eذ%3C/text%3E%3C/svg%3E"><link rel="stylesheet" href="styles.css"></head><body><header class="topbar"><div class="shell nav"><a class="brand" href="index.html"><span class="mark">ذ</span><span>ذمّة <small class="meta">Thimmah</small></span></a><nav class="links"><a href="index.html">الرئيسية</a><a href="privacy.html">الخصوصية</a><a href="terms.html">الشروط</a><a href="deletion.html">حذف الحساب</a></nav></div></header><main><section class="hero"><div class="shell hero-grid"><div><p class="eyebrow">الدعم الرسمي لتطبيق Thimmah</p><h1>مالُك أوضح، وذمّتك أهدأ.</h1><p class="lead">ذمّة مساحة شخصية تساعدك على تنظيم الحسابات والمصروفات والفواتير والديون والمدفوعات في مكان واحد، بالعربية أولًا.</p><div class="actions"><a class="button" href="#support">الحصول على الدعم</a><a class="button secondary" href="privacy.html">اقرأ سياسة الخصوصية</a></div></div><aside class="hero-card"><strong>ذمّة</strong><p>إدارة شخصية للمال والالتزامات، مع تخزين محلي أو سحابي عند تسجيل الدخول.</p><p class="meta">المالك والمطوّر: Alhasan Farag Attia</p></aside></div></section><section class="section"><div class="shell"><div class="section-head"><p class="eyebrow">ما الذي يقدّمه التطبيق؟</p><h2>أدوات بسيطة للقرارات اليومية</h2></div><div class="grid"><article class="card"><h3>الحركة المالية</h3><p>سجّل الدخل والمصروفات والتحويلات، وأنشئ حسابات وفئات وميزانيات وأهدافًا.</p></article><article class="card"><h3>الفواتير والاشتراكات</h3><p>تابع الفواتير القادمة والاشتراكات المتكررة، مع تذكيرات محلية اختيارية.</p></article><article class="card"><h3>الأشخاص والديون</h3><p>أضف الأشخاص وسجّل الديون والمدفوعات وتواريخ الاستحقاق واعرف الرصيد المتبقي.</p></article></div></div></section><section class="section alt" id="support"><div class="shell"><div class="section-head"><p class="eyebrow">نحن هنا للمساعدة</p><h2>الدعم والتواصل</h2><p class="lead">استخدم البريد أدناه للتواصل مع مطوّر التطبيق. يجب ضبطه في إعدادات الموقع قبل النشر العام.</p></div><div class="notice"><strong>إجراء مطلوب قبل النشر</strong><br>لم يُعثر في المشروع على بريد دعم حقيقي. أضف البريد العام في <span class="ltr">support-site/site-config.js</span> حتى يظهر هنا ويصبح الموقع صالحًا كرابط دعم في App Store Connect.</div><p><a class="button" data-support-email href="#support" aria-disabled="true">بريد الدعم غير مضبوط بعد</a></p></div></section><section class="section"><div class="shell"><div class="section-head"><p class="eyebrow">أسئلة شائعة</p><h2>إجابات سريعة</h2></div><div class="faq"><details><summary>كيف أنشئ حسابًا؟</summary><p>يمكنك التسجيل بالبريد الإلكتروني وكلمة المرور. يدعم التطبيق أيضًا Google وApple عند تفعيلهما في بيئة Firebase.</p></details><details><summary>هل بياناتي المالية عامة؟</summary><p>لا. عند استخدام الحساب السحابي، يقرأ التطبيق مستندات المستخدم الموثق فقط وفق قواعد Firestore. ويمكن استخدام التطبيق محليًا دون حساب.</p></details><details><summary>هل يمكن حذف الحساب؟</summary><p>Account deletion is available in the app settings. See the <a href="deletion.html">account deletion page</a> for the exact steps.</p></details><details><summary>كيف أطلب المساعدة؟</summary><p>بعد ضبط بريد الدعم في إعدادات الموقع، أرسل وصف المشكلة مع إصدار التطبيق ونوع الجهاز، وتجنب إرسال كلمات المرور أو رموز الدخول.</p></details></div></div></section></main><footer><div class="shell footer-row"><span>© <span data-year></span> Alhasan Farag Attia · ذمّة</span><span><a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a> · <a href="deletion.html">حذف الحساب</a></span></div></footer><script src="site-config.js"></script><script src="site.js"></script></body></html>
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ذمّة | تطبيق إدارة المال والديون</title>
+    <meta name="description" content="حمّل ذمّة على iPhone، Android، Windows، Mac، أو Linux. إدارة المال، الفواتير، والتزاماتك في تجربة عربية حديثة." />
+    <meta property="og:title" content="ذمّة | تطبيق إدارة المال والديون" />
+    <meta property="og:description" content="اختر جهازك وابدأ بتنزيل التطبيق." />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%2317624f'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='34' fill='white'%3Eذ%3C/text%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="shell nav">
+        <a class="brand" href="index.html" aria-label="ذمّة الصفحة الرئيسية">
+          <img src="assets/thimmah-icon.png" alt="شعار ذمّة" class="brand-icon" />
+          <span>ذمّة <small>Thimmah</small></span>
+        </a>
+        <nav class="links" aria-label="روابط الصفحة">
+          <a href="#download">التنزيل</a>
+          <a href="#features">المميزات</a>
+          <a href="#screens">لقطات التطبيق</a>
+          <a href="privacy.html">الخصوصية</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="shell hero-grid">
+          <div class="hero-copy">
+            <span class="eyebrow">تطبيق ذمّة</span>
+            <h1>إدارة المال والديون بشكل أسهل وأوضح.</h1>
+            <p class="lead">تابع الدخل، المصروفات، الفواتير، الأقساط، والمديونات في مكان واحد. واجهة عربية خفيفة، واضحة، ومصممة للراحة اليومية.</p>
+
+            <div class="store-badges" aria-label="متاجر التطبيق">
+              <a href="#download" class="store-badge store-apple">
+                <span class="store-icon"></span>
+                <span><small>Download on the</small> App Store</span>
+              </a>
+              <a href="#download" class="store-badge store-google">
+                <span class="store-icon">▶</span>
+                <span><small>Get it on</small> Google Play</span>
+              </a>
+            </div>
+
+            <div class="actions">
+              <a class="button" href="#download">اختَر جهازك</a>
+              <a class="button secondary" href="privacy.html">سياسة الخصوصية</a>
+            </div>
+
+            <ul class="hero-pills" aria-label="مزايا ذمّة">
+              <li>تتبع الفواتير</li>
+              <li>مراقبة الديون</li>
+              <li>إدارة الأشخاص</li>
+            </ul>
+          </div>
+
+          <div class="hero-visual" aria-label="واجهة التطبيق">
+            <div class="phone-frame">
+              <div class="phone-notch"></div>
+              <div class="phone-screen">
+                <div class="screen-top">
+                  <span>9:41</span>
+                  <span>📶</span>
+                </div>
+
+                <div class="balance-card">
+                  <div class="label-row">
+                    <span>الرصيد</span>
+                    <span>+12%</span>
+                  </div>
+                  <strong>18,450</strong>
+                  <small>ر.س</small>
+                </div>
+
+                <div class="mini-grid">
+                  <div class="mini-tile">
+                    <span>المدخول</span>
+                    <strong>8,240</strong>
+                  </div>
+                  <div class="mini-tile">
+                    <span>المصروف</span>
+                    <strong>3,450</strong>
+                  </div>
+                </div>
+
+                <div class="list-card">
+                  <div class="list-head">
+                    <span>آخر الحركات</span>
+                    <span>الكل</span>
+                  </div>
+                  <div class="entry">
+                    <span class="dot green"></span>
+                    <div>
+                      <strong>إيجار</strong>
+                      <small>اليوم</small>
+                    </div>
+                    <b class="minus">-1,200</b>
+                  </div>
+                  <div class="entry">
+                    <span class="dot gold"></span>
+                    <div>
+                      <strong>تسليم</strong>
+                      <small>أمس</small>
+                    </div>
+                    <b class="plus">+550</b>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="download">
+        <div class="shell">
+          <div class="section-head center">
+            <p class="eyebrow">اختَر منصتك</p>
+            <h2>حمّل التطبيق على جهازك</h2>
+          </div>
+
+          <div class="platform-switcher" role="tablist" aria-label="اختيار نوع الجهاز">
+            <button class="platform-btn is-active" data-platform="ios" type="button">iPhone</button>
+            <button class="platform-btn" data-platform="android" type="button">Android</button>
+            <button class="platform-btn" data-platform="windows" type="button">Windows</button>
+            <button class="platform-btn" data-platform="mac" type="button">Mac</button>
+            <button class="platform-btn" data-platform="linux" type="button">Linux</button>
+          </div>
+
+          <div class="download-grid">
+            <article class="download-card" data-platform-panel="ios">
+              <span class="platform-badge ios">iPhone</span>
+              <h3>تحميل من App Store</h3>
+              <p>متوافق مع iPhone وiPad، ومصمم لتجربة استخدام عربية وسريعة.</p>
+              <a class="button full" data-platform-link="ios" href="#" aria-disabled="true">قريبًا</a>
+            </article>
+
+            <article class="download-card hidden" data-platform-panel="android">
+              <span class="platform-badge android">Android</span>
+              <h3>تحميل من Google Play</h3>
+              <p>تجربة Android كاملة مع دعم الأجهزة الحديثة وأحدث الإصدارات.</p>
+              <a class="button full" data-platform-link="android" href="#" aria-disabled="true">قريبًا</a>
+            </article>
+
+            <article class="download-card hidden" data-platform-panel="windows">
+              <span class="platform-badge windows">Windows</span>
+              <h3>نسخ Windows</h3>
+              <p>اختر النسخة المناسبة لجهازك دون أي تعقيد.</p>
+              <div class="version-list">
+                <a class="version-button" data-platform-link="windows-x64" href="#" aria-disabled="true">Windows x64</a>
+                <a class="version-button" data-platform-link="windows-arm64" href="#" aria-disabled="true">Windows ARM64</a>
+              </div>
+            </article>
+
+            <article class="download-card hidden" data-platform-panel="mac">
+              <span class="platform-badge mac">Mac</span>
+              <h3>نسخ Mac</h3>
+              <p>اختر الإصدار المناسب لجهازك حسب نوع المعالج.</p>
+              <div class="version-list">
+                <a class="version-button" data-platform-link="mac-intel" href="#" aria-disabled="true">Mac Intel</a>
+                <a class="version-button" data-platform-link="mac-silicon" href="#" aria-disabled="true">Mac Apple Silicon</a>
+              </div>
+            </article>
+
+            <article class="download-card hidden" data-platform-panel="linux">
+              <span class="platform-badge linux">Linux</span>
+              <h3>نسخ Linux</h3>
+              <p>إصدارات مناسبة للتوزيعات الحديثة وأنظمة سطح المكتب.</p>
+              <a class="button full" data-platform-link="linux" href="#" aria-disabled="true">قريبًا</a>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section alt" id="features">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">لماذا ذمّة؟</p>
+            <h2>كل حاجة تحتاجها في مكان واحد</h2>
+          </div>
+
+          <div class="grid">
+            <article class="card feature-card">
+              <div class="feature-icon">₹</div>
+              <h3>التحكم المالي</h3>
+              <p>راقب الدخل والمصروفات، أنشئ الحسابات، واستعرض التوازن المالي في vistazo سريع.</p>
+            </article>
+            <article class="card feature-card">
+              <div class="feature-icon">◫</div>
+              <h3>الفواتير والاشتراكات</h3>
+              <p>تابع الفواتير السنوية والشهرية وتعرّف متى تأتي المواعيد القادمة.</p>
+            </article>
+            <article class="card feature-card">
+              <div class="feature-icon">◎</div>
+              <h3>الديون والأشخاص</h3>
+              <p>سجّل العلاقات والديون، وراجع من يدين ومن عليه، بدون أي تشويش.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section showcase-section" id="screens">
+        <div class="shell">
+          <div class="section-head center">
+            <p class="eyebrow">واجهة التطبيق</p>
+            <h2>تصاميم فاخرة تعكس تجربة ذمّة الحقيقية</h2>
+          </div>
+
+          <div class="showcase-grid">
+            <article class="showcase-card showcase-large">
+              <div class="device-preview dark-preview">
+                <div class="device-topbar">
+                  <span>9:41</span>
+                  <span>📶</span>
+                </div>
+                <div class="balance-panel">
+                  <div class="panel-head">
+                    <span>الرصيد</span>
+                    <span class="chip green">+12%</span>
+                  </div>
+                  <strong>18,450</strong>
+                  <small>ر.س</small>
+                </div>
+                <div class="mini-panel-grid">
+                  <div class="mini-panel"><span>الدخل</span><strong>8,240</strong></div>
+                  <div class="mini-panel"><span>المصروف</span><strong>3,450</strong></div>
+                </div>
+                <div class="history-list">
+                  <div class="history-row">
+                    <span class="point green"></span>
+                    <div><strong>إيجار</strong><small>اليوم</small></div>
+                    <b class="danger">-1,200</b>
+                  </div>
+                  <div class="history-row">
+                    <span class="point gold"></span>
+                    <div><strong>تسليم</strong><small>أمس</small></div>
+                    <b class="safe">+550</b>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="device-preview light-preview">
+                <div class="mini-header">
+                  <span>الأشخاص</span>
+                  <span class="chip muted">12</span>
+                </div>
+                <div class="person-row">
+                  <div class="avatar">م</div>
+                  <div>
+                    <strong>محمد</strong>
+                    <small>يستحق 1,400</small>
+                  </div>
+                  <b class="safe">+400</b>
+                </div>
+                <div class="person-row">
+                  <div class="avatar alt">س</div>
+                  <div>
+                    <strong>سارة</strong>
+                    <small>عليها 2,300</small>
+                  </div>
+                  <b class="danger">-2,300</b>
+                </div>
+                <div class="person-row">
+                  <div class="avatar alt2">ا</div>
+                  <div>
+                    <strong>أماني</strong>
+                    <small>قيد المراجعة</small>
+                  </div>
+                  <b class="neutral">0</b>
+                </div>
+              </div>
+            </article>
+
+            <article class="showcase-card">
+              <div class="device-preview light-preview">
+                <div class="mini-header">
+                  <span>الفواتير</span>
+                  <span class="chip muted">6</span>
+                </div>
+                <div class="invoice-card">
+                  <div class="invoice-row">
+                    <div>
+                      <strong>إيجار الشقة</strong>
+                      <small>تاريخ الاستحقاق 04/11</small>
+                    </div>
+                    <b class="danger">1,200</b>
+                  </div>
+                  <div class="invoice-row">
+                    <div>
+                      <strong>إنترنت</strong>
+                      <small>تاريخ الاستحقاق 07/11</small>
+                    </div>
+                    <b class="danger">140</b>
+                  </div>
+                  <div class="invoice-row">
+                    <div>
+                      <strong>موبايل</strong>
+                      <small>تاريخ الاستحقاق 12/11</small>
+                    </div>
+                    <b class="safe">-80</b>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section faq-section">
+        <div class="shell">
+          <div class="section-head">
+            <p class="eyebrow">أسئلة متكررة</p>
+            <h2>ماذا لو كان لدي أكثر من جهاز؟</h2>
+          </div>
+          <div class="faq">
+            <details open>
+              <summary>هل التطبيق متوفر على كل الأنظمة؟</summary>
+              <p>نعم، يدعم التطبيق الأجهزة المحمولة وسطح المكتب حسب النسخ المتاحة، مع أزرار اختيار مخصصة لكل نظام.</p>
+            </details>
+            <details>
+              <summary>كيف أختار النسخة المناسبة؟</summary>
+              <p>اختر النظام من القائمة أعلاه ثم اختر نوع المعالج أو النسخة المناسبة، مثل x64 أو ARM64 في Windows، أو Apple Silicon في Mac.</p>
+            </details>
+            <details>
+              <summary>هل توجد إصدارات تجريبية؟</summary>
+              <p>نعم، يمكن طرح إصدارات تجريبية أو إصدار رسمي تدريجياً حسب مرحلة الإطلاق في كل متجر.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="shell footer-row">
+        <span>© <span data-year></span> Alhasan Farag Attia · ذمّة</span>
+        <span>
+          <a href="privacy.html">الخصوصية</a> · <a href="terms.html">الشروط</a> · <a href="deletion.html">حذف الحساب</a>
+        </span>
+      </div>
+    </footer>
+
+    <script src="site-config.js"></script>
+    <script src="site.js"></script>
+  </body>
+</html>
