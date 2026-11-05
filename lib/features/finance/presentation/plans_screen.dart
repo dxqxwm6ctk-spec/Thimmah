@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -161,12 +162,94 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         const SizedBox(height: 16),
       ],
       if (laterBills.isNotEmpty) ...[
-        Text(l10n.laterSection, style: AppTheme.sectionStyle.copyWith(fontSize: 15)),
-        const SizedBox(height: 6),
-        Card(child: Column(children: [for (final (index, bill) in laterBills.indexed) _billRow(l10n, brightness, snapshot, bill, divider: index < laterBills.length - 1)])),
+        ..._buildMonthlyLaterBills(l10n, brightness, snapshot, laterBills),
       ],
       if (filtered.isEmpty) _emptyState(l10n.noMatchingBills, l10n.tryChangingSearchOrFilter),
     ]);
+  }
+
+  static const _arMonths = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+  ];
+
+  String _formatBillMonth(DateTime date) {
+    final isArabic = (Intl.defaultLocale ?? 'ar').startsWith('ar');
+    if (!isArabic) {
+      return DateFormat('MMMM y', 'en').format(date);
+    }
+    return '${_arMonths[date.month - 1]} ${date.year}';
+  }
+
+  List<Widget> _buildMonthlyLaterBills(
+    AppLocalizations l10n,
+    Brightness brightness,
+    FinanceSnapshot snapshot,
+    List<Bill> bills,
+  ) {
+    final groups = <DateTime, List<Bill>>{};
+    for (final b in bills) {
+      final key = DateTime(b.dueDate.year, b.dueDate.month);
+      groups.putIfAbsent(key, () => []).add(b);
+    }
+    final sortedMonths = groups.keys.toList()..sort((a, b) => a.compareTo(b));
+    final widgets = <Widget>[];
+
+    for (final month in sortedMonths) {
+      final monthBills = groups[month]!;
+      final totalAmount = monthBills.fold(0.0, (sum, b) => sum + b.amount);
+
+      widgets.add(
+        Padding(
+          padding: const EdgeInsets.only(bottom: 6),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                _formatBillMonth(month),
+                style: AppTheme.sectionStyle.copyWith(fontSize: 15),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: AppTheme.neutralBgOn(brightness),
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  formatMoney(totalAmount),
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.neutralOn(brightness),
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+
+      widgets.add(
+        Card(
+          margin: const EdgeInsets.only(bottom: 16),
+          child: Column(
+            children: [
+              for (final (index, bill) in monthBills.indexed)
+                _billRow(
+                  l10n,
+                  brightness,
+                  snapshot,
+                  bill,
+                  divider: index < monthBills.length - 1,
+                ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    return widgets;
   }
 
   Widget _billFilterChip(String label, int count, BillStatus status, {bool isLast = false}) {

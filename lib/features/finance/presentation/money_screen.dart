@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/theme/app_theme.dart';
@@ -28,6 +29,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
   String query = '';
   TransactionSort sort = TransactionSort.dateDesc;
   bool _openedAccountFromRoute = false;
+  final Set<String> _collapsedMonths = {};
 
   @override
   void didChangeDependencies() {
@@ -202,103 +204,17 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              ..._filteredTransactions(
+              ..._buildMonthlyGroupedTransactions(
+                context,
+                l10n,
+                brightness,
                 snapshot,
                 tab == 0
                     ? FinanceTransactionType.expense
                     : FinanceTransactionType.income,
-              ).map(
-                (item) => ListTile(
-                  // حركة إيجار: النقر يفتح عقدها، والوسم يسمّي الشهر اللي تغطيه.
-                  onTap: () {
-                    final rent = rentLinks[item.id];
-                    if (rent != null) {
-                      context.push('/rent/${rent.contract.id}');
-                      return;
-                    }
-                    final space = spaceLinks[item.id];
-                    context.push(space == null ? '/money/${item.id}' : '/spaces/${space.space.id}/expense/${space.expense.id}');
-                  },
-                  leading: CircleAvatar(
-                    backgroundColor: tab == 0
-                        ? AppTheme.negativeBgOn(brightness)
-                        : AppTheme.positiveBgOn(brightness),
-                    child: Icon(
-                      tab == 0 ? Icons.arrow_upward : Icons.arrow_downward,
-                      color: tab == 0
-                          ? AppTheme.negativeOn(brightness)
-                          : AppTheme.positiveOn(brightness),
-                    ),
-                  ),
-                  title: Text(
-                    item.note.isEmpty
-                        ? (tab == 0
-                              ? l10n.expenseFallbackLabel
-                              : l10n.incomeFallbackLabel)
-                        : item.note,
-                    style: AppTheme.bodyStyle.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  subtitle: rentLinks[item.id] == null && spaceLinks[item.id] == null
-                      ? Text(
-                          formatDate(item.date),
-                          style: AppTheme.labelStyle.copyWith(
-                            color: AppTheme.textMutedOn(brightness),
-                          ),
-                        )
-      : Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                              decoration: BoxDecoration(
-                                color: rentLinks[item.id] != null ? AppTheme.proBgOn(brightness) : AppTheme.neutralBgOn(brightness),
-                                borderRadius: BorderRadius.circular(5),
-                              ),
-                              child: Text(
-                                rentLinks[item.id] != null
-                                    ? l10n.rentTag(rentMonthShort(rentLinks[item.id]!.payment.period))
-                                    : spaceLinks[item.id]!.space.name,
-                                style: AppTheme.labelStyle.copyWith(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w600,
-                                  color: rentLinks[item.id] != null ? AppTheme.brassOn(brightness) : AppTheme.neutralOn(brightness),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              child: Text(
-                                formatDate(item.date),
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTheme.labelStyle.copyWith(
-                                  color: AppTheme.textMutedOn(brightness),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                  trailing: Text(
-                    formatMoney(item.amount),
-                    style: TextStyle(
-                      color: tab == 0
-                          ? AppTheme.negativeOn(brightness)
-                          : AppTheme.positiveOn(brightness),
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
+                rentLinks,
+                spaceLinks,
               ),
-              if (_filteredTransactions(
-                snapshot,
-                tab == 0
-                    ? FinanceTransactionType.expense
-                    : FinanceTransactionType.income,
-              ).isEmpty)
-                Padding(
-                  padding: const EdgeInsets.all(30),
-                  child: Center(child: Text(l10n.noMatchingTransactions)),
-                ),
             ] else ...[
               DashedRoundedBorder(
                 color: AppTheme.brassOn(brightness),
@@ -476,6 +392,282 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
       ),
     ),
   );
+
+  static const _arMonths = [
+    'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو',
+    'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'
+  ];
+
+  String _formatMonthHeader(DateTime date) {
+    final isArabic = (Intl.defaultLocale ?? 'ar').startsWith('ar');
+    if (!isArabic) {
+      return DateFormat('MMMM y', 'en').format(date);
+    }
+    return '${_arMonths[date.month - 1]} ${date.year}';
+  }
+
+  List<Widget> _buildMonthlyGroupedTransactions(
+    BuildContext context,
+    AppLocalizations l10n,
+    Brightness brightness,
+    FinanceSnapshot snapshot,
+    FinanceTransactionType type,
+    Map<String, dynamic> rentLinks,
+    Map<String, dynamic> spaceLinks,
+  ) {
+    final items = _filteredTransactions(snapshot, type);
+    if (items.isEmpty) {
+      return [
+        Padding(
+          padding: const EdgeInsets.all(30),
+          child: Center(child: Text(l10n.noMatchingTransactions)),
+        ),
+      ];
+    }
+
+    final now = DateTime.now();
+    final groups = <DateTime, List<FinanceTransaction>>{};
+    for (final item in items) {
+      final monthKey = DateTime(item.date.year, item.date.month);
+      groups.putIfAbsent(monthKey, () => []).add(item);
+    }
+
+    final sortedMonths = groups.keys.toList();
+    if (sort == TransactionSort.dateAsc) {
+      sortedMonths.sort((a, b) => a.compareTo(b));
+    } else {
+      sortedMonths.sort((a, b) => b.compareTo(a));
+    }
+
+    final widgets = <Widget>[];
+
+    for (final month in sortedMonths) {
+      final monthTransactions = groups[month]!;
+      final monthTotal = monthTransactions.fold(0.0, (sum, tx) => sum + tx.amount);
+      final isCurrentMonth = month.year == now.year && month.month == now.month;
+      final monthKey = '${month.year}-${month.month}';
+      final isCollapsed = _collapsedMonths.contains(monthKey);
+
+      widgets.add(
+        Padding(
+          padding: const EdgeInsets.only(top: 14, bottom: 8),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => setState(() {
+              if (isCollapsed) {
+                _collapsedMonths.remove(monthKey);
+              } else {
+                _collapsedMonths.add(monthKey);
+              }
+            }),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+              child: Row(
+                children: [
+                  Container(
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(
+                      color: isCurrentMonth
+                          ? AppTheme.proBgOn(brightness)
+                          : (brightness == Brightness.dark
+                              ? AppTheme.darkCardHairline
+                              : AppTheme.dividerLight),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(
+                      Icons.calendar_today_rounded,
+                      size: 16,
+                      color: isCurrentMonth
+                          ? AppTheme.brassOn(brightness)
+                          : AppTheme.textMutedOn(brightness),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Row(
+                      children: [
+                        Text(
+                          _formatMonthHeader(month),
+                          style: AppTheme.sectionStyle.copyWith(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (isCurrentMonth) ...[
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: AppTheme.proBgOn(brightness),
+                              borderRadius: BorderRadius.circular(6),
+                              border: Border.all(
+                                color: AppTheme.brassOn(brightness).withValues(alpha: .3),
+                              ),
+                            ),
+                            child: Text(
+                              l10n.thisMonth,
+                              style: AppTheme.labelStyle.copyWith(
+                                fontSize: 10,
+                                fontWeight: FontWeight.w600,
+                                color: AppTheme.brassOn(brightness),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: tab == 0
+                          ? AppTheme.negativeBgOn(brightness)
+                          : AppTheme.positiveBgOn(brightness),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      formatMoney(monthTotal),
+                      style: TextStyle(
+                        color: tab == 0
+                            ? AppTheme.negativeOn(brightness)
+                            : AppTheme.positiveOn(brightness),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 12,
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(
+                    isCollapsed
+                        ? Icons.keyboard_arrow_down_rounded
+                        : Icons.keyboard_arrow_up_rounded,
+                    size: 20,
+                    color: AppTheme.textMutedOn(brightness),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+
+      if (!isCollapsed) {
+        widgets.add(
+          Card(
+            margin: const EdgeInsets.only(bottom: 6),
+            child: Column(
+              children: [
+                for (final (index, item) in monthTransactions.indexed)
+                  Container(
+                    decoration: BoxDecoration(
+                      border: index < monthTransactions.length - 1
+                          ? Border(bottom: BorderSide(color: AppTheme.cardBorderOn(brightness)))
+                          : null,
+                    ),
+                    child: ListTile(
+                      onTap: () {
+                        final rent = rentLinks[item.id];
+                        if (rent != null) {
+                          context.push('/rent/${rent.contract.id}');
+                          return;
+                        }
+                        final space = spaceLinks[item.id];
+                        context.push(space == null ? '/money/${item.id}' : '/spaces/${space.space.id}/expense/${space.expense.id}');
+                      },
+                      leading: Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: tab == 0
+                              ? AppTheme.negativeBgOn(brightness)
+                              : AppTheme.positiveBgOn(brightness),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(
+                          tab == 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                          size: 19,
+                          color: tab == 0
+                              ? AppTheme.negativeOn(brightness)
+                              : AppTheme.positiveOn(brightness),
+                        ),
+                      ),
+                      title: Text(
+                        item.note.isEmpty
+                            ? (tab == 0 ? l10n.expenseFallbackLabel : l10n.incomeFallbackLabel)
+                            : item.note,
+                        style: AppTheme.bodyStyle.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      subtitle: rentLinks[item.id] == null && spaceLinks[item.id] == null
+                          ? Text(
+                              formatDate(item.date),
+                              style: AppTheme.labelStyle.copyWith(
+                                fontSize: 11,
+                                color: AppTheme.textMutedOn(brightness),
+                              ),
+                            )
+                          : Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                  decoration: BoxDecoration(
+                                    color: rentLinks[item.id] != null
+                                        ? AppTheme.proBgOn(brightness)
+                                        : AppTheme.neutralBgOn(brightness),
+                                    borderRadius: BorderRadius.circular(5),
+                                  ),
+                                  child: Text(
+                                    rentLinks[item.id] != null
+                                        ? l10n.rentTag(rentMonthShort(rentLinks[item.id]!.payment.period))
+                                        : spaceLinks[item.id]!.space.name,
+                                    style: AppTheme.labelStyle.copyWith(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w600,
+                                      color: rentLinks[item.id] != null
+                                          ? AppTheme.brassOn(brightness)
+                                          : AppTheme.neutralOn(brightness),
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Flexible(
+                                  child: Text(
+                                    formatDate(item.date),
+                                    overflow: TextOverflow.ellipsis,
+                                    style: AppTheme.labelStyle.copyWith(
+                                      fontSize: 11,
+                                      color: AppTheme.textMutedOn(brightness),
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                      trailing: Text(
+                        formatMoney(item.amount),
+                        style: TextStyle(
+                          color: tab == 0
+                              ? AppTheme.negativeOn(brightness)
+                              : AppTheme.positiveOn(brightness),
+                          fontWeight: FontWeight.w700,
+                          fontSize: 14,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        );
+      }
+    }
+
+    return widgets;
+  }
 
   List<FinanceTransaction> _filteredTransactions(
     FinanceSnapshot snapshot,
