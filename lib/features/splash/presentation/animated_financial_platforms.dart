@@ -48,6 +48,7 @@ class _MarqueeRowState extends State<_MarqueeRow> with SingleTickerProviderState
   double _offset = 0;
   double _cycleWidth = 0;
   Duration _lastElapsed = Duration.zero;
+  final _frameNotifier = ValueNotifier<int>(0);
 
   @override
   void initState() {
@@ -78,15 +79,15 @@ class _MarqueeRowState extends State<_MarqueeRow> with SingleTickerProviderState
     final dt = (elapsed - _lastElapsed).inMicroseconds / Duration.microsecondsPerSecond;
     _lastElapsed = elapsed;
     if (dt <= 0) return;
-    setState(() {
-      _offset += widget.spec.pixelsPerSecond * dt;
-      if (_offset >= _cycleWidth) _offset -= _cycleWidth;
-    });
+    _offset += widget.spec.pixelsPerSecond * dt;
+    if (_offset >= _cycleWidth) _offset -= _cycleWidth;
+    _frameNotifier.value++;
   }
 
   @override
   void dispose() {
     _ticker.dispose();
+    _frameNotifier.dispose();
     super.dispose();
   }
 
@@ -104,26 +105,30 @@ class _MarqueeRowState extends State<_MarqueeRow> with SingleTickerProviderState
     // هي نفسها (`RenderConstraintsTransformBox`) ترمي نفس التحذير لما
     // الطفل يتجاوز القيد الداخل. `OverflowBox` هي الوحيدة اللي بتمرّر
     // قيد غير محدود بلا أي assert — بالضبط المطلوب لشريط متحرك مقصوص.
-    return ClipRect(
-      child: OverflowBox(
-        alignment: Alignment.centerLeft,
-        maxWidth: double.infinity,
-        child: _MeasuredRow(
-          onWidthKnown: (width) {
-            if (width > 0 && width != _cycleWidth) {
-              // بيصير بس أول قياس أو لو تبدّل حجم الشاشة — ما بيعيد
-              // بناء كل فريم.
-              _cycleWidth = width;
-            }
-          },
+    return AnimatedBuilder(
+      animation: _frameNotifier,
+      builder: (context, child) => ClipRect(
+        child: OverflowBox(
+          alignment: Alignment.centerLeft,
+          maxWidth: double.infinity,
           child: Transform.translate(
             offset: Offset(widget.spec.reversed ? _offset - _cycleWidth : -_offset, 0),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              textDirection: TextDirection.ltr,
-              children: [row, row],
-            ),
+            child: child,
           ),
+        ),
+      ),
+      child: _MeasuredRow(
+        onWidthKnown: (width) {
+          if (width > 0 && width != _cycleWidth) {
+            // بيصير بس أول قياس أو لو تبدّل حجم الشاشة — ما بيعيد
+            // بناء كل فريم.
+            setState(() => _cycleWidth = width);
+          }
+        },
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          textDirection: TextDirection.ltr,
+          children: [row, row],
         ),
       ),
     );

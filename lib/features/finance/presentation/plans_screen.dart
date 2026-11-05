@@ -337,7 +337,29 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     final tagBg = bill.paid ? AppTheme.positiveBgOn(brightness) : (overdue ? AppTheme.negativeBgOn(brightness) : (days <= 2 ? AppTheme.proBgOn(brightness) : AppTheme.cardBorderOn(brightness).withValues(alpha: .3)));
     return InkWell(
       onTap: () => _editBill(snapshot, bill),
-      onLongPress: () => _deleteBill(bill.id),
+      onLongPress: () async {
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(l10n.delete),
+            content: Text('${l10n.delete} "${bill.name}"؟'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text(l10n.cancel)),
+              FilledButton(
+                style: FilledButton.styleFrom(
+                  backgroundColor: AppTheme.negativeOn(brightness),
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l10n.delete),
+              ),
+            ],
+          ),
+        );
+        if (confirm == true) {
+          await _deleteBill(bill.id);
+        }
+      },
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
         decoration: BoxDecoration(border: divider ? Border(bottom: BorderSide(color: AppTheme.cardBorderOn(brightness))) : null),
@@ -667,6 +689,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     DateTime? initialReminderAt,
     bool initialPaid = false,
     bool showPaidToggle = false,
+    Future<void> Function()? onDelete,
   }) async {
     final name = TextEditingController(text: initialName);
     final amount = TextEditingController(text: initialAmount == null ? '' : initialAmount.toStringAsFixed(2));
@@ -709,6 +732,44 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
                 },
                 child: Text(l10n.save),
               ),
+              if (onDelete != null) ...[
+                const SizedBox(height: 10),
+                OutlinedButton.icon(
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: sheetContext,
+                      builder: (ctx) => AlertDialog(
+                        title: Text(l10n.delete),
+                        content: Text('${l10n.delete} "${name.text}"؟'),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: Text(l10n.cancel),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: AppTheme.negativeOn(Theme.of(context).brightness),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: Text(l10n.delete),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      await onDelete();
+                      if (sheetContext.mounted) Navigator.pop(sheetContext);
+                    }
+                  },
+                  icon: Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.negativeOn(Theme.of(context).brightness)),
+                  label: Text(l10n.delete, style: TextStyle(color: AppTheme.negativeOn(Theme.of(context).brightness), fontWeight: FontWeight.w600)),
+                  style: OutlinedButton.styleFrom(
+                    side: BorderSide(color: AppTheme.negativeOn(Theme.of(context).brightness).withValues(alpha: .5)),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                  ),
+                ),
+              ],
             ]),
           ),
         ),

@@ -133,7 +133,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
         subtitle: days < 0 ? l10n.overdueByDays(-days) : (days == 0 ? l10n.dueTodayLabel : l10n.dueInDaysLabel(days)),
         overdue: days < 0,
         actionLabel: l10n.remindAction,
-        onTap: () => {},
+        onTap: () => context.push('/people/${person.id}'),
         personId: person.id,
       ));
     }
@@ -156,30 +156,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return items;
   }
 
-  Widget _attentionCard(BuildContext context, Brightness brightness, _AttentionItem item) => Container(
-    width: 210,
-    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    decoration: BoxDecoration(color: AppTheme.cardBgOn(brightness), border: Border.all(color: AppTheme.cardBorderOn(brightness)), borderRadius: BorderRadius.circular(16)),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-      Row(children: [
-        Container(width: 34, height: 34, decoration: BoxDecoration(color: item.overdue ? AppTheme.negativeBgOn(brightness) : AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(10)), child: Icon(item.icon, size: 18, color: item.overdue ? AppTheme.negativeOn(brightness) : AppTheme.brassOn(brightness))),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(item.title, style: AppTheme.bodyStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(item.subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: item.overdue ? AppTheme.negativeOn(brightness) : AppTheme.brassOn(brightness))),
-          ]),
+  Widget _attentionCard(BuildContext context, Brightness brightness, _AttentionItem item) => InkWell(
+    onTap: item.onTap,
+    borderRadius: BorderRadius.circular(16),
+    child: Container(
+      width: 210,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: AppTheme.cardBgOn(brightness), border: Border.all(color: AppTheme.cardBorderOn(brightness)), borderRadius: BorderRadius.circular(16)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Row(children: [
+          Container(width: 34, height: 34, decoration: BoxDecoration(color: item.overdue ? AppTheme.negativeBgOn(brightness) : AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(10)), child: Icon(item.icon, size: 18, color: item.overdue ? AppTheme.negativeOn(brightness) : AppTheme.brassOn(brightness))),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(item.title, style: AppTheme.bodyStyle.copyWith(fontSize: 13, fontWeight: FontWeight.w600), maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text(item.subtitle, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: item.overdue ? AppTheme.negativeOn(brightness) : AppTheme.brassOn(brightness))),
+            ]),
+          ),
+        ]),
+        InkWell(
+          onTap: item.onTap,
+          borderRadius: BorderRadius.circular(99),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppTheme.cardBorderOn(brightness))),
+            child: Text(item.actionLabel, style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryOn(brightness))),
+          ),
         ),
       ]),
-      GestureDetector(
-        onTap: () => item.personId == null ? null : context.push('/people/${item.personId}'),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(99), border: Border.all(color: AppTheme.cardBorderOn(brightness))),
-          child: Text(item.actionLabel, style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.textPrimaryOn(brightness))),
-        ),
-      ),
-    ]),
+    ),
   );
 
   /// صف الإجراءات السريعة الأربعة — مصروف/دخل/ذمّة جديدة/تصوير، نفس
