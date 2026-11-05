@@ -42,15 +42,15 @@ class LocalFinanceRepository implements FinanceRepository {
       case FinanceCollection.transactions:
         final items = snapshot.transactions.where((item) => item.id != id).toList();
         if (data != null) items.insert(0, FinanceTransaction.fromJson(data));
-        return FinanceSnapshot(accounts: snapshot.accounts, transactions: items, categories: snapshot.categories, bills: snapshot.bills, subscriptions: snapshot.subscriptions, budgets: snapshot.budgets, goals: snapshot.goals);
+        return FinanceSnapshot(accounts: snapshot.accounts, transactions: items, categories: snapshot.categories, bills: snapshot.bills, subscriptions: snapshot.subscriptions, budgets: snapshot.budgets, goals: snapshot.goals, templates: snapshot.templates, recurringTransactions: snapshot.recurringTransactions);
       case FinanceCollection.bills:
         final items = snapshot.bills.where((item) => item.id != id).toList();
         if (data != null) items.add(Bill.fromJson(data));
-        return FinanceSnapshot(accounts: snapshot.accounts, transactions: snapshot.transactions, categories: snapshot.categories, bills: items, subscriptions: snapshot.subscriptions, budgets: snapshot.budgets, goals: snapshot.goals);
+        return FinanceSnapshot(accounts: snapshot.accounts, transactions: snapshot.transactions, categories: snapshot.categories, bills: items, subscriptions: snapshot.subscriptions, budgets: snapshot.budgets, goals: snapshot.goals, templates: snapshot.templates, recurringTransactions: snapshot.recurringTransactions);
       case FinanceCollection.subscriptions:
         final items = snapshot.subscriptions.where((item) => item.id != id).toList();
         if (data != null) items.add(Subscription.fromJson(data));
-        return FinanceSnapshot(accounts: snapshot.accounts, transactions: snapshot.transactions, categories: snapshot.categories, bills: snapshot.bills, subscriptions: items, budgets: snapshot.budgets, goals: snapshot.goals);
+        return FinanceSnapshot(accounts: snapshot.accounts, transactions: snapshot.transactions, categories: snapshot.categories, bills: snapshot.bills, subscriptions: items, budgets: snapshot.budgets, goals: snapshot.goals, templates: snapshot.templates, recurringTransactions: snapshot.recurringTransactions);
     }
   }
 }
