@@ -23,7 +23,7 @@ class FcmTokenRepository {
         'token': token,
         'user_id': uid,
         'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
-      }, onConflict: 'token');
+      }, onConflict: 'token').timeout(const Duration(seconds: 3));
     } catch (error, stackTrace) {
       reportSyncFailure('FcmTokenRepository.register', error, stackTrace);
     }
@@ -35,7 +35,7 @@ class FcmTokenRepository {
   Future<void> unregister(String token) async {
     if (!isSupabaseReady) return;
     try {
-      await _db.from('fcm_tokens').delete().eq('token', token);
+      await _db.from('fcm_tokens').delete().eq('token', token).timeout(const Duration(seconds: 3));
     } catch (error, stackTrace) {
       reportSyncFailure('FcmTokenRepository.unregister', error, stackTrace);
     }
