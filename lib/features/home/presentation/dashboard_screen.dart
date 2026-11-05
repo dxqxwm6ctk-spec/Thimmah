@@ -6,7 +6,6 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/entitlement/feature_gate.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../core/errors/user_facing_error.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../../core/auth/auth_controller.dart';
 import '../../people/domain/person.dart';
@@ -32,10 +31,19 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     final hideAmounts = ref.watch(settingsControllerProvider).hideAmounts;
     final finance = ref.watch(financeControllerProvider).valueOrNull;
     final peopleState = ref.watch(peopleControllerProvider);
-    return peopleState.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
-      error: (error, _) => _ErrorView(message: userFacingError(error), onRetry: () => ref.read(peopleControllerProvider.notifier).load()),
-      data: (people) {
+    // Offline-First: نستعمل البيانات المتوفرة دائماً (محلية أو سحابية).
+    // لو الحالة loading وما في cache بعد → مؤشر تحميل خفيف.
+    // لو error (فشل شبكة) → نعرض قائمة فاضية بدل شاشة خطأ مزعجة.
+    // لو data → نعرضها مباشرة.
+    final people = peopleState.valueOrNull ?? const [];
+    final isLoadingFresh =
+        peopleState is AsyncLoading && peopleState.valueOrNull == null;
+    if (isLoadingFresh) {
+      return const Scaffold(
+        body: Center(child: CircularProgressIndicator()),
+      );
+    }
+    {
         final summary = DebtSummary(people: people);
         final financial = FinancialSummary.from(finance: finance ?? const FinanceSnapshot(), debts: summary);
         final transactions = people.expand((person) => person.transactions.map((transaction) => (person: person, transaction: transaction))).toList()..sort((a, b) => b.transaction.date.compareTo(a.transaction.date));
@@ -105,8 +113,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             ]),
           ),
         );
-      },
-    );
+    }
   }
 
   /// عناصر "يحتاج انتباهك" — أقرب دفعة متأخرة/مستحقة قريباً من كل
@@ -383,13 +390,6 @@ class _AttentionItem {
   final String? personId;
 }
 
-class _ErrorView extends StatelessWidget {
-  const _ErrorView({required this.message, required this.onRetry});
-  final String message;
-  final VoidCallback onRetry;
-  @override
-  Widget build(BuildContext context) { final l10n = AppLocalizations.of(context); return Center(child: Padding(padding: const EdgeInsets.all(24), child: Column(mainAxisSize: MainAxisSize.min, children: [const Icon(Icons.error_outline, size: 42), const SizedBox(height: 12), Text(l10n.loadingError), Text(message, textAlign: TextAlign.center), const SizedBox(height: 16), FilledButton(onPressed: onRetry, child: Text(l10n.retry))]))); }
-}
 
 class _EmptyView extends StatelessWidget {
   const _EmptyView();

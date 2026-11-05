@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/auth/auth_controller.dart';
+import '../../../core/settings/settings_controller.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart' show DashedRoundedBorder;
@@ -102,7 +103,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                   const SizedBox(height: 6),
                   Center(
                     child: TextButton(
-                      onPressed: busy ? null : () => context.go('/home'),
+                      onPressed: busy ? null : _continueAsGuest,
                       style: TextButton.styleFrom(foregroundColor: AppTheme.brassOn(brightness)),
                       child: Text(l10n.continueWithoutAccount, style: const TextStyle(fontWeight: FontWeight.w600)),
                     ),
@@ -155,6 +156,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
   // (خصوصاً بتسجيل Google/Apple اللي authStateChanges بتنطلق فيه فوراً)
   // وممكن يدخل المستخدم عالتطبيق قبل ما تخلص إعادة بناء شجرة المزوّدات
   // بشكل كامل — نفس عطل "بيدخل دغري قبل ما تكمل العملية".
+  void _continueAsGuest() {
+    // حفظ وضع الضيف محلياً حتى ما يسأله كل مرة
+    ref.read(sharedPreferencesProvider).setBool('guest_mode', true);
+    ref.read(guestModeProvider.notifier).state = true;
+    context.go('/home');
+  }
+
   Future<void> _googleLogin() async {
     try {
       await ref.read(authControllerProvider.notifier).loginWithGoogle();

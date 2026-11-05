@@ -101,15 +101,18 @@ class _AuthRouterRefresh extends ChangeNotifier {
     // رح يوصل لـredirect إلا بتنقّل تاني صدفة يشغّله — يعني ضغطة "لنبدأ"
     // كانت بتحفظ العلم بس تضل واقفة بمكانها لحد ما شي تاني يشغّل الراوتر.
     _onboardingSubscription = _ref.listen<bool>(hasSeenOnboardingProvider, (_, _) => notifyListeners());
+    _guestSubscription = _ref.listen<bool>(guestModeProvider, (_, _) => notifyListeners());
   }
   final Ref _ref;
   late final ProviderSubscription<AuthState> _authSubscription;
   late final ProviderSubscription<bool> _onboardingSubscription;
+  late final ProviderSubscription<bool> _guestSubscription;
 
   @override
   void dispose() {
     _authSubscription.close();
     _onboardingSubscription.close();
+    _guestSubscription.close();
     super.dispose();
   }
 }
@@ -180,7 +183,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       if (path == '/onboarding' || path.startsWith('/onboarding/')) return '/auth';
 
       final auth = ref.read(authControllerProvider);
-      if (auth.status == AuthStatus.disabled) {
+      final isGuest = ref.read(guestModeProvider);
+      if (auth.status == AuthStatus.disabled || isGuest) {
         return path == '/auth' ? '/home' : null;
       }
       if (auth.status == AuthStatus.loading) return null;

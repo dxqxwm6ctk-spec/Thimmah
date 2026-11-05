@@ -35,9 +35,15 @@ Future<void> main() async {
 
     final preferences = await SharedPreferences.getInstance();
     final reminders = LocalReminderService();
-    await reminders.initialize();
+    // لا ننتظر إعداد الإشعارات/الأذونات في بداية الإقلاع: هذا يمكن أن
+    // يعلق التطبيق على Android/Android 13+ ويمنع splash من أن يكتمل
+    // ويبدأ الواجهة فعلياً. نُهيّئ الخدمات في الخلفية ثم يواصل التطبيق
+    // الرسم فوراً.
+    unawaited(reminders.initialize());
     final pushNotifications = PushNotificationService(reminders);
-    if (firebaseEnabled) await pushNotifications.initialize();
+    if (firebaseEnabled) {
+      unawaited(pushNotifications.initialize());
+    }
 
     runApp(
       ProviderScope(

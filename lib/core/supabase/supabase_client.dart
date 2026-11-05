@@ -42,6 +42,10 @@ SupabaseClient get supabaseClient => Supabase.instance.client;
 bool get isSupabaseReady => _initialized;
 bool _initialized = false;
 
+/// هل Supabase مفعّل؟
+/// معطّل حالياً — الحفظ محلي بالكامل بناءً على طلب المستخدم لتجنب أخطاء الإضافة ("تعذر الإضافة").
+const bool enableSupabase = false;
+
 /// تهيئة Supabase — **ما بترمي أبداً**.
 ///
 /// الرمي هون بيقتل التطبيق عند الإقلاع (`main` بتموت قبل `runApp`)،
@@ -50,6 +54,10 @@ bool _initialized = false;
 ///
 /// بيرجّع `true` لو صار جاهز للاستعمال.
 Future<bool> initializeSupabase() async {
+  if (!enableSupabase) {
+    debugPrint('Supabase معطّل: التطبيق يعمل بالتخزين المحلي فقط.');
+    return false;
+  }
   if (_initialized) return true;
   if (!SupabaseConfig.isConfigured) {
     debugPrint(

@@ -24,7 +24,7 @@ class FcmTokenRepository {
         'user_id': uid,
         'platform': defaultTargetPlatform == TargetPlatform.iOS ? 'ios' : 'android',
       }, onConflict: 'token');
-    } on PostgrestException catch (error, stackTrace) {
+    } catch (error, stackTrace) {
       reportSyncFailure('FcmTokenRepository.register', error, stackTrace);
     }
   }
@@ -36,7 +36,7 @@ class FcmTokenRepository {
     if (!isSupabaseReady) return;
     try {
       await _db.from('fcm_tokens').delete().eq('token', token);
-    } on PostgrestException catch (error, stackTrace) {
+    } catch (error, stackTrace) {
       reportSyncFailure('FcmTokenRepository.unregister', error, stackTrace);
     }
   }

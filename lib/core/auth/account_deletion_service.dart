@@ -53,21 +53,24 @@ abstract interface class SharedDebtCanceller {
 }
 
 class SupabaseRowDeleter implements RowDeleter {
-  SupabaseRowDeleter([SupabaseClient? client]) : _client = client ?? supabaseClient;
-  final SupabaseClient _client;
+  SupabaseRowDeleter([SupabaseClient? client]) : _client = client;
+  final SupabaseClient? _client;
 
   @override
-  Future<void> deleteWhere({required String table, required String column, required String value}) =>
-      _client.from(table).delete().eq(column, value);
+  Future<void> deleteWhere({required String table, required String column, required String value}) async {
+    if (_client == null && !isSupabaseReady) return;
+    await (_client ?? supabaseClient).from(table).delete().eq(column, value);
+  }
 }
 
 class SupabaseSharedDebtCanceller implements SharedDebtCanceller {
-  SupabaseSharedDebtCanceller([SupabaseClient? client]) : _client = client ?? supabaseClient;
-  final SupabaseClient _client;
+  SupabaseSharedDebtCanceller([SupabaseClient? client]) : _client = client;
+  final SupabaseClient? _client;
 
   @override
   Future<void> cancelSharedDebtsFor(String uid) async {
-    await _client
+    if (_client == null && !isSupabaseReady) return;
+    await (_client ?? supabaseClient)
         .from('shared_debts')
         .update({'status': 'cancelled'})
         .eq('status', 'active')

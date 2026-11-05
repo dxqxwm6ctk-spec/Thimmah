@@ -1,0 +1,38 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Flutter Debug (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=SUPABASE_URL=https://xfsmleirqyumvritagat.supabase.co",
+        "--dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM"
+      ],
+      "flutterMode": "debug"
+    },
+    {
+      "name": "Flutter Profile (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=SUPABASE_URL=https://xfsmleirqyumvritagat.supabase.co",
+        "--dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM"
+      ],
+      "flutterMode": "profile"
+    },
+    {
+      "name": "Flutter Release (Android)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "args": [
+        "--dart-define=SUPABASE_URL=https://xfsmleirqyumvritagat.supabase.co",
+        "--dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM"
+      ],
+      "flutterMode": "release"
+    }
+  ]
+}

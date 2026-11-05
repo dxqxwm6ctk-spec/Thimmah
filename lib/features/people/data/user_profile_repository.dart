@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -96,19 +97,27 @@ class SupabaseUserProfileRepository {
     required String email,
   }) async {
     if (!isSupabaseReady) return;
+    // timeout عمدي — هذا أول استدعاء سحابي بعد تسجيل الدخول. لو علق
+    // بلا timeout على أندرويد ببطء الشبكة، التطبيق بيبدو عالقاً،
+    // مع أن فشله هنا لا يمنع المستخدم من الدخول — هو فشل بكتابة سجل 
+    // مرافق فقط، ليس فشل في هوية Firebase التي تمت فعلاً.
+    const timeout = Duration(seconds: 10);
     try {
       final existing = await _db
           .from('profiles')
           .select('id')
           .eq('id', uid)
-          .maybeSingle();
+          .maybeSingle()
+          .timeout(timeout);
       if (existing == null) {
-        await upsert(uid: uid, displayName: displayName, email: email);
+        await upsert(uid: uid, displayName: displayName, email: email)
+            .timeout(timeout);
       } else {
         await _db
             .from('profiles')
             .update({'display_name': displayName, 'email': email})
-            .eq('id', uid);
+            .eq('id', uid)
+            .timeout(timeout);
       }
     } on PostgrestException catch (error, stackTrace) {
       // غالباً RLS: المزوّد الخارجي مش مربوط باللوحة بعد. شوف
@@ -116,6 +125,8 @@ class SupabaseUserProfileRepository {
       // فشله هون مؤشر قوي إن كل الكتابات الجاية بعده رح تفشل لنفس
       // السبب، فمهم نسجّله حتى لو ما بيوقف الدخول نفسه.
       reportSyncFailure('SupabaseUserProfileRepository.ensure', error, stackTrace);
+    } on TimeoutException catch (error, stackTrace) {
+      reportSyncFailure('SupabaseUserProfileRepository.ensure timeout', error, stackTrace);
     }
   }
 

@@ -9,8 +9,23 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../features/people/data/user_profile_repository.dart';
+import '../settings/settings_controller.dart';
 
 enum AuthStatus { disabled, loading, unauthenticated, authenticated }
+
+/// وضع الضيف — المستخدم اختار «الدخول بدون حساب». بيتحفظ محلياً حتى
+/// ما يسأله كل مرة يفتح التطبيق. الراوتر بيتعامل معاه متل `disabled`:
+/// بيسمح بالتنقّل لـ`/home` بلا مصادقة.
+const _guestModeKey = 'guest_mode';
+
+final guestModeProvider = StateProvider<bool>((ref) {
+  final preferences = ref.watch(sharedPreferencesProvider);
+  try {
+    return preferences.getBool(_guestModeKey) ?? false;
+  } catch (_) {
+    return false;
+  }
+});
 
 class AuthState {
   const AuthState({required this.status, this.user, this.error});
@@ -43,14 +58,20 @@ class AuthController extends StateNotifier<AuthState> {
   static final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   static final Future<void> _googleInitialization = _initializeGoogleSignIn();
 
-  /// `serverClientId` مطلوب لدخول جوجل بالإنتاج على أندرويد.
+  /// `serverClientId` مطلوب لدخول جوجل على أندرويد (Credential Manager
+  /// بحتاجه يرجع `idToken`). بلاه، بعد اختيار الحساب الـFuture بيعلق
+  /// بصمت وما بيرجع أبداً.
   ///
-  /// بلاه بيشتغل الدخول بالتطوير وبيفشل بالنسخة الموقّعة — والوركفلوز
-  /// لسا بتمرّر هالقيمة، فشيلها من هون كان بيكسر الدخول بصمت.
+  /// القيمة الافتراضية هي Web Client ID من `google-services.json`
+  /// (`client_type: 3`) — مو سرّية، عادي تكون بالكود. `--dart-define`
+  /// بيتجاوزها لو ممرَّر (مثلاً ببيئة CI مختلفة).
   static Future<void> _initializeGoogleSignIn() {
-    const webClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+    const envClientId = String.fromEnvironment('GOOGLE_WEB_CLIENT_ID');
+    const fallbackClientId =
+        '587406050957-gtcsvhth74906dg0t82s4rikrisnek5j.apps.googleusercontent.com';
+    const clientId = envClientId == '' ? fallbackClientId : envClientId;
     return _googleSignIn.initialize(
-      serverClientId: webClientId.isEmpty ? null : webClientId,
+      serverClientId: clientId,
     );
   }
 
