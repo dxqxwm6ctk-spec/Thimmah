@@ -374,8 +374,38 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
           ),
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Text(formatMoney(bill.amount), style: AppTheme.bodyStyle.copyWith(fontSize: 14, fontWeight: FontWeight.w600)),
-            const SizedBox(height: 3),
-            Container(padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), decoration: BoxDecoration(color: tagBg, borderRadius: BorderRadius.circular(6)), child: Text(tagText, style: AppTheme.labelStyle.copyWith(fontSize: 10, fontWeight: FontWeight.w600, color: tagColor))),
+            const SizedBox(height: 4),
+            InkWell(
+              borderRadius: BorderRadius.circular(6),
+              onTap: () => _toggleBillPaid(bill),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: tagBg,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(color: tagColor.withValues(alpha: 0.3)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      bill.paid ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                      size: 12,
+                      color: tagColor,
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      tagText,
+                      style: AppTheme.labelStyle.copyWith(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        color: tagColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ]),
         ]),
       ),
@@ -621,6 +651,92 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     }
   }
 
+  Future<void> _toggleBillPaid(Bill bill) async {
+    final l10n = AppLocalizations.of(context);
+    final brightness = Theme.of(context).brightness;
+
+    if (bill.paid) {
+      final confirm = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('إلغاء الدفع'),
+          content: Text('هل تريد إعادة فاتورة "${bill.name}" إلى غير مدفوعة؟'),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('تأكيد'),
+            ),
+          ],
+        ),
+      );
+      if (confirm == true) {
+        try {
+          await ref.read(financeControllerProvider.notifier).toggleBillPaid(bill.id, markPaid: false);
+          if (mounted) _message('تمت إعادة الفاتورة إلى غير مدفوعة');
+        } catch (_) {
+          if (mounted) _message('تعذر تحديث الفاتورة');
+        }
+      }
+      return;
+    }
+
+    bool recordExpense = true;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogCtx) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('تسجيل الفاتورة كمدفوعة'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('هل قمت بتسديد فاتورة "${bill.name}" بقيمة ${formatMoney(bill.amount)}؟'),
+              const SizedBox(height: 16),
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: recordExpense,
+                title: const Text('تسجيلها كمصروف في الحساب'),
+                subtitle: const Text('سيتم خصم المبلغ من الرصيد وقيد العملية'),
+                onChanged: (val) => setDialogState(() => recordExpense = val ?? true),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogCtx, false),
+              child: Text(l10n.cancel),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(
+                backgroundColor: AppTheme.positiveOn(brightness),
+                foregroundColor: Colors.white,
+              ),
+              onPressed: () => Navigator.pop(dialogCtx, true),
+              child: const Text('تأكيد الدفع'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    if (confirmed == true) {
+      try {
+        await ref.read(financeControllerProvider.notifier).toggleBillPaid(
+          bill.id,
+          markPaid: true,
+          recordExpense: recordExpense,
+        );
+        if (mounted) _message('تم تسجيل الفاتورة كمدفوعة بنجاح ✓');
+      } catch (_) {
+        if (mounted) _message('تعذر تحديث الفاتورة');
+      }
+    }
+  }
+
   Future<void> _deleteBill(String id) async {
     final failureMessage = AppLocalizations.of(context).billDeleteFailed;
     try {
@@ -714,7 +830,56 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
               TextField(controller: amount, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: l10n.amount)),
               const SizedBox(height: 10),
               ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.event_outlined), title: Text(l10n.billDueDateLabel(formatDate(dueDate))), onTap: () async { final picked = await showDatePicker(context: context, firstDate: DateTime.now().subtract(const Duration(days: 3650)), lastDate: DateTime.now().add(const Duration(days: 3650)), initialDate: dueDate); if (picked != null) setSheetState(() => dueDate = picked); }),
-              if (showPaidToggle) SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.billPaidToggle), value: paid, onChanged: (value) => setSheetState(() => paid = value)),
+              if (showPaidToggle) ...[
+                const SizedBox(height: 6),
+                InkWell(
+                  borderRadius: BorderRadius.circular(AppTheme.radiusInput),
+                  onTap: () => setSheetState(() => paid = !paid),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: paid ? AppTheme.positiveBgOn(Theme.of(context).brightness) : (Theme.of(context).brightness == Brightness.dark ? AppTheme.darkCardHairline : AppTheme.dividerLight),
+                      borderRadius: BorderRadius.circular(AppTheme.radiusInput),
+                      border: Border.all(
+                        color: paid ? AppTheme.positiveOn(Theme.of(context).brightness) : AppTheme.cardBorderOn(Theme.of(context).brightness),
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          paid ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
+                          color: paid ? AppTheme.positiveOn(Theme.of(context).brightness) : AppTheme.textMutedOn(Theme.of(context).brightness),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                paid ? 'تم دفع هذه الفاتورة' : 'الفاتورة غير مدفوعة بعد',
+                                style: AppTheme.bodyStyle.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  color: paid ? AppTheme.positiveOn(Theme.of(context).brightness) : null,
+                                ),
+                              ),
+                              Text(
+                                paid ? 'اضغط للعودة كغير مدفوعة' : 'اضغط لتسجيلها كمدفوعة',
+                                style: AppTheme.labelStyle.copyWith(fontSize: 11),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: paid,
+                          activeThumbColor: AppTheme.positiveOn(Theme.of(context).brightness),
+                          onChanged: (value) => setSheetState(() => paid = value),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+              ],
               SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.enableReminderToggle), value: reminderEnabled, onChanged: (value) => setSheetState(() => reminderEnabled = value)),
               if (reminderEnabled) ListTile(contentPadding: EdgeInsets.zero, leading: const Icon(Icons.alarm_outlined), title: Text(reminderAt == null ? l10n.chooseReminderTime : TimeOfDay.fromDateTime(reminderAt!).format(context)), onTap: () async { final picked = await showTimePicker(context: context, initialTime: reminderAt == null ? const TimeOfDay(hour: 9, minute: 0) : TimeOfDay.fromDateTime(reminderAt!)); if (picked != null) setSheetState(() => reminderAt = DateTime(dueDate.year, dueDate.month, dueDate.day, picked.hour, picked.minute)); }),
               const SizedBox(height: 16),
