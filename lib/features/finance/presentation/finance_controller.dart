@@ -1,4 +1,4 @@
-﻿import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/audit/audit_entry.dart';
 import '../../../core/audit/audit_providers.dart';
 import '../../../core/audit/audit_repository.dart';
@@ -259,6 +259,41 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     final bills = [..._snapshot.bills]..[index] = updated;
     await _upsert(_copy(bills: bills), FinanceCollection.bills, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
     await _syncBillReminder(updated);
+  }
+
+  Future<void> toggleBillPaid(String id, {bool? markPaid, bool recordExpense = false}) async {
+    final index = _snapshot.bills.indexWhere((item) => item.id == id);
+    if (index < 0) return;
+    final current = _snapshot.bills[index];
+    final newPaid = markPaid ?? !current.paid;
+    final updated = Bill(
+      id: current.id,
+      name: current.name,
+      amount: current.amount,
+      dueDate: current.dueDate,
+      categoryId: current.categoryId,
+      accountId: current.accountId,
+      recurrence: current.recurrence,
+      paid: newPaid,
+      reminderEnabled: current.reminderEnabled,
+      reminderAt: current.reminderAt,
+      note: current.note,
+      updatedAt: DateTime.now(),
+    );
+    final bills = [..._snapshot.bills]..[index] = updated;
+    await _upsert(_copy(bills: bills), FinanceCollection.bills, updated.id, updated.toJson(), expectedUpdatedAt: current.updatedAt);
+    await _syncBillReminder(updated);
+
+    if (newPaid && recordExpense) {
+      await addTransaction(
+        amount: current.amount,
+        type: FinanceTransactionType.expense,
+        categoryId: current.categoryId,
+        accountId: current.accountId,
+        date: DateTime.now(),
+        note: 'فاتورة: ${current.name}',
+      );
+    }
   }
 
   Future<void> deleteBill(String id) async {
