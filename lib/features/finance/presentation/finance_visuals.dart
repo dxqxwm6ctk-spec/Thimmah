@@ -15,6 +15,27 @@ class FinanceVisual {
 /// متعمّد — `IconData(codePoint)` ديناميكية بتكسر tree-shaking الأيقونات
 /// بالـrelease. الترتيب مهم: الأدق قبل الأعم.
 const _keywordIcons = <(List<String>, IconData)>[
+  // أهداف — قبل «سيارة/صيانة» العامة تحت.
+  (['طوارئ', 'emergency'], Icons.health_and_safety_outlined),
+  (['عرس', 'زواج', 'wedding'], Icons.favorite_outline_rounded),
+  (['شقة', 'بيت', 'منزل', 'house', 'apartment'], Icons.house_outlined),
+  (['عربية', 'سيارة جديدة', 'new car'], Icons.directions_car_filled_outlined),
+  (['حج', 'عمرة', 'hajj', 'umrah'], Icons.mosque_outlined),
+  (['لابتوب', 'كمبيوتر', 'laptop', 'macbook'], Icons.laptop_mac_rounded),
+  (['آيفون', 'ايفون', 'iphone', 'سامسونج', 'samsung', 'galaxy', 'pixel'], Icons.phone_iphone_rounded),
+  (['تلفزيون', 'شاشة', ' tv', 'tv '], Icons.tv_rounded),
+  (['ثلاجة', 'غسالة', 'مكيف', 'fridge', 'washer', 'appliance'], Icons.kitchen_outlined),
+  (['أثاث', 'اثاث', 'كنب', 'ikea', 'furniture'], Icons.chair_outlined),
+  // اشتراكات شائعة
+  (['جوجل', 'google'], Icons.g_mobiledata_rounded),
+  (['chatgpt', 'openai', 'claude', 'ai '], Icons.auto_awesome_rounded),
+  (['adobe', 'canva', 'figma'], Icons.brush_outlined),
+  (['xbox', 'playstation', 'بلايستيشن', 'ps plus', 'steam', 'nintendo'], Icons.sports_esports_outlined),
+  (['amazon prime', 'prime video'], Icons.local_shipping_outlined),
+  (['apple', 'آبل'], Icons.apple_rounded),
+  // مزوّدو التقسيط/الشراء الآن والدفع لاحقاً
+  (['تابي', 'tabby', 'تمارا', 'tamara', 'valu', 'فاليو', 'souhoola', 'سهولة', 'klarna', 'postpay', 'cashew', 'spotii', 'تقسيط', 'installment'], Icons.event_repeat_rounded),
+  (['قرض', 'loan', 'تمويل', 'finance'], Icons.account_balance_outlined),
   (['كهرباء', 'electric', 'power'], Icons.bolt_rounded),
   (['مياه', 'مياة', 'ماء', 'water'], Icons.water_drop_outlined),
   (['غاز', 'gas'], Icons.local_fire_department_outlined),
@@ -44,6 +65,29 @@ const _keywordIcons = <(List<String>, IconData)>[
   (['فاتورة', 'bill'], Icons.receipt_long_outlined),
 ];
 
+/// أيقونة مناسبة لأي اسم (عملية، اشتراك، قسط، هدف) أو [fallback].
+IconData financeIconFor(String text, {IconData fallback = Icons.circle_outlined}) {
+  final icon = _keywordIcon(text);
+  return icon == Icons.circle_outlined ? fallback : icon;
+}
+
+/// لون ثابت لاسم معيّن من ألوان نظام التصميم — يعطي القوائم تنوّعاً
+/// (متل شعارات الخدمات) بدون ألوان خارج الهوية.
+FinanceVisual financeTintFor(String text, IconData icon, Brightness brightness) {
+  final palette = [
+    (AppTheme.brassOn(brightness), AppTheme.proBgOn(brightness)),
+    (AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness)),
+    (AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness)),
+    (AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness)),
+  ];
+  var hash = 0;
+  for (final unit in text.trim().toLowerCase().codeUnits) {
+    hash = (hash * 31 + unit) & 0x7fffffff;
+  }
+  final (color, background) = palette[hash % palette.length];
+  return FinanceVisual(icon, color, background);
+}
+
 IconData _keywordIcon(String text) {
   final lower = text.toLowerCase();
   for (final (keywords, icon) in _keywordIcons) {
@@ -62,5 +106,6 @@ FinanceVisual financeVisualFor(FinancialEvent event, Brightness brightness) {
     FinancialEventKind.expense => FinanceVisual(hasGuess ? guess : Icons.shopping_bag_outlined, AppTheme.negativeOn(brightness), AppTheme.negativeBgOn(brightness)),
     FinancialEventKind.income => FinanceVisual(hasGuess ? guess : Icons.south_west_rounded, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness)),
     FinancialEventKind.savingsCircle => FinanceVisual(Icons.diversity_3_rounded, AppTheme.brassOn(brightness), AppTheme.proBgOn(brightness)),
+    FinancialEventKind.installment => FinanceVisual(hasGuess ? guess : Icons.event_repeat_rounded, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness)),
   };
 }

@@ -28,6 +28,11 @@ import '../../features/finance/presentation/templates_screen.dart';
 import '../../features/receipts/presentation/receipt_archive_screen.dart';
 import '../../features/payment_capture/presentation/captured_payments_screen.dart';
 import '../../features/savings_circles/presentation/savings_circle_detail_screen.dart';
+import '../../features/finance/presentation/subscriptions_screen.dart';
+import '../../features/goals/presentation/goal_detail_screen.dart';
+import '../../features/installments/presentation/installment_detail_screen.dart';
+import '../../features/installments/presentation/installment_form_screen.dart';
+import '../../features/installments/presentation/installments_screen.dart';
 import '../../features/savings_circles/presentation/savings_circle_form_screen.dart';
 import '../../features/savings_circles/presentation/savings_circle_join_screen.dart';
 import '../../features/savings_circles/presentation/savings_circles_screen.dart';
@@ -344,6 +349,31 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // ── الإيجارات: صفحة ثانوية تُفتح من رقاقة «الإيجارات» بتبويب
           // المال (لا تبويب جديد بالشريط السفلي). المسارات الثابتة قبل
           // `/rent/:id` حتى ما يلتقطها المعامل.
+          GoRoute(
+            path: '/subscriptions',
+            builder: (context, state) => const SubscriptionsScreen(),
+          ),
+          GoRoute(
+            path: '/goals/:id',
+            builder: (context, state) => GoalDetailScreen(goalId: state.pathParameters['id']!),
+          ),
+          // ── الأقساط — المسارات الثابتة قبل `/installments/:id`.
+          GoRoute(
+            path: '/installments',
+            builder: (context, state) => const InstallmentsScreen(),
+          ),
+          GoRoute(
+            path: '/installments/new',
+            builder: (context, state) => const InstallmentFormScreen(),
+          ),
+          GoRoute(
+            path: '/installments/:id',
+            builder: (context, state) => InstallmentDetailScreen(installmentId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/installments/:id/edit',
+            builder: (context, state) => InstallmentFormScreen(installmentId: state.pathParameters['id']!),
+          ),
           // ── الجمعيات — المسارات الثابتة قبل `/circles/:id`.
           GoRoute(
             path: '/circles',

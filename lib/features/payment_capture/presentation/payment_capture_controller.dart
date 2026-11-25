@@ -11,12 +11,13 @@ import '../domain/captured_payment.dart';
 import '../domain/payment_message_parser.dart';
 
 class PaymentCaptureState {
-  const PaymentCaptureState({this.pending = const [], this.access = CaptureAccess.unsupported});
+  const PaymentCaptureState({this.pending = const [], this.access = CaptureAccess.unsupported, this.bankApps = false});
   final List<CapturedPayment> pending;
   final CaptureAccess access;
+  final bool bankApps;
 
-  PaymentCaptureState copyWith({List<CapturedPayment>? pending, CaptureAccess? access}) =>
-      PaymentCaptureState(pending: pending ?? this.pending, access: access ?? this.access);
+  PaymentCaptureState copyWith({List<CapturedPayment>? pending, CaptureAccess? access, bool? bankApps}) =>
+      PaymentCaptureState(pending: pending ?? this.pending, access: access ?? this.access, bankApps: bankApps ?? this.bankApps);
 }
 
 final paymentCaptureChannelProvider = Provider<PaymentCaptureChannel>((ref) => PaymentCaptureChannel());
@@ -39,7 +40,7 @@ typedef RecordTransaction = Future<String> Function({required double amount, req
 class PaymentCaptureController extends StateNotifier<PaymentCaptureState> with WidgetsBindingObserver {
   PaymentCaptureController({required this.store, required this.channel, required this.recordTransaction, required this.markBillPaid, bool observeLifecycle = true})
     : _observing = observeLifecycle,
-      super(PaymentCaptureState(pending: store.loadPending())) {
+      super(PaymentCaptureState(pending: store.loadPending(), bankApps: store.bankApps)) {
     if (_observing) WidgetsBinding.instance.addObserver(this);
     refresh();
   }
@@ -122,4 +123,9 @@ class PaymentCaptureController extends StateNotifier<PaymentCaptureState> with W
   }
 
   Future<void> openAccessSettings() => channel.openAccessSettings();
+
+  Future<void> setBankApps(bool value) async {
+    await store.setBankApps(value);
+    if (mounted) state = state.copyWith(bankApps: value);
+  }
 }

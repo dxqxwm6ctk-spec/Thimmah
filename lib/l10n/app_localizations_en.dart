@@ -5121,4 +5121,376 @@ class AppLocalizationsEn extends AppLocalizations {
   String scReminderPayoutBody(Object name) {
     return 'Today is $name\'s payout';
   }
+
+  @override
+  String get subsTitle => 'Subscriptions';
+
+  @override
+  String get subsPerMonth => 'Per month';
+
+  @override
+  String get subsPerYear => 'Per year';
+
+  @override
+  String subsActiveCount(Object count) {
+    return '$count active';
+  }
+
+  @override
+  String subsActiveWithWeek(Object count, Object amount) {
+    return '$count active · $amount this week';
+  }
+
+  @override
+  String get subsYours => 'Your subscriptions';
+
+  @override
+  String get subsPaused => 'Paused';
+
+  @override
+  String get subsPause => 'Pause';
+
+  @override
+  String get subsResume => 'Resume';
+
+  @override
+  String get subsPausedLabel => 'Paused';
+
+  @override
+  String get subsDueToday => 'Today';
+
+  @override
+  String subsDueInDays(Object days) {
+    return 'in $days days';
+  }
+
+  @override
+  String get subsEmptyTitle => 'No subscriptions';
+
+  @override
+  String get subsEmptyBody =>
+      'Add Netflix, Spotify, the gym… and we\'ll remind you before each renewal.';
+
+  @override
+  String get subsNameHint => 'e.g. Netflix';
+
+  @override
+  String get subsNextRenewal => 'Next renewal';
+
+  @override
+  String get recurrenceDailyShort => 'Daily';
+
+  @override
+  String get recurrenceWeeklyShort => 'Weekly';
+
+  @override
+  String get recurrenceMonthlyShort => 'Monthly';
+
+  @override
+  String get recurrenceYearlyShort => 'Yearly';
+
+  @override
+  String get instTitle => 'Installments';
+
+  @override
+  String get instLabel => 'Installment';
+
+  @override
+  String get instAdd => 'Add installment';
+
+  @override
+  String get instEdit => 'Edit installment';
+
+  @override
+  String get instMonthlyTotal => 'Monthly installments';
+
+  @override
+  String instDropsTo(Object amount, Object months) {
+    return 'Drops to $amount in $months months';
+  }
+
+  @override
+  String get instRemaining => 'Remaining';
+
+  @override
+  String get instActive => 'Active';
+
+  @override
+  String get instComingUp => 'Coming up';
+
+  @override
+  String get instYours => 'Your installments';
+
+  @override
+  String get instFinishedSection => 'Completed';
+
+  @override
+  String get instFinished => 'Completed';
+
+  @override
+  String instOverdueDays(Object days) {
+    return '$days days overdue';
+  }
+
+  @override
+  String instPaidOf(Object paid, Object total) {
+    return '$paid of $total payments';
+  }
+
+  @override
+  String instPaymentOf(Object index, Object total) {
+    return 'Payment $index of $total';
+  }
+
+  @override
+  String get instEmptyTitle => 'All your installments in one place';
+
+  @override
+  String get instEmptyBody =>
+      'Phone on installments, Tabby, Tamara, a loan… add them and we\'ll remind you before each payment and track what\'s left.';
+
+  @override
+  String get instNotFound => 'Installment not found';
+
+  @override
+  String instPaidVia(Object provider) {
+    return 'Paid to $provider';
+  }
+
+  @override
+  String get instAllPaid => 'Fully paid 🎉';
+
+  @override
+  String instNextDue(Object when) {
+    return 'Next payment: $when';
+  }
+
+  @override
+  String get instTotalCost => 'Total';
+
+  @override
+  String get instRemainingPayments => 'Payments left';
+
+  @override
+  String instExpectedEnd(Object date) {
+    return 'Expected to finish: $date';
+  }
+
+  @override
+  String get instFirstPayment => 'First payment';
+
+  @override
+  String get instLastPayment => 'Last payment';
+
+  @override
+  String instMarkPaid(Object number) {
+    return 'I paid payment $number';
+  }
+
+  @override
+  String get instUndoLast => 'Undo last payment';
+
+  @override
+  String instRecordExpense(Object amount) {
+    return 'Record $amount as an expense in Money';
+  }
+
+  @override
+  String get instDeleteTitle => 'Delete installment?';
+
+  @override
+  String instDeleteBody(Object name) {
+    return '\"$name\" will be deleted. Transactions you recorded in Money are kept.';
+  }
+
+  @override
+  String get instWhatFor => 'What is it for?';
+
+  @override
+  String get instWhatForHint => 'e.g. iPhone 17 Pro';
+
+  @override
+  String get instProvider => 'Provider (optional)';
+
+  @override
+  String get instProviderHint => 'Tabby, your bank, the store…';
+
+  @override
+  String get instMonthlyAmount => 'Monthly payment';
+
+  @override
+  String get instTotalPayments => 'Number of payments';
+
+  @override
+  String get instAlreadyPaid => 'Already paid';
+
+  @override
+  String instFormSummary(Object total, Object remaining, Object date) {
+    return 'Total $total · $remaining left · last payment $date';
+  }
+
+  @override
+  String get instPaysFrom => 'Paid from account';
+
+  @override
+  String get instNoAccount => 'No specific account';
+
+  @override
+  String get instRemindMe => 'Remind me of each payment';
+
+  @override
+  String instTransactionNote(Object name, Object number, Object total) {
+    return 'Installment: $name ($number/$total)';
+  }
+
+  @override
+  String instReminderTitle(Object name) {
+    return '\"$name\" installment';
+  }
+
+  @override
+  String instReminderBody(Object number, Object total, Object amount) {
+    return 'Payment $number of $total is due today ($amount)';
+  }
+
+  @override
+  String get goalNotFound => 'Goal not found';
+
+  @override
+  String goalOfWithDays(Object target, Object days) {
+    return 'of $target · $days days left';
+  }
+
+  @override
+  String goalOfDeadlinePassed(Object target) {
+    return 'of $target · deadline passed';
+  }
+
+  @override
+  String get goalAddMoney => 'Add money';
+
+  @override
+  String get goalWithdraw => 'Withdraw';
+
+  @override
+  String goalNeedMonthly(Object amount) {
+    return 'You need $amount a month to make it';
+  }
+
+  @override
+  String get goalReached => 'Goal reached 🎉';
+
+  @override
+  String get goalReachedShort => 'Reached';
+
+  @override
+  String get goalBalanceOverTime => 'What you\'ve saved';
+
+  @override
+  String get goalContributions => 'Contributions';
+
+  @override
+  String get goalNoContributions =>
+      'Money you add to this goal will show up here.';
+
+  @override
+  String goalAddTitle(Object name) {
+    return 'Add to \"$name\"';
+  }
+
+  @override
+  String goalWithdrawTitle(Object name) {
+    return 'Withdraw from \"$name\"';
+  }
+
+  @override
+  String goalMonthlyChip(Object amount) {
+    return 'Monthly $amount';
+  }
+
+  @override
+  String get goalEditTitle => 'Edit goal';
+
+  @override
+  String get goalDeadline => 'Deadline';
+
+  @override
+  String goalDeleteBody(Object name) {
+    return '\"$name\" and its contribution history will be deleted.';
+  }
+
+  @override
+  String get goalsTotalSaved => 'Total saved';
+
+  @override
+  String goalsPercentOf(Object percent, Object target) {
+    return '$percent% of $target';
+  }
+
+  @override
+  String get goalsYours => 'Your goals';
+
+  @override
+  String get goalsEmptyTitle => 'Start with a goal';
+
+  @override
+  String get goalsEmptyBody =>
+      'A car, a trip, an emergency fund… set the amount and date and we\'ll tell you how much to put aside each month.';
+
+  @override
+  String goalsRowProgress(Object saved, Object target) {
+    return '$saved of $target';
+  }
+
+  @override
+  String goalDaysLeft(Object days) {
+    return '$days days left';
+  }
+
+  @override
+  String get goalOverdue => 'Overdue';
+
+  @override
+  String get pcHeroEyebrow => 'Automatic tracking';
+
+  @override
+  String get pcHeroLine1 => 'Every transaction.';
+
+  @override
+  String get pcHeroLine2 => 'Recorded automatically.';
+
+  @override
+  String get pcHeroBody =>
+      'A bank message or a phone payment? It lands here ready — you just confirm.';
+
+  @override
+  String get pcSourceSms => 'Bank SMS';
+
+  @override
+  String get pcSourceBankApps => 'Bank & wallet apps';
+
+  @override
+  String get pcSourceApplePay => 'Apple Pay';
+
+  @override
+  String get pcSourcePaste => 'Manual paste';
+
+  @override
+  String get pcBankAppsToggle => 'Bank & wallet app notifications';
+
+  @override
+  String get pcBankAppsHint =>
+      'Also capture notifications from your bank or wallet app, not just SMS. Only notifications with an amount and payment words are kept.';
+
+  @override
+  String get pcApplePayTitle => 'Apple Pay purchases automatically';
+
+  @override
+  String get pcApplePaySteps =>
+      'In Shortcuts → New Automation → \"Transaction\" (iOS 17+), pick your cards → \"Run Immediately\", then add \"Record Apple Pay purchase\" with Amount = \"Amount\" and Merchant = \"Merchant\".';
+
+  @override
+  String spentToday(Object amount) {
+    return 'Today $amount';
+  }
 }

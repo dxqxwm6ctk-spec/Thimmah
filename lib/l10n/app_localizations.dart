@@ -8832,6 +8832,624 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اليوم دور {name} يقبض'**
   String scReminderPayoutBody(Object name);
+
+  /// No description provided for @subsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاشتراكات'**
+  String get subsTitle;
+
+  /// No description provided for @subsPerMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالشهر'**
+  String get subsPerMonth;
+
+  /// No description provided for @subsPerYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسنة'**
+  String get subsPerYear;
+
+  /// No description provided for @subsActiveCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} فعّالة'**
+  String subsActiveCount(Object count);
+
+  /// No description provided for @subsActiveWithWeek.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} فعّالة · {amount} هالأسبوع'**
+  String subsActiveWithWeek(Object count, Object amount);
+
+  /// No description provided for @subsYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'اشتراكاتك'**
+  String get subsYours;
+
+  /// No description provided for @subsPaused.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوفة'**
+  String get subsPaused;
+
+  /// No description provided for @subsPause.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف مؤقت'**
+  String get subsPause;
+
+  /// No description provided for @subsResume.
+  ///
+  /// In ar, this message translates to:
+  /// **'استئناف'**
+  String get subsResume;
+
+  /// No description provided for @subsPausedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'موقوف'**
+  String get subsPausedLabel;
+
+  /// No description provided for @subsDueToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get subsDueToday;
+
+  /// No description provided for @subsDueInDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلال {days} يوم'**
+  String subsDueInDays(Object days);
+
+  /// No description provided for @subsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في اشتراكات'**
+  String get subsEmptyTitle;
+
+  /// No description provided for @subsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف نتفلكس، سبوتيفاي، النادي… ومنذكّرك قبل كل تجديد.'**
+  String get subsEmptyBody;
+
+  /// No description provided for @subsNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: Netflix'**
+  String get subsNameHint;
+
+  /// No description provided for @subsNextRenewal.
+  ///
+  /// In ar, this message translates to:
+  /// **'التجديد الجاي'**
+  String get subsNextRenewal;
+
+  /// No description provided for @recurrenceDailyShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'يومي'**
+  String get recurrenceDailyShort;
+
+  /// No description provided for @recurrenceWeeklyShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعي'**
+  String get recurrenceWeeklyShort;
+
+  /// No description provided for @recurrenceMonthlyShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهري'**
+  String get recurrenceMonthlyShort;
+
+  /// No description provided for @recurrenceYearlyShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'سنوي'**
+  String get recurrenceYearlyShort;
+
+  /// No description provided for @instTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقساط'**
+  String get instTitle;
+
+  /// No description provided for @instLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسط'**
+  String get instLabel;
+
+  /// No description provided for @instAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة قسط'**
+  String get instAdd;
+
+  /// No description provided for @instEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل القسط'**
+  String get instEdit;
+
+  /// No description provided for @instMonthlyTotal.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأقساط الشهرية'**
+  String get instMonthlyTotal;
+
+  /// No description provided for @instDropsTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تنزل لـ {amount} خلال {months} شهر'**
+  String instDropsTo(Object amount, Object months);
+
+  /// No description provided for @instRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'المتبقّي'**
+  String get instRemaining;
+
+  /// No description provided for @instActive.
+  ///
+  /// In ar, this message translates to:
+  /// **'نشط'**
+  String get instActive;
+
+  /// No description provided for @instComingUp.
+  ///
+  /// In ar, this message translates to:
+  /// **'قادم قريباً'**
+  String get instComingUp;
+
+  /// No description provided for @instYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقساطك'**
+  String get instYours;
+
+  /// No description provided for @instFinishedSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'أقساط مكتملة'**
+  String get instFinishedSection;
+
+  /// No description provided for @instFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتمل'**
+  String get instFinished;
+
+  /// No description provided for @instOverdueDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'متأخر {days} يوم'**
+  String instOverdueDays(Object days);
+
+  /// No description provided for @instPaidOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{paid} من {total} دفعة'**
+  String instPaidOf(Object paid, Object total);
+
+  /// No description provided for @instPaymentOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة {index} من {total}'**
+  String instPaymentOf(Object index, Object total);
+
+  /// No description provided for @instEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أقساطك بمكان واحد'**
+  String get instEmptyTitle;
+
+  /// No description provided for @instEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جهاز بالتقسيط، تابي، تمارا، قرض… سجّلهم ومنذكّرك قبل كل دفعة ومنحسبلك قديش باقي.'**
+  String get instEmptyBody;
+
+  /// No description provided for @instNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسط غير موجود'**
+  String get instNotFound;
+
+  /// No description provided for @instPaidVia.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتدفع لـ {provider}'**
+  String instPaidVia(Object provider);
+
+  /// No description provided for @instAllPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسدّ بالكامل 🎉'**
+  String get instAllPaid;
+
+  /// No description provided for @instNextDue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة الجاية: {when}'**
+  String instNextDue(Object when);
+
+  /// No description provided for @instTotalCost.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي'**
+  String get instTotalCost;
+
+  /// No description provided for @instRemainingPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات باقية'**
+  String get instRemainingPayments;
+
+  /// No description provided for @instExpectedEnd.
+  ///
+  /// In ar, this message translates to:
+  /// **'الانتهاء المتوقّع: {date}'**
+  String instExpectedEnd(Object date);
+
+  /// No description provided for @instFirstPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول دفعة'**
+  String get instFirstPayment;
+
+  /// No description provided for @instLastPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر دفعة'**
+  String get instLastPayment;
+
+  /// No description provided for @instMarkPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'سدّدت الدفعة {number}'**
+  String instMarkPaid(Object number);
+
+  /// No description provided for @instUndoLast.
+  ///
+  /// In ar, this message translates to:
+  /// **'تراجع عن آخر دفعة'**
+  String get instUndoLast;
+
+  /// No description provided for @instRecordExpense.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل {amount} كمصروف بالمال'**
+  String instRecordExpense(Object amount);
+
+  /// No description provided for @instDeleteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف القسط؟'**
+  String get instDeleteTitle;
+
+  /// No description provided for @instDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح ينحذف «{name}». العمليات اللي سجّلتها بالمال ما بتنحذف.'**
+  String instDeleteBody(Object name);
+
+  /// No description provided for @instWhatFor.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو القسط؟'**
+  String get instWhatFor;
+
+  /// No description provided for @instWhatForHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: iPhone 17 Pro'**
+  String get instWhatForHint;
+
+  /// No description provided for @instProvider.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجهة (اختياري)'**
+  String get instProvider;
+
+  /// No description provided for @instProviderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'Tabby، البنك، المعرض…'**
+  String get instProviderHint;
+
+  /// No description provided for @instMonthlyAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'القسط الشهري'**
+  String get instMonthlyAmount;
+
+  /// No description provided for @instTotalPayments.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدد الدفعات'**
+  String get instTotalPayments;
+
+  /// No description provided for @instAlreadyPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعات مسدّدة'**
+  String get instAlreadyPaid;
+
+  /// No description provided for @instFormSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي {total} · باقي {remaining} · آخر دفعة {date}'**
+  String instFormSummary(Object total, Object remaining, Object date);
+
+  /// No description provided for @instPaysFrom.
+  ///
+  /// In ar, this message translates to:
+  /// **'بتندفع من حساب'**
+  String get instPaysFrom;
+
+  /// No description provided for @instNoAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون حساب محدد'**
+  String get instNoAccount;
+
+  /// No description provided for @instRemindMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني بموعد كل دفعة'**
+  String get instRemindMe;
+
+  /// No description provided for @instTransactionNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسط: {name} ({number}/{total})'**
+  String instTransactionNote(Object name, Object number, Object total);
+
+  /// No description provided for @instReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قسط «{name}»'**
+  String instReminderTitle(Object name);
+
+  /// No description provided for @instReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم موعد الدفعة {number} من {total} ({amount})'**
+  String instReminderBody(Object number, Object total, Object amount);
+
+  /// No description provided for @goalNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الهدف غير موجود'**
+  String get goalNotFound;
+
+  /// No description provided for @goalOfWithDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {target} · باقي {days} يوم'**
+  String goalOfWithDays(Object target, Object days);
+
+  /// No description provided for @goalOfDeadlinePassed.
+  ///
+  /// In ar, this message translates to:
+  /// **'من {target} · فات الموعد'**
+  String goalOfDeadlinePassed(Object target);
+
+  /// No description provided for @goalAddMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف فلوس'**
+  String get goalAddMoney;
+
+  /// No description provided for @goalWithdraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب'**
+  String get goalWithdraw;
+
+  /// No description provided for @goalNeedMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتاج {amount} شهرياً عشان تلحق'**
+  String goalNeedMonthly(Object amount);
+
+  /// No description provided for @goalReached.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصلت لهدفك 🎉'**
+  String get goalReached;
+
+  /// No description provided for @goalReachedShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقّق'**
+  String get goalReachedShort;
+
+  /// No description provided for @goalBalanceOverTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'اللي أضفته'**
+  String get goalBalanceOverTime;
+
+  /// No description provided for @goalContributions.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساهمات'**
+  String get goalContributions;
+
+  /// No description provided for @goalNoContributions.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول ما تضيف فلوس للهدف رح تظهر هون.'**
+  String get goalNoContributions;
+
+  /// No description provided for @goalAddTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف لـ «{name}»'**
+  String goalAddTitle(Object name);
+
+  /// No description provided for @goalWithdrawTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب من «{name}»'**
+  String goalWithdrawTitle(Object name);
+
+  /// No description provided for @goalMonthlyChip.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطلوب {amount}'**
+  String goalMonthlyChip(Object amount);
+
+  /// No description provided for @goalEditTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الهدف'**
+  String get goalEditTitle;
+
+  /// No description provided for @goalDeadline.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموعد'**
+  String get goalDeadline;
+
+  /// No description provided for @goalDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح ينحذف «{name}» مع سجل مساهماته.'**
+  String goalDeleteBody(Object name);
+
+  /// No description provided for @goalsTotalSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإجمالي اللي ادّخرته'**
+  String get goalsTotalSaved;
+
+  /// No description provided for @goalsPercentOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'{percent}% من {target}'**
+  String goalsPercentOf(Object percent, Object target);
+
+  /// No description provided for @goalsYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهدافك'**
+  String get goalsYours;
+
+  /// No description provided for @goalsEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابدأ بهدف'**
+  String get goalsEmptyTitle;
+
+  /// No description provided for @goalsEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيارة، سفر، صندوق طوارئ… حدّد المبلغ والموعد ومنقلّك قديش لازم تحط كل شهر.'**
+  String get goalsEmptyBody;
+
+  /// No description provided for @goalsRowProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'{saved} من {target}'**
+  String goalsRowProgress(Object saved, Object target);
+
+  /// No description provided for @goalDaysLeft.
+  ///
+  /// In ar, this message translates to:
+  /// **'باقي {days} يوم'**
+  String goalDaysLeft(Object days);
+
+  /// No description provided for @goalOverdue.
+  ///
+  /// In ar, this message translates to:
+  /// **'فات الموعد'**
+  String get goalOverdue;
+
+  /// No description provided for @pcHeroEyebrow.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتبّع تلقائي'**
+  String get pcHeroEyebrow;
+
+  /// No description provided for @pcHeroLine1.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عملية.'**
+  String get pcHeroLine1;
+
+  /// No description provided for @pcHeroLine2.
+  ///
+  /// In ar, this message translates to:
+  /// **'تتسجّل تلقائياً.'**
+  String get pcHeroLine2;
+
+  /// No description provided for @pcHeroBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة من البنك أو دفعة بالموبايل؟ بتوصلك هون جاهزة، وإنت بس بتأكّد.'**
+  String get pcHeroBody;
+
+  /// No description provided for @pcSourceSms.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل البنك'**
+  String get pcSourceSms;
+
+  /// No description provided for @pcSourceBankApps.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيقات البنوك والمحافظ'**
+  String get pcSourceBankApps;
+
+  /// No description provided for @pcSourceApplePay.
+  ///
+  /// In ar, this message translates to:
+  /// **'Apple Pay'**
+  String get pcSourceApplePay;
+
+  /// No description provided for @pcSourcePaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق يدوي'**
+  String get pcSourcePaste;
+
+  /// No description provided for @pcBankAppsToggle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إشعارات تطبيقات البنوك والمحافظ'**
+  String get pcBankAppsToggle;
+
+  /// No description provided for @pcBankAppsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'كمان التقط إشعارات تطبيق البنك أو المحفظة (مش بس الرسائل). منحفظ بس الإشعارات اللي فيها مبلغ وكلمات دفع.'**
+  String get pcBankAppsHint;
+
+  /// No description provided for @pcApplePayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمليات Apple Pay تلقائياً'**
+  String get pcApplePayTitle;
+
+  /// No description provided for @pcApplePaySteps.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالاختصارات ← أتمتة جديدة ← «المعاملة» (iOS 17+)، اختر بطاقاتك ← «تشغيل فوراً»، وأضف إجراء «سجّل عملية Apple Pay» وخلّي المبلغ = «المبلغ» والتاجر = «التاجر».'**
+  String get pcApplePaySteps;
+
+  /// No description provided for @spentToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم {amount}'**
+  String spentToday(Object amount);
 }
 
 class _AppLocalizationsDelegate

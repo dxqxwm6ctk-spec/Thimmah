@@ -116,3 +116,18 @@ List<FinanceTransaction> materializeDueTransactions({required List<RecurringTran
   }
   return generated;
 }
+
+/// أول مناسبة لقاعدة تكرار بدأت عند [anchor] بتاريخ [from] أو بعده (بدون
+/// وقت). مستعمل لعرض «التجديد الجاي» لاشتراك تاريخه المخزّن صار قديم.
+DateTime nextOccurrenceOnOrAfter(DateTime anchor, Recurrence recurrence, DateTime from) {
+  final start = DateTime(anchor.year, anchor.month, anchor.day);
+  final target = DateTime(from.year, from.month, from.day);
+  if (!start.isBefore(target)) return start;
+  var index = _approximateStepsBefore(start, recurrence, target);
+  if (index < 0) index = 0;
+  var occurrence = _occurrenceAt(start, recurrence, index);
+  while (occurrence.isBefore(target)) {
+    occurrence = _occurrenceAt(start, recurrence, ++index);
+  }
+  return occurrence;
+}

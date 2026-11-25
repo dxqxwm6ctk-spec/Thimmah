@@ -88,14 +88,53 @@ struct RecordPaymentMessageIntent: AppIntent {
   }
 }
 
+/// عملية Apple Pay من أتمتة «المعاملة» بتطبيق الاختصارات (iOS 17+): الأتمتة
+/// بتعطي المبلغ والتاجر مباشرة، فمنبني منهم نص بيفهمه نفس محلّل الرسائل
+/// بـDart ("purchase … amount … at …") بدل مسار تحليل منفصل.
+@available(iOS 16.0, *)
+struct RecordApplePayIntent: AppIntent {
+  static var title: LocalizedStringResource = "سجّل عملية Apple Pay"
+  static var description = IntentDescription("يرسل مبلغ وتاجر عملية Apple Pay لذمّتي لتظهر بصندوق «رسائل الدفع».")
+  static var openAppWhenRun: Bool = false
+
+  @Parameter(title: "المبلغ")
+  var amount: String
+
+  @Parameter(title: "التاجر")
+  var merchant: String?
+
+  @Parameter(title: "البطاقة")
+  var card: String?
+
+  static var parameterSummary: some ParameterSummary {
+    Summary("سجّل \(\.$amount) لدى \(\.$merchant)")
+  }
+
+  func perform() async throws -> some IntentResult {
+    let value = amount.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !value.isEmpty else { return .result() }
+    var text = "Apple Pay purchase amount \(value)"
+    if let merchant, !merchant.isEmpty { text += " at \(merchant)" }
+    PaymentCaptureStore.add(text: text, sender: card.flatMap { $0.isEmpty ? nil : "Apple Pay · \($0)" } ?? "Apple Pay")
+    return .result()
+  }
+}
+
 @available(iOS 16.0, *)
 struct ThimmahAppShortcuts: AppShortcutsProvider {
+  @AppShortcutsBuilder
   static var appShortcuts: [AppShortcut] {
     AppShortcut(
       intent: RecordPaymentMessageIntent(),
       phrases: ["سجّل رسالة دفع في \(.applicationName)", "Record payment message in \(.applicationName)"],
       shortTitle: "سجّل رسالة دفع",
       systemImageName: "creditcard"
+    )
+    AppShortcut(
+      intent: RecordApplePayIntent(),
+      phrases: ["سجّل عملية Apple Pay في \(.applicationName)", "Record Apple Pay purchase in \(.applicationName)"],
+      shortTitle: "عملية Apple Pay",
+      systemImageName: "wallet.pass"
     )
   }
 }

@@ -34,6 +34,17 @@ void main() {
       expect(parsed.amount, 500);
     });
 
+    test('Apple Pay text built by the iOS Shortcuts action', () {
+      final withCurrency = parsePaymentMessage('Apple Pay purchase amount JOD 12.500 at Starbucks');
+      expect(withCurrency!.amount, 12.5);
+      expect(withCurrency.currency, 'JOD');
+      expect(withCurrency.merchant, 'Starbucks');
+      final plain = parsePaymentMessage('Apple Pay purchase amount 7.25 at Zara');
+      expect(plain!.amount, 7.25);
+      expect(plain.merchant, 'Zara');
+      expect(plain.direction, PaymentDirection.expense);
+    });
+
     test('ignores OTP, declined and promos without amount', () {
       expect(parsePaymentMessage('رمز التحقق لعملية الشراء هو 482913 بمبلغ 20 د.أ'), isNull);
       expect(parsePaymentMessage('Transaction of USD 40.00 at AMAZON was declined'), isNull);

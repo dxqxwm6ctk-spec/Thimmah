@@ -12,6 +12,9 @@ import '../domain/finance_filters.dart';
 import '../domain/finance_models.dart';
 import 'finance_controller.dart';
 import 'add_budget_dialog.dart';
+import 'finance_visuals.dart';
+import 'subscriptions_screen.dart' show subscriptionDaysUntil, subscriptionNextRenewal;
+import '../../goals/presentation/goals_overview.dart';
 
 class PlansScreen extends ConsumerStatefulWidget {
   const PlansScreen({super.key});
@@ -89,7 +92,7 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         if (snapshot.budgets.isEmpty) _emptyState(l10n.noBudgetsYet, l10n.addBudgetHint),
         ...snapshot.budgets.map((budget) => _budgetCard(snapshot, budget)),
       ],
-      if (tab == 3) ...snapshot.goals.map((goal) => _goalCard(goal)),
+      if (tab == 3) GoalsOverview(goals: snapshot.goals, onAdd: _addGoal),
     ])));
   }
 
@@ -507,10 +510,19 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     final brightness = Theme.of(context).brightness;
     final muted = brightness == Brightness.dark ? AppTheme.darkIconInactive : AppTheme.iconInactive;
     final color = item.active ? null : muted;
+    final visual = financeTintFor(item.name, financeIconFor(item.name, fallback: Icons.autorenew_rounded), brightness);
+    final days = subscriptionDaysUntil(item);
     return ListTile(
-      leading: Icon(Icons.autorenew_rounded, color: color),
+      onTap: () => context.push('/subscriptions'),
+      leading: Opacity(
+        opacity: item.active ? 1 : .45,
+        child: Container(width: 40, height: 40, decoration: BoxDecoration(color: visual.background, borderRadius: BorderRadius.circular(12)), child: Icon(visual.icon, size: 20, color: visual.color)),
+      ),
       title: Text(item.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600, color: color)),
-      subtitle: Text(l10n.nextPaymentLabel(formatDate(item.nextPayment)), style: AppTheme.labelStyle.copyWith(color: item.active ? AppTheme.textMutedOn(brightness) : muted)),
+      subtitle: Text(
+        !item.active ? l10n.subsPausedLabel : (days <= 14 ? (days == 0 ? l10n.subsDueToday : l10n.subsDueInDays(days)) : l10n.nextPaymentLabel(formatDate(subscriptionNextRenewal(item)))),
+        style: AppTheme.labelStyle.copyWith(color: item.active ? (days <= 3 ? AppTheme.brassOn(brightness) : AppTheme.textMutedOn(brightness)) : muted),
+      ),
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
         Text(formatMoney(item.monthlyCost), style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold, color: color)),
         IconButton(icon: const Icon(Icons.delete_outline_rounded), onPressed: () => _deleteSubscription(item.id), tooltip: l10n.deleteSubscriptionTooltip),
@@ -566,81 +578,6 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
         ),
       ),
     );
-  }
-  Widget _goalCard(Goal goal) {
-    final l10n = AppLocalizations.of(context);
-    final brightness = Theme.of(context).brightness;
-    final isComplete = goal.progress >= 1;
-    // الهدف المكتمل هو المكان الوحيد اللي صف قائمة بياخد فيه معاملة
-    // سطح الحبر (hero) — علامة مميّزة إنه أُنجز، مو صف عادي بالقائمة.
-    if (isComplete) {
-      return Container(
-        margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCardLarge), boxShadow: AppTheme.cardShadowOn(brightness)),
-        child: Row(children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: AppTheme.positiveOn(brightness), shape: BoxShape.circle),
-            child: Icon(Icons.check_rounded, color: brightness == Brightness.dark ? AppTheme.ink : AppTheme.whiteSurface, size: 22),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(goal.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold, color: AppTheme.heroOnSurfaceOn(brightness))),
-              const SizedBox(height: 2),
-              Text(formatMoney(goal.targetAmount), style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
-            ]),
-          ),
-          TextButton.icon(
-            icon: Icon(Icons.delete_outline_rounded, color: AppTheme.heroMutedOn(brightness)),
-            onPressed: () => _deleteGoal(goal.id),
-            label: Text(l10n.deleteGoalAction, style: TextStyle(color: AppTheme.heroMutedOn(brightness))),
-          ),
-        ]),
-      );
-    }
-    return Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(goal.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.bold)),
-              Text('${(goal.progress * 100).round()}%', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-            ],
-          ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(value: goal.progress, minHeight: 8, borderRadius: BorderRadius.circular(6), color: AppTheme.brassOn(brightness), backgroundColor: AppTheme.brassOn(brightness).withValues(alpha: .12)),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(child: Text(l10n.goalRemaining(formatMoney(goal.remaining)), style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness)))),
-              if (goal.remaining > 0)
-                FilledButton.icon(
-                  icon: const Icon(Icons.check_circle_outline),
-                  onPressed: () => _completeGoal(goal),
-                  label: Text(l10n.completeGoalAction),
-                ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              icon: const Icon(Icons.delete_outline_rounded),
-              onPressed: () => _deleteGoal(goal.id),
-              label: Text(l10n.deleteGoalAction),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
   }
   Future<void> _deleteBudget(String id) async {
     final failureMessage = AppLocalizations.of(context).budgetDeleteFailed;
@@ -750,24 +687,6 @@ class _PlansScreenState extends ConsumerState<PlansScreen> {
     final failureMessage = AppLocalizations.of(context).subscriptionDeleteFailed;
     try {
       await ref.read(financeControllerProvider.notifier).deleteSubscription(id);
-    } catch (_) {
-      _message(failureMessage);
-    }
-  }
-
-  Future<void> _deleteGoal(String id) async {
-    final failureMessage = AppLocalizations.of(context).goalDeleteFailed;
-    try {
-      await ref.read(financeControllerProvider.notifier).deleteGoal(id);
-    } catch (_) {
-      _message(failureMessage);
-    }
-  }
-
-  Future<void> _completeGoal(Goal goal) async {
-    final failureMessage = AppLocalizations.of(context).goalCompleteFailed;
-    try {
-      await ref.read(financeControllerProvider.notifier).completeGoal(goal.id);
     } catch (_) {
       _message(failureMessage);
     }

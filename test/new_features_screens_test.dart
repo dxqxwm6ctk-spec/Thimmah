@@ -22,6 +22,13 @@ import 'package:thimmah/features/savings_circles/presentation/savings_circle_det
 import 'package:thimmah/features/savings_circles/presentation/savings_circle_form_screen.dart';
 import 'package:thimmah/features/savings_circles/presentation/savings_circle_join_screen.dart';
 import 'package:thimmah/features/savings_circles/presentation/savings_circles_screen.dart';
+import 'package:thimmah/features/finance/presentation/subscriptions_screen.dart';
+import 'package:thimmah/features/goals/presentation/goal_controller.dart';
+import 'package:thimmah/features/goals/presentation/goal_detail_screen.dart';
+import 'package:thimmah/features/installments/presentation/installment_controller.dart';
+import 'package:thimmah/features/installments/presentation/installment_detail_screen.dart';
+import 'package:thimmah/features/installments/presentation/installment_form_screen.dart';
+import 'package:thimmah/features/installments/presentation/installments_screen.dart';
 import 'package:thimmah/l10n/app_localizations.dart';
 
 /// فحص دخاني لشاشات التقويم والجمعيات ورسائل الدفع بمقاسَي هاتف وبالوضعين —
@@ -33,6 +40,8 @@ void main() {
   });
 
   late String circleId;
+  late String installmentId;
+  late String goalId;
 
   Future<ProviderContainer> seeded() async {
     SharedPreferences.setMockInitialValues({});
@@ -58,6 +67,15 @@ void main() {
       startDate: today,
       members: const [CircleMember(id: 'me', name: 'أنا', isMe: true), CircleMember(id: 'a', name: 'أحمد عبد الرحمن الطويل', phone: '0790000000'), CircleMember(id: 'b', name: 'سارة')],
     );
+    for (final (name, amount) in [('Netflix Premium طويل الاسم للفحص', 12.99), ('Spotify', 4.5), ('النادي الرياضي', 30.0)]) {
+      await finance.addSubscription(name: name, amount: amount, nextPayment: today.add(const Duration(days: 2)), accountId: accountId);
+    }
+    final installments = container.read(installmentControllerProvider.notifier);
+    installmentId = await installments.create(name: 'iPhone 17 Pro Max طويل الاسم للفحص', provider: 'Tabby', monthlyAmount: 3250, totalPayments: 18, paidPayments: 7, firstDueDate: today.subtract(const Duration(days: 200)));
+    await installments.create(name: 'Samsung TV', provider: 'ValU', monthlyAmount: 1450, totalPayments: 12, paidPayments: 5, firstDueDate: today.subtract(const Duration(days: 140)));
+    await finance.addGoal(name: 'عربية جديدة MG5', target: 850000, deadline: today.add(const Duration(days: 520)));
+    goalId = container.read(financeControllerProvider).value!.goals.single.id;
+    await container.read(goalContributionsProvider.notifier).contribute(container.read(financeControllerProvider).value!.goals.single, 135000);
     await container.read(paymentCaptureControllerProvider.notifier).ingest([
       RawPaymentMessage(text: 'تم خصم 45.000 د.أ من بطاقتك لدى eFAWATEERcom كهرباء', receivedAt: today, sender: 'Arab Bank'),
     ]);
@@ -73,6 +91,12 @@ void main() {
     addTearDown(tester.view.reset);
     final router = GoRouter(initialLocation: location, routes: [
       GoRoute(path: '/calendar', builder: (_, _) => const FinancialCalendarScreen()),
+      GoRoute(path: '/subscriptions', builder: (_, _) => const SubscriptionsScreen()),
+      GoRoute(path: '/goals/:id', builder: (_, state) => GoalDetailScreen(goalId: state.pathParameters['id']!)),
+      GoRoute(path: '/installments', builder: (_, _) => const InstallmentsScreen()),
+      GoRoute(path: '/installments/new', builder: (_, _) => const InstallmentFormScreen()),
+      GoRoute(path: '/installments/:id', builder: (_, state) => InstallmentDetailScreen(installmentId: state.pathParameters['id']!)),
+      GoRoute(path: '/installments/:id/edit', builder: (_, state) => InstallmentFormScreen(installmentId: state.pathParameters['id']!)),
       GoRoute(path: '/captures', builder: (_, _) => const CapturedPaymentsScreen()),
       GoRoute(path: '/circles', builder: (_, _) => const SavingsCirclesScreen()),
       GoRoute(path: '/circles/new', builder: (_, _) => const SavingsCircleFormScreen()),
@@ -100,7 +124,7 @@ void main() {
       testWidgets('new screens render without overflow ($mode, $size)', (tester) async {
         final container = await tester.runAsync(seeded);
         addTearDown(container!.dispose);
-        for (final location in ['/calendar', '/captures', '/circles', '/circles/new', '/circles/$circleId', '/circles/$circleId/edit']) {
+        for (final location in ['/calendar', '/captures', '/circles', '/circles/new', '/circles/$circleId', '/circles/$circleId/edit', '/subscriptions', '/installments', '/installments/new', '/installments/$installmentId', '/installments/$installmentId/edit', '/goals/$goalId']) {
           await pump(tester, container, location, size, mode);
           expect(tester.takeException(), isNull, reason: location);
         }
@@ -128,8 +152,8 @@ void main() {
     addTearDown(container!.dispose);
     final arabic = RegExp('[؀-ۿ]');
     // نصوص المستخدم نفسه (أسماء الجمعية والأعضاء ونص الرسالة) ورمز العملة من formatMoney — منتجاهلها.
-    const userData = ['د.أ', 'جمعية الشغل', 'أحمد', 'سارة', 'أنا', 'تم خصم', 'كهرباء', 'البنك العربي', 'Arab Bank'];
-    for (final (location, expected) in [('/captures', 'Payment messages'), ('/circles', 'Savings circles'), ('/circles/new', 'New circle'), ('/circles/$circleId', 'Rounds'), ('/circles/join', 'Join a circle')]) {
+    const userData = ['د.أ', 'جمعية الشغل', 'طويل الاسم للفحص', 'النادي الرياضي', 'عربية جديدة', 'أحمد', 'سارة', 'أنا', 'تم خصم', 'كهرباء', 'البنك العربي', 'Arab Bank'];
+    for (final (location, expected) in [('/captures', 'Payment messages'), ('/circles', 'Savings circles'), ('/circles/new', 'New circle'), ('/circles/$circleId', 'Rounds'), ('/circles/join', 'Join a circle'), ('/subscriptions', 'Subscriptions'), ('/installments', 'Monthly installments'), ('/installments/$installmentId', 'Payments left'), ('/installments/new', 'Add installment'), ('/goals/$goalId', 'Add money')]) {
       await pump(tester, container, location, const Size(390, 844), ThemeMode.light, locale: 'en');
       expect(tester.takeException(), isNull, reason: location);
       expect(find.text(expected), findsWidgets, reason: location);

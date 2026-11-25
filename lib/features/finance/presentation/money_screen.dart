@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../receipts/presentation/receipt_capture_screen.dart';
 import '../../payment_capture/presentation/payment_capture_controller.dart';
+import 'finance_visuals.dart';
 import '../../rent/presentation/rent_controller.dart' show rentPaymentByTransactionProvider;
 import '../../rent/presentation/rent_ui.dart' show rentMonthShort;
 import '../../spaces/presentation/space_controller.dart' show spaceTransactionLinksProvider;
@@ -119,6 +120,9 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                     const SizedBox(width: 6),
                     Text('−${snapshot.currentMonthExpenses.toStringAsFixed(2)}', style: AppTheme.labelStyle.copyWith(color: AppTheme.negativeOn(brightness), fontWeight: FontWeight.w600, fontFeatures: const [FontFeature.tabularFigures()])),
                   ]),
+                  const SizedBox(height: 6),
+                  // صرف اليوم — مؤشر سريع بدون ما يفتح التقارير.
+                  Text(l10n.spentToday(formatMoney(_spentToday(snapshot))), style: AppTheme.labelStyle.copyWith(fontSize: 11.5, color: AppTheme.heroMutedOn(brightness))),
                 ]),
               ]),
             ),
@@ -129,6 +133,8 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
               height: 40,
               child: ListView(scrollDirection: Axis.horizontal, children: [
                 _shortcutPill(context, brightness, icon: Icons.sms_outlined, color: AppTheme.brassOn(brightness), bg: AppTheme.proBgOn(brightness), label: pendingCaptures > 0 ? '${l10n.paymentMessages} ($pendingCaptures)' : l10n.paymentMessages, onTap: () => context.push('/captures')),
+                _shortcutPill(context, brightness, icon: Icons.event_repeat_rounded, color: AppTheme.neutralOn(brightness), bg: AppTheme.neutralBgOn(brightness), label: l10n.instTitle, onTap: () => context.push('/installments')),
+                _shortcutPill(context, brightness, icon: Icons.autorenew_rounded, color: AppTheme.positiveOn(brightness), bg: AppTheme.positiveBgOn(brightness), label: l10n.subsTitle, onTap: () => context.push('/subscriptions')),
                 _shortcutPill(context, brightness, icon: Icons.diversity_3_rounded, color: AppTheme.brassOn(brightness), bg: AppTheme.proBgOn(brightness), label: l10n.savingsCircles, onTap: () => context.push('/circles')),
                 _shortcutPill(context, brightness, icon: Icons.calendar_month_outlined, color: AppTheme.neutralOn(brightness), bg: AppTheme.neutralBgOn(brightness), label: l10n.financialCalendar, onTap: () => context.push('/calendar')),
                 _shortcutPill(context, brightness, icon: Icons.people_alt_outlined, color: AppTheme.negativeOn(brightness), bg: AppTheme.negativeBgOn(brightness), label: l10n.debtsAndPeopleShortcut, onTap: () => context.push('/people')),
@@ -272,6 +278,13 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
 
   /// رقاقة اختصار واحدة بصف التمرير الأفقي فوق تبويبات المصروفات/الدخل/
   /// الحسابات — أيقونة ملوّنة صغيرة + اسم، بلا حدود شبكة ثابتة.
+  double _spentToday(FinanceSnapshot snapshot) {
+    final now = DateTime.now();
+    return snapshot.transactions
+        .where((item) => item.type == FinanceTransactionType.expense && item.date.year == now.year && item.date.month == now.month && item.date.day == now.day)
+        .fold<double>(0, (sum, item) => sum + item.amount);
+  }
+
   Widget _shortcutPill(BuildContext context, Brightness brightness, {required IconData icon, required Color color, required Color bg, required String label, required VoidCallback onTap, bool isLast = false}) => Padding(
     padding: EdgeInsetsDirectional.only(end: isLast ? 0 : 8),
     child: Material(
@@ -591,7 +604,10 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Icon(
-                          tab == 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                          financeIconFor(
+                            '${item.note} ${snapshot.categoryName(item.categoryId)}',
+                            fallback: tab == 0 ? Icons.arrow_upward_rounded : Icons.arrow_downward_rounded,
+                          ),
                           size: 19,
                           color: tab == 0
                               ? AppTheme.negativeOn(brightness)

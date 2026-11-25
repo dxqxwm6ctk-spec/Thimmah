@@ -34,6 +34,12 @@ class CapturedPaymentStore {
     await _preferences.setString(_pendingKey, jsonEncode([for (final item in trimmed) item.toJson()]));
   }
 
+  /// Android: التقاط إشعارات تطبيقات البنوك والمحافظ كمان (مش بس SMS).
+  /// الطرف الأصلي بيقرأ نفس المفتاح من FlutterSharedPreferences.
+  static const bankAppsKey = 'payment_capture.bank_apps';
+  bool get bankApps => _preferences.getBool(bankAppsKey) ?? false;
+  Future<void> setBankApps(bool value) => _preferences.setBool(bankAppsKey, value);
+
   /// بصمات كل الرسائل اللي مرّت (معلّقة، مؤكّدة، أو متجاهلة).
   Set<String> loadSeen() => (_preferences.getStringList(_seenKey) ?? const []).toSet();
 

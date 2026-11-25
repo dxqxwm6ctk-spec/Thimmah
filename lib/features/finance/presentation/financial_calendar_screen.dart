@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../people/presentation/people_controller.dart';
+import '../../installments/presentation/installment_controller.dart';
 import '../../savings_circles/presentation/savings_circle_controller.dart';
 import '../domain/financial_calendar.dart';
 import 'finance_controller.dart';
@@ -45,7 +46,7 @@ class _FinancialCalendarScreenState extends ConsumerState<FinancialCalendarScree
     final brightness = Theme.of(context).brightness;
     final finance = ref.watch(financeControllerProvider).valueOrNull;
     final people = ref.watch(peopleControllerProvider).valueOrNull ?? const [];
-    final circleEvents = ref.watch(savingsCircleCalendarEventsProvider);
+    final circleEvents = [...ref.watch(savingsCircleCalendarEventsProvider), ...ref.watch(installmentCalendarEventsProvider)];
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
       appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: Text(l10n.financialCalendar)),
@@ -299,6 +300,7 @@ class _Legend extends StatelessWidget {
       (FinancialEventKind.subscription, l10n.subscriptionLabel),
       (FinancialEventKind.debtDue, l10n.debtDueLabel),
       (FinancialEventKind.savingsCircle, l10n.savingsCircleLabel),
+      (FinancialEventKind.installment, l10n.instLabel),
     ];
     return Wrap(spacing: 12, runSpacing: 8, children: [
       for (final (kind, label) in items)
@@ -327,6 +329,7 @@ class _EventTile extends StatelessWidget {
       FinancialEventKind.expense => l10n.calendarExpenseLabel,
       FinancialEventKind.income => l10n.calendarIncomeLabel,
       FinancialEventKind.savingsCircle => l10n.savingsCircleLabel,
+      FinancialEventKind.installment => l10n.instLabel,
     };
     final isIncome = event.kind == FinancialEventKind.income;
     final amountColor = isIncome ? AppTheme.positiveOn(brightness) : (event.kind == FinancialEventKind.expense ? AppTheme.textPrimaryOn(brightness) : visual.color);
@@ -382,6 +385,7 @@ class _EventTile extends StatelessWidget {
       case FinancialEventKind.expense:
       case FinancialEventKind.income:
       case FinancialEventKind.savingsCircle:
+      case FinancialEventKind.installment:
         break;
     }
   }

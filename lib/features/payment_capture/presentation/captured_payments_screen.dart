@@ -48,7 +48,11 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            _SetupCard(access: capture.access, expanded: capture.pending.isEmpty),
+            if (capture.pending.isEmpty) ...[
+              _CaptureHero(access: capture.access, bankApps: capture.bankApps),
+              const SizedBox(height: 14),
+            ],
+            _SetupCard(access: capture.access, expanded: capture.pending.isEmpty, bankApps: capture.bankApps),
             const SizedBox(height: 18),
             if (capture.pending.isEmpty)
               Padding(
@@ -121,9 +125,10 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
 }
 
 class _SetupCard extends ConsumerWidget {
-  const _SetupCard({required this.access, required this.expanded});
+  const _SetupCard({required this.access, required this.expanded, required this.bankApps});
   final CaptureAccess access;
   final bool expanded;
+  final bool bankApps;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -163,7 +168,17 @@ class _SetupCard extends ConsumerWidget {
     final muted = AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness), height: 1.5);
     switch (access) {
       case CaptureAccess.granted:
-        return [Text(context.l10n.pcGrantedBody, style: muted)];
+        return [
+          Text(context.l10n.pcGrantedBody, style: muted),
+          const SizedBox(height: 6),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: bankApps,
+            onChanged: (value) => ref.read(paymentCaptureControllerProvider.notifier).setBankApps(value),
+            title: Text(context.l10n.pcBankAppsToggle, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+            subtitle: Text(context.l10n.pcBankAppsHint, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
+          ),
+        ];
       case CaptureAccess.notGranted:
         return [
           Text(context.l10n.pcNotGrantedBody, style: muted),
@@ -197,6 +212,21 @@ class _SetupCard extends ConsumerWidget {
               ]),
             ),
           Text(context.l10n.pcShortcutsFooter, style: muted.copyWith(fontSize: 12)),
+          const SizedBox(height: 14),
+          // أتمتة «المعاملة» (iOS 17+) بتعطي المبلغ والتاجر مباشرة لأي دفعة Apple Pay.
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: AppTheme.neutralBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusInput)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(Icons.wallet_rounded, size: 18, color: AppTheme.neutralOn(brightness)),
+                const SizedBox(width: 8),
+                Expanded(child: Text(context.l10n.pcApplePayTitle, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700))),
+              ]),
+              const SizedBox(height: 6),
+              Text(context.l10n.pcApplePaySteps, style: muted.copyWith(fontSize: 12.5)),
+            ]),
+          ),
         ];
       case CaptureAccess.unsupported:
         return [Text(context.l10n.pcUnsupportedBody, style: muted)];
@@ -444,4 +474,55 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
 /// اختصار للترجمات داخل هالملف.
 extension on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
+}
+
+/// رأس الشاشة لما الصندوق فاضي: الفكرة بسطر، والمصادر اللي بنلتقط منها.
+class _CaptureHero extends StatelessWidget {
+  const _CaptureHero({required this.access, required this.bankApps});
+  final CaptureAccess access;
+  final bool bankApps;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final heroText = AppTheme.heroOnSurfaceOn(brightness);
+    final heroMuted = AppTheme.heroMutedOn(brightness);
+    final brass = AppTheme.brassOn(brightness);
+    final isIos = access == CaptureAccess.shortcuts;
+    final sources = <(IconData, String, bool)>[
+      (Icons.sms_outlined, context.l10n.pcSourceSms, access == CaptureAccess.granted || isIos),
+      if (!isIos) (Icons.account_balance_outlined, context.l10n.pcSourceBankApps, access == CaptureAccess.granted && bankApps),
+      if (isIos) (Icons.wallet_rounded, context.l10n.pcSourceApplePay, true),
+      (Icons.content_paste_rounded, context.l10n.pcSourcePaste, true),
+    ];
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(context.l10n.pcHeroEyebrow, style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w700, color: brass)),
+        const SizedBox(height: 8),
+        Text(context.l10n.pcHeroLine1, style: AppTheme.titleStyle.copyWith(fontSize: 26, height: 1.15, color: heroText)),
+        Text(context.l10n.pcHeroLine2, style: AppTheme.titleStyle.copyWith(fontSize: 26, height: 1.15, color: brass)),
+        const SizedBox(height: 8),
+        Text(context.l10n.pcHeroBody, style: AppTheme.labelStyle.copyWith(color: heroMuted, height: 1.5)),
+        const SizedBox(height: 14),
+        Wrap(spacing: 8, runSpacing: 8, children: [
+          for (final (icon, label, on) in sources)
+            Container(
+              padding: const EdgeInsets.fromLTRB(10, 6, 12, 6),
+              decoration: BoxDecoration(
+                color: on ? heroText.withValues(alpha: .1) : Colors.transparent,
+                borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+                border: Border.all(color: heroMuted.withValues(alpha: on ? .25 : .4)),
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                Icon(on ? Icons.check_circle_rounded : icon, size: 15, color: on ? AppTheme.positiveOn(brightness) : heroMuted),
+                const SizedBox(width: 6),
+                Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 12.5, fontWeight: FontWeight.w600, color: on ? heroText : heroMuted)),
+              ]),
+            ),
+        ]),
+      ]),
+    );
+  }
 }

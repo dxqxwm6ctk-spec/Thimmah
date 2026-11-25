@@ -5148,4 +5148,375 @@ class AppLocalizationsAr extends AppLocalizations {
   String scReminderPayoutBody(Object name) {
     return 'اليوم دور $name يقبض';
   }
+
+  @override
+  String get subsTitle => 'الاشتراكات';
+
+  @override
+  String get subsPerMonth => 'بالشهر';
+
+  @override
+  String get subsPerYear => 'بالسنة';
+
+  @override
+  String subsActiveCount(Object count) {
+    return '$count فعّالة';
+  }
+
+  @override
+  String subsActiveWithWeek(Object count, Object amount) {
+    return '$count فعّالة · $amount هالأسبوع';
+  }
+
+  @override
+  String get subsYours => 'اشتراكاتك';
+
+  @override
+  String get subsPaused => 'موقوفة';
+
+  @override
+  String get subsPause => 'إيقاف مؤقت';
+
+  @override
+  String get subsResume => 'استئناف';
+
+  @override
+  String get subsPausedLabel => 'موقوف';
+
+  @override
+  String get subsDueToday => 'اليوم';
+
+  @override
+  String subsDueInDays(Object days) {
+    return 'خلال $days يوم';
+  }
+
+  @override
+  String get subsEmptyTitle => 'ما في اشتراكات';
+
+  @override
+  String get subsEmptyBody =>
+      'أضف نتفلكس، سبوتيفاي، النادي… ومنذكّرك قبل كل تجديد.';
+
+  @override
+  String get subsNameHint => 'مثلاً: Netflix';
+
+  @override
+  String get subsNextRenewal => 'التجديد الجاي';
+
+  @override
+  String get recurrenceDailyShort => 'يومي';
+
+  @override
+  String get recurrenceWeeklyShort => 'أسبوعي';
+
+  @override
+  String get recurrenceMonthlyShort => 'شهري';
+
+  @override
+  String get recurrenceYearlyShort => 'سنوي';
+
+  @override
+  String get instTitle => 'الأقساط';
+
+  @override
+  String get instLabel => 'قسط';
+
+  @override
+  String get instAdd => 'إضافة قسط';
+
+  @override
+  String get instEdit => 'تعديل القسط';
+
+  @override
+  String get instMonthlyTotal => 'الأقساط الشهرية';
+
+  @override
+  String instDropsTo(Object amount, Object months) {
+    return 'رح تنزل لـ $amount خلال $months شهر';
+  }
+
+  @override
+  String get instRemaining => 'المتبقّي';
+
+  @override
+  String get instActive => 'نشط';
+
+  @override
+  String get instComingUp => 'قادم قريباً';
+
+  @override
+  String get instYours => 'أقساطك';
+
+  @override
+  String get instFinishedSection => 'أقساط مكتملة';
+
+  @override
+  String get instFinished => 'اكتمل';
+
+  @override
+  String instOverdueDays(Object days) {
+    return 'متأخر $days يوم';
+  }
+
+  @override
+  String instPaidOf(Object paid, Object total) {
+    return '$paid من $total دفعة';
+  }
+
+  @override
+  String instPaymentOf(Object index, Object total) {
+    return 'دفعة $index من $total';
+  }
+
+  @override
+  String get instEmptyTitle => 'كل أقساطك بمكان واحد';
+
+  @override
+  String get instEmptyBody =>
+      'جهاز بالتقسيط، تابي، تمارا، قرض… سجّلهم ومنذكّرك قبل كل دفعة ومنحسبلك قديش باقي.';
+
+  @override
+  String get instNotFound => 'القسط غير موجود';
+
+  @override
+  String instPaidVia(Object provider) {
+    return 'بتدفع لـ $provider';
+  }
+
+  @override
+  String get instAllPaid => 'انسدّ بالكامل 🎉';
+
+  @override
+  String instNextDue(Object when) {
+    return 'الدفعة الجاية: $when';
+  }
+
+  @override
+  String get instTotalCost => 'الإجمالي';
+
+  @override
+  String get instRemainingPayments => 'دفعات باقية';
+
+  @override
+  String instExpectedEnd(Object date) {
+    return 'الانتهاء المتوقّع: $date';
+  }
+
+  @override
+  String get instFirstPayment => 'أول دفعة';
+
+  @override
+  String get instLastPayment => 'آخر دفعة';
+
+  @override
+  String instMarkPaid(Object number) {
+    return 'سدّدت الدفعة $number';
+  }
+
+  @override
+  String get instUndoLast => 'تراجع عن آخر دفعة';
+
+  @override
+  String instRecordExpense(Object amount) {
+    return 'سجّل $amount كمصروف بالمال';
+  }
+
+  @override
+  String get instDeleteTitle => 'حذف القسط؟';
+
+  @override
+  String instDeleteBody(Object name) {
+    return 'رح ينحذف «$name». العمليات اللي سجّلتها بالمال ما بتنحذف.';
+  }
+
+  @override
+  String get instWhatFor => 'شو القسط؟';
+
+  @override
+  String get instWhatForHint => 'مثلاً: iPhone 17 Pro';
+
+  @override
+  String get instProvider => 'الجهة (اختياري)';
+
+  @override
+  String get instProviderHint => 'Tabby، البنك، المعرض…';
+
+  @override
+  String get instMonthlyAmount => 'القسط الشهري';
+
+  @override
+  String get instTotalPayments => 'عدد الدفعات';
+
+  @override
+  String get instAlreadyPaid => 'دفعات مسدّدة';
+
+  @override
+  String instFormSummary(Object total, Object remaining, Object date) {
+    return 'الإجمالي $total · باقي $remaining · آخر دفعة $date';
+  }
+
+  @override
+  String get instPaysFrom => 'بتندفع من حساب';
+
+  @override
+  String get instNoAccount => 'بدون حساب محدد';
+
+  @override
+  String get instRemindMe => 'ذكّرني بموعد كل دفعة';
+
+  @override
+  String instTransactionNote(Object name, Object number, Object total) {
+    return 'قسط: $name ($number/$total)';
+  }
+
+  @override
+  String instReminderTitle(Object name) {
+    return 'قسط «$name»';
+  }
+
+  @override
+  String instReminderBody(Object number, Object total, Object amount) {
+    return 'اليوم موعد الدفعة $number من $total ($amount)';
+  }
+
+  @override
+  String get goalNotFound => 'الهدف غير موجود';
+
+  @override
+  String goalOfWithDays(Object target, Object days) {
+    return 'من $target · باقي $days يوم';
+  }
+
+  @override
+  String goalOfDeadlinePassed(Object target) {
+    return 'من $target · فات الموعد';
+  }
+
+  @override
+  String get goalAddMoney => 'أضف فلوس';
+
+  @override
+  String get goalWithdraw => 'اسحب';
+
+  @override
+  String goalNeedMonthly(Object amount) {
+    return 'محتاج $amount شهرياً عشان تلحق';
+  }
+
+  @override
+  String get goalReached => 'وصلت لهدفك 🎉';
+
+  @override
+  String get goalReachedShort => 'تحقّق';
+
+  @override
+  String get goalBalanceOverTime => 'اللي أضفته';
+
+  @override
+  String get goalContributions => 'المساهمات';
+
+  @override
+  String get goalNoContributions => 'أول ما تضيف فلوس للهدف رح تظهر هون.';
+
+  @override
+  String goalAddTitle(Object name) {
+    return 'أضف لـ «$name»';
+  }
+
+  @override
+  String goalWithdrawTitle(Object name) {
+    return 'اسحب من «$name»';
+  }
+
+  @override
+  String goalMonthlyChip(Object amount) {
+    return 'المطلوب $amount';
+  }
+
+  @override
+  String get goalEditTitle => 'تعديل الهدف';
+
+  @override
+  String get goalDeadline => 'الموعد';
+
+  @override
+  String goalDeleteBody(Object name) {
+    return 'رح ينحذف «$name» مع سجل مساهماته.';
+  }
+
+  @override
+  String get goalsTotalSaved => 'الإجمالي اللي ادّخرته';
+
+  @override
+  String goalsPercentOf(Object percent, Object target) {
+    return '$percent% من $target';
+  }
+
+  @override
+  String get goalsYours => 'أهدافك';
+
+  @override
+  String get goalsEmptyTitle => 'ابدأ بهدف';
+
+  @override
+  String get goalsEmptyBody =>
+      'سيارة، سفر، صندوق طوارئ… حدّد المبلغ والموعد ومنقلّك قديش لازم تحط كل شهر.';
+
+  @override
+  String goalsRowProgress(Object saved, Object target) {
+    return '$saved من $target';
+  }
+
+  @override
+  String goalDaysLeft(Object days) {
+    return 'باقي $days يوم';
+  }
+
+  @override
+  String get goalOverdue => 'فات الموعد';
+
+  @override
+  String get pcHeroEyebrow => 'تتبّع تلقائي';
+
+  @override
+  String get pcHeroLine1 => 'كل عملية.';
+
+  @override
+  String get pcHeroLine2 => 'تتسجّل تلقائياً.';
+
+  @override
+  String get pcHeroBody =>
+      'رسالة من البنك أو دفعة بالموبايل؟ بتوصلك هون جاهزة، وإنت بس بتأكّد.';
+
+  @override
+  String get pcSourceSms => 'رسائل البنك';
+
+  @override
+  String get pcSourceBankApps => 'تطبيقات البنوك والمحافظ';
+
+  @override
+  String get pcSourceApplePay => 'Apple Pay';
+
+  @override
+  String get pcSourcePaste => 'لصق يدوي';
+
+  @override
+  String get pcBankAppsToggle => 'إشعارات تطبيقات البنوك والمحافظ';
+
+  @override
+  String get pcBankAppsHint =>
+      'كمان التقط إشعارات تطبيق البنك أو المحفظة (مش بس الرسائل). منحفظ بس الإشعارات اللي فيها مبلغ وكلمات دفع.';
+
+  @override
+  String get pcApplePayTitle => 'عمليات Apple Pay تلقائياً';
+
+  @override
+  String get pcApplePaySteps =>
+      'بالاختصارات ← أتمتة جديدة ← «المعاملة» (iOS 17+)، اختر بطاقاتك ← «تشغيل فوراً»، وأضف إجراء «سجّل عملية Apple Pay» وخلّي المبلغ = «المبلغ» والتاجر = «التاجر».';
+
+  @override
+  String spentToday(Object amount) {
+    return 'اليوم $amount';
+  }
 }

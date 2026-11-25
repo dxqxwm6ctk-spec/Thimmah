@@ -1679,4 +1679,137 @@
   ,"@scNotePayment": {
     "placeholders": { "name": {"type": "Object"}, "round": {"type": "Object"} }
   }
+  ,"subsTitle": "الاشتراكات"
+  ,"subsPerMonth": "بالشهر"
+  ,"subsPerYear": "بالسنة"
+  ,"subsActiveCount": "{count} فعّالة"
+  ,"subsActiveWithWeek": "{count} فعّالة · {amount} هالأسبوع"
+  ,"@subsActiveWithWeek": {
+    "placeholders": { "count": {"type": "Object"}, "amount": {"type": "Object"} }
+  }
+  ,"subsYours": "اشتراكاتك"
+  ,"subsPaused": "موقوفة"
+  ,"subsPause": "إيقاف مؤقت"
+  ,"subsResume": "استئناف"
+  ,"subsPausedLabel": "موقوف"
+  ,"subsDueToday": "اليوم"
+  ,"subsDueInDays": "خلال {days} يوم"
+  ,"subsEmptyTitle": "ما في اشتراكات"
+  ,"subsEmptyBody": "أضف نتفلكس، سبوتيفاي، النادي… ومنذكّرك قبل كل تجديد."
+  ,"subsNameHint": "مثلاً: Netflix"
+  ,"subsNextRenewal": "التجديد الجاي"
+  ,"recurrenceDailyShort": "يومي"
+  ,"recurrenceWeeklyShort": "أسبوعي"
+  ,"recurrenceMonthlyShort": "شهري"
+  ,"recurrenceYearlyShort": "سنوي"
+  ,"instTitle": "الأقساط"
+  ,"instLabel": "قسط"
+  ,"instAdd": "إضافة قسط"
+  ,"instEdit": "تعديل القسط"
+  ,"instMonthlyTotal": "الأقساط الشهرية"
+  ,"instDropsTo": "رح تنزل لـ {amount} خلال {months} شهر"
+  ,"@instDropsTo": {
+    "placeholders": { "amount": {"type": "Object"}, "months": {"type": "Object"} }
+  }
+  ,"instRemaining": "المتبقّي"
+  ,"instActive": "نشط"
+  ,"instComingUp": "قادم قريباً"
+  ,"instYours": "أقساطك"
+  ,"instFinishedSection": "أقساط مكتملة"
+  ,"instFinished": "اكتمل"
+  ,"instOverdueDays": "متأخر {days} يوم"
+  ,"instPaidOf": "{paid} من {total} دفعة"
+  ,"@instPaidOf": {
+    "placeholders": { "paid": {"type": "Object"}, "total": {"type": "Object"} }
+  }
+  ,"instPaymentOf": "دفعة {index} من {total}"
+  ,"@instPaymentOf": {
+    "placeholders": { "index": {"type": "Object"}, "total": {"type": "Object"} }
+  }
+  ,"instEmptyTitle": "كل أقساطك بمكان واحد"
+  ,"instEmptyBody": "جهاز بالتقسيط، تابي، تمارا، قرض… سجّلهم ومنذكّرك قبل كل دفعة ومنحسبلك قديش باقي."
+  ,"instNotFound": "القسط غير موجود"
+  ,"instPaidVia": "بتدفع لـ {provider}"
+  ,"instAllPaid": "انسدّ بالكامل 🎉"
+  ,"instNextDue": "الدفعة الجاية: {when}"
+  ,"instTotalCost": "الإجمالي"
+  ,"instRemainingPayments": "دفعات باقية"
+  ,"instExpectedEnd": "الانتهاء المتوقّع: {date}"
+  ,"instFirstPayment": "أول دفعة"
+  ,"instLastPayment": "آخر دفعة"
+  ,"instMarkPaid": "سدّدت الدفعة {number}"
+  ,"instUndoLast": "تراجع عن آخر دفعة"
+  ,"instRecordExpense": "سجّل {amount} كمصروف بالمال"
+  ,"instDeleteTitle": "حذف القسط؟"
+  ,"instDeleteBody": "رح ينحذف «{name}». العمليات اللي سجّلتها بالمال ما بتنحذف."
+  ,"instWhatFor": "شو القسط؟"
+  ,"instWhatForHint": "مثلاً: iPhone 17 Pro"
+  ,"instProvider": "الجهة (اختياري)"
+  ,"instProviderHint": "Tabby، البنك، المعرض…"
+  ,"instMonthlyAmount": "القسط الشهري"
+  ,"instTotalPayments": "عدد الدفعات"
+  ,"instAlreadyPaid": "دفعات مسدّدة"
+  ,"instFormSummary": "الإجمالي {total} · باقي {remaining} · آخر دفعة {date}"
+  ,"@instFormSummary": {
+    "placeholders": { "total": {"type": "Object"}, "remaining": {"type": "Object"}, "date": {"type": "Object"} }
+  }
+  ,"instPaysFrom": "بتندفع من حساب"
+  ,"instNoAccount": "بدون حساب محدد"
+  ,"instRemindMe": "ذكّرني بموعد كل دفعة"
+  ,"instTransactionNote": "قسط: {name} ({number}/{total})"
+  ,"@instTransactionNote": {
+    "placeholders": { "name": {"type": "Object"}, "number": {"type": "Object"}, "total": {"type": "Object"} }
+  }
+  ,"instReminderTitle": "قسط «{name}»"
+  ,"instReminderBody": "اليوم موعد الدفعة {number} من {total} ({amount})"
+  ,"@instReminderBody": {
+    "placeholders": { "number": {"type": "Object"}, "total": {"type": "Object"}, "amount": {"type": "Object"} }
+  }
+  ,"goalNotFound": "الهدف غير موجود"
+  ,"goalOfWithDays": "من {target} · باقي {days} يوم"
+  ,"@goalOfWithDays": {
+    "placeholders": { "target": {"type": "Object"}, "days": {"type": "Object"} }
+  }
+  ,"goalOfDeadlinePassed": "من {target} · فات الموعد"
+  ,"goalAddMoney": "أضف فلوس"
+  ,"goalWithdraw": "اسحب"
+  ,"goalNeedMonthly": "محتاج {amount} شهرياً عشان تلحق"
+  ,"goalReached": "وصلت لهدفك 🎉"
+  ,"goalReachedShort": "تحقّق"
+  ,"goalBalanceOverTime": "اللي أضفته"
+  ,"goalContributions": "المساهمات"
+  ,"goalNoContributions": "أول ما تضيف فلوس للهدف رح تظهر هون."
+  ,"goalAddTitle": "أضف لـ «{name}»"
+  ,"goalWithdrawTitle": "اسحب من «{name}»"
+  ,"goalMonthlyChip": "المطلوب {amount}"
+  ,"goalEditTitle": "تعديل الهدف"
+  ,"goalDeadline": "الموعد"
+  ,"goalDeleteBody": "رح ينحذف «{name}» مع سجل مساهماته."
+  ,"goalsTotalSaved": "الإجمالي اللي ادّخرته"
+  ,"goalsPercentOf": "{percent}% من {target}"
+  ,"@goalsPercentOf": {
+    "placeholders": { "percent": {"type": "Object"}, "target": {"type": "Object"} }
+  }
+  ,"goalsYours": "أهدافك"
+  ,"goalsEmptyTitle": "ابدأ بهدف"
+  ,"goalsEmptyBody": "سيارة، سفر، صندوق طوارئ… حدّد المبلغ والموعد ومنقلّك قديش لازم تحط كل شهر."
+  ,"goalsRowProgress": "{saved} من {target}"
+  ,"@goalsRowProgress": {
+    "placeholders": { "saved": {"type": "Object"}, "target": {"type": "Object"} }
+  }
+  ,"goalDaysLeft": "باقي {days} يوم"
+  ,"goalOverdue": "فات الموعد"
+  ,"pcHeroEyebrow": "تتبّع تلقائي"
+  ,"pcHeroLine1": "كل عملية."
+  ,"pcHeroLine2": "تتسجّل تلقائياً."
+  ,"pcHeroBody": "رسالة من البنك أو دفعة بالموبايل؟ بتوصلك هون جاهزة، وإنت بس بتأكّد."
+  ,"pcSourceSms": "رسائل البنك"
+  ,"pcSourceBankApps": "تطبيقات البنوك والمحافظ"
+  ,"pcSourceApplePay": "Apple Pay"
+  ,"pcSourcePaste": "لصق يدوي"
+  ,"pcBankAppsToggle": "إشعارات تطبيقات البنوك والمحافظ"
+  ,"pcBankAppsHint": "كمان التقط إشعارات تطبيق البنك أو المحفظة (مش بس الرسائل). منحفظ بس الإشعارات اللي فيها مبلغ وكلمات دفع."
+  ,"pcApplePayTitle": "عمليات Apple Pay تلقائياً"
+  ,"pcApplePaySteps": "بالاختصارات ← أتمتة جديدة ← «المعاملة» (iOS 17+)، اختر بطاقاتك ← «تشغيل فوراً»، وأضف إجراء «سجّل عملية Apple Pay» وخلّي المبلغ = «المبلغ» والتاجر = «التاجر»."
+  ,"spentToday": "اليوم {amount}"
 }

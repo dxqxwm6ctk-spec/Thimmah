@@ -30,7 +30,10 @@ class PaymentNotificationListener : NotificationListenerService() {
         val notification = sbn?.notification ?: return
         if (sbn.packageName == packageName) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-        if (!isMessagingSource(sbn.packageName, notification)) return
+        // تطبيقات البنوك والمحافظ: خيار يفعّله المستخدم من شاشة «رسائل الدفع».
+        // نفس فلتر looksLikePayment تحت بيحدد شو بينحفظ، فالباقي بيتجاهل.
+        if (!isMessagingSource(sbn.packageName, notification) && !bankAppsEnabled()) return
+        if (notification.flags and Notification.FLAG_ONGOING_EVENT != 0) return
 
         val extras = notification.extras ?: return
         val sender = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
@@ -41,6 +44,11 @@ class PaymentNotificationListener : NotificationListenerService() {
             showCaptureNotification(applicationContext)
         }
     }
+
+    /** مفتاح shared_preferences تبع Flutter (بادئة «flutter.» بملف FlutterSharedPreferences). */
+    private fun bankAppsEnabled(): Boolean =
+        applicationContext.getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
+            .getBoolean("flutter.payment_capture.bank_apps", false)
 
     private fun isMessagingSource(pkg: String, notification: Notification): Boolean =
         notification.category == Notification.CATEGORY_MESSAGE || MESSAGING_PACKAGES.contains(pkg)
