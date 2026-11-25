@@ -139,13 +139,14 @@ class _SetupCard extends ConsumerWidget {
       CaptureAccess.shortcuts => (Icons.auto_awesome_rounded, context.l10n.pcStatusShortcuts, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness)),
       CaptureAccess.unsupported => (Icons.info_outline_rounded, context.l10n.pcStatusUnsupported, AppTheme.textMutedOn(brightness), AppTheme.neutralBgOn(brightness)),
     };
-    return Container(
+    // Material لا Container ملوّن: البطاقة فيها SwitchListTile، وهاد بيرسم
+    // خلفيته وتموّج اللمس على أقرب Material — Container ملوّن بيخفيهم
+    // وبيرمي تحذير «ListTile background color or ink splashes may be invisible».
+    return Material(
+      color: AppTheme.cardBgOn(brightness),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.radiusCard), side: BorderSide(color: AppTheme.cardBorderOn(brightness))),
+      child: Padding(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppTheme.cardBgOn(brightness),
-        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
-        border: Border.all(color: AppTheme.cardBorderOn(brightness)),
-      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
           Container(width: 36, height: 36, decoration: BoxDecoration(color: bg, shape: BoxShape.circle), child: Icon(icon, size: 19, color: color)),
@@ -161,6 +162,7 @@ class _SetupCard extends ConsumerWidget {
           Expanded(child: Text(context.l10n.pcPrivacy, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness)))),
         ]),
       ]),
+      ),
     );
   }
 

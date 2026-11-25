@@ -48,6 +48,7 @@ class PurchaseFailure implements Exception {
 /// بتقرر (شوف entitlement_controller.dart).
 class RevenueCatService {
   bool _configured = false;
+  bool _warnedMissingKey = false;
   bool get isConfigured => _configured;
 
   /// تهيئة الـSDK مرة واحدة.
@@ -59,7 +60,9 @@ class RevenueCatService {
   Future<void> configure({String? appUserId}) async {
     if (_configured) return;
     if (RevenueCatKeys.current.isEmpty) {
-      debugPrint('RevenueCat is disabled: no platform API key was provided.');
+      // configure بتنعاد مع كل تغيّر بحالة الدخول — منكتب التنبيه مرة وحدة.
+      if (!_warnedMissingKey) debugPrint('RevenueCat is disabled: no platform API key was provided.');
+      _warnedMissingKey = true;
       return;
     }
     try {
