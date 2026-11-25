@@ -72,7 +72,8 @@ void main() {
     final transaction = get().transactions.single;
     expect(transaction.amount, 3.5);
     expect(transaction.type, FinanceTransactionType.expense);
-    expect(transaction.categoryId, 'food');
+    // معرّف تصنيف غير موجود بيتحوّل لتصنيف حقيقي بنفس الاسم (FinanceController._resolveCategoryId).
+    expect(get().categoryFor(transaction.categoryId)?.name, 'food');
     expect(transaction.accountId, accountId);
     expect(transaction.note, 'قهوة الصباح');
   });

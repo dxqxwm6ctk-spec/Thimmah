@@ -55,6 +55,18 @@
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_icon"
             android:resource="@mipmap/ic_launcher" />
+        <!-- «رسائل الدفع»: يقرأ إشعارات تطبيق الرسائل اللي شكلها عملية بنكية
+             فقط، بعد ما المستخدم يفعّل الوصول بنفسه من الإعدادات. بديل عن
+             إذن READ_SMS المقيّد بـGoogle Play. -->
+        <service
+            android:name=".PaymentNotificationListener"
+            android:label="ذمّتي — رسائل الدفع"
+            android:exported="true"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
         <receiver
             android:exported="false"
             android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

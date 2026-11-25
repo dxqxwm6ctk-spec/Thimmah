@@ -39,13 +39,13 @@ jobs:
       - name: سحب المستودع
         uses: actions/checkout@v4
 
-      # نسخة Flutter مثبّتة بالضبط لنسخة المشروع (3.41.6 / Dart 3.11.4 حسب
-      # pubspec.yaml و.metadata). بلا تثبيت، ترقية Flutter على الرانر بتكسر
+      # نسخة Flutter مثبّتة بالضبط لنسخة المشروع (3.50.0؛ الحد الأدنى 3.47
+      # بسبب حزمة material_ui المنفصلة). بلا تثبيت، ترقية Flutter على الرانر بتكسر
       # البناء فجأة بلا ما يتغيّر سطر واحد بالكود.
       - name: تهيئة Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.41.6'
+          flutter-version: '3.50.0'
           channel: stable
           cache: true
 

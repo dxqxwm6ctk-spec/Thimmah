@@ -1832,6 +1832,66 @@ abstract class AppLocalizations {
   /// **'أرشيف الفواتير'**
   String get receiptArchive;
 
+  /// No description provided for @savingsCircles.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعيات'**
+  String get savingsCircles;
+
+  /// No description provided for @savingsCircleLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعية'**
+  String get savingsCircleLabel;
+
+  /// No description provided for @calendarExpenseLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف'**
+  String get calendarExpenseLabel;
+
+  /// No description provided for @calendarIncomeLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get calendarIncomeLabel;
+
+  /// No description provided for @calendarPaidBadge.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدفوعة'**
+  String get calendarPaidBadge;
+
+  /// No description provided for @calendarDayEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في شي بهاليوم'**
+  String get calendarDayEmpty;
+
+  /// No description provided for @calendarMonthSpent.
+  ///
+  /// In ar, this message translates to:
+  /// **'صرفت'**
+  String get calendarMonthSpent;
+
+  /// No description provided for @calendarMonthEarned.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل'**
+  String get calendarMonthEarned;
+
+  /// No description provided for @calendarMonthUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستحقات'**
+  String get calendarMonthUpcoming;
+
+  /// No description provided for @paymentMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل الدفع'**
+  String get paymentMessages;
+
   /// No description provided for @captureReceipt.
   ///
   /// In ar, this message translates to:

@@ -1,9 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:thimmah/core/auth/auth_controller.dart';
+import 'package:thimmah/core/settings/settings_controller.dart';
 import 'package:thimmah/core/theme/app_theme.dart';
 import 'package:thimmah/features/auth/presentation/auth_screen.dart';
 import 'package:thimmah/l10n/app_localizations.dart';
@@ -20,8 +22,11 @@ void main() {
       GoRoute(path: '/auth', builder: (_, _) => const AuthScreen()),
       GoRoute(path: '/home', builder: (_, _) => const Scaffold(body: Text('home'))),
     ]);
+    // «متابعة بدون حساب» بتحفظ guest_mode محلياً — لازم SharedPreferences حقيقية.
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
     await tester.pumpWidget(ProviderScope(
-      overrides: [authControllerProvider.overrideWith((ref) => AuthController(false))],
+      overrides: [authControllerProvider.overrideWith((ref) => AuthController(false)), sharedPreferencesProvider.overrideWithValue(preferences)],
       child: MaterialApp.router(
         routerConfig: router,
         theme: AppTheme.light,
@@ -29,7 +34,7 @@ void main() {
         themeMode: mode,
         locale: const Locale('ar'),
         supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       ),
     ));
     await tester.pumpAndSettle();

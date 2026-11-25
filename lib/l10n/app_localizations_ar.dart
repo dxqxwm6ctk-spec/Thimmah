@@ -951,6 +951,36 @@ class AppLocalizationsAr extends AppLocalizations {
   String get receiptArchive => 'أرشيف الفواتير';
 
   @override
+  String get savingsCircles => 'الجمعيات';
+
+  @override
+  String get savingsCircleLabel => 'جمعية';
+
+  @override
+  String get calendarExpenseLabel => 'مصروف';
+
+  @override
+  String get calendarIncomeLabel => 'دخل';
+
+  @override
+  String get calendarPaidBadge => 'مدفوعة';
+
+  @override
+  String get calendarDayEmpty => 'ما في شي بهاليوم';
+
+  @override
+  String get calendarMonthSpent => 'صرفت';
+
+  @override
+  String get calendarMonthEarned => 'دخل';
+
+  @override
+  String get calendarMonthUpcoming => 'مستحقات';
+
+  @override
+  String get paymentMessages => 'رسائل الدفع';
+
+  @override
   String get captureReceipt => 'تصوير فاتورة';
 
   @override

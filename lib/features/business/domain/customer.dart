@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// عميل تبيعه المنشأة، أو مورّد تشتري منه — نفس النموذج بحقل [type]
 /// يميّز بينهم. مختلف عمداً عن `Person` (الوضع الفردي): هون في رقم

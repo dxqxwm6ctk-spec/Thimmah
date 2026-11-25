@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -29,7 +29,9 @@ Future<AuthController> _pumpApp(WidgetTester tester) async {
   // العلم متعلّم مسبقاً — هذا الملف يفحص سلوك redirect لما بعد تسجيل
   // الدخول، لا تدفق أول تشغيل (مغطّى بشكل منفصل بـfresh_install_test.dart
   // أو ما شابه لو أضيف لاحقاً).
-  SharedPreferences.setMockInitialValues({onboardingSeenKey: true});
+  // guest_mode: السيناريو هون ضيف على /home بيفتح شاشة الدخول — بدون
+  // العلم، المستخدم غير المسجّل بيتحوّل لـ/auth مباشرة.
+  SharedPreferences.setMockInitialValues({onboardingSeenKey: true, 'guest_mode': true});
   final preferences = await SharedPreferences.getInstance();
   final auth = AuthController(false);
 

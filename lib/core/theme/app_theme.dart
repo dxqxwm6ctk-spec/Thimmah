@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// نظام التصميم الجديد (Thimmah Redesign) — كل قيمة هون مأخوذة حرفياً
@@ -180,7 +180,7 @@ class AppTheme {
       error: isDark ? darkNegative : negative,
     );
 
-    final baseTextTheme = GoogleFonts.ibmPlexSansArabicTextTheme(isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme).apply(bodyColor: onSurface, displayColor: onSurface);
+    final baseTextTheme = _plexTextTheme(isDark ? ThemeData.dark().textTheme : ThemeData.light().textTheme).apply(bodyColor: onSurface, displayColor: onSurface);
 
     return ThemeData(
       useMaterial3: true,
@@ -239,4 +239,28 @@ class AppTheme {
       dialogTheme: DialogThemeData(backgroundColor: surface, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(radiusModal))),
     );
   }
+}
+
+/// نفس `GoogleFonts.ibmPlexSansArabicTextTheme` بس على `TextTheme` تبع
+/// `material_ui` — google_fonts لسا مبني على `package:flutter/material.dart`
+/// ونوع TextTheme تبعه مختلف. `TextStyle` نفسه مشترك، فمنحوّل كل نمط لحاله.
+TextTheme _plexTextTheme(TextTheme base) {
+  TextStyle? plex(TextStyle? style) => style == null ? null : GoogleFonts.ibmPlexSansArabic(textStyle: style);
+  return base.copyWith(
+    displayLarge: plex(base.displayLarge),
+    displayMedium: plex(base.displayMedium),
+    displaySmall: plex(base.displaySmall),
+    headlineLarge: plex(base.headlineLarge),
+    headlineMedium: plex(base.headlineMedium),
+    headlineSmall: plex(base.headlineSmall),
+    titleLarge: plex(base.titleLarge),
+    titleMedium: plex(base.titleMedium),
+    titleSmall: plex(base.titleSmall),
+    bodyLarge: plex(base.bodyLarge),
+    bodyMedium: plex(base.bodyMedium),
+    bodySmall: plex(base.bodySmall),
+    labelLarge: plex(base.labelLarge),
+    labelMedium: plex(base.labelMedium),
+    labelSmall: plex(base.labelSmall),
+  );
 }

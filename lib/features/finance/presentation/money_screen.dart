@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +9,7 @@ import '../../../core/export/export_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../receipts/presentation/receipt_capture_screen.dart';
+import '../../payment_capture/presentation/payment_capture_controller.dart';
 import '../../rent/presentation/rent_controller.dart' show rentPaymentByTransactionProvider;
 import '../../rent/presentation/rent_ui.dart' show rentMonthShort;
 import '../../spaces/presentation/space_controller.dart' show spaceTransactionLinksProvider;
@@ -51,6 +52,7 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
     final state = ref.watch(financeControllerProvider);
     final rentLinks = ref.watch(rentPaymentByTransactionProvider);
     final spaceLinks = ref.watch(spaceTransactionLinksProvider);
+    final pendingCaptures = ref.watch(paymentCaptureControllerProvider.select((state) => state.pending.length));
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.money, style: AppTheme.titleStyle.copyWith(fontSize: 22)),
@@ -126,6 +128,9 @@ class _MoneyScreenState extends ConsumerState<MoneyScreen> {
             SizedBox(
               height: 40,
               child: ListView(scrollDirection: Axis.horizontal, children: [
+                _shortcutPill(context, brightness, icon: Icons.sms_outlined, color: AppTheme.brassOn(brightness), bg: AppTheme.proBgOn(brightness), label: pendingCaptures > 0 ? '${l10n.paymentMessages} ($pendingCaptures)' : l10n.paymentMessages, onTap: () => context.push('/captures')),
+                _shortcutPill(context, brightness, icon: Icons.diversity_3_rounded, color: AppTheme.brassOn(brightness), bg: AppTheme.proBgOn(brightness), label: l10n.savingsCircles, onTap: () => context.push('/circles')),
+                _shortcutPill(context, brightness, icon: Icons.calendar_month_outlined, color: AppTheme.neutralOn(brightness), bg: AppTheme.neutralBgOn(brightness), label: l10n.financialCalendar, onTap: () => context.push('/calendar')),
                 _shortcutPill(context, brightness, icon: Icons.people_alt_outlined, color: AppTheme.negativeOn(brightness), bg: AppTheme.negativeBgOn(brightness), label: l10n.debtsAndPeopleShortcut, onTap: () => context.push('/people')),
                 _shortcutPill(context, brightness, icon: Icons.home_work_outlined, color: AppTheme.brassOn(brightness), bg: AppTheme.proBgOn(brightness), label: l10n.rentTitle, onTap: () => context.push('/rent')),
                 _shortcutPill(context, brightness, icon: Icons.groups_outlined, color: AppTheme.neutralOn(brightness), bg: AppTheme.neutralBgOn(brightness), label: l10n.sharedSpacesShortcut, onTap: () => context.push('/spaces')),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 enum AccountType { cash, bank, wallet, savings, other }
 enum FinanceTransactionType { income, expense, transfer, debt, payment }

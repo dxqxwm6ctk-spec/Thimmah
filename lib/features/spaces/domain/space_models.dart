@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// المساحات المشتركة — دفتر ذمّة جماعي بين أعضاء (رحلة، سكن مشترك،
 /// عائلة، أصدقاء، مشروع). كل مصروف يُقسَّم لحظة إضافته، والرصيد بين

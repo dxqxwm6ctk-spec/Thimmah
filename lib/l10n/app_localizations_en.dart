@@ -958,6 +958,36 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptArchive => 'Receipt archive';
 
   @override
+  String get savingsCircles => 'Savings circles';
+
+  @override
+  String get savingsCircleLabel => 'Savings circle';
+
+  @override
+  String get calendarExpenseLabel => 'Expense';
+
+  @override
+  String get calendarIncomeLabel => 'Income';
+
+  @override
+  String get calendarPaidBadge => 'Paid';
+
+  @override
+  String get calendarDayEmpty => 'Nothing on this day';
+
+  @override
+  String get calendarMonthSpent => 'Spent';
+
+  @override
+  String get calendarMonthEarned => 'Earned';
+
+  @override
+  String get calendarMonthUpcoming => 'Upcoming';
+
+  @override
+  String get paymentMessages => 'Payment messages';
+
+  @override
   String get captureReceipt => 'Capture receipt';
 
   @override

@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 // `intl` بيصدّر `TextDirection` خاص فيه بيتعارض مع تبع Flutter
 // المستعمل تحت بـ`Directionality` — منخفيه، منحتاج `Intl` بس.
@@ -14,6 +13,7 @@ import 'core/settings/settings_controller.dart';
 import 'core/sync/local_data_migration_gate.dart';
 import 'core/sync/realtime_sync_controller.dart';
 import 'core/theme/app_theme.dart';
+import 'features/payment_capture/presentation/payment_capture_controller.dart';
 import 'l10n/app_localizations.dart';
 
 class ThimmahApp extends ConsumerWidget {
@@ -27,6 +27,8 @@ class ThimmahApp extends ConsumerWidget {
     // قنوات Realtime لحالها حسب `syncPolicyProvider` — بلا أي استدعاء
     // إضافي من أي شاشة.
     ref.watch(realtimeSyncControllerProvider);
+    // بيسحب رسائل الدفع الملتقطة عند الإقلاع وكل ما رجع التطبيق للمقدّمة.
+    ref.watch(paymentCaptureControllerProvider.select((state) => state.pending.length));
     // لغة `intl` الافتراضية لازم تتبع لغة الواجهة: `formatMoney`/
     // `formatDate` بـ`app_page.dart` دوال عامة بلا `BuildContext`
     // (مستدعاة 136 مرة، منها كود تصدير PDF/CSV)، فبتقرأ اللغة من هون
@@ -36,9 +38,13 @@ class ThimmahApp extends ConsumerWidget {
       title: 'ذمّتي', debugShowCheckedModeBanner: false,
       theme: AppTheme.light, darkTheme: AppTheme.dark, themeMode: settings.themeMode,
       locale: Locale(settings.languageCode), supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: [...AppLocalizations.localizationsDelegates, ...GlobalMaterialLocalizations.delegates],
+      localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
         routerConfig: router,
-        builder: (context, child) => Listener(
+        // الجسر الرسمي لحزم لسا مبنية على package:flutter/material.dart —
+        // بيمرّر ThemeData وMaterialLocalizations لنسختها القديمة.
+        // مؤقت عن قصد لحد ما تنتقل الحزم الخارجية لـmaterial_ui.
+        // ignore: deprecated_member_use
+        builder: (context, child) => MaterialUiCompatibilityBridge(child: Listener(
           behavior: HitTestBehavior.translucent,
           onPointerDown: (event) {
             final focus = FocusManager.instance.primaryFocus;
@@ -85,7 +91,7 @@ class ThimmahApp extends ConsumerWidget {
                     ),
                   ),
           ),
-        ),
+        )),
     );
   }
 }

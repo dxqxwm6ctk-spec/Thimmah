@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,6 +26,10 @@ import '../../features/finance/presentation/reconciliation_screen.dart';
 import '../../features/finance/presentation/recurring_transactions_screen.dart';
 import '../../features/finance/presentation/templates_screen.dart';
 import '../../features/receipts/presentation/receipt_archive_screen.dart';
+import '../../features/payment_capture/presentation/captured_payments_screen.dart';
+import '../../features/savings_circles/presentation/savings_circle_detail_screen.dart';
+import '../../features/savings_circles/presentation/savings_circle_form_screen.dart';
+import '../../features/savings_circles/presentation/savings_circles_screen.dart';
 import '../../features/receipts/presentation/receipt_capture_screen.dart';
 import '../../features/receipts/presentation/transaction_detail_screen.dart';
 import '../../features/business/presentation/aging_report_screen.dart';
@@ -184,13 +188,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 
       final auth = ref.read(authControllerProvider);
       final isGuest = ref.read(guestModeProvider);
-      if (auth.status == AuthStatus.disabled || isGuest) {
-        return path == '/auth' ? '/home' : null;
-      }
-      if (auth.status == AuthStatus.loading) return null;
       final isAuthRoute = path == '/auth';
-      if (auth.status == AuthStatus.unauthenticated) return isAuthRoute ? null : '/auth';
-      return isAuthRoute ? '/home' : null;
+      if (auth.status == AuthStatus.disabled) return isAuthRoute ? '/home' : null;
+      if (auth.status == AuthStatus.loading) return null;
+      if (auth.status == AuthStatus.authenticated) return isAuthRoute ? '/home' : null;
+      // غير مسجّل: الضيف بيتنقّل بحرية، **بما فيها /auth** — أزرار «تسجيل
+      // الدخول»/«إنشاء حساب» بالإعدادات وبانر الضيف بتعمل go('/auth').
+      // قبل هيك كان الضيف يرجع لـ/home فوراً وما يقدر يسجّل دخول أبداً.
+      if (isGuest) return null;
+      return isAuthRoute ? null : '/auth';
     },
     routes: [
       GoRoute(
@@ -337,6 +343,23 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           // ── الإيجارات: صفحة ثانوية تُفتح من رقاقة «الإيجارات» بتبويب
           // المال (لا تبويب جديد بالشريط السفلي). المسارات الثابتة قبل
           // `/rent/:id` حتى ما يلتقطها المعامل.
+          // ── الجمعيات — المسارات الثابتة قبل `/circles/:id`.
+          GoRoute(
+            path: '/circles',
+            builder: (context, state) => const SavingsCirclesScreen(),
+          ),
+          GoRoute(
+            path: '/circles/new',
+            builder: (context, state) => const SavingsCircleFormScreen(),
+          ),
+          GoRoute(
+            path: '/circles/:id',
+            builder: (context, state) => SavingsCircleDetailScreen(circleId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: '/circles/:id/edit',
+            builder: (context, state) => SavingsCircleFormScreen(circleId: state.pathParameters['id']!),
+          ),
           GoRoute(
             path: '/rent',
             builder: (context, state) => const RentScreen(),
@@ -500,6 +523,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/receipts/archive',
         builder: (context, state) => const ReceiptArchiveScreen(),
+      ),
+      // صندوق «رسائل الدفع» — كمان هدف إشعار الالتقاط على Android
+      // (thimmah://app/captures).
+      GoRoute(
+        path: '/captures',
+        builder: (context, state) => const CapturedPaymentsScreen(),
       ),
       GoRoute(
         path: '/pro',

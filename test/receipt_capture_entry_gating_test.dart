@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -33,7 +32,7 @@ void main() {
           theme: AppTheme.light,
           locale: const Locale('ar'),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: [...AppLocalizations.localizationsDelegates, ...GlobalMaterialLocalizations.delegates],
+          localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           routerConfig: GoRouter(routes: [
             GoRoute(path: '/', builder: (context, state) => const Scaffold(body: MoneyScreen())),
             GoRoute(path: '/pro', builder: (context, state) => const Scaffold(body: Text('صفحة الاشتراك'))),
@@ -62,7 +61,7 @@ void main() {
           theme: AppTheme.light,
           locale: const Locale('ar'),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: [...AppLocalizations.localizationsDelegates, ...GlobalMaterialLocalizations.delegates],
+          localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
           routerConfig: GoRouter(routes: [
             GoRoute(path: '/', builder: (context, state) => const Scaffold(body: MoneyScreen())),
             GoRoute(path: '/pro', builder: (context, state) => const Scaffold(body: Text('صفحة الاشتراك'))),

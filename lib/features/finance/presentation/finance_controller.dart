@@ -182,7 +182,9 @@ class FinanceController extends StateNotifier<AsyncValue<FinanceSnapshot>> {
     return category.id;
   }
   Future<String> _resolveCategoryId(String categoryId, FinanceTransactionType type) async {
-    final existing = _snapshot.categories.where((item) => item.id == categoryId && item.active).firstOrNull;
+    // مطابقة المعرّف بلا شرط `active`: تصنيف التسوية مخفي (`active: false`)
+    // عمداً، وبدون هيك كان كل تسوية حساب تنشئ تصنيفاً جديداً اسمه UUID.
+    final existing = _snapshot.categories.where((item) => item.id == categoryId).firstOrNull;
     if (existing != null) return existing.id;
     final categoryType = type == FinanceTransactionType.income ? FinanceCategoryType.income : type == FinanceTransactionType.transfer ? FinanceCategoryType.both : FinanceCategoryType.expense;
     final name = categoryId.trim().isEmpty ? (categoryType == FinanceCategoryType.income ? 'Income' : 'Other') : categoryId;
