@@ -13,6 +13,7 @@ import '../../people/presentation/people_controller.dart';
 import '../domain/savings_circle.dart';
 import 'savings_circle_controller.dart';
 import 'savings_circles_screen.dart' show circleFrequencyLabel;
+import '../../../l10n/app_localizations.dart';
 
 /// إنشاء/تعديل جمعية: الإعدادات + الأعضاء بترتيب القبض (سحب لإعادة
 /// الترتيب، أو «قرعة» عشوائية).
@@ -49,9 +50,17 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
       _startDate = existing.startDate;
       _members = [...existing.members];
       _reminders = existing.reminders;
-    } else {
-      _members = [CircleMember(id: newId(), name: 'أنا', isMe: true)];
     }
+  }
+
+  bool _defaultsApplied = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_defaultsApplied) return;
+    _defaultsApplied = true;
+    if (_existing == null && _members.isEmpty) _members = [CircleMember(id: newId(), name: context.l10n.scMe, isMe: true)];
   }
 
   @override
@@ -78,7 +87,7 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
       final number = contact.selectedPhoneNumber ?? contact.phoneNumbers?.firstOrNull;
       _addMember(contact.fullName ?? number ?? '', phone: number?.trim());
     } catch (_) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما قدرنا نفتح جهات الاتصال')));
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.scContactsFailed)));
     }
   }
 
@@ -87,7 +96,7 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
     final existingIds = _members.map((member) => member.personId).whereType<String>().toSet();
     final available = people.where((person) => !existingIds.contains(person.id)).toList();
     if (available.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ما في أشخاص إضافيين بقائمة «الناس»')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.scNoMorePeople)));
       return;
     }
     final picked = await showModalBottomSheet<List<int>>(
@@ -110,7 +119,7 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context, selected.toList()..sort()), child: const Text('إضافة'))),
+                child: SizedBox(width: double.infinity, child: FilledButton(onPressed: () => Navigator.pop(context, selected.toList()..sort()), child: Text(context.l10n.scAdd))),
               ),
             ]),
           ),
@@ -125,7 +134,7 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
 
   void _shuffle() {
     setState(() => _members = [..._members]..shuffle(Random.secure()));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت القرعة — رتّبنا الأدوار عشوائياً')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.scShuffled)));
   }
 
   Future<void> _rename(int index) async {
@@ -133,11 +142,11 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
     final name = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('اسم العضو'),
+        title: Text(context.l10n.scMemberName),
         content: TextField(controller: controller, autofocus: true),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('حفظ')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(context.l10n.scSave)),
         ],
       ),
     );
@@ -180,22 +189,22 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
     final preview = SavingsCircle(id: '', name: '', contribution: amount, frequency: _frequency, startDate: _startDate, members: _members);
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
-      appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: Text(_existing == null ? 'جمعية جديدة' : 'تعديل الجمعية')),
+      appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: Text(_existing == null ? context.l10n.scNewCircle : context.l10n.scEditCircle)),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
-            TextField(controller: _name, textInputAction: TextInputAction.next, decoration: const InputDecoration(labelText: 'اسم الجمعية', hintText: 'مثلاً: جمعية الشغل')),
+            TextField(controller: _name, textInputAction: TextInputAction.next, decoration: InputDecoration(labelText: context.l10n.scCircleName, hintText: context.l10n.scCircleNameHint)),
             const SizedBox(height: 12),
             TextField(
               controller: _amount,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               onChanged: (_) => setState(() {}),
-              decoration: const InputDecoration(labelText: 'دفعة كل عضو'),
+              decoration: InputDecoration(labelText: context.l10n.scContribution),
             ),
             const SizedBox(height: 12),
             SegmentedButton<CircleFrequency>(
-              segments: [for (final frequency in CircleFrequency.values) ButtonSegment(value: frequency, label: Text(circleFrequencyLabel(frequency)))],
+              segments: [for (final frequency in CircleFrequency.values) ButtonSegment(value: frequency, label: Text(circleFrequencyLabel(context.l10n, frequency)))],
               selected: {_frequency},
               onSelectionChanged: (value) => setState(() => _frequency = value.first),
             ),
@@ -207,7 +216,7 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
                 if (picked != null) setState(() => _startDate = picked);
               },
               child: InputDecorator(
-                decoration: const InputDecoration(labelText: 'تاريخ أول دور', suffixIcon: Icon(Icons.calendar_today_outlined, size: 18)),
+                decoration: InputDecoration(labelText: context.l10n.scFirstRoundDate, suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18)),
                 child: Text(formatDate(_startDate)),
               ),
             ),
@@ -219,19 +228,19 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
                 child: Row(children: [
                   Icon(Icons.info_outline_rounded, size: 18, color: AppTheme.brassOn(brightness)),
                   const SizedBox(width: 10),
-                  Expanded(child: Text('${_members.length} أدوار · كل دور بيقبض ${formatMoney(preview.pot)} · آخر دور ${formatDate(preview.endDate)}', style: AppTheme.labelStyle.copyWith(color: AppTheme.textPrimaryOn(brightness)))),
+                  Expanded(child: Text(context.l10n.scFormSummary(_members.length, formatMoney(preview.pot), formatDate(preview.endDate)), style: AppTheme.labelStyle.copyWith(color: AppTheme.textPrimaryOn(brightness)))),
                 ]),
               ),
             const SizedBox(height: 20),
             Row(children: [
-              Expanded(child: Text('الأعضاء بترتيب القبض (${_members.length})', style: AppTheme.sectionStyle)),
-              if (_members.length > 2) TextButton.icon(onPressed: _shuffle, icon: const Icon(Icons.casino_outlined, size: 18), label: const Text('قرعة')),
+              Expanded(child: Text(context.l10n.scMembersInOrder(_members.length), style: AppTheme.sectionStyle)),
+              if (_members.length > 2) TextButton.icon(onPressed: _shuffle, icon: const Icon(Icons.casino_outlined, size: 18), label: Text(context.l10n.scDraw)),
             ]),
-            Text('اسحب ⠿ لتغيير الترتيب · اضغط على العضو لتعديل اسمه', style: muted),
+            Text(context.l10n.scReorderHint, style: muted),
             if (_hasPayments)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('تنبيه: تغيير الترتيب بعد تسجيل دفعات بيغيّر مين صاحب كل دور.', style: muted.copyWith(color: AppTheme.negativeOn(brightness))),
+                child: Text(context.l10n.scReorderWarning, style: muted.copyWith(color: AppTheme.negativeOn(brightness))),
               ),
             const SizedBox(height: 10),
             Material(
@@ -259,15 +268,15 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
                         child: Text('${index + 1}', style: AppTheme.labelStyle.copyWith(fontWeight: FontWeight.w700, color: member.isMe ? AppTheme.positiveOn(brightness) : AppTheme.brassOn(brightness))),
                       ),
                       title: Text(member.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-                      subtitle: Text('${formatDate(preview.roundDate(index))}${member.isMe ? ' · أنا' : ''}${member.phone != null ? ' · ${member.phone}' : ''}', style: muted),
+                      subtitle: Text('${formatDate(preview.roundDate(index))}${member.isMe ? ' · ${context.l10n.scMe}' : ''}${member.phone != null ? ' · ${member.phone}' : ''}', style: muted),
                       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                         IconButton(
-                          tooltip: 'هذا أنا',
+                          tooltip: context.l10n.scThisIsMe,
                           icon: Icon(member.isMe ? Icons.person_rounded : Icons.person_outline_rounded, color: member.isMe ? AppTheme.positiveOn(brightness) : AppTheme.textMutedOn(brightness)),
                           onPressed: () => _toggleMe(index),
                         ),
                         IconButton(
-                          tooltip: 'حذف',
+                          tooltip: context.l10n.scRemove,
                           icon: Icon(Icons.close_rounded, color: AppTheme.textMutedOn(brightness)),
                           onPressed: () => setState(() => _members = [..._members]..removeAt(index)),
                         ),
@@ -288,7 +297,7 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
                     _memberName.clear();
                   },
                   decoration: InputDecoration(
-                    hintText: 'اسم عضو جديد',
+                    hintText: context.l10n.scNewMemberHint,
                     suffixIcon: IconButton(
                       icon: const Icon(Icons.add_circle_outline_rounded),
                       onPressed: () {
@@ -302,25 +311,30 @@ class _SavingsCircleFormScreenState extends ConsumerState<SavingsCircleFormScree
             ]),
             const SizedBox(height: 8),
             Wrap(spacing: 8, children: [
-              ActionChip(avatar: const Icon(Icons.contacts_outlined, size: 18), label: const Text('من جهات الاتصال'), onPressed: _pickContact),
-              ActionChip(avatar: const Icon(Icons.people_alt_outlined, size: 18), label: const Text('من «الناس»'), onPressed: _pickFromPeople),
+              ActionChip(avatar: const Icon(Icons.contacts_outlined, size: 18), label: Text(context.l10n.scFromContacts), onPressed: _pickContact),
+              ActionChip(avatar: const Icon(Icons.people_alt_outlined, size: 18), label: Text(context.l10n.scFromPeople), onPressed: _pickFromPeople),
             ]),
             const SizedBox(height: 16),
             SwitchListTile(
               contentPadding: EdgeInsets.zero,
               value: _reminders,
               onChanged: (value) => setState(() => _reminders = value),
-              title: const Text('ذكّرني بمواعيد الدفع والقبض'),
+              title: Text(context.l10n.scRemindMe),
             ),
-            TextField(controller: _note, maxLines: 2, decoration: const InputDecoration(labelText: 'ملاحظات (اختياري)')),
+            TextField(controller: _note, maxLines: 2, decoration: InputDecoration(labelText: context.l10n.scNotesOptional)),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: _saving ? null : _save,
-              child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(_existing == null ? 'إنشاء الجمعية' : 'حفظ التعديلات'),
+              child: _saving ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(_existing == null ? context.l10n.scCreateAction : context.l10n.scSaveChanges),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// اختصار للترجمات داخل هالملف.
+extension on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
 }

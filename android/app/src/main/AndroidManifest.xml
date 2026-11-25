@@ -60,7 +60,7 @@
              إذن READ_SMS المقيّد بـGoogle Play. -->
         <service
             android:name=".PaymentNotificationListener"
-            android:label="ذمّتي — رسائل الدفع"
+            android:label="@string/payment_capture_service_label"
             android:exported="true"
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>

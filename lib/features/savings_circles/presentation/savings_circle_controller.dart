@@ -9,6 +9,7 @@ import '../../../core/data/identifiers.dart';
 import '../../../core/notifications/reminder_service.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../../core/supabase/supabase_client.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../finance/domain/finance_models.dart';
 import '../../finance/domain/financial_calendar.dart';
 import '../../finance/presentation/finance_controller.dart';
@@ -26,9 +27,13 @@ final sharedCircleRemoteProvider = Provider<SharedCircleRemote?>((ref) {
   return SupabaseSharedCircleRepository(auth.user!.uid);
 });
 
+/// ترجمات للنصوص اللي بتنولد بلا BuildContext (التقويم، التذكيرات، الملاحظات).
+AppLocalizations _strings(Ref ref) => lookupAppLocalizations(Locale(ref.read(settingsControllerProvider).languageCode));
+
 final savingsCircleControllerProvider = StateNotifierProvider<SavingsCircleController, List<SavingsCircle>>((ref) {
   final auth = ref.watch(authControllerProvider);
   return SavingsCircleController(
+    strings: () => _strings(ref),
     preferences: ref.watch(sharedPreferencesProvider),
     reminders: ref.watch(reminderServiceProvider),
     finance: () => ref.read(financeControllerProvider.notifier),
@@ -41,6 +46,8 @@ final savingsCircleControllerProvider = StateNotifierProvider<SavingsCircleContr
 /// لو المستخدم منظّم بس (مش عضو)، بيظهر يوم قبض كل دور.
 final savingsCircleCalendarEventsProvider = Provider<List<FinancialEvent>>((ref) {
   final circles = ref.watch(savingsCircleControllerProvider);
+  ref.watch(settingsControllerProvider.select((settings) => settings.languageCode));
+  final l10n = _strings(ref);
   return [
     for (final circle in circles)
       for (var round = 0; round < circle.rounds; round++) ...[
@@ -49,7 +56,7 @@ final savingsCircleCalendarEventsProvider = Provider<List<FinancialEvent>>((ref)
             id: 'circle:${circle.id}:pay:$round',
             kind: FinancialEventKind.savingsCircle,
             title: circle.name,
-            subtitle: 'دفعتك · الدور ${round + 1}',
+            subtitle: l10n.scEventMyPayment(round + 1),
             amount: circle.contribution,
             date: circle.roundDate(round),
             done: circle.isPaid(round, circle.me!.id),
@@ -60,7 +67,7 @@ final savingsCircleCalendarEventsProvider = Provider<List<FinancialEvent>>((ref)
             id: 'circle:${circle.id}:payout:$round',
             kind: FinancialEventKind.savingsCircle,
             title: circle.name,
-            subtitle: circle.myRound == round ? 'دورك تقبض' : 'يقبض: ${circle.members[round].name}',
+            subtitle: circle.myRound == round ? l10n.scEventMyPayout : l10n.scRecipient(circle.members[round].name),
             amount: circle.pot,
             date: circle.roundDate(round),
             done: circle.isRoundComplete(round),
@@ -71,8 +78,9 @@ final savingsCircleCalendarEventsProvider = Provider<List<FinancialEvent>>((ref)
 });
 
 class SavingsCircleController extends StateNotifier<List<SavingsCircle>> with WidgetsBindingObserver {
-  SavingsCircleController({required this.preferences, required this.reminders, required this.finance, this.remote, this.displayName = '', bool observeLifecycle = true})
-    : _observing = observeLifecycle && remote != null,
+  SavingsCircleController({required this.preferences, required this.reminders, required this.finance, this.remote, this.displayName = '', AppLocalizations Function()? strings, bool observeLifecycle = true})
+    : _strings = strings ?? (() => lookupAppLocalizations(const Locale('ar'))),
+      _observing = observeLifecycle && remote != null,
       super(_load(preferences)) {
     if (_observing) WidgetsBinding.instance.addObserver(this);
     if (remote != null) syncRemote().catchError((_) {});
@@ -85,6 +93,7 @@ class SavingsCircleController extends StateNotifier<List<SavingsCircle>> with Wi
   /// null = بلا تسجيل دخول/سحابة — الجمعيات محلية بس.
   final SharedCircleRemote? remote;
   final String displayName;
+  final AppLocalizations Function() _strings;
   final bool _observing;
   Future<void>? _syncing;
 
@@ -275,7 +284,7 @@ class SavingsCircleController extends StateNotifier<List<SavingsCircle>> with Wi
       categoryId: categoryId,
       accountId: accountId,
       date: DateTime.now(),
-      note: payout ? 'قبض جمعية: ${circle.name}' : 'دفعة جمعية: ${circle.name} (الدور ${round + 1})',
+      note: payout ? _strings().scNotePayout(circle.name) : _strings().scNotePayment(circle.name, round + 1),
     );
   }
 
@@ -311,12 +320,12 @@ class SavingsCircleController extends StateNotifier<List<SavingsCircle>> with Wi
         final date = circle.roundDate(round);
         final at = DateTime(date.year, date.month, date.day, 10);
         if (me != null && !circle.isPaid(round, me.id)) {
-          await reminders.schedule(id: _reminderId(circle, round, 'pay'), title: 'دفعة جمعية «${circle.name}»', body: 'اليوم موعد دفعتك (الدور ${round + 1})', at: at);
+          await reminders.schedule(id: _reminderId(circle, round, 'pay'), title: _strings().scReminderPayTitle(circle.name), body: _strings().scReminderPayBody(round + 1), at: at);
         }
         if (!circle.isRoundComplete(round)) {
           final mine = circle.myRound == round;
           if (me == null || mine) {
-            await reminders.schedule(id: _reminderId(circle, round, 'payout'), title: 'جمعية «${circle.name}»', body: mine ? 'اليوم دورك تقبض الجمعية 🎉' : 'اليوم دور ${circle.members[round].name} يقبض', at: at);
+            await reminders.schedule(id: _reminderId(circle, round, 'payout'), title: _strings().scReminderPayoutTitle(circle.name), body: mine ? _strings().scReminderMyPayoutBody : _strings().scReminderPayoutBody(circle.members[round].name), at: at);
           }
         }
       }

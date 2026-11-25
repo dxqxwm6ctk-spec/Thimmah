@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- نصوص الطرف الأصلي (إشعار «رسائل الدفع»). العربية افتراضية لأن التطبيق
+     عربي أولاً؛ أجهزة لغتها إنجليزية بتاخد values-en. -->
+<resources>
+    <string name="payment_capture_channel">رسائل الدفع</string>
+    <string name="payment_capture_channel_description">تنبيه لما نلتقط رسالة دفع من البنك لتأكيدها</string>
+    <string name="payment_capture_title">رصدنا عملية دفع</string>
+    <string name="payment_capture_body_single">اضغط لمراجعتها وتسجيلها بذمّتي</string>
+    <string name="payment_capture_body_many">%1$d عمليات بانتظار التأكيد — اضغط للمراجعة</string>
+    <string name="payment_capture_service_label">ذمّتي — رسائل الدفع</string>
+</resources>

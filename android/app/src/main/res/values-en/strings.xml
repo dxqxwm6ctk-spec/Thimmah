@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="payment_capture_channel">Payment messages</string>
+    <string name="payment_capture_channel_description">Alerts when a bank payment message is captured for you to confirm</string>
+    <string name="payment_capture_title">Payment detected</string>
+    <string name="payment_capture_body_single">Tap to review and record it in Thimmah</string>
+    <string name="payment_capture_body_many">%1$d transactions waiting — tap to review</string>
+    <string name="payment_capture_service_label">Thimmah — payment messages</string>
+</resources>

@@ -102,8 +102,8 @@ class PaymentNotificationListener : NotificationListenerService() {
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 manager.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "رسائل الدفع", NotificationManager.IMPORTANCE_DEFAULT).apply {
-                        description = "تنبيه لما نلتقط رسالة دفع من البنك لتأكيدها"
+                    NotificationChannel(CHANNEL_ID, context.getString(R.string.payment_capture_channel), NotificationManager.IMPORTANCE_DEFAULT).apply {
+                        description = context.getString(R.string.payment_capture_channel_description)
                     },
                 )
             }
@@ -125,8 +125,8 @@ class PaymentNotificationListener : NotificationListenerService() {
             }
             val notification = builder
                 .setSmallIcon(R.mipmap.ic_launcher)
-                .setContentTitle("رصدنا عملية دفع")
-                .setContentText(if (count > 1) "$count عمليات بانتظار التأكيد — اضغط للمراجعة" else "اضغط لمراجعتها وتسجيلها بذمّتي")
+                .setContentTitle(context.getString(R.string.payment_capture_title))
+                .setContentText(if (count > 1) context.getString(R.string.payment_capture_body_many, count) else context.getString(R.string.payment_capture_body_single))
                 .setContentIntent(pending)
                 .setAutoCancel(true)
                 .build()

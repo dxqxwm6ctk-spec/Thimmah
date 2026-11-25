@@ -1537,4 +1537,146 @@
   ,"pcRecordedBillPaid": "تم التسجيل وتعليم الفاتورة مدفوعة"
   ,"pcRecorded": "تم تسجيل العملية"
   ,"pcBillNote": "فاتورة: {name}"
+  ,"scJoinByCode": "انضم برمز"
+  ,"scNewCircle": "جمعية جديدة"
+  ,"scFinishedCircles": "جمعيات منتهية"
+  ,"scEmptyTitle": "نظّم جمعيتك"
+  ,"scEmptyBody": "سجّل الأعضاء وترتيب القبض، وتابع مين دفع بكل دور. منذكّرك بموعد دفعتك ويوم قبضك، وبتظهر كلها بالتقويم."
+  ,"scCreateCircle": "أنشئ جمعية"
+  ,"scCardSubtitle": "{count} أعضاء · {amount} {frequency}"
+  ,"scPerRound": "لكل دور"
+  ,"scFinished": "خلصت الجمعية ✔ — {rounds} أدوار"
+  ,"scCurrentRound": "الدور {round} من {rounds}: {name} · {date}"
+  ,"scYourTurnNow": "دورك الآن"
+  ,"scYourTurnOn": "دورك {date}"
+  ,"scWeekly": "أسبوعياً"
+  ,"scBiweekly": "كل أسبوعين"
+  ,"scMonthly": "شهرياً"
+  ,"scInvalidCode": "الرمز غير صحيح أو انتهت صلاحيته"
+  ,"scJoinTitle": "انضم لجمعية"
+  ,"scJoinNeedsLogin": "سجّل دخولك حتى تنضم لجمعية وتشوف دفعاتها."
+  ,"scSignIn": "تسجيل الدخول"
+  ,"scJoinPrompt": "اكتب رمز الدعوة اللي بعتلك ياه منظّم الجمعية."
+  ,"scOrganizerSuffix": " · المنظّم {name}"
+  ,"scWhoAreYou": "إنت مين بالجمعية؟"
+  ,"scAlreadyJoined": "انضم مسبقاً"
+  ,"scRoundN": "الدور {round}"
+  ,"scJoinAction": "انضم للجمعية"
+  ,"scMe": "أنا"
+  ,"scContactsFailed": "ما قدرنا نفتح جهات الاتصال"
+  ,"scNoMorePeople": "ما في أشخاص إضافيين بقائمة «الناس»"
+  ,"scAdd": "إضافة"
+  ,"scShuffled": "تمت القرعة — رتّبنا الأدوار عشوائياً"
+  ,"scMemberName": "اسم العضو"
+  ,"scSave": "حفظ"
+  ,"scEditCircle": "تعديل الجمعية"
+  ,"scCircleName": "اسم الجمعية"
+  ,"scCircleNameHint": "مثلاً: جمعية الشغل"
+  ,"scContribution": "دفعة كل عضو"
+  ,"scFirstRoundDate": "تاريخ أول دور"
+  ,"scFormSummary": "{rounds} أدوار · كل دور بيقبض {pot} · آخر دور {date}"
+  ,"scMembersInOrder": "الأعضاء بترتيب القبض ({count})"
+  ,"scDraw": "قرعة"
+  ,"scReorderHint": "اسحب ⠿ لتغيير الترتيب · اضغط على العضو لتعديل اسمه"
+  ,"scReorderWarning": "تنبيه: تغيير الترتيب بعد تسجيل دفعات بيغيّر مين صاحب كل دور."
+  ,"scThisIsMe": "هذا أنا"
+  ,"scRemove": "حذف"
+  ,"scNewMemberHint": "اسم عضو جديد"
+  ,"scFromContacts": "من جهات الاتصال"
+  ,"scFromPeople": "من «الناس»"
+  ,"scRemindMe": "ذكّرني بمواعيد الدفع والقبض"
+  ,"scNotesOptional": "ملاحظات (اختياري)"
+  ,"scCreateAction": "إنشاء الجمعية"
+  ,"scSaveChanges": "حفظ التعديلات"
+  ,"scNotFound": "الجمعية غير موجودة"
+  ,"scInviteMembers": "دعوة الأعضاء"
+  ,"scShareSummary": "مشاركة ملخّص"
+  ,"scEdit": "تعديل"
+  ,"scLeaveCircle": "مغادرة الجمعية"
+  ,"scDeleteCircle": "حذف الجمعية"
+  ,"scRounds": "الأدوار"
+  ,"scLeaveConfirmTitle": "مغادرة الجمعية؟"
+  ,"scDeleteConfirmTitle": "حذف الجمعية؟"
+  ,"scLeaveConfirmBody": "رح تختفي «{name}» من جهازك. الجمعية بتضل عند المنظّم وباقي الأعضاء."
+  ,"scDeleteSharedBody": "رح تنحذف «{name}» عند كل الأعضاء مع سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف."
+  ,"scDeleteBody": "رح تنحذف «{name}» وكل سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف."
+  ,"scLeave": "مغادرة"
+  ,"scDelete": "حذف"
+  ,"scSharedOrganizer": "جمعية مشتركة — إنت المنظّم. الأعضاء بيشوفوا التحديثات على أجهزتهم."
+  ,"scSharedRemoved": "جمعية مشتركة — خانتك انشالت من الجمعية، فيك تغادرها."
+  ,"scSharedMember": "جمعية مشتركة — بتقدر تعلّم دفعتك إنت، والباقي عند المنظّم."
+  ,"scShareTitle": "شارك الجمعية مع الأعضاء"
+  ,"scShareNeedsLogin": "حتى يشوف كل عضو الجمعية ودفعاته على جهازه، لازم تسجّل دخولك أول. لحد هداك فيك تشارك ملخّصاً نصّياً."
+  ,"scLater": "لاحقاً"
+  ,"scInviteHowTo": "كل عضو بيفتح ذمّتي ← الجمعيات ← «انضم برمز»، وبيختار اسمه من القائمة."
+  ,"scRetry": "إعادة المحاولة"
+  ,"scValid7Days": "صالح لمدة 7 أيام"
+  ,"scSendInvite": "أرسل الدعوة"
+  ,"scInviteMessage": "انضم لجمعية «{name}» على ذمّتي.\nرمز الدعوة: {code}\nأو افتح الرابط: thimmah://app/circles/join?code={code}"
+  ,"scNewCode": "رمز جديد"
+  ,"scPotPerRound": "المبلغ لكل دور"
+  ,"scStatContribution": "الدفعة"
+  ,"scStatProgress": "التقدّم"
+  ,"scStatMyTurn": "دوري"
+  ,"scYourPayout": "دورك تقبض 🎉"
+  ,"scRecipient": "يقبض: {name}"
+  ,"scPaidCount": "دفع {paid} من {total}"
+  ,"scUnmarkAll": "إلغاء تعليم الكل"
+  ,"scMarkAllPaid": "علّم الكل دافع"
+  ,"scRoundPaidOut": "انسلّم مبلغ هالدور"
+  ,"scOrganizerConfirmsPayout": "المنظّم بيأكّد تسليم المبلغ"
+  ,"scPaidOutToYouUndo": "انسلّم المبلغ لك (تراجع)"
+  ,"scPaidOutToUndo": "انسلّم المبلغ لـ {name} (تراجع)"
+  ,"scIReceivedPayout": "استلمت مبلغ الجمعية"
+  ,"scHandedOver": "تم تسليم {amount} لـ{name}"
+  ,"scNameIsMe": "{name} (أنا)"
+  ,"scPaid": "دفع"
+  ,"scNotPaidYet": "لسا ما دفع"
+  ,"scRemindToPay": "تذكير بالدفع"
+  ,"scReminderMessage": "مرحبا {name}، تذكير بدفعة جمعية «{circle}» (الدور {round}): {amount}"
+  ,"scRecordPayoutTitle": "تسجيل القبض بالمال؟"
+  ,"scRecordPaymentTitle": "تسجيل دفعتك بالمال؟"
+  ,"scRecordIncomeBody": "دخل بقيمة {amount} تحت تصنيف «{category}»."
+  ,"scRecordExpenseBody": "مصروف بقيمة {amount} تحت تصنيف «{category}»."
+  ,"scNo": "لا"
+  ,"scRecordedInMoney": "انسجّلت بالمال"
+  ,"scEventMyPayment": "دفعتك · الدور {round}"
+  ,"scEventMyPayout": "دورك تقبض"
+  ,"scNotePayout": "قبض جمعية: {name}"
+  ,"scNotePayment": "دفعة جمعية: {name} (الدور {round})"
+  ,"scReminderPayTitle": "دفعة جمعية «{name}»"
+  ,"scReminderPayBody": "اليوم موعد دفعتك (الدور {round})"
+  ,"scReminderPayoutTitle": "جمعية «{name}»"
+  ,"scReminderMyPayoutBody": "اليوم دورك تقبض الجمعية 🎉"
+  ,"scReminderPayoutBody": "اليوم دور {name} يقبض"
+  ,"@scCardSubtitle": {
+    "placeholders": { "count": {"type": "Object"}, "amount": {"type": "Object"}, "frequency": {"type": "Object"} }
+  }
+  ,"@scCurrentRound": {
+    "placeholders": { "round": {"type": "Object"}, "rounds": {"type": "Object"}, "name": {"type": "Object"}, "date": {"type": "Object"} }
+  }
+  ,"@scFormSummary": {
+    "placeholders": { "rounds": {"type": "Object"}, "pot": {"type": "Object"}, "date": {"type": "Object"} }
+  }
+  ,"@scInviteMessage": {
+    "placeholders": { "name": {"type": "Object"}, "code": {"type": "Object"} }
+  }
+  ,"@scPaidCount": {
+    "placeholders": { "paid": {"type": "Object"}, "total": {"type": "Object"} }
+  }
+  ,"@scHandedOver": {
+    "placeholders": { "amount": {"type": "Object"}, "name": {"type": "Object"} }
+  }
+  ,"@scReminderMessage": {
+    "placeholders": { "name": {"type": "Object"}, "circle": {"type": "Object"}, "round": {"type": "Object"}, "amount": {"type": "Object"} }
+  }
+  ,"@scRecordIncomeBody": {
+    "placeholders": { "amount": {"type": "Object"}, "category": {"type": "Object"} }
+  }
+  ,"@scRecordExpenseBody": {
+    "placeholders": { "amount": {"type": "Object"}, "category": {"type": "Object"} }
+  }
+  ,"@scNotePayment": {
+    "placeholders": { "name": {"type": "Object"}, "round": {"type": "Object"} }
+  }
 }

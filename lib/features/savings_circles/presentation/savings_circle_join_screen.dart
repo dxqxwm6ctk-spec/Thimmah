@@ -9,6 +9,7 @@ import '../data/shared_circle_repository.dart';
 import '../domain/savings_circle.dart';
 import 'savings_circle_controller.dart';
 import 'savings_circles_screen.dart' show circleFrequencyLabel;
+import '../../../l10n/app_localizations.dart';
 
 /// الانضمام لجمعية مشتركة برمز دعوة (أو رابط thimmah://app/circles/join?code=…):
 /// معاينة الجمعية ← اختيار «أنا مين» من الأعضاء ← انضمام.
@@ -53,7 +54,7 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
       if (!mounted) return;
       setState(() {
         _preview = preview;
-        _error = preview == null ? 'الرمز غير صحيح أو انتهت صلاحيته' : null;
+        _error = preview == null ? context.l10n.scInvalidCode : null;
       });
     } catch (error) {
       if (mounted) setState(() => _error = error is FormatException ? error.message : userFacingError(error));
@@ -91,7 +92,7 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
     final muted = AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness));
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
-      appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: const Text('انضم لجمعية')),
+      appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: Text(context.l10n.scJoinTitle)),
       body: SafeArea(
         child: !canShare
             ? Padding(
@@ -99,15 +100,15 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                   Icon(Icons.lock_outline_rounded, size: 40, color: AppTheme.textMutedOn(brightness)),
                   const SizedBox(height: 12),
-                  Text('سجّل دخولك حتى تنضم لجمعية وتشوف دفعاتها.', textAlign: TextAlign.center, style: muted),
+                  Text(context.l10n.scJoinNeedsLogin, textAlign: TextAlign.center, style: muted),
                   const SizedBox(height: 16),
-                  FilledButton(onPressed: () => context.go('/auth'), child: const Text('تسجيل الدخول')),
+                  FilledButton(onPressed: () => context.go('/auth'), child: Text(context.l10n.scSignIn)),
                 ]),
               )
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
-                  Text('اكتب رمز الدعوة اللي بعتلك ياه منظّم الجمعية.', style: muted),
+                  Text(context.l10n.scJoinPrompt, style: muted),
                   const SizedBox(height: 12),
                   TextField(
                     controller: _code,
@@ -137,7 +138,7 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Text(preview.name, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
                             Text(
-                              '${formatMoney(preview.contribution)} ${circleFrequencyLabel(CircleFrequency.values.asNameMap()[preview.frequency] ?? CircleFrequency.monthly)} · ${preview.members.length} أعضاء${preview.creatorName.isNotEmpty ? ' · المنظّم ${preview.creatorName}' : ''}',
+                              context.l10n.scCardSubtitle(preview.members.length, formatMoney(preview.contribution), circleFrequencyLabel(context.l10n, CircleFrequency.values.asNameMap()[preview.frequency] ?? CircleFrequency.monthly)) + (preview.creatorName.isNotEmpty ? context.l10n.scOrganizerSuffix(preview.creatorName) : ''),
                               style: AppTheme.labelStyle.copyWith(fontSize: 12),
                             ),
                           ]),
@@ -145,7 +146,7 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
                       ]),
                     ),
                     const SizedBox(height: 18),
-                    Text('إنت مين بالجمعية؟', style: AppTheme.sectionStyle),
+                    Text(context.l10n.scWhoAreYou, style: AppTheme.sectionStyle),
                     const SizedBox(height: 8),
                     RadioGroup<String>(
                       groupValue: _memberId,
@@ -156,14 +157,14 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
                             value: id,
                             enabled: !preview.claimed.contains(id),
                             title: Text(name),
-                            subtitle: Text(preview.claimed.contains(id) ? 'انضم مسبقاً' : 'الدور ${index + 1}', style: AppTheme.labelStyle.copyWith(fontSize: 12)),
+                            subtitle: Text(preview.claimed.contains(id) ? context.l10n.scAlreadyJoined : context.l10n.scRoundN(index + 1), style: AppTheme.labelStyle.copyWith(fontSize: 12)),
                           ),
                       ]),
                     ),
                     const SizedBox(height: 16),
                     FilledButton(
                       onPressed: _memberId == null || _busy ? null : _join,
-                      child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('انضم للجمعية'),
+                      child: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.scJoinAction),
                     ),
                   ],
                 ],
@@ -171,4 +172,9 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
       ),
     );
   }
+}
+
+/// اختصار للترجمات داخل هالملف.
+extension on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
 }

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thimmah/core/settings/settings_controller.dart';
 import 'package:thimmah/core/theme/app_theme.dart';
@@ -19,13 +20,17 @@ import 'package:thimmah/features/savings_circles/domain/savings_circle.dart';
 import 'package:thimmah/features/savings_circles/presentation/savings_circle_controller.dart';
 import 'package:thimmah/features/savings_circles/presentation/savings_circle_detail_screen.dart';
 import 'package:thimmah/features/savings_circles/presentation/savings_circle_form_screen.dart';
+import 'package:thimmah/features/savings_circles/presentation/savings_circle_join_screen.dart';
 import 'package:thimmah/features/savings_circles/presentation/savings_circles_screen.dart';
 import 'package:thimmah/l10n/app_localizations.dart';
 
 /// فحص دخاني لشاشات التقويم والجمعيات ورسائل الدفع بمقاسَي هاتف وبالوضعين —
 /// أي تجاوز تخطيط (overflow) أو استثناء بيُفشل الاختبار.
 void main() {
-  setUpAll(() => initializeDateFormatting('ar'));
+  setUpAll(() async {
+    await initializeDateFormatting('ar');
+    await initializeDateFormatting('en');
+  });
 
   late String circleId;
 
@@ -59,7 +64,10 @@ void main() {
     return container;
   }
 
-  Future<void> pump(WidgetTester tester, ProviderContainer container, String location, Size size, ThemeMode mode) async {
+  Future<void> pump(WidgetTester tester, ProviderContainer container, String location, Size size, ThemeMode mode, {String locale = 'ar'}) async {
+    // نفس ThimmahApp: formatDate/formatMoney بيتبعوا لغة الواجهة عبر Intl.defaultLocale.
+    Intl.defaultLocale = locale;
+    addTearDown(() => Intl.defaultLocale = 'ar');
     tester.view.physicalSize = size * 3;
     tester.view.devicePixelRatio = 3;
     addTearDown(tester.view.reset);
@@ -68,6 +76,7 @@ void main() {
       GoRoute(path: '/captures', builder: (_, _) => const CapturedPaymentsScreen()),
       GoRoute(path: '/circles', builder: (_, _) => const SavingsCirclesScreen()),
       GoRoute(path: '/circles/new', builder: (_, _) => const SavingsCircleFormScreen()),
+      GoRoute(path: '/circles/join', builder: (_, state) => SavingsCircleJoinScreen(initialCode: state.uri.queryParameters['code'])),
       GoRoute(path: '/circles/:id', builder: (_, state) => SavingsCircleDetailScreen(circleId: state.pathParameters['id']!)),
       GoRoute(path: '/circles/:id/edit', builder: (_, state) => SavingsCircleFormScreen(circleId: state.pathParameters['id']!)),
     ]);
@@ -78,7 +87,7 @@ void main() {
         theme: AppTheme.light,
         darkTheme: AppTheme.dark,
         themeMode: mode,
-        locale: const Locale('ar'),
+        locale: Locale(locale),
         supportedLocales: AppLocalizations.supportedLocales,
         localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
       ),
@@ -112,5 +121,20 @@ void main() {
     addTearDown(container!.dispose);
     await pump(tester, container, '/captures', const Size(390, 844), ThemeMode.light);
     expect(find.text('تطابق فاتورة: كهرباء'), findsOneWidget);
+  });
+
+  testWidgets('new screens render in English without Arabic UI text', (tester) async {
+    final container = await tester.runAsync(seeded);
+    addTearDown(container!.dispose);
+    final arabic = RegExp('[؀-ۿ]');
+    // نصوص المستخدم نفسه (أسماء الجمعية والأعضاء ونص الرسالة) ورمز العملة من formatMoney — منتجاهلها.
+    const userData = ['د.أ', 'جمعية الشغل', 'أحمد', 'سارة', 'أنا', 'تم خصم', 'كهرباء', 'البنك العربي', 'Arab Bank'];
+    for (final (location, expected) in [('/captures', 'Payment messages'), ('/circles', 'Savings circles'), ('/circles/new', 'New circle'), ('/circles/$circleId', 'Rounds'), ('/circles/join', 'Join a circle')]) {
+      await pump(tester, container, location, const Size(390, 844), ThemeMode.light, locale: 'en');
+      expect(tester.takeException(), isNull, reason: location);
+      expect(find.text(expected), findsWidgets, reason: location);
+      final leaked = tester.widgetList<Text>(find.byType(Text)).map((text) => text.data ?? text.textSpan?.toPlainText() ?? '').where((value) => arabic.hasMatch(value) && !userData.any(value.contains)).toList();
+      expect(leaked, isEmpty, reason: 'Arabic UI text on $location in English');
+    }
   });
 }

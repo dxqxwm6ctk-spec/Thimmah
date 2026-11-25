@@ -112,7 +112,10 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      builder: (_) => _ConfirmSheet(payment: payment, finance: finance),
+      builder: (_) {
+        final bill = matchUnpaidBill(payment, finance.bills);
+        return _ConfirmSheet(payment: payment, finance: finance, initialNote: bill != null ? context.l10n.pcBillNote(bill.name) : payment.title);
+      },
     );
   }
 }
@@ -280,9 +283,10 @@ class _PaymentCardState extends State<_PaymentCard> {
 }
 
 class _ConfirmSheet extends ConsumerStatefulWidget {
-  const _ConfirmSheet({required this.payment, required this.finance});
+  const _ConfirmSheet({required this.payment, required this.finance, required this.initialNote});
   final CapturedPayment payment;
   final FinanceSnapshot finance;
+  final String initialNote;
 
   @override
   ConsumerState<_ConfirmSheet> createState() => _ConfirmSheetState();
@@ -307,7 +311,8 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
     final bill = matchUnpaidBill(payment, finance.bills);
     _billId = bill?.id;
     _accountId = (bill != null && finance.accounts.any((item) => item.id == bill.accountId)) ? bill.accountId : finance.accounts.first.id;
-    _note = TextEditingController(text: bill != null ? context.l10n.pcBillNote(bill.name) : payment.title);
+    // النص جاهز من الشاشة الأم — الترجمة ما بتنقرأ بـinitState.
+    _note = TextEditingController(text: widget.initialNote);
     _categoryId = bill?.categoryId ?? suggestCategoryFor(note: _note.text, type: _type, history: finance.transactions);
     if (!_categories.any((item) => item.id == _categoryId)) _categoryId = null;
   }

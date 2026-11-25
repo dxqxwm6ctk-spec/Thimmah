@@ -4716,4 +4716,409 @@ class AppLocalizationsEn extends AppLocalizations {
   String pcBillNote(Object name) {
     return 'Bill: $name';
   }
+
+  @override
+  String get scJoinByCode => 'Join with code';
+
+  @override
+  String get scNewCircle => 'New circle';
+
+  @override
+  String get scFinishedCircles => 'Finished circles';
+
+  @override
+  String get scEmptyTitle => 'Organize your savings circle';
+
+  @override
+  String get scEmptyBody =>
+      'Add the members and payout order, and track who paid each round. We\'ll remind you of your payment dates and payout day, and everything shows on the calendar.';
+
+  @override
+  String get scCreateCircle => 'Create a circle';
+
+  @override
+  String scCardSubtitle(Object count, Object amount, Object frequency) {
+    return '$count members · $amount $frequency';
+  }
+
+  @override
+  String get scPerRound => 'per round';
+
+  @override
+  String scFinished(Object rounds) {
+    return 'Circle finished ✔ — $rounds rounds';
+  }
+
+  @override
+  String scCurrentRound(Object round, Object rounds, Object name, Object date) {
+    return 'Round $round of $rounds: $name · $date';
+  }
+
+  @override
+  String get scYourTurnNow => 'Your turn now';
+
+  @override
+  String scYourTurnOn(Object date) {
+    return 'Your turn $date';
+  }
+
+  @override
+  String get scWeekly => 'weekly';
+
+  @override
+  String get scBiweekly => 'every 2 weeks';
+
+  @override
+  String get scMonthly => 'monthly';
+
+  @override
+  String get scInvalidCode => 'The code is wrong or has expired';
+
+  @override
+  String get scJoinTitle => 'Join a circle';
+
+  @override
+  String get scJoinNeedsLogin =>
+      'Sign in to join a circle and see its payments.';
+
+  @override
+  String get scSignIn => 'Sign in';
+
+  @override
+  String get scJoinPrompt =>
+      'Enter the invite code the circle organizer sent you.';
+
+  @override
+  String scOrganizerSuffix(Object name) {
+    return ' · organized by $name';
+  }
+
+  @override
+  String get scWhoAreYou => 'Which member are you?';
+
+  @override
+  String get scAlreadyJoined => 'Already joined';
+
+  @override
+  String scRoundN(Object round) {
+    return 'Round $round';
+  }
+
+  @override
+  String get scJoinAction => 'Join the circle';
+
+  @override
+  String get scMe => 'Me';
+
+  @override
+  String get scContactsFailed => 'Couldn\'t open your contacts';
+
+  @override
+  String get scNoMorePeople => 'No more people in your People list';
+
+  @override
+  String get scAdd => 'Add';
+
+  @override
+  String get scShuffled => 'Draw done — the order was shuffled';
+
+  @override
+  String get scMemberName => 'Member name';
+
+  @override
+  String get scSave => 'Save';
+
+  @override
+  String get scEditCircle => 'Edit circle';
+
+  @override
+  String get scCircleName => 'Circle name';
+
+  @override
+  String get scCircleNameHint => 'e.g. Work circle';
+
+  @override
+  String get scContribution => 'Contribution per member';
+
+  @override
+  String get scFirstRoundDate => 'First round date';
+
+  @override
+  String scFormSummary(Object rounds, Object pot, Object date) {
+    return '$rounds rounds · each round pays $pot · last round $date';
+  }
+
+  @override
+  String scMembersInOrder(Object count) {
+    return 'Members in payout order ($count)';
+  }
+
+  @override
+  String get scDraw => 'Draw';
+
+  @override
+  String get scReorderHint => 'Drag ⠿ to reorder · tap a member to rename';
+
+  @override
+  String get scReorderWarning =>
+      'Note: reordering after payments are recorded changes who owns each round.';
+
+  @override
+  String get scThisIsMe => 'This is me';
+
+  @override
+  String get scRemove => 'Remove';
+
+  @override
+  String get scNewMemberHint => 'New member name';
+
+  @override
+  String get scFromContacts => 'From contacts';
+
+  @override
+  String get scFromPeople => 'From People';
+
+  @override
+  String get scRemindMe => 'Remind me of payment and payout dates';
+
+  @override
+  String get scNotesOptional => 'Notes (optional)';
+
+  @override
+  String get scCreateAction => 'Create circle';
+
+  @override
+  String get scSaveChanges => 'Save changes';
+
+  @override
+  String get scNotFound => 'Circle not found';
+
+  @override
+  String get scInviteMembers => 'Invite members';
+
+  @override
+  String get scShareSummary => 'Share summary';
+
+  @override
+  String get scEdit => 'Edit';
+
+  @override
+  String get scLeaveCircle => 'Leave circle';
+
+  @override
+  String get scDeleteCircle => 'Delete circle';
+
+  @override
+  String get scRounds => 'Rounds';
+
+  @override
+  String get scLeaveConfirmTitle => 'Leave this circle?';
+
+  @override
+  String get scDeleteConfirmTitle => 'Delete this circle?';
+
+  @override
+  String scLeaveConfirmBody(Object name) {
+    return '\"$name\" will be removed from your device. The circle stays with the organizer and other members.';
+  }
+
+  @override
+  String scDeleteSharedBody(Object name) {
+    return '\"$name\" and its payment history will be deleted for all members. Transactions you recorded in Money are kept.';
+  }
+
+  @override
+  String scDeleteBody(Object name) {
+    return '\"$name\" and its payment history will be deleted. Transactions you recorded in Money are kept.';
+  }
+
+  @override
+  String get scLeave => 'Leave';
+
+  @override
+  String get scDelete => 'Delete';
+
+  @override
+  String get scSharedOrganizer =>
+      'Shared circle — you\'re the organizer. Members see updates on their devices.';
+
+  @override
+  String get scSharedRemoved =>
+      'Shared circle — your spot was removed. You can leave it.';
+
+  @override
+  String get scSharedMember =>
+      'Shared circle — you can mark your own payment; everything else is up to the organizer.';
+
+  @override
+  String get scShareTitle => 'Share the circle with members';
+
+  @override
+  String get scShareNeedsLogin =>
+      'To let every member see the circle and their payments on their own phone, sign in first. Meanwhile you can share a text summary.';
+
+  @override
+  String get scLater => 'Later';
+
+  @override
+  String get scInviteHowTo =>
+      'Each member opens Thimmah → Savings circles → \"Join with code\" and picks their name from the list.';
+
+  @override
+  String get scRetry => 'Try again';
+
+  @override
+  String get scValid7Days => 'Valid for 7 days';
+
+  @override
+  String get scSendInvite => 'Send invite';
+
+  @override
+  String scInviteMessage(Object name, Object code) {
+    return 'Join the \"$name\" savings circle on Thimmah.\nInvite code: $code\nOr open: thimmah://app/circles/join?code=$code';
+  }
+
+  @override
+  String get scNewCode => 'New code';
+
+  @override
+  String get scPotPerRound => 'Payout per round';
+
+  @override
+  String get scStatContribution => 'Contribution';
+
+  @override
+  String get scStatProgress => 'Progress';
+
+  @override
+  String get scStatMyTurn => 'My turn';
+
+  @override
+  String get scYourPayout => 'It\'s your payout 🎉';
+
+  @override
+  String scRecipient(Object name) {
+    return 'Paid out to: $name';
+  }
+
+  @override
+  String scPaidCount(Object paid, Object total) {
+    return '$paid of $total paid';
+  }
+
+  @override
+  String get scUnmarkAll => 'Unmark all';
+
+  @override
+  String get scMarkAllPaid => 'Mark all as paid';
+
+  @override
+  String get scRoundPaidOut => 'This round\'s payout was handed over';
+
+  @override
+  String get scOrganizerConfirmsPayout => 'The organizer confirms the payout';
+
+  @override
+  String get scPaidOutToYouUndo => 'Payout received (undo)';
+
+  @override
+  String scPaidOutToUndo(Object name) {
+    return 'Paid out to $name (undo)';
+  }
+
+  @override
+  String get scIReceivedPayout => 'I received the payout';
+
+  @override
+  String scHandedOver(Object amount, Object name) {
+    return 'Handed $amount to $name';
+  }
+
+  @override
+  String scNameIsMe(Object name) {
+    return '$name (me)';
+  }
+
+  @override
+  String get scPaid => 'Paid';
+
+  @override
+  String get scNotPaidYet => 'Not paid yet';
+
+  @override
+  String get scRemindToPay => 'Payment reminder';
+
+  @override
+  String scReminderMessage(
+    Object name,
+    Object circle,
+    Object round,
+    Object amount,
+  ) {
+    return 'Hi $name, a reminder about your \"$circle\" circle payment (round $round): $amount';
+  }
+
+  @override
+  String get scRecordPayoutTitle => 'Record the payout in Money?';
+
+  @override
+  String get scRecordPaymentTitle => 'Record your payment in Money?';
+
+  @override
+  String scRecordIncomeBody(Object amount, Object category) {
+    return 'Income of $amount under the \"$category\" category.';
+  }
+
+  @override
+  String scRecordExpenseBody(Object amount, Object category) {
+    return 'Expense of $amount under the \"$category\" category.';
+  }
+
+  @override
+  String get scNo => 'No';
+
+  @override
+  String get scRecordedInMoney => 'Recorded in Money';
+
+  @override
+  String scEventMyPayment(Object round) {
+    return 'Your payment · round $round';
+  }
+
+  @override
+  String get scEventMyPayout => 'Your payout';
+
+  @override
+  String scNotePayout(Object name) {
+    return 'Circle payout: $name';
+  }
+
+  @override
+  String scNotePayment(Object name, Object round) {
+    return 'Circle payment: $name (round $round)';
+  }
+
+  @override
+  String scReminderPayTitle(Object name) {
+    return '\"$name\" circle payment';
+  }
+
+  @override
+  String scReminderPayBody(Object round) {
+    return 'Your payment is due today (round $round)';
+  }
+
+  @override
+  String scReminderPayoutTitle(Object name) {
+    return '\"$name\" circle';
+  }
+
+  @override
+  String get scReminderMyPayoutBody =>
+      'Today it\'s your turn to receive the payout 🎉';
+
+  @override
+  String scReminderPayoutBody(Object name) {
+    return 'Today is $name\'s payout';
+  }
 }

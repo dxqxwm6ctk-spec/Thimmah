@@ -8155,6 +8155,683 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'فاتورة: {name}'**
   String pcBillNote(Object name);
+
+  /// No description provided for @scJoinByCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم برمز'**
+  String get scJoinByCode;
+
+  /// No description provided for @scNewCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعية جديدة'**
+  String get scNewCircle;
+
+  /// No description provided for @scFinishedCircles.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعيات منتهية'**
+  String get scFinishedCircles;
+
+  /// No description provided for @scEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نظّم جمعيتك'**
+  String get scEmptyTitle;
+
+  /// No description provided for @scEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل الأعضاء وترتيب القبض، وتابع مين دفع بكل دور. منذكّرك بموعد دفعتك ويوم قبضك، وبتظهر كلها بالتقويم.'**
+  String get scEmptyBody;
+
+  /// No description provided for @scCreateCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنشئ جمعية'**
+  String get scCreateCircle;
+
+  /// No description provided for @scCardSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count} أعضاء · {amount} {frequency}'**
+  String scCardSubtitle(Object count, Object amount, Object frequency);
+
+  /// No description provided for @scPerRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'لكل دور'**
+  String get scPerRound;
+
+  /// No description provided for @scFinished.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلصت الجمعية ✔ — {rounds} أدوار'**
+  String scFinished(Object rounds);
+
+  /// No description provided for @scCurrentRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور {round} من {rounds}: {name} · {date}'**
+  String scCurrentRound(Object round, Object rounds, Object name, Object date);
+
+  /// No description provided for @scYourTurnNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك الآن'**
+  String get scYourTurnNow;
+
+  /// No description provided for @scYourTurnOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك {date}'**
+  String scYourTurnOn(Object date);
+
+  /// No description provided for @scWeekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'أسبوعياً'**
+  String get scWeekly;
+
+  /// No description provided for @scBiweekly.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل أسبوعين'**
+  String get scBiweekly;
+
+  /// No description provided for @scMonthly.
+  ///
+  /// In ar, this message translates to:
+  /// **'شهرياً'**
+  String get scMonthly;
+
+  /// No description provided for @scInvalidCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرمز غير صحيح أو انتهت صلاحيته'**
+  String get scInvalidCode;
+
+  /// No description provided for @scJoinTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم لجمعية'**
+  String get scJoinTitle;
+
+  /// No description provided for @scJoinNeedsLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك حتى تنضم لجمعية وتشوف دفعاتها.'**
+  String get scJoinNeedsLogin;
+
+  /// No description provided for @scSignIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل الدخول'**
+  String get scSignIn;
+
+  /// No description provided for @scJoinPrompt.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب رمز الدعوة اللي بعتلك ياه منظّم الجمعية.'**
+  String get scJoinPrompt;
+
+  /// No description provided for @scOrganizerSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **' · المنظّم {name}'**
+  String scOrganizerSuffix(Object name);
+
+  /// No description provided for @scWhoAreYou.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنت مين بالجمعية؟'**
+  String get scWhoAreYou;
+
+  /// No description provided for @scAlreadyJoined.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم مسبقاً'**
+  String get scAlreadyJoined;
+
+  /// No description provided for @scRoundN.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدور {round}'**
+  String scRoundN(Object round);
+
+  /// No description provided for @scJoinAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم للجمعية'**
+  String get scJoinAction;
+
+  /// No description provided for @scMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا'**
+  String get scMe;
+
+  /// No description provided for @scContactsFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح جهات الاتصال'**
+  String get scContactsFailed;
+
+  /// No description provided for @scNoMorePeople.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في أشخاص إضافيين بقائمة «الناس»'**
+  String get scNoMorePeople;
+
+  /// No description provided for @scAdd.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة'**
+  String get scAdd;
+
+  /// No description provided for @scShuffled.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت القرعة — رتّبنا الأدوار عشوائياً'**
+  String get scShuffled;
+
+  /// No description provided for @scMemberName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم العضو'**
+  String get scMemberName;
+
+  /// No description provided for @scSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get scSave;
+
+  /// No description provided for @scEditCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الجمعية'**
+  String get scEditCircle;
+
+  /// No description provided for @scCircleName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الجمعية'**
+  String get scCircleName;
+
+  /// No description provided for @scCircleNameHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'مثلاً: جمعية الشغل'**
+  String get scCircleNameHint;
+
+  /// No description provided for @scContribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة كل عضو'**
+  String get scContribution;
+
+  /// No description provided for @scFirstRoundDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ أول دور'**
+  String get scFirstRoundDate;
+
+  /// No description provided for @scFormSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'{rounds} أدوار · كل دور بيقبض {pot} · آخر دور {date}'**
+  String scFormSummary(Object rounds, Object pot, Object date);
+
+  /// No description provided for @scMembersInOrder.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأعضاء بترتيب القبض ({count})'**
+  String scMembersInOrder(Object count);
+
+  /// No description provided for @scDraw.
+  ///
+  /// In ar, this message translates to:
+  /// **'قرعة'**
+  String get scDraw;
+
+  /// No description provided for @scReorderHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسحب ⠿ لتغيير الترتيب · اضغط على العضو لتعديل اسمه'**
+  String get scReorderHint;
+
+  /// No description provided for @scReorderWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنبيه: تغيير الترتيب بعد تسجيل دفعات بيغيّر مين صاحب كل دور.'**
+  String get scReorderWarning;
+
+  /// No description provided for @scThisIsMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا أنا'**
+  String get scThisIsMe;
+
+  /// No description provided for @scRemove.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get scRemove;
+
+  /// No description provided for @scNewMemberHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم عضو جديد'**
+  String get scNewMemberHint;
+
+  /// No description provided for @scFromContacts.
+  ///
+  /// In ar, this message translates to:
+  /// **'من جهات الاتصال'**
+  String get scFromContacts;
+
+  /// No description provided for @scFromPeople.
+  ///
+  /// In ar, this message translates to:
+  /// **'من «الناس»'**
+  String get scFromPeople;
+
+  /// No description provided for @scRemindMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'ذكّرني بمواعيد الدفع والقبض'**
+  String get scRemindMe;
+
+  /// No description provided for @scNotesOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات (اختياري)'**
+  String get scNotesOptional;
+
+  /// No description provided for @scCreateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء الجمعية'**
+  String get scCreateAction;
+
+  /// No description provided for @scSaveChanges.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ التعديلات'**
+  String get scSaveChanges;
+
+  /// No description provided for @scNotFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعية غير موجودة'**
+  String get scNotFound;
+
+  /// No description provided for @scInviteMembers.
+  ///
+  /// In ar, this message translates to:
+  /// **'دعوة الأعضاء'**
+  String get scInviteMembers;
+
+  /// No description provided for @scShareSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة ملخّص'**
+  String get scShareSummary;
+
+  /// No description provided for @scEdit.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get scEdit;
+
+  /// No description provided for @scLeaveCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة الجمعية'**
+  String get scLeaveCircle;
+
+  /// No description provided for @scDeleteCircle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الجمعية'**
+  String get scDeleteCircle;
+
+  /// No description provided for @scRounds.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأدوار'**
+  String get scRounds;
+
+  /// No description provided for @scLeaveConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة الجمعية؟'**
+  String get scLeaveConfirmTitle;
+
+  /// No description provided for @scDeleteConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف الجمعية؟'**
+  String get scDeleteConfirmTitle;
+
+  /// No description provided for @scLeaveConfirmBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تختفي «{name}» من جهازك. الجمعية بتضل عند المنظّم وباقي الأعضاء.'**
+  String scLeaveConfirmBody(Object name);
+
+  /// No description provided for @scDeleteSharedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تنحذف «{name}» عند كل الأعضاء مع سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.'**
+  String scDeleteSharedBody(Object name);
+
+  /// No description provided for @scDeleteBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تنحذف «{name}» وكل سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.'**
+  String scDeleteBody(Object name);
+
+  /// No description provided for @scLeave.
+  ///
+  /// In ar, this message translates to:
+  /// **'مغادرة'**
+  String get scLeave;
+
+  /// No description provided for @scDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get scDelete;
+
+  /// No description provided for @scSharedOrganizer.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعية مشتركة — إنت المنظّم. الأعضاء بيشوفوا التحديثات على أجهزتهم.'**
+  String get scSharedOrganizer;
+
+  /// No description provided for @scSharedRemoved.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعية مشتركة — خانتك انشالت من الجمعية، فيك تغادرها.'**
+  String get scSharedRemoved;
+
+  /// No description provided for @scSharedMember.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعية مشتركة — بتقدر تعلّم دفعتك إنت، والباقي عند المنظّم.'**
+  String get scSharedMember;
+
+  /// No description provided for @scShareTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الجمعية مع الأعضاء'**
+  String get scShareTitle;
+
+  /// No description provided for @scShareNeedsLogin.
+  ///
+  /// In ar, this message translates to:
+  /// **'حتى يشوف كل عضو الجمعية ودفعاته على جهازه، لازم تسجّل دخولك أول. لحد هداك فيك تشارك ملخّصاً نصّياً.'**
+  String get scShareNeedsLogin;
+
+  /// No description provided for @scLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get scLater;
+
+  /// No description provided for @scInviteHowTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل عضو بيفتح ذمّتي ← الجمعيات ← «انضم برمز»، وبيختار اسمه من القائمة.'**
+  String get scInviteHowTo;
+
+  /// No description provided for @scRetry.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة المحاولة'**
+  String get scRetry;
+
+  /// No description provided for @scValid7Days.
+  ///
+  /// In ar, this message translates to:
+  /// **'صالح لمدة 7 أيام'**
+  String get scValid7Days;
+
+  /// No description provided for @scSendInvite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أرسل الدعوة'**
+  String get scSendInvite;
+
+  /// No description provided for @scInviteMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'انضم لجمعية «{name}» على ذمّتي.\nرمز الدعوة: {code}\nأو افتح الرابط: thimmah://app/circles/join?code={code}'**
+  String scInviteMessage(Object name, Object code);
+
+  /// No description provided for @scNewCode.
+  ///
+  /// In ar, this message translates to:
+  /// **'رمز جديد'**
+  String get scNewCode;
+
+  /// No description provided for @scPotPerRound.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ لكل دور'**
+  String get scPotPerRound;
+
+  /// No description provided for @scStatContribution.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة'**
+  String get scStatContribution;
+
+  /// No description provided for @scStatProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقدّم'**
+  String get scStatProgress;
+
+  /// No description provided for @scStatMyTurn.
+  ///
+  /// In ar, this message translates to:
+  /// **'دوري'**
+  String get scStatMyTurn;
+
+  /// No description provided for @scYourPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك تقبض 🎉'**
+  String get scYourPayout;
+
+  /// No description provided for @scRecipient.
+  ///
+  /// In ar, this message translates to:
+  /// **'يقبض: {name}'**
+  String scRecipient(Object name);
+
+  /// No description provided for @scPaidCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع {paid} من {total}'**
+  String scPaidCount(Object paid, Object total);
+
+  /// No description provided for @scUnmarkAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء تعليم الكل'**
+  String get scUnmarkAll;
+
+  /// No description provided for @scMarkAllPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'علّم الكل دافع'**
+  String get scMarkAllPaid;
+
+  /// No description provided for @scRoundPaidOut.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسلّم مبلغ هالدور'**
+  String get scRoundPaidOut;
+
+  /// No description provided for @scOrganizerConfirmsPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنظّم بيأكّد تسليم المبلغ'**
+  String get scOrganizerConfirmsPayout;
+
+  /// No description provided for @scPaidOutToYouUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسلّم المبلغ لك (تراجع)'**
+  String get scPaidOutToYouUndo;
+
+  /// No description provided for @scPaidOutToUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسلّم المبلغ لـ {name} (تراجع)'**
+  String scPaidOutToUndo(Object name);
+
+  /// No description provided for @scIReceivedPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'استلمت مبلغ الجمعية'**
+  String get scIReceivedPayout;
+
+  /// No description provided for @scHandedOver.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسليم {amount} لـ{name}'**
+  String scHandedOver(Object amount, Object name);
+
+  /// No description provided for @scNameIsMe.
+  ///
+  /// In ar, this message translates to:
+  /// **'{name} (أنا)'**
+  String scNameIsMe(Object name);
+
+  /// No description provided for @scPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفع'**
+  String get scPaid;
+
+  /// No description provided for @scNotPaidYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسا ما دفع'**
+  String get scNotPaidYet;
+
+  /// No description provided for @scRemindToPay.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالدفع'**
+  String get scRemindToPay;
+
+  /// No description provided for @scReminderMessage.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرحبا {name}، تذكير بدفعة جمعية «{circle}» (الدور {round}): {amount}'**
+  String scReminderMessage(
+    Object name,
+    Object circle,
+    Object round,
+    Object amount,
+  );
+
+  /// No description provided for @scRecordPayoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل القبض بالمال؟'**
+  String get scRecordPayoutTitle;
+
+  /// No description provided for @scRecordPaymentTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسجيل دفعتك بالمال؟'**
+  String get scRecordPaymentTitle;
+
+  /// No description provided for @scRecordIncomeBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'دخل بقيمة {amount} تحت تصنيف «{category}».'**
+  String scRecordIncomeBody(Object amount, Object category);
+
+  /// No description provided for @scRecordExpenseBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مصروف بقيمة {amount} تحت تصنيف «{category}».'**
+  String scRecordExpenseBody(Object amount, Object category);
+
+  /// No description provided for @scNo.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا'**
+  String get scNo;
+
+  /// No description provided for @scRecordedInMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسجّلت بالمال'**
+  String get scRecordedInMoney;
+
+  /// No description provided for @scEventMyPayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعتك · الدور {round}'**
+  String scEventMyPayment(Object round);
+
+  /// No description provided for @scEventMyPayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'دورك تقبض'**
+  String get scEventMyPayout;
+
+  /// No description provided for @scNotePayout.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبض جمعية: {name}'**
+  String scNotePayout(Object name);
+
+  /// No description provided for @scNotePayment.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة جمعية: {name} (الدور {round})'**
+  String scNotePayment(Object name, Object round);
+
+  /// No description provided for @scReminderPayTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دفعة جمعية «{name}»'**
+  String scReminderPayTitle(Object name);
+
+  /// No description provided for @scReminderPayBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم موعد دفعتك (الدور {round})'**
+  String scReminderPayBody(Object round);
+
+  /// No description provided for @scReminderPayoutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعية «{name}»'**
+  String scReminderPayoutTitle(Object name);
+
+  /// No description provided for @scReminderMyPayoutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم دورك تقبض الجمعية 🎉'**
+  String get scReminderMyPayoutBody;
+
+  /// No description provided for @scReminderPayoutBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم دور {name} يقبض'**
+  String scReminderPayoutBody(Object name);
 }
 
 class _AppLocalizationsDelegate

@@ -4745,4 +4745,407 @@ class AppLocalizationsAr extends AppLocalizations {
   String pcBillNote(Object name) {
     return 'فاتورة: $name';
   }
+
+  @override
+  String get scJoinByCode => 'انضم برمز';
+
+  @override
+  String get scNewCircle => 'جمعية جديدة';
+
+  @override
+  String get scFinishedCircles => 'جمعيات منتهية';
+
+  @override
+  String get scEmptyTitle => 'نظّم جمعيتك';
+
+  @override
+  String get scEmptyBody =>
+      'سجّل الأعضاء وترتيب القبض، وتابع مين دفع بكل دور. منذكّرك بموعد دفعتك ويوم قبضك، وبتظهر كلها بالتقويم.';
+
+  @override
+  String get scCreateCircle => 'أنشئ جمعية';
+
+  @override
+  String scCardSubtitle(Object count, Object amount, Object frequency) {
+    return '$count أعضاء · $amount $frequency';
+  }
+
+  @override
+  String get scPerRound => 'لكل دور';
+
+  @override
+  String scFinished(Object rounds) {
+    return 'خلصت الجمعية ✔ — $rounds أدوار';
+  }
+
+  @override
+  String scCurrentRound(Object round, Object rounds, Object name, Object date) {
+    return 'الدور $round من $rounds: $name · $date';
+  }
+
+  @override
+  String get scYourTurnNow => 'دورك الآن';
+
+  @override
+  String scYourTurnOn(Object date) {
+    return 'دورك $date';
+  }
+
+  @override
+  String get scWeekly => 'أسبوعياً';
+
+  @override
+  String get scBiweekly => 'كل أسبوعين';
+
+  @override
+  String get scMonthly => 'شهرياً';
+
+  @override
+  String get scInvalidCode => 'الرمز غير صحيح أو انتهت صلاحيته';
+
+  @override
+  String get scJoinTitle => 'انضم لجمعية';
+
+  @override
+  String get scJoinNeedsLogin => 'سجّل دخولك حتى تنضم لجمعية وتشوف دفعاتها.';
+
+  @override
+  String get scSignIn => 'تسجيل الدخول';
+
+  @override
+  String get scJoinPrompt => 'اكتب رمز الدعوة اللي بعتلك ياه منظّم الجمعية.';
+
+  @override
+  String scOrganizerSuffix(Object name) {
+    return ' · المنظّم $name';
+  }
+
+  @override
+  String get scWhoAreYou => 'إنت مين بالجمعية؟';
+
+  @override
+  String get scAlreadyJoined => 'انضم مسبقاً';
+
+  @override
+  String scRoundN(Object round) {
+    return 'الدور $round';
+  }
+
+  @override
+  String get scJoinAction => 'انضم للجمعية';
+
+  @override
+  String get scMe => 'أنا';
+
+  @override
+  String get scContactsFailed => 'ما قدرنا نفتح جهات الاتصال';
+
+  @override
+  String get scNoMorePeople => 'ما في أشخاص إضافيين بقائمة «الناس»';
+
+  @override
+  String get scAdd => 'إضافة';
+
+  @override
+  String get scShuffled => 'تمت القرعة — رتّبنا الأدوار عشوائياً';
+
+  @override
+  String get scMemberName => 'اسم العضو';
+
+  @override
+  String get scSave => 'حفظ';
+
+  @override
+  String get scEditCircle => 'تعديل الجمعية';
+
+  @override
+  String get scCircleName => 'اسم الجمعية';
+
+  @override
+  String get scCircleNameHint => 'مثلاً: جمعية الشغل';
+
+  @override
+  String get scContribution => 'دفعة كل عضو';
+
+  @override
+  String get scFirstRoundDate => 'تاريخ أول دور';
+
+  @override
+  String scFormSummary(Object rounds, Object pot, Object date) {
+    return '$rounds أدوار · كل دور بيقبض $pot · آخر دور $date';
+  }
+
+  @override
+  String scMembersInOrder(Object count) {
+    return 'الأعضاء بترتيب القبض ($count)';
+  }
+
+  @override
+  String get scDraw => 'قرعة';
+
+  @override
+  String get scReorderHint =>
+      'اسحب ⠿ لتغيير الترتيب · اضغط على العضو لتعديل اسمه';
+
+  @override
+  String get scReorderWarning =>
+      'تنبيه: تغيير الترتيب بعد تسجيل دفعات بيغيّر مين صاحب كل دور.';
+
+  @override
+  String get scThisIsMe => 'هذا أنا';
+
+  @override
+  String get scRemove => 'حذف';
+
+  @override
+  String get scNewMemberHint => 'اسم عضو جديد';
+
+  @override
+  String get scFromContacts => 'من جهات الاتصال';
+
+  @override
+  String get scFromPeople => 'من «الناس»';
+
+  @override
+  String get scRemindMe => 'ذكّرني بمواعيد الدفع والقبض';
+
+  @override
+  String get scNotesOptional => 'ملاحظات (اختياري)';
+
+  @override
+  String get scCreateAction => 'إنشاء الجمعية';
+
+  @override
+  String get scSaveChanges => 'حفظ التعديلات';
+
+  @override
+  String get scNotFound => 'الجمعية غير موجودة';
+
+  @override
+  String get scInviteMembers => 'دعوة الأعضاء';
+
+  @override
+  String get scShareSummary => 'مشاركة ملخّص';
+
+  @override
+  String get scEdit => 'تعديل';
+
+  @override
+  String get scLeaveCircle => 'مغادرة الجمعية';
+
+  @override
+  String get scDeleteCircle => 'حذف الجمعية';
+
+  @override
+  String get scRounds => 'الأدوار';
+
+  @override
+  String get scLeaveConfirmTitle => 'مغادرة الجمعية؟';
+
+  @override
+  String get scDeleteConfirmTitle => 'حذف الجمعية؟';
+
+  @override
+  String scLeaveConfirmBody(Object name) {
+    return 'رح تختفي «$name» من جهازك. الجمعية بتضل عند المنظّم وباقي الأعضاء.';
+  }
+
+  @override
+  String scDeleteSharedBody(Object name) {
+    return 'رح تنحذف «$name» عند كل الأعضاء مع سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.';
+  }
+
+  @override
+  String scDeleteBody(Object name) {
+    return 'رح تنحذف «$name» وكل سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.';
+  }
+
+  @override
+  String get scLeave => 'مغادرة';
+
+  @override
+  String get scDelete => 'حذف';
+
+  @override
+  String get scSharedOrganizer =>
+      'جمعية مشتركة — إنت المنظّم. الأعضاء بيشوفوا التحديثات على أجهزتهم.';
+
+  @override
+  String get scSharedRemoved =>
+      'جمعية مشتركة — خانتك انشالت من الجمعية، فيك تغادرها.';
+
+  @override
+  String get scSharedMember =>
+      'جمعية مشتركة — بتقدر تعلّم دفعتك إنت، والباقي عند المنظّم.';
+
+  @override
+  String get scShareTitle => 'شارك الجمعية مع الأعضاء';
+
+  @override
+  String get scShareNeedsLogin =>
+      'حتى يشوف كل عضو الجمعية ودفعاته على جهازه، لازم تسجّل دخولك أول. لحد هداك فيك تشارك ملخّصاً نصّياً.';
+
+  @override
+  String get scLater => 'لاحقاً';
+
+  @override
+  String get scInviteHowTo =>
+      'كل عضو بيفتح ذمّتي ← الجمعيات ← «انضم برمز»، وبيختار اسمه من القائمة.';
+
+  @override
+  String get scRetry => 'إعادة المحاولة';
+
+  @override
+  String get scValid7Days => 'صالح لمدة 7 أيام';
+
+  @override
+  String get scSendInvite => 'أرسل الدعوة';
+
+  @override
+  String scInviteMessage(Object name, Object code) {
+    return 'انضم لجمعية «$name» على ذمّتي.\nرمز الدعوة: $code\nأو افتح الرابط: thimmah://app/circles/join?code=$code';
+  }
+
+  @override
+  String get scNewCode => 'رمز جديد';
+
+  @override
+  String get scPotPerRound => 'المبلغ لكل دور';
+
+  @override
+  String get scStatContribution => 'الدفعة';
+
+  @override
+  String get scStatProgress => 'التقدّم';
+
+  @override
+  String get scStatMyTurn => 'دوري';
+
+  @override
+  String get scYourPayout => 'دورك تقبض 🎉';
+
+  @override
+  String scRecipient(Object name) {
+    return 'يقبض: $name';
+  }
+
+  @override
+  String scPaidCount(Object paid, Object total) {
+    return 'دفع $paid من $total';
+  }
+
+  @override
+  String get scUnmarkAll => 'إلغاء تعليم الكل';
+
+  @override
+  String get scMarkAllPaid => 'علّم الكل دافع';
+
+  @override
+  String get scRoundPaidOut => 'انسلّم مبلغ هالدور';
+
+  @override
+  String get scOrganizerConfirmsPayout => 'المنظّم بيأكّد تسليم المبلغ';
+
+  @override
+  String get scPaidOutToYouUndo => 'انسلّم المبلغ لك (تراجع)';
+
+  @override
+  String scPaidOutToUndo(Object name) {
+    return 'انسلّم المبلغ لـ $name (تراجع)';
+  }
+
+  @override
+  String get scIReceivedPayout => 'استلمت مبلغ الجمعية';
+
+  @override
+  String scHandedOver(Object amount, Object name) {
+    return 'تم تسليم $amount لـ$name';
+  }
+
+  @override
+  String scNameIsMe(Object name) {
+    return '$name (أنا)';
+  }
+
+  @override
+  String get scPaid => 'دفع';
+
+  @override
+  String get scNotPaidYet => 'لسا ما دفع';
+
+  @override
+  String get scRemindToPay => 'تذكير بالدفع';
+
+  @override
+  String scReminderMessage(
+    Object name,
+    Object circle,
+    Object round,
+    Object amount,
+  ) {
+    return 'مرحبا $name، تذكير بدفعة جمعية «$circle» (الدور $round): $amount';
+  }
+
+  @override
+  String get scRecordPayoutTitle => 'تسجيل القبض بالمال؟';
+
+  @override
+  String get scRecordPaymentTitle => 'تسجيل دفعتك بالمال؟';
+
+  @override
+  String scRecordIncomeBody(Object amount, Object category) {
+    return 'دخل بقيمة $amount تحت تصنيف «$category».';
+  }
+
+  @override
+  String scRecordExpenseBody(Object amount, Object category) {
+    return 'مصروف بقيمة $amount تحت تصنيف «$category».';
+  }
+
+  @override
+  String get scNo => 'لا';
+
+  @override
+  String get scRecordedInMoney => 'انسجّلت بالمال';
+
+  @override
+  String scEventMyPayment(Object round) {
+    return 'دفعتك · الدور $round';
+  }
+
+  @override
+  String get scEventMyPayout => 'دورك تقبض';
+
+  @override
+  String scNotePayout(Object name) {
+    return 'قبض جمعية: $name';
+  }
+
+  @override
+  String scNotePayment(Object name, Object round) {
+    return 'دفعة جمعية: $name (الدور $round)';
+  }
+
+  @override
+  String scReminderPayTitle(Object name) {
+    return 'دفعة جمعية «$name»';
+  }
+
+  @override
+  String scReminderPayBody(Object round) {
+    return 'اليوم موعد دفعتك (الدور $round)';
+  }
+
+  @override
+  String scReminderPayoutTitle(Object name) {
+    return 'جمعية «$name»';
+  }
+
+  @override
+  String get scReminderMyPayoutBody => 'اليوم دورك تقبض الجمعية 🎉';
+
+  @override
+  String scReminderPayoutBody(Object name) {
+    return 'اليوم دور $name يقبض';
+  }
 }
