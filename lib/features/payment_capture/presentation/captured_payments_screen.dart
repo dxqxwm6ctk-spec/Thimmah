@@ -11,6 +11,7 @@ import '../data/payment_capture_channel.dart';
 import '../domain/captured_payment.dart';
 import '../domain/payment_message_parser.dart';
 import 'payment_capture_controller.dart';
+import '../../../l10n/app_localizations.dart';
 
 /// صندوق «رسائل الدفع» — العمليات اللي اكتشفناها من رسائل البنك وتنتظر
 /// تأكيد. ما في شي بينسجّل بالمال قبل ما المستخدم يضغط «سجّل».
@@ -37,9 +38,9 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
       backgroundColor: AppTheme.screenBgOn(brightness),
       appBar: AppBar(
         backgroundColor: AppTheme.screenBgOn(brightness),
-        title: const Text('رسائل الدفع'),
+        title: Text(context.l10n.paymentMessages),
         actions: [
-          IconButton(icon: const Icon(Icons.content_paste_rounded), tooltip: 'لصق رسالة', onPressed: () => _pasteMessage(context)),
+          IconButton(icon: const Icon(Icons.content_paste_rounded), tooltip: context.l10n.pcPasteTooltip, onPressed: () => _pasteMessage(context)),
         ],
       ),
       body: RefreshIndicator(
@@ -55,13 +56,13 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
                 child: Column(children: [
                   Icon(Icons.mark_chat_read_outlined, size: 40, color: AppTheme.textMutedOn(brightness)),
                   const SizedBox(height: 10),
-                  Text('ما في عمليات جديدة', style: AppTheme.sectionStyle),
+                  Text(context.l10n.pcEmptyTitle, style: AppTheme.sectionStyle),
                   const SizedBox(height: 4),
-                  Text('لما توصلك رسالة دفع من البنك رح تظهر هون لتأكّدها.', textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+                  Text(context.l10n.pcEmptyBody, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                 ]),
               )
             else ...[
-              Text('بانتظار التأكيد (${capture.pending.length})', style: AppTheme.sectionStyle),
+              Text(context.l10n.pcPendingCount(capture.pending.length), style: AppTheme.sectionStyle),
               const SizedBox(height: 10),
               for (final payment in capture.pending)
                 _PaymentCard(
@@ -82,11 +83,11 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
     final text = await showDialog<String>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('لصق رسالة من البنك'),
-        content: TextField(controller: controller, autofocus: true, minLines: 3, maxLines: 8, decoration: const InputDecoration(hintText: 'تم خصم 25.500 د.أ من بطاقتك لدى …')),
+        title: Text(context.l10n.pcPasteTitle),
+        content: TextField(controller: controller, autofocus: true, minLines: 3, maxLines: 8, decoration: InputDecoration(hintText: context.l10n.pcPasteHint)),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: const Text('تحليل')),
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(context.l10n.commonCancel)),
+          FilledButton(onPressed: () => Navigator.pop(context, controller.text), child: Text(context.l10n.pcAnalyze)),
         ],
       ),
     );
@@ -96,7 +97,7 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
     if (!context.mounted) return;
     if (added == 0) {
       final parsed = parsePaymentMessage(text);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(parsed == null ? 'ما قدرنا نلاقي عملية دفع واضحة بهالرسالة' : 'هالرسالة انضافت قبل هيك')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(parsed == null ? context.l10n.pcNoPaymentFound : context.l10n.pcAlreadyAdded)));
     }
   }
 
@@ -104,7 +105,7 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
     final finance = ref.read(financeControllerProvider).valueOrNull;
     if (finance == null) return;
     if (finance.accounts.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أضف حساباً أولاً من شاشة المال')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.pcAddAccountFirst)));
       return;
     }
     await showModalBottomSheet<void>(
@@ -125,10 +126,10 @@ class _SetupCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final brightness = Theme.of(context).brightness;
     final (icon, title, color, bg) = switch (access) {
-      CaptureAccess.granted => (Icons.check_circle_rounded, 'الالتقاط التلقائي مفعّل', AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness)),
-      CaptureAccess.notGranted => (Icons.notifications_off_outlined, 'الالتقاط التلقائي غير مفعّل', AppTheme.brassOn(brightness), AppTheme.proBgOn(brightness)),
-      CaptureAccess.shortcuts => (Icons.auto_awesome_rounded, 'الالتقاط عبر الاختصارات', AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness)),
-      CaptureAccess.unsupported => (Icons.info_outline_rounded, 'الالتقاط التلقائي غير متاح هنا', AppTheme.textMutedOn(brightness), AppTheme.neutralBgOn(brightness)),
+      CaptureAccess.granted => (Icons.check_circle_rounded, context.l10n.pcStatusGranted, AppTheme.positiveOn(brightness), AppTheme.positiveBgOn(brightness)),
+      CaptureAccess.notGranted => (Icons.notifications_off_outlined, context.l10n.pcStatusNotGranted, AppTheme.brassOn(brightness), AppTheme.proBgOn(brightness)),
+      CaptureAccess.shortcuts => (Icons.auto_awesome_rounded, context.l10n.pcStatusShortcuts, AppTheme.neutralOn(brightness), AppTheme.neutralBgOn(brightness)),
+      CaptureAccess.unsupported => (Icons.info_outline_rounded, context.l10n.pcStatusUnsupported, AppTheme.textMutedOn(brightness), AppTheme.neutralBgOn(brightness)),
     };
     return Container(
       padding: const EdgeInsets.all(16),
@@ -149,7 +150,7 @@ class _SetupCard extends ConsumerWidget {
         Row(children: [
           Icon(Icons.lock_outline, size: 14, color: AppTheme.textMutedOn(brightness)),
           const SizedBox(width: 6),
-          Expanded(child: Text('الرسائل تُقرأ على جهازك فقط ولا تُرفع لأي خادم.', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness)))),
+          Expanded(child: Text(context.l10n.pcPrivacy, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness)))),
         ]),
       ]),
     );
@@ -159,30 +160,30 @@ class _SetupCard extends ConsumerWidget {
     final muted = AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness), height: 1.5);
     switch (access) {
       case CaptureAccess.granted:
-        return [Text('أي رسالة دفع من البنك بتوصل لهاتفك رح تظهر هون، ومعها إشعار لتأكيدها.', style: muted)];
+        return [Text(context.l10n.pcGrantedBody, style: muted)];
       case CaptureAccess.notGranted:
         return [
-          Text('اسمح لذمّتي بقراءة إشعارات تطبيق الرسائل حتى نلتقط رسائل البنك أول ما توصل. منقرأ بس الرسائل اللي فيها مبلغ وكلمات دفع، والباقي ما بينحفظ.', style: muted),
+          Text(context.l10n.pcNotGrantedBody, style: muted),
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,
             child: FilledButton.icon(
               icon: const Icon(Icons.settings_outlined, size: 18),
-              label: const Text('فعّل من الإعدادات'),
+              label: Text(context.l10n.pcEnableInSettings),
               onPressed: () => ref.read(paymentCaptureControllerProvider.notifier).openAccessSettings(),
             ),
           ),
         ];
       case CaptureAccess.shortcuts:
-        if (!expanded) return [Text('أتمتة الاختصارات بتبعتلنا رسائل البنك تلقائياً.', style: muted)];
+        if (!expanded) return [Text(context.l10n.pcShortcutsCollapsed, style: muted)];
         return [
-          Text('iPhone ما بيسمح للتطبيقات تقرأ الرسائل، بس فيك تخلّي تطبيق «الاختصارات» يبعتها لذمّتي تلقائياً (مرة وحدة بس):', style: muted),
+          Text(context.l10n.pcShortcutsIntro, style: muted),
           const SizedBox(height: 10),
-          for (final (index, step) in const [
-            'افتح تطبيق «الاختصارات» ← «الأتمتة» ← «أتمتة جديدة».',
-            'اختر «رسالة»، وبخانة «تحتوي على» اكتب كلمة بتتكرر برسائل البنك (مثلاً: خصم أو شراء)، أو اختر المرسل.',
-            'اختر «تشغيل فوراً».',
-            'أضف إجراء «سجّل رسالة دفع» من ذمّتي، وخلّي «الرسالة» = «مدخل الاختصار».',
+          for (final (index, step) in [
+            context.l10n.pcShortcutsStep1,
+            context.l10n.pcShortcutsStep2,
+            context.l10n.pcShortcutsStep3,
+            context.l10n.pcShortcutsStep4,
           ].indexed)
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
@@ -192,10 +193,10 @@ class _SetupCard extends ConsumerWidget {
                 Expanded(child: Text(step, style: muted)),
               ]),
             ),
-          Text('كرّر الأتمتة لكل كلمة أو بنك بدك ياه. يحتاج iOS 17 أو أحدث للتشغيل بلا تأكيد.', style: muted.copyWith(fontSize: 12)),
+          Text(context.l10n.pcShortcutsFooter, style: muted.copyWith(fontSize: 12)),
         ];
       case CaptureAccess.unsupported:
-        return [Text('الالتقاط التلقائي متاح على Android وiPhone (iOS 16+). فيك تلصق نص رسالة البنك يدوياً من الزر فوق.', style: muted)];
+        return [Text(context.l10n.pcUnsupportedBody, style: muted)];
     }
   }
 }
@@ -252,7 +253,7 @@ class _PaymentCardState extends State<_PaymentCard> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Icon(Icons.receipt_long_outlined, size: 14, color: AppTheme.brassOn(brightness)),
               const SizedBox(width: 6),
-              Flexible(child: Text('تطابق فاتورة: ${widget.matchedBill!.name}', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.brassOn(brightness)), overflow: TextOverflow.ellipsis)),
+              Flexible(child: Text(context.l10n.pcMatchesBill(widget.matchedBill!.name), style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.brassOn(brightness)), overflow: TextOverflow.ellipsis)),
             ]),
           ),
         ],
@@ -269,9 +270,9 @@ class _PaymentCardState extends State<_PaymentCard> {
           ),
         ),
         Row(children: [
-          Expanded(child: OutlinedButton(onPressed: widget.onDismiss, child: const Text('تجاهل'))),
+          Expanded(child: OutlinedButton(onPressed: widget.onDismiss, child: Text(context.l10n.pcDismiss))),
           const SizedBox(width: 10),
-          Expanded(child: FilledButton(onPressed: widget.onConfirm, child: const Text('سجّل'))),
+          Expanded(child: FilledButton(onPressed: widget.onConfirm, child: Text(context.l10n.pcRecord))),
         ]),
       ]),
     );
@@ -306,7 +307,7 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
     final bill = matchUnpaidBill(payment, finance.bills);
     _billId = bill?.id;
     _accountId = (bill != null && finance.accounts.any((item) => item.id == bill.accountId)) ? bill.accountId : finance.accounts.first.id;
-    _note = TextEditingController(text: bill != null ? 'فاتورة: ${bill.name}' : payment.title);
+    _note = TextEditingController(text: bill != null ? context.l10n.pcBillNote(bill.name) : payment.title);
     _categoryId = bill?.categoryId ?? suggestCategoryFor(note: _note.text, type: _type, history: finance.transactions);
     if (!_categories.any((item) => item.id == _categoryId)) _categoryId = null;
   }
@@ -332,12 +333,12 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
       padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
       child: SingleChildScrollView(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('تأكيد العملية', style: AppTheme.sectionStyle),
+          Text(context.l10n.pcConfirmTitle, style: AppTheme.sectionStyle),
           const SizedBox(height: 14),
           SegmentedButton<FinanceTransactionType>(
-            segments: const [
-              ButtonSegment(value: FinanceTransactionType.expense, label: Text('مصروف')),
-              ButtonSegment(value: FinanceTransactionType.income, label: Text('دخل')),
+            segments: [
+              ButtonSegment(value: FinanceTransactionType.expense, label: Text(context.l10n.calendarExpenseLabel)),
+              ButtonSegment(value: FinanceTransactionType.income, label: Text(context.l10n.calendarIncomeLabel)),
             ],
             selected: {_type},
             onSelectionChanged: (value) => setState(() {
@@ -350,15 +351,15 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
           TextField(
             controller: _amount,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: InputDecoration(labelText: 'المبلغ', suffixText: widget.payment.currency),
+            decoration: InputDecoration(labelText: context.l10n.pcAmount, suffixText: widget.payment.currency),
           ),
           const SizedBox(height: 12),
-          TextField(controller: _note, decoration: const InputDecoration(labelText: 'الوصف')),
+          TextField(controller: _note, decoration: InputDecoration(labelText: context.l10n.pcDescription)),
           const SizedBox(height: 12),
           DropdownButtonFormField<String>(
             initialValue: _accountId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'الحساب'),
+            decoration: InputDecoration(labelText: context.l10n.commonAccount),
             items: [for (final account in widget.finance.accounts.where((item) => item.active || item.id == _accountId)) DropdownMenuItem(value: account.id, child: Text(account.name))],
             onChanged: (value) => setState(() => _accountId = value ?? _accountId),
           ),
@@ -367,7 +368,7 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
             key: ValueKey('category-$_type'),
             initialValue: _categoryId,
             isExpanded: true,
-            decoration: const InputDecoration(labelText: 'التصنيف'),
+            decoration: InputDecoration(labelText: context.l10n.commonCategory),
             items: [for (final category in categories) DropdownMenuItem(value: category.id, child: Text(category.name))],
             onChanged: (value) => setState(() => _categoryId = value),
           ),
@@ -376,16 +377,16 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
             DropdownButtonFormField<String?>(
               initialValue: _billId,
               isExpanded: true,
-              decoration: const InputDecoration(labelText: 'تسديد فاتورة (اختياري)'),
+              decoration: InputDecoration(labelText: context.l10n.pcPayBillOptional),
               items: [
-                const DropdownMenuItem<String?>(value: null, child: Text('بدون فاتورة')),
+                DropdownMenuItem<String?>(value: null, child: Text(context.l10n.pcNoBill)),
                 for (final bill in _unpaidBills) DropdownMenuItem<String?>(value: bill.id, child: Text('${bill.name} · ${formatMoney(bill.amount)}', overflow: TextOverflow.ellipsis)),
               ],
               onChanged: (value) => setState(() {
                 _billId = value;
                 final bill = _unpaidBills.where((item) => item.id == value).firstOrNull;
                 if (bill != null) {
-                  _note.text = 'فاتورة: ${bill.name}';
+                  _note.text = context.l10n.pcBillNote(bill.name);
                   if (categories.any((item) => item.id == bill.categoryId)) _categoryId = bill.categoryId;
                 }
               }),
@@ -393,13 +394,13 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
             if (_billId != null)
               Padding(
                 padding: const EdgeInsets.only(top: 6),
-                child: Text('رح تتعلّم الفاتورة مدفوعة.', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
+                child: Text(context.l10n.pcBillWillBePaid, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
               ),
           ],
           const SizedBox(height: 20),
           FilledButton(
             onPressed: _saving ? null : _save,
-            child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : const Text('سجّل بالمال'),
+            child: _saving ? const SizedBox(height: 18, width: 18, child: CircularProgressIndicator(strokeWidth: 2)) : Text(context.l10n.pcRecordInMoney),
           ),
         ]),
       ),
@@ -409,7 +410,7 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
   Future<void> _save() async {
     final amount = double.tryParse(_amount.text.trim().replaceAll(',', '.'));
     if (amount == null || amount <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('أدخل مبلغاً صحيحاً أكبر من صفر')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.pcInvalidAmount)));
       return;
     }
     setState(() => _saving = true);
@@ -426,11 +427,16 @@ class _ConfirmSheetState extends ConsumerState<_ConfirmSheet> {
       );
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_billId != null ? 'تم التسجيل وتعليم الفاتورة مدفوعة' : 'تم تسجيل العملية')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(_billId != null ? context.l10n.pcRecordedBillPaid : context.l10n.pcRecorded)));
     } catch (error) {
       if (!mounted) return;
       setState(() => _saving = false);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userFacingError(error))));
     }
   }
+}
+
+/// اختصار للترجمات داخل هالملف.
+extension on BuildContext {
+  AppLocalizations get l10n => AppLocalizations.of(this);
 }

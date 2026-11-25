@@ -52,6 +52,9 @@ class SavingsCircle {
     this.note = '',
     this.reminders = true,
     this.createdAt,
+    this.sharedId,
+    this.sharedVersion = 0,
+    this.isOrganizer = true,
   });
 
   final String id;
@@ -73,6 +76,19 @@ class SavingsCircle {
   final String note;
   final bool reminders;
   final DateTime? createdAt;
+
+  /// معرّف الجمعية على الخادم لو صارت مشتركة (`shared_circles.id`).
+  final String? sharedId;
+
+  /// نسخة الصف على الخادم — لكشف التعديل المتزامن عند حفظ المنظّم.
+  final int sharedVersion;
+
+  /// المنظّم بيعدّل كل شي؛ العضو بجمعية مشتركة بيعلّم دفعته بس.
+  final bool isOrganizer;
+
+  bool get isShared => sharedId != null;
+  bool get canEdit => !isShared || isOrganizer;
+  bool canTogglePayment(String memberId) => canEdit || (me?.id == memberId);
 
   int get rounds => members.length;
   double get pot => contribution * members.length;
@@ -107,7 +123,7 @@ class SavingsCircle {
     return rounds - 1;
   }
 
-  SavingsCircle copyWith({String? name, double? contribution, CircleFrequency? frequency, DateTime? startDate, List<CircleMember>? members, Set<String>? paid, Set<int>? payoutsDone, String? note, bool? reminders}) => SavingsCircle(
+  SavingsCircle copyWith({String? name, double? contribution, CircleFrequency? frequency, DateTime? startDate, List<CircleMember>? members, Set<String>? paid, Set<int>? payoutsDone, String? note, bool? reminders, String? sharedId, bool clearShared = false, int? sharedVersion, bool? isOrganizer}) => SavingsCircle(
     id: id,
     name: name ?? this.name,
     contribution: contribution ?? this.contribution,
@@ -119,6 +135,9 @@ class SavingsCircle {
     note: note ?? this.note,
     reminders: reminders ?? this.reminders,
     createdAt: createdAt,
+    sharedId: clearShared ? null : (sharedId ?? this.sharedId),
+    sharedVersion: sharedVersion ?? this.sharedVersion,
+    isOrganizer: isOrganizer ?? this.isOrganizer,
   );
 
   Map<String, dynamic> toJson() => {
@@ -133,7 +152,35 @@ class SavingsCircle {
     'note': note,
     'reminders': reminders,
     'createdAt': createdAt?.toIso8601String(),
+    'sharedId': sharedId,
+    'sharedVersion': sharedVersion,
+    'isOrganizer': isOrganizer,
   };
+
+  /// اللي بينرفع للخادم: بدون حقول المشاركة المحلية وبدون «أنا» (كل جهاز
+  /// بيعرف خانته من عضويته، مش من البيانات المشتركة) وبدون التذكيرات.
+  Map<String, dynamic> toSharedPayload() {
+    final json = toJson()
+      ..remove('sharedId')
+      ..remove('sharedVersion')
+      ..remove('isOrganizer')
+      ..remove('reminders');
+    json['members'] = [for (final member in members) (member.copyWith(isMe: false).toJson()..remove('isMe')..remove('personId'))];
+    return json;
+  }
+
+  /// يبني الجمعية من صف الخادم كما يراها هالمستخدم. [local] النسخة
+  /// المحلية (لو موجودة) — منها التذكيرات وربط «الناس».
+  factory SavingsCircle.fromShared({required String sharedId, required Map<String, dynamic> payload, required int version, required String? myMemberId, required bool isOrganizer, SavingsCircle? local}) {
+    final base = SavingsCircle.fromJson({...payload, 'reminders': local?.reminders ?? true});
+    final localPeople = {for (final member in local?.members ?? const <CircleMember>[]) member.id: member.personId};
+    return base.copyWith(
+      members: [for (final member in base.members) CircleMember(id: member.id, name: member.name, phone: member.phone, isMe: member.id == myMemberId, personId: localPeople[member.id])],
+      sharedId: sharedId,
+      sharedVersion: version,
+      isOrganizer: isOrganizer,
+    );
+  }
 
   factory SavingsCircle.fromJson(Map<String, dynamic> json) => SavingsCircle(
     id: json['id'] as String,
@@ -147,6 +194,9 @@ class SavingsCircle {
     note: json['note'] as String? ?? '',
     reminders: json['reminders'] as bool? ?? true,
     createdAt: json['createdAt'] == null ? null : DateTime.tryParse(json['createdAt'] as String),
+    sharedId: json['sharedId'] as String?,
+    sharedVersion: (json['sharedVersion'] as num?)?.toInt() ?? 0,
+    isOrganizer: json['isOrganizer'] as bool? ?? true,
   );
 }
 

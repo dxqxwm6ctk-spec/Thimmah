@@ -19,7 +19,11 @@ class SavingsCirclesScreen extends ConsumerWidget {
     final finished = circles.where((circle) => circle.isFinished).toList();
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
-      appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: const Text('الجمعيات')),
+      appBar: AppBar(
+        backgroundColor: AppTheme.screenBgOn(brightness),
+        title: const Text('الجمعيات'),
+        actions: [TextButton.icon(onPressed: () => context.push('/circles/join'), icon: const Icon(Icons.qr_code_2_rounded, size: 18), label: const Text('انضم برمز'))],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         heroTag: 'circle-add',
         onPressed: () => context.push('/circles/new'),
@@ -31,7 +35,9 @@ class SavingsCirclesScreen extends ConsumerWidget {
       ),
       body: circles.isEmpty
           ? _EmptyState(onCreate: () => context.push('/circles/new'))
-          : ListView(
+          : RefreshIndicator(
+              onRefresh: () => ref.read(savingsCircleControllerProvider.notifier).syncRemote().catchError((_) {}),
+              child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
               children: [
                 for (final circle in active) _CircleCard(circle: circle),
@@ -42,6 +48,7 @@ class SavingsCirclesScreen extends ConsumerWidget {
                   for (final circle in finished) _CircleCard(circle: circle),
                 ],
               ],
+            ),
             ),
     );
   }
@@ -108,7 +115,10 @@ class _CircleCard extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(circle.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700)),
+                    Row(children: [
+                      Flexible(child: Text(circle.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700))),
+                      if (circle.isShared) Padding(padding: const EdgeInsetsDirectional.only(start: 6), child: Icon(Icons.cloud_done_outlined, size: 15, color: AppTheme.neutralOn(brightness))),
+                    ]),
                     Text('${circle.members.length} أعضاء · ${formatMoney(circle.contribution)} ${_frequencyLabel(circle.frequency)}', style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
                   ]),
                 ),

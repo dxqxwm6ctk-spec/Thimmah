@@ -74,13 +74,16 @@ jobs:
       - name: تركيب إعداد Firebase
         id: firebase
         env:
-          FIREBASE_PLIST_B64: ${{ inputs.firebase_config }}
+          # المدخل اليدوي أولاً، وإلا نفس سرّ وركفلو الإصدار — بدونه البناء كان
+          # يفشل دايماً بعد ~10 دقائق لأن مشروع Xcode بيرجع للملف كمورد.
+          FIREBASE_PLIST_B64: ${{ inputs.firebase_config || secrets.IOS_FIREBASE_PLIST_BASE64 }}
         run: |
           set -euo pipefail
           if [ -z "$FIREBASE_PLIST_B64" ]; then
-            echo "mode=local" >> "$GITHUB_OUTPUT"
-            echo "::warning::ما في إعداد Firebase — التطبيق بينبني بوضع MVP المحلي وبيفوت على /home بلا تسجيل دخول."
-            exit 0
+            # Runner.xcodeproj بيضمّ GoogleService-Info.plist بمرحلة الموارد، فالبناء
+            # بلاه بيفشل ("Build input file cannot be found"). منوقف هون برسالة واضحة.
+            echo "::error::ما في إعداد Firebase: مرّر firebase_config أو عرّف السرّ IOS_FIREBASE_PLIST_BASE64."
+            exit 1
           fi
           # tr -d لحذف أي سطر أو مسافة تسلّلت باللصق — بتفسد فكّ الbase64.
           printf '%s' "$FIREBASE_PLIST_B64" | tr -d '[:space:]' | base64 --decode > ios/Runner/GoogleService-Info.plist

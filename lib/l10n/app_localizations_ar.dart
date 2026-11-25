@@ -4600,4 +4600,149 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get orSeparator => 'أو';
+
+  @override
+  String get pcPasteTooltip => 'لصق رسالة';
+
+  @override
+  String get pcEmptyTitle => 'ما في عمليات جديدة';
+
+  @override
+  String get pcEmptyBody =>
+      'لما توصلك رسالة دفع من البنك رح تظهر هون لتأكّدها.';
+
+  @override
+  String pcPendingCount(Object count) {
+    return 'بانتظار التأكيد ($count)';
+  }
+
+  @override
+  String get pcPasteTitle => 'لصق رسالة من البنك';
+
+  @override
+  String get pcPasteHint => 'تم خصم 25.500 د.أ من بطاقتك لدى …';
+
+  @override
+  String get commonCancel => 'إلغاء';
+
+  @override
+  String get pcAnalyze => 'تحليل';
+
+  @override
+  String get pcNoPaymentFound => 'ما قدرنا نلاقي عملية دفع واضحة بهالرسالة';
+
+  @override
+  String get pcAlreadyAdded => 'هالرسالة انضافت قبل هيك';
+
+  @override
+  String get pcAddAccountFirst => 'أضف حساباً أولاً من شاشة المال';
+
+  @override
+  String get pcStatusGranted => 'الالتقاط التلقائي مفعّل';
+
+  @override
+  String get pcStatusNotGranted => 'الالتقاط التلقائي غير مفعّل';
+
+  @override
+  String get pcStatusShortcuts => 'الالتقاط عبر الاختصارات';
+
+  @override
+  String get pcStatusUnsupported => 'الالتقاط التلقائي غير متاح هنا';
+
+  @override
+  String get pcPrivacy => 'الرسائل تُقرأ على جهازك فقط ولا تُرفع لأي خادم.';
+
+  @override
+  String get pcGrantedBody =>
+      'أي رسالة دفع من البنك بتوصل لهاتفك رح تظهر هون، ومعها إشعار لتأكيدها.';
+
+  @override
+  String get pcNotGrantedBody =>
+      'اسمح لذمّتي بقراءة إشعارات تطبيق الرسائل حتى نلتقط رسائل البنك أول ما توصل. منقرأ بس الرسائل اللي فيها مبلغ وكلمات دفع، والباقي ما بينحفظ.';
+
+  @override
+  String get pcEnableInSettings => 'فعّل من الإعدادات';
+
+  @override
+  String get pcShortcutsCollapsed =>
+      'أتمتة الاختصارات بتبعتلنا رسائل البنك تلقائياً.';
+
+  @override
+  String get pcShortcutsIntro =>
+      'iPhone ما بيسمح للتطبيقات تقرأ الرسائل، بس فيك تخلّي تطبيق «الاختصارات» يبعتها لذمّتي تلقائياً (مرة وحدة بس):';
+
+  @override
+  String get pcShortcutsStep1 =>
+      'افتح تطبيق «الاختصارات» ← «الأتمتة» ← «أتمتة جديدة».';
+
+  @override
+  String get pcShortcutsStep2 =>
+      'اختر «رسالة»، وبخانة «تحتوي على» اكتب كلمة بتتكرر برسائل البنك (مثلاً: خصم أو شراء)، أو اختر المرسل.';
+
+  @override
+  String get pcShortcutsStep3 => 'اختر «تشغيل فوراً».';
+
+  @override
+  String get pcShortcutsStep4 =>
+      'أضف إجراء «سجّل رسالة دفع» من ذمّتي، وخلّي «الرسالة» = «مدخل الاختصار».';
+
+  @override
+  String get pcShortcutsFooter =>
+      'كرّر الأتمتة لكل كلمة أو بنك بدك ياه. يحتاج iOS 17 أو أحدث للتشغيل بلا تأكيد.';
+
+  @override
+  String get pcUnsupportedBody =>
+      'الالتقاط التلقائي متاح على Android وiPhone (iOS 16+). فيك تلصق نص رسالة البنك يدوياً من الزر فوق.';
+
+  @override
+  String pcMatchesBill(Object name) {
+    return 'تطابق فاتورة: $name';
+  }
+
+  @override
+  String get pcDismiss => 'تجاهل';
+
+  @override
+  String get pcRecord => 'سجّل';
+
+  @override
+  String get pcConfirmTitle => 'تأكيد العملية';
+
+  @override
+  String get pcAmount => 'المبلغ';
+
+  @override
+  String get pcDescription => 'الوصف';
+
+  @override
+  String get commonAccount => 'الحساب';
+
+  @override
+  String get commonCategory => 'التصنيف';
+
+  @override
+  String get pcPayBillOptional => 'تسديد فاتورة (اختياري)';
+
+  @override
+  String get pcNoBill => 'بدون فاتورة';
+
+  @override
+  String get pcBillWillBePaid => 'رح تتعلّم الفاتورة مدفوعة.';
+
+  @override
+  String get pcRecordInMoney => 'سجّل بالمال';
+
+  @override
+  String get pcInvalidAmount => 'أدخل مبلغاً صحيحاً أكبر من صفر';
+
+  @override
+  String get pcRecordedBillPaid => 'تم التسجيل وتعليم الفاتورة مدفوعة';
+
+  @override
+  String get pcRecorded => 'تم تسجيل العملية';
+
+  @override
+  String pcBillNote(Object name) {
+    return 'فاتورة: $name';
+  }
 }

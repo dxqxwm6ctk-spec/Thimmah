@@ -7897,6 +7897,264 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أو'**
   String get orSeparator;
+
+  /// No description provided for @pcPasteTooltip.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق رسالة'**
+  String get pcPasteTooltip;
+
+  /// No description provided for @pcEmptyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما في عمليات جديدة'**
+  String get pcEmptyTitle;
+
+  /// No description provided for @pcEmptyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'لما توصلك رسالة دفع من البنك رح تظهر هون لتأكّدها.'**
+  String get pcEmptyBody;
+
+  /// No description provided for @pcPendingCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار التأكيد ({count})'**
+  String pcPendingCount(Object count);
+
+  /// No description provided for @pcPasteTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لصق رسالة من البنك'**
+  String get pcPasteTitle;
+
+  /// No description provided for @pcPasteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم خصم 25.500 د.أ من بطاقتك لدى …'**
+  String get pcPasteHint;
+
+  /// No description provided for @commonCancel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء'**
+  String get commonCancel;
+
+  /// No description provided for @pcAnalyze.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحليل'**
+  String get pcAnalyze;
+
+  /// No description provided for @pcNoPaymentFound.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نلاقي عملية دفع واضحة بهالرسالة'**
+  String get pcNoPaymentFound;
+
+  /// No description provided for @pcAlreadyAdded.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالرسالة انضافت قبل هيك'**
+  String get pcAlreadyAdded;
+
+  /// No description provided for @pcAddAccountFirst.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف حساباً أولاً من شاشة المال'**
+  String get pcAddAccountFirst;
+
+  /// No description provided for @pcStatusGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتقاط التلقائي مفعّل'**
+  String get pcStatusGranted;
+
+  /// No description provided for @pcStatusNotGranted.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتقاط التلقائي غير مفعّل'**
+  String get pcStatusNotGranted;
+
+  /// No description provided for @pcStatusShortcuts.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتقاط عبر الاختصارات'**
+  String get pcStatusShortcuts;
+
+  /// No description provided for @pcStatusUnsupported.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتقاط التلقائي غير متاح هنا'**
+  String get pcStatusUnsupported;
+
+  /// No description provided for @pcPrivacy.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسائل تُقرأ على جهازك فقط ولا تُرفع لأي خادم.'**
+  String get pcPrivacy;
+
+  /// No description provided for @pcGrantedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي رسالة دفع من البنك بتوصل لهاتفك رح تظهر هون، ومعها إشعار لتأكيدها.'**
+  String get pcGrantedBody;
+
+  /// No description provided for @pcNotGrantedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمح لذمّتي بقراءة إشعارات تطبيق الرسائل حتى نلتقط رسائل البنك أول ما توصل. منقرأ بس الرسائل اللي فيها مبلغ وكلمات دفع، والباقي ما بينحفظ.'**
+  String get pcNotGrantedBody;
+
+  /// No description provided for @pcEnableInSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فعّل من الإعدادات'**
+  String get pcEnableInSettings;
+
+  /// No description provided for @pcShortcutsCollapsed.
+  ///
+  /// In ar, this message translates to:
+  /// **'أتمتة الاختصارات بتبعتلنا رسائل البنك تلقائياً.'**
+  String get pcShortcutsCollapsed;
+
+  /// No description provided for @pcShortcutsIntro.
+  ///
+  /// In ar, this message translates to:
+  /// **'iPhone ما بيسمح للتطبيقات تقرأ الرسائل، بس فيك تخلّي تطبيق «الاختصارات» يبعتها لذمّتي تلقائياً (مرة وحدة بس):'**
+  String get pcShortcutsIntro;
+
+  /// No description provided for @pcShortcutsStep1.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق «الاختصارات» ← «الأتمتة» ← «أتمتة جديدة».'**
+  String get pcShortcutsStep1;
+
+  /// No description provided for @pcShortcutsStep2.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «رسالة»، وبخانة «تحتوي على» اكتب كلمة بتتكرر برسائل البنك (مثلاً: خصم أو شراء)، أو اختر المرسل.'**
+  String get pcShortcutsStep2;
+
+  /// No description provided for @pcShortcutsStep3.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «تشغيل فوراً».'**
+  String get pcShortcutsStep3;
+
+  /// No description provided for @pcShortcutsStep4.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إجراء «سجّل رسالة دفع» من ذمّتي، وخلّي «الرسالة» = «مدخل الاختصار».'**
+  String get pcShortcutsStep4;
+
+  /// No description provided for @pcShortcutsFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'كرّر الأتمتة لكل كلمة أو بنك بدك ياه. يحتاج iOS 17 أو أحدث للتشغيل بلا تأكيد.'**
+  String get pcShortcutsFooter;
+
+  /// No description provided for @pcUnsupportedBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتقاط التلقائي متاح على Android وiPhone (iOS 16+). فيك تلصق نص رسالة البنك يدوياً من الزر فوق.'**
+  String get pcUnsupportedBody;
+
+  /// No description provided for @pcMatchesBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطابق فاتورة: {name}'**
+  String pcMatchesBill(Object name);
+
+  /// No description provided for @pcDismiss.
+  ///
+  /// In ar, this message translates to:
+  /// **'تجاهل'**
+  String get pcDismiss;
+
+  /// No description provided for @pcRecord.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل'**
+  String get pcRecord;
+
+  /// No description provided for @pcConfirmTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد العملية'**
+  String get pcConfirmTitle;
+
+  /// No description provided for @pcAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبلغ'**
+  String get pcAmount;
+
+  /// No description provided for @pcDescription.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوصف'**
+  String get pcDescription;
+
+  /// No description provided for @commonAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحساب'**
+  String get commonAccount;
+
+  /// No description provided for @commonCategory.
+  ///
+  /// In ar, this message translates to:
+  /// **'التصنيف'**
+  String get commonCategory;
+
+  /// No description provided for @pcPayBillOptional.
+  ///
+  /// In ar, this message translates to:
+  /// **'تسديد فاتورة (اختياري)'**
+  String get pcPayBillOptional;
+
+  /// No description provided for @pcNoBill.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون فاتورة'**
+  String get pcNoBill;
+
+  /// No description provided for @pcBillWillBePaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'رح تتعلّم الفاتورة مدفوعة.'**
+  String get pcBillWillBePaid;
+
+  /// No description provided for @pcRecordInMoney.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل بالمال'**
+  String get pcRecordInMoney;
+
+  /// No description provided for @pcInvalidAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدخل مبلغاً صحيحاً أكبر من صفر'**
+  String get pcInvalidAmount;
+
+  /// No description provided for @pcRecordedBillPaid.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التسجيل وتعليم الفاتورة مدفوعة'**
+  String get pcRecordedBillPaid;
+
+  /// No description provided for @pcRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل العملية'**
+  String get pcRecorded;
+
+  /// No description provided for @pcBillNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'فاتورة: {name}'**
+  String pcBillNote(Object name);
 }
 
 class _AppLocalizationsDelegate

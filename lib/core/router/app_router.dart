@@ -29,6 +29,7 @@ import '../../features/receipts/presentation/receipt_archive_screen.dart';
 import '../../features/payment_capture/presentation/captured_payments_screen.dart';
 import '../../features/savings_circles/presentation/savings_circle_detail_screen.dart';
 import '../../features/savings_circles/presentation/savings_circle_form_screen.dart';
+import '../../features/savings_circles/presentation/savings_circle_join_screen.dart';
 import '../../features/savings_circles/presentation/savings_circles_screen.dart';
 import '../../features/receipts/presentation/receipt_capture_screen.dart';
 import '../../features/receipts/presentation/transaction_detail_screen.dart';
@@ -351,6 +352,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           GoRoute(
             path: '/circles/new',
             builder: (context, state) => const SavingsCircleFormScreen(),
+          ),
+          // رابط الدعوة: thimmah://app/circles/join?code=XXXXXX
+          GoRoute(
+            path: '/circles/join',
+            builder: (context, state) => SavingsCircleJoinScreen(initialCode: state.uri.queryParameters['code']),
           ),
           GoRoute(
             path: '/circles/:id',

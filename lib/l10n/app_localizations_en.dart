@@ -4569,4 +4569,151 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get orSeparator => 'or';
+
+  @override
+  String get pcPasteTooltip => 'Paste a message';
+
+  @override
+  String get pcEmptyTitle => 'No new transactions';
+
+  @override
+  String get pcEmptyBody =>
+      'When a payment message arrives from your bank, it will show up here for you to confirm.';
+
+  @override
+  String pcPendingCount(Object count) {
+    return 'Waiting for confirmation ($count)';
+  }
+
+  @override
+  String get pcPasteTitle => 'Paste a bank message';
+
+  @override
+  String get pcPasteHint => 'Your card was debited JOD 25.500 at …';
+
+  @override
+  String get commonCancel => 'Cancel';
+
+  @override
+  String get pcAnalyze => 'Analyze';
+
+  @override
+  String get pcNoPaymentFound =>
+      'We couldn\'t find a clear payment in this message';
+
+  @override
+  String get pcAlreadyAdded => 'This message was already added';
+
+  @override
+  String get pcAddAccountFirst => 'Add an account first from the Money screen';
+
+  @override
+  String get pcStatusGranted => 'Automatic capture is on';
+
+  @override
+  String get pcStatusNotGranted => 'Automatic capture is off';
+
+  @override
+  String get pcStatusShortcuts => 'Capture via Shortcuts';
+
+  @override
+  String get pcStatusUnsupported => 'Automatic capture isn\'t available here';
+
+  @override
+  String get pcPrivacy =>
+      'Messages are read on your device only and never uploaded to any server.';
+
+  @override
+  String get pcGrantedBody =>
+      'Every bank payment message that reaches your phone will show up here, with a notification to confirm it.';
+
+  @override
+  String get pcNotGrantedBody =>
+      'Allow Thimmah to read your messaging app notifications so bank messages are captured as soon as they arrive. Only messages with an amount and payment words are read; nothing else is stored.';
+
+  @override
+  String get pcEnableInSettings => 'Enable in Settings';
+
+  @override
+  String get pcShortcutsCollapsed =>
+      'A Shortcuts automation sends your bank messages to Thimmah automatically.';
+
+  @override
+  String get pcShortcutsIntro =>
+      'iPhone doesn\'t let apps read messages, but the Shortcuts app can send them to Thimmah automatically (one-time setup):';
+
+  @override
+  String get pcShortcutsStep1 =>
+      'Open the Shortcuts app → Automation → New Automation.';
+
+  @override
+  String get pcShortcutsStep2 =>
+      'Choose \"Message\", and under \"Message Contains\" type a word your bank always uses (e.g. \"debited\" or \"purchase\"), or pick the sender.';
+
+  @override
+  String get pcShortcutsStep3 => 'Choose \"Run Immediately\".';
+
+  @override
+  String get pcShortcutsStep4 =>
+      'Add the Thimmah action \"Record payment message\" and set \"Message\" to \"Shortcut Input\".';
+
+  @override
+  String get pcShortcutsFooter =>
+      'Repeat for each word or bank you want. Running without confirmation needs iOS 17 or later.';
+
+  @override
+  String get pcUnsupportedBody =>
+      'Automatic capture works on Android and iPhone (iOS 16+). You can paste a bank message manually with the button above.';
+
+  @override
+  String pcMatchesBill(Object name) {
+    return 'Matches bill: $name';
+  }
+
+  @override
+  String get pcDismiss => 'Dismiss';
+
+  @override
+  String get pcRecord => 'Record';
+
+  @override
+  String get pcConfirmTitle => 'Confirm transaction';
+
+  @override
+  String get pcAmount => 'Amount';
+
+  @override
+  String get pcDescription => 'Description';
+
+  @override
+  String get commonAccount => 'Account';
+
+  @override
+  String get commonCategory => 'Category';
+
+  @override
+  String get pcPayBillOptional => 'Pays a bill (optional)';
+
+  @override
+  String get pcNoBill => 'No bill';
+
+  @override
+  String get pcBillWillBePaid => 'The bill will be marked as paid.';
+
+  @override
+  String get pcRecordInMoney => 'Record in Money';
+
+  @override
+  String get pcInvalidAmount => 'Enter a valid amount greater than zero';
+
+  @override
+  String get pcRecordedBillPaid => 'Recorded and the bill was marked as paid';
+
+  @override
+  String get pcRecorded => 'Transaction recorded';
+
+  @override
+  String pcBillNote(Object name) {
+    return 'Bill: $name';
+  }
 }

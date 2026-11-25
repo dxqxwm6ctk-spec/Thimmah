@@ -8,6 +8,7 @@ import '../../../core/errors/user_facing_error.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
 import '../../finance/presentation/finance_controller.dart';
+import '../data/shared_circle_repository.dart' show CircleVersionConflict;
 import '../domain/savings_circle.dart';
 import 'savings_circle_controller.dart';
 import 'savings_circles_screen.dart' show circleFrequencyLabel;
@@ -37,19 +38,28 @@ class _SavingsCircleDetailScreenState extends ConsumerState<SavingsCircleDetailS
         backgroundColor: AppTheme.screenBgOn(brightness),
         title: Text(circle.name),
         actions: [
-          IconButton(tooltip: 'مشاركة مع الأعضاء', icon: const Icon(Icons.ios_share_outlined), onPressed: () => _share(context, circle)),
+          if (circle.canEdit) IconButton(tooltip: 'دعوة الأعضاء', icon: const Icon(Icons.person_add_alt_1_outlined), onPressed: () => showCircleInviteSheet(context, ref, circle)),
+          IconButton(tooltip: 'مشاركة ملخّص', icon: const Icon(Icons.ios_share_outlined), onPressed: () => _share(context, circle)),
           PopupMenuButton<String>(
             onSelected: (value) => value == 'edit' ? context.push('/circles/${circle.id}/edit') : _delete(context, circle),
-            itemBuilder: (context) => const [
-              PopupMenuItem(value: 'edit', child: Text('تعديل')),
-              PopupMenuItem(value: 'delete', child: Text('حذف الجمعية')),
+            itemBuilder: (context) => [
+              if (circle.canEdit) const PopupMenuItem(value: 'edit', child: Text('تعديل')),
+              PopupMenuItem(value: 'delete', child: Text(circle.isShared && !circle.isOrganizer ? 'مغادرة الجمعية' : 'حذف الجمعية')),
             ],
           ),
         ],
       ),
-      body: ListView(
+      body: RefreshIndicator(
+        onRefresh: () => ref.read(savingsCircleControllerProvider.notifier).syncRemote().catchError((Object error) {
+          if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userFacingError(error))));
+        }),
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 40),
         children: [
+          if (circle.isShared) ...[
+            _SharedBanner(circle: circle),
+            const SizedBox(height: 12),
+          ],
           _Hero(circle: circle),
           const SizedBox(height: 18),
           Text('الأدوار', style: AppTheme.sectionStyle),
@@ -71,6 +81,7 @@ class _SavingsCircleDetailScreenState extends ConsumerState<SavingsCircleDetailS
           ],
         ],
       ),
+      ),
     );
   }
 
@@ -80,20 +91,171 @@ class _SavingsCircleDetailScreenState extends ConsumerState<SavingsCircleDetailS
   }
 
   Future<void> _delete(BuildContext context, SavingsCircle circle) async {
+    final leaving = circle.isShared && !circle.isOrganizer;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('حذف الجمعية؟'),
-        content: Text('رح تنحذف «${circle.name}» وكل سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.'),
+        title: Text(leaving ? 'مغادرة الجمعية؟' : 'حذف الجمعية؟'),
+        content: Text(leaving
+            ? 'رح تختفي «${circle.name}» من جهازك. الجمعية بتضل عند المنظّم وباقي الأعضاء.'
+            : circle.isShared
+                ? 'رح تنحذف «${circle.name}» عند كل الأعضاء مع سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.'
+                : 'رح تنحذف «${circle.name}» وكل سجل دفعاتها. العمليات اللي سجّلتها بالمال ما بتنحذف.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
-          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppTheme.negativeOn(Theme.of(context).brightness)), onPressed: () => Navigator.pop(context, true), child: const Text('حذف')),
+          FilledButton(style: FilledButton.styleFrom(backgroundColor: AppTheme.negativeOn(Theme.of(context).brightness)), onPressed: () => Navigator.pop(context, true), child: Text(leaving ? 'مغادرة' : 'حذف')),
         ],
       ),
     );
     if (confirmed != true) return;
-    await ref.read(savingsCircleControllerProvider.notifier).delete(circle.id);
-    if (context.mounted) context.pop();
+    try {
+      await ref.read(savingsCircleControllerProvider.notifier).delete(circle.id);
+      if (context.mounted) context.pop();
+    } catch (error) {
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(userFacingError(error))));
+    }
+  }
+}
+
+/// تنفيذ عملية على الجمعية مع عرض الخطأ (تعارض نسخة، شبكة، صلاحية).
+Future<bool> _run(BuildContext context, Future<void> Function() action) async {
+  try {
+    await action();
+    return true;
+  } catch (error) {
+    if (context.mounted) {
+      final message = error is FormatException ? error.message : (error is CircleVersionConflict ? error.toString() : userFacingError(error));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+    }
+    return false;
+  }
+}
+
+class _SharedBanner extends StatelessWidget {
+  const _SharedBanner({required this.circle});
+  final SavingsCircle circle;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final text = circle.isOrganizer
+        ? 'جمعية مشتركة — إنت المنظّم. الأعضاء بيشوفوا التحديثات على أجهزتهم.'
+        : (circle.me == null ? 'جمعية مشتركة — خانتك انشالت من الجمعية، فيك تغادرها.' : 'جمعية مشتركة — بتقدر تعلّم دفعتك إنت، والباقي عند المنظّم.');
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: AppTheme.neutralBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+      child: Row(children: [
+        Icon(Icons.cloud_done_outlined, size: 18, color: AppTheme.neutralOn(brightness)),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: AppTheme.labelStyle.copyWith(fontSize: 12.5, color: AppTheme.textPrimaryOn(brightness)))),
+      ]),
+    );
+  }
+}
+
+/// ورقة الدعوة: بتحوّل الجمعية لمشتركة (أول مرة) وبتعرض رمز الدعوة.
+Future<void> showCircleInviteSheet(BuildContext context, WidgetRef ref, SavingsCircle circle) async {
+  final controller = ref.read(savingsCircleControllerProvider.notifier);
+  if (!controller.canShare) {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('شارك الجمعية مع الأعضاء'),
+        content: const Text('حتى يشوف كل عضو الجمعية ودفعاته على جهازه، لازم تسجّل دخولك أول. لحد هداك فيك تشارك ملخّصاً نصّياً.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('لاحقاً')),
+          FilledButton(
+            onPressed: () {
+              Navigator.pop(dialogContext);
+              context.go('/auth');
+            },
+            child: const Text('تسجيل الدخول'),
+          ),
+        ],
+      ),
+    );
+    return;
+  }
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (_) => _InviteSheet(circleId: circle.id),
+  );
+}
+
+class _InviteSheet extends ConsumerStatefulWidget {
+  const _InviteSheet({required this.circleId});
+  final String circleId;
+
+  @override
+  ConsumerState<_InviteSheet> createState() => _InviteSheetState();
+}
+
+class _InviteSheetState extends ConsumerState<_InviteSheet> {
+  String? _code;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    setState(() {
+      _code = null;
+      _error = null;
+    });
+    try {
+      final code = await ref.read(savingsCircleControllerProvider.notifier).share(widget.circleId);
+      if (mounted) setState(() => _code = code);
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final circle = ref.watch(savingsCircleControllerProvider).where((item) => item.id == widget.circleId).firstOrNull;
+    final code = _code;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('دعوة الأعضاء', style: AppTheme.sectionStyle, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text('كل عضو بيفتح ذمّتي ← الجمعيات ← «انضم برمز»، وبيختار اسمه من القائمة.', textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+          const SizedBox(height: 20),
+          if (_error != null) ...[
+            Text(userFacingError(_error!), textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.negativeOn(brightness))),
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: _load, child: const Text('إعادة المحاولة')),
+          ] else if (code == null)
+            const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator()))
+          else ...[
+            Container(
+              padding: const EdgeInsets.symmetric(vertical: 18),
+              decoration: BoxDecoration(color: AppTheme.proBgOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusCard)),
+              child: SelectableText(code, textAlign: TextAlign.center, style: AppTheme.figureStyle.copyWith(fontSize: 34, letterSpacing: 6, color: AppTheme.brassOn(brightness))),
+            ),
+            const SizedBox(height: 8),
+            Text('صالح لمدة 7 أيام', textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(fontSize: 12, color: AppTheme.textMutedOn(brightness))),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              icon: const Icon(Icons.send_rounded),
+              label: const Text('أرسل الدعوة'),
+              onPressed: () => Share.share(
+                'انضم لجمعية «${circle?.name ?? ''}» على ذمّتي.\nرمز الدعوة: $code\nأو افتح الرابط: thimmah://app/circles/join?code=$code',
+                subject: circle?.name,
+              ),
+            ),
+            TextButton(onPressed: _load, child: const Text('رمز جديد')),
+          ],
+        ]),
+      ),
+    );
   }
 }
 
@@ -207,10 +369,13 @@ class _RoundPanel extends ConsumerWidget {
               const SizedBox(width: 10),
               Text('دفع $paidCount من ${circle.members.length}', style: AppTheme.labelStyle.copyWith(fontSize: 12, fontWeight: FontWeight.w600)),
             ]),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(onPressed: () => controller.setAllPaid(circle.id, round, !allPaid), child: Text(allPaid ? 'إلغاء تعليم الكل' : 'علّم الكل دافع')),
-            ),
+            if (circle.canEdit)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(onPressed: () => _run(context, () => controller.setAllPaid(circle.id, round, !allPaid)), child: Text(allPaid ? 'إلغاء تعليم الكل' : 'علّم الكل دافع')),
+              )
+            else
+              const SizedBox(height: 8),
           ]),
         ),
         Divider(height: 1, color: AppTheme.cardBorderOn(brightness)),
@@ -219,16 +384,22 @@ class _RoundPanel extends ConsumerWidget {
         Divider(height: 1, color: AppTheme.cardBorderOn(brightness)),
         Padding(
           padding: const EdgeInsets.all(16),
-          child: payoutDone
+          child: !circle.canEdit
+              ? Row(children: [
+                  Icon(payoutDone ? Icons.check_circle_rounded : Icons.hourglass_empty_rounded, size: 18, color: payoutDone ? AppTheme.positiveOn(brightness) : AppTheme.textMutedOn(brightness)),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text(payoutDone ? 'انسلّم مبلغ هالدور' : 'المنظّم بيأكّد تسليم المبلغ', style: AppTheme.labelStyle)),
+                ])
+              : payoutDone
               ? OutlinedButton.icon(
-                  onPressed: () => controller.togglePayout(circle.id, round),
+                  onPressed: () => _run(context, () => controller.togglePayout(circle.id, round)),
                   icon: Icon(Icons.check_circle_rounded, color: AppTheme.positiveOn(brightness)),
                   label: Text('انسلّم المبلغ لـ${recipient.isMe ? 'ك' : ' ${recipient.name}'} (تراجع)'),
                 )
               : FilledButton.icon(
                   onPressed: () async {
-                    await controller.togglePayout(circle.id, round);
-                    if (recipient.isMe && context.mounted) await _offerRecord(context, ref, circle, round, payout: true);
+                    final ok = await _run(context, () => controller.togglePayout(circle.id, round));
+                    if (ok && recipient.isMe && context.mounted) await _offerRecord(context, ref, circle, round, payout: true);
                   },
                   icon: const Icon(Icons.payments_outlined),
                   label: Text(recipient.isMe ? 'استلمت مبلغ الجمعية' : 'تم تسليم ${formatMoney(circle.pot)} لـ${recipient.name}'),
@@ -262,10 +433,13 @@ class _MemberPaymentTile extends ConsumerWidget {
               onPressed: () => _remind(member),
             )
           : null,
-      onChanged: (_) async {
-        await ref.read(savingsCircleControllerProvider.notifier).togglePaid(circle.id, round, member.id);
-        if (!paid && member.isMe && context.mounted) await _offerRecord(context, ref, circle, round, payout: false);
-      },
+      // بجمعية مشتركة العضو بيعلّم دفعته هو بس.
+      onChanged: !circle.canTogglePayment(member.id)
+          ? null
+          : (_) async {
+              final ok = await _run(context, () => ref.read(savingsCircleControllerProvider.notifier).togglePaid(circle.id, round, member.id));
+              if (ok && !paid && member.isMe && context.mounted) await _offerRecord(context, ref, circle, round, payout: false);
+            },
     );
   }
 
