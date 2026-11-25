@@ -156,8 +156,20 @@ class _SharedBanner extends StatelessWidget {
 
 /// ورقة الدعوة: بتحوّل الجمعية لمشتركة (أول مرة) وبتعرض رمز الدعوة.
 Future<void> showCircleInviteSheet(BuildContext context, WidgetRef ref, SavingsCircle circle) async {
-  final controller = ref.read(savingsCircleControllerProvider.notifier);
-  if (!controller.canShare) {
+  final block = ref.read(circleShareBlockProvider);
+  if (block == CircleShareBlock.cloudOff) {
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        icon: const Icon(Icons.cloud_off_rounded),
+        title: Text(context.l10n.scCloudOffTitle),
+        content: Text(context.l10n.scCloudOffBody),
+        actions: [FilledButton(onPressed: () => Navigator.pop(dialogContext), child: Text(context.l10n.scOk))],
+      ),
+    );
+    return;
+  }
+  if (block == CircleShareBlock.signedOut) {
     await showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(

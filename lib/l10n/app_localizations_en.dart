@@ -4779,7 +4779,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scJoinNeedsLogin =>
-      'Sign in to join a circle and see its payments.';
+      'Shared circles are tied to your account: once signed in, you pick your name from the members and see your turn and payments on your phone.';
 
   @override
   String get scSignIn => 'Sign in';
@@ -5493,4 +5493,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String spentToday(Object amount) {
     return 'Today $amount';
   }
+
+  @override
+  String get scJoinSignedOutTitle => 'Sign in first';
+
+  @override
+  String get scCloudOffTitle => 'Sharing is off for now';
+
+  @override
+  String get scCloudOffBody =>
+      'Shared circles need cloud sync, which is turned off in this version. You can still run your circle on this phone and share its summary by message.';
+
+  @override
+  String get scOk => 'OK';
 }

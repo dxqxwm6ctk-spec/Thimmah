@@ -1466,7 +1466,7 @@
   ,"scMonthly": "monthly"
   ,"scInvalidCode": "The code is wrong or has expired"
   ,"scJoinTitle": "Join a circle"
-  ,"scJoinNeedsLogin": "Sign in to join a circle and see its payments."
+  ,"scJoinNeedsLogin": "Shared circles are tied to your account: once signed in, you pick your name from the members and see your turn and payments on your phone."
   ,"scSignIn": "Sign in"
   ,"scJoinPrompt": "Enter the invite code the circle organizer sent you."
   ,"scOrganizerSuffix": " · organized by {name}"
@@ -1664,4 +1664,8 @@
   ,"pcApplePayTitle": "Apple Pay purchases automatically"
   ,"pcApplePaySteps": "In Shortcuts → New Automation → \"Transaction\" (iOS 17+), pick your cards → \"Run Immediately\", then add \"Record Apple Pay purchase\" with Amount = \"Amount\" and Merchant = \"Merchant\"."
   ,"spentToday": "Today {amount}"
+  ,"scJoinSignedOutTitle": "Sign in first"
+  ,"scCloudOffTitle": "Sharing is off for now"
+  ,"scCloudOffBody": "Shared circles need cloud sync, which is turned off in this version. You can still run your circle on this phone and share its summary by message."
+  ,"scOk": "OK"
 }

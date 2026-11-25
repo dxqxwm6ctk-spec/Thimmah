@@ -87,24 +87,15 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
-    final canShare = ref.watch(savingsCircleControllerProvider.notifier).canShare;
+    final block = ref.watch(circleShareBlockProvider);
     final preview = _preview;
     final muted = AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness));
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
       appBar: AppBar(backgroundColor: AppTheme.screenBgOn(brightness), title: Text(context.l10n.scJoinTitle)),
       body: SafeArea(
-        child: !canShare
-            ? Padding(
-                padding: const EdgeInsets.all(32),
-                child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Icon(Icons.lock_outline_rounded, size: 40, color: AppTheme.textMutedOn(brightness)),
-                  const SizedBox(height: 12),
-                  Text(context.l10n.scJoinNeedsLogin, textAlign: TextAlign.center, style: muted),
-                  const SizedBox(height: 16),
-                  FilledButton(onPressed: () => context.go('/auth'), child: Text(context.l10n.scSignIn)),
-                ]),
-              )
+        child: block != CircleShareBlock.none
+            ? _Unavailable(block: block)
             : ListView(
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
                 children: [
@@ -177,4 +168,40 @@ class _SavingsCircleJoinScreenState extends ConsumerState<SavingsCircleJoinScree
 /// اختصار للترجمات داخل هالملف.
 extension on BuildContext {
   AppLocalizations get l10n => AppLocalizations.of(this);
+}
+
+/// حالة «الانضمام غير متاح» بنص واضح للسبب — متوسّطة بكامل عرض الشاشة.
+class _Unavailable extends StatelessWidget {
+  const _Unavailable({required this.block});
+  final CircleShareBlock block;
+
+  @override
+  Widget build(BuildContext context) {
+    final brightness = Theme.of(context).brightness;
+    final signedOut = block == CircleShareBlock.signedOut;
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.center, children: [
+            Container(
+              width: 72,
+              height: 72,
+              decoration: BoxDecoration(color: signedOut ? AppTheme.proBgOn(brightness) : AppTheme.neutralBgOn(brightness), shape: BoxShape.circle),
+              child: Icon(signedOut ? Icons.lock_outline_rounded : Icons.cloud_off_rounded, size: 32, color: signedOut ? AppTheme.brassOn(brightness) : AppTheme.neutralOn(brightness)),
+            ),
+            const SizedBox(height: 18),
+            Text(signedOut ? context.l10n.scJoinSignedOutTitle : context.l10n.scCloudOffTitle, textAlign: TextAlign.center, style: AppTheme.sectionStyle),
+            const SizedBox(height: 8),
+            Text(signedOut ? context.l10n.scJoinNeedsLogin : context.l10n.scCloudOffBody, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness), height: 1.6)),
+            if (signedOut) ...[
+              const SizedBox(height: 22),
+              SizedBox(width: double.infinity, child: FilledButton(onPressed: () => context.go('/auth'), child: Text(context.l10n.scSignIn))),
+            ],
+          ]),
+        ),
+      ),
+    );
+  }
 }

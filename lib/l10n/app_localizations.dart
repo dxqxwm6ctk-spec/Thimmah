@@ -8261,7 +8261,7 @@ abstract class AppLocalizations {
   /// No description provided for @scJoinNeedsLogin.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل دخولك حتى تنضم لجمعية وتشوف دفعاتها.'**
+  /// **'الجمعية المشتركة مربوطة بحسابك: بعد الدخول بتختار اسمك من الأعضاء وبتشوف دورك ودفعاتك على جهازك.'**
   String get scJoinNeedsLogin;
 
   /// No description provided for @scSignIn.
@@ -9450,6 +9450,30 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اليوم {amount}'**
   String spentToday(Object amount);
+
+  /// No description provided for @scJoinSignedOutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سجّل دخولك أول'**
+  String get scJoinSignedOutTitle;
+
+  /// No description provided for @scCloudOffTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المشاركة متوقفة حالياً'**
+  String get scCloudOffTitle;
+
+  /// No description provided for @scCloudOffBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعيات المشتركة بتحتاج المزامنة السحابية، وهي متوقفة بهالنسخة. فيك تنظّم جمعيتك على جهازك وتشارك ملخّصها بالرسائل.'**
+  String get scCloudOffBody;
+
+  /// No description provided for @scOk.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get scOk;
 }
 
 class _AppLocalizationsDelegate

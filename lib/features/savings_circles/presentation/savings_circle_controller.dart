@@ -30,6 +30,18 @@ final sharedCircleRemoteProvider = Provider<SharedCircleRemote?>((ref) {
 /// ترجمات للنصوص اللي بتنولد بلا BuildContext (التقويم، التذكيرات، الملاحظات).
 AppLocalizations _strings(Ref ref) => lookupAppLocalizations(Locale(ref.read(settingsControllerProvider).languageCode));
 
+/// ليش المشاركة مش متاحة — حتى ما نطلب «سجّل دخولك» من مستخدم مسجّل
+/// أصلاً بينما السبب الحقيقي إن المزامنة السحابية متوقفة.
+enum CircleShareBlock { none, signedOut, cloudOff }
+
+final circleShareBlockProvider = Provider<CircleShareBlock>((ref) {
+  if (ref.watch(sharedCircleRemoteProvider) != null) return CircleShareBlock.none;
+  final status = ref.watch(authControllerProvider).status;
+  // Firebase معطّل (disabled) يعني ما في تسجيل دخول أصلاً — نفس حالة السحابة المتوقفة.
+  if (status == AuthStatus.unauthenticated || status == AuthStatus.loading) return CircleShareBlock.signedOut;
+  return CircleShareBlock.cloudOff;
+});
+
 final savingsCircleControllerProvider = StateNotifierProvider<SavingsCircleController, List<SavingsCircle>>((ref) {
   final auth = ref.watch(authControllerProvider);
   return SavingsCircleController(

@@ -4807,7 +4807,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scJoinTitle => 'انضم لجمعية';
 
   @override
-  String get scJoinNeedsLogin => 'سجّل دخولك حتى تنضم لجمعية وتشوف دفعاتها.';
+  String get scJoinNeedsLogin =>
+      'الجمعية المشتركة مربوطة بحسابك: بعد الدخول بتختار اسمك من الأعضاء وبتشوف دورك ودفعاتك على جهازك.';
 
   @override
   String get scSignIn => 'تسجيل الدخول';
@@ -5519,4 +5520,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String spentToday(Object amount) {
     return 'اليوم $amount';
   }
+
+  @override
+  String get scJoinSignedOutTitle => 'سجّل دخولك أول';
+
+  @override
+  String get scCloudOffTitle => 'المشاركة متوقفة حالياً';
+
+  @override
+  String get scCloudOffBody =>
+      'الجمعيات المشتركة بتحتاج المزامنة السحابية، وهي متوقفة بهالنسخة. فيك تنظّم جمعيتك على جهازك وتشارك ملخّصها بالرسائل.';
+
+  @override
+  String get scOk => 'تمام';
 }
