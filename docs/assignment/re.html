@@ -1,0 +1,85 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{font-family:Georgia,serif;font-size:11pt;line-height:1.45;color:#111;margin:0}
+h1{font-size:20pt;margin:0 0 6px}h2{font-size:14pt;border-bottom:2px solid #1f4e79;color:#1f4e79;margin-top:22px}h3{font-size:12pt;margin:14px 0 4px}
+table{border-collapse:collapse;width:100%;margin:6px 0}td,th{border:1px solid #888;padding:6px;vertical-align:top}th{background:#e8eef5;text-align:left}
+.cover{height:250mm;display:flex;flex-direction:column;justify-content:center;text-align:center;page-break-after:always}
+.cover h1{font-size:28pt}.k{width:28%;font-weight:bold;background:#f4f6f9}
+.fish{font-family:monospace;font-size:9pt;white-space:pre;background:#f7f7f7;padding:8px;border:1px solid #ccc}
+.pb{page-break-before:always}
+</style></head><body>
+<div class="cover">
+<p>Software Requirements Engineering</p>
+<h1>Requirements Engineering in Practice</h1>
+<p style="font-size:16pt"><b>Project Title:</b> Thimmah (ذمّتي) — Personal Debt &amp; Finance Management App</p>
+<p><b>Team Members:</b></p>
+<p>1. ______________________ (Facilitator)<br>2. ______________________ (Scribe)<br>3. ______________________<br>4. ______________________</p>
+<p>Submission deadline: 1/5/2026</p>
+</div>
+
+<h2>Part 1: Requirements Elicitation</h2>
+<h3>1.1 Elicitation Planning</h3>
+<p><b>Primary Objective:</b> To define the core functional requirements for recording, tracking and reminding users about personal debts (money owed to and by them), together with recurring bills and expenses, in an Arabic-first mobile app.</p>
+<table><tr><th>Technique</th><th>Why it suits Thimmah</th></tr>
+<tr><td>Interviews (individual, semi-structured)</td><td>Personal debts between friends and family are sensitive and private. One-to-one interviews let users talk honestly about how they currently track who owes what (memory, paper notebooks, WhatsApp notes), and let us probe the cultural/religious side of “thimmah” (keeping debts documented). Depth matters more than volume for discovering workflows.</td></tr>
+<tr><td>Surveys (online questionnaire)</td><td>The target audience is large and spread out (students, employees, small shop owners). A short Arabic survey shared via social media quantifies findings from the interviews: how many people lend money, how often, which features (reminders, cloud backup, guest mode) matter most, and preferred platforms (Android/iOS).</td></tr></table>
+
+<h3>1.2 Interview Design</h3>
+<p><b>Stakeholder:</b> End-User — an employee who frequently lends to and borrows from friends and relatives.</p>
+<table>
+<tr><td class="k">Open-ended</td><td>“Walk me through how you currently keep track of money you have lent to or borrowed from others. What frustrates you most about it?”</td></tr>
+<tr><td class="k">Closed-ended</td><td>“Have you ever forgotten a debt — either one owed to you or one you owed — in the past 12 months? (Yes / No)”</td></tr>
+<tr><td class="k">Probing</td><td>“You mentioned you feel uncomfortable reminding a friend to repay you. Can you explain that in more detail — why is it awkward, and what would make it easier?”</td></tr></table>
+
+<h3>1.3 JAD Session Management</h3>
+<table><tr><th>Role</th><th>Member</th><th>Responsibilities</th></tr>
+<tr><td>Facilitator</td><td>Team member 1</td><td>Neutral leader: prepares the agenda, opens the session and states objectives, keeps discussion on track and on time, ensures every participant contributes, resolves conflicts and drives the group to consensus. Does not impose personal opinions.</td></tr>
+<tr><td>Scribe</td><td>Team member 2</td><td>Records all decisions, agreed requirements, open issues and action items in real time; distributes the minutes/requirements draft to participants after the session for validation.</td></tr></table>
+<table><tr><th>Problem</th><th>How we will handle it</th></tr>
+<tr><td><b>Domination</b> — e.g. the developer or one vocal user keeps pushing their own feature ideas (e.g. complex investment features).</td><td>Facilitator sets ground rules at the start, uses round-robin turns, explicitly invites quieter participants (“Let’s hear from…”), and politely time-boxes the dominant speaker; ideas are parked on a visible “parking lot” board.</td></tr>
+<tr><td><b>Side discussions</b> — small groups talking among themselves (e.g. about UI colours) while the main topic is the debt-reminder flow.</td><td>Facilitator pauses and asks the side group to share their point with everyone; if off-topic, it is logged by the scribe in the parking lot for a later session, and the group is returned to the agenda.</td></tr></table>
+
+<h2 class="pb">Part 2: Problem Analysis &amp; Inception</h2>
+<h3>2.1 Problem Statement</h3>
+<table>
+<tr><td class="k">The problem of</td><td>personal debts, loans and recurring bills being tracked informally (memory, paper notes, chat messages) with no reliable record or reminders,</td></tr>
+<tr><td class="k">Affects</td><td>individuals who lend/borrow money (students, employees, families), their creditors/debtors, and small shop owners who sell on credit,</td></tr>
+<tr><td class="k">And results in</td><td>forgotten or disputed debts, lost money, late bill payments, damaged relationships, embarrassment when asking for repayment, and failure to fulfil the religious/ethical duty of documenting debts,</td></tr>
+<tr><td class="k">Benefits of a solution</td><td>a single Arabic-first app that documents every debt per person, shows clear balances, sends timely local reminders, tracks bills and expenses by month, and securely syncs to the cloud — giving peace of mind, fewer disputes and better personal financial control.</td></tr></table>
+
+<h3>2.2 Root Cause Analysis (Fishbone Diagram)</h3>
+<div class="fish">  PERSONNEL                    PROCESS
+  - Reliance on memory          - No standard way to record debts
+  - Embarrassment to remind     - No due dates agreed/recorded
+  - Low financial literacy      - Partial repayments not tracked
+          \                           \
+           \___________________________\________________
+           /                           /                \  Debts forgotten,
+          /                           /                  > disputed & bills
+  TECHNOLOGY                   ENVIRONMENT               /  paid late
+  - Generic apps not Arabic     - Cultural informality of lending
+    or RTL friendly             - Many small, frequent transactions
+  - No reminders/notifications  - Data scattered across phones,
+  - No backup -> data loss        paper and chat apps</div>
+<table><tr><th>Category</th><th>Root causes</th></tr>
+<tr><td>Personnel</td><td>Reliance on memory; social embarrassment in asking for repayment; limited financial-tracking habits.</td></tr>
+<tr><td>Process</td><td>No consistent procedure for recording debts, due dates or partial payments.</td></tr>
+<tr><td>Technology</td><td>Existing tools are English/spreadsheet-oriented, lack RTL Arabic UI, reminders and cloud backup.</td></tr>
+<tr><td>Environment</td><td>Informal culture of lending among family and friends; frequent small transactions; information scattered across many places.</td></tr></table>
+
+<h3>2.3 Stakeholder Profiling</h3>
+<table><tr><th>Stakeholder</th><th>Role</th><th>Attitude</th><th>Constraint</th></tr>
+<tr><td>Individual users (lenders/borrowers)</td><td>User</td><td>Supportive — want an easy way to remember debts</td><td>Must be very simple, fully Arabic (RTL), and work offline / in guest mode without forcing sign-up.</td></tr>
+<tr><td>Product owner / project sponsor</td><td>Buyer / Client</td><td>Supportive but cost-conscious</td><td>Limited budget and timeline — must use low-cost managed backend (Supabase) and a single cross-platform codebase (Flutter).</td></tr>
+<tr><td>Islamic finance / accounting advisor</td><td>Domain Expert</td><td>Neutral, possibly sceptical about accuracy</td><td>The app must not include interest (riba) calculations and must keep accurate, unalterable records of each transaction.</td></tr></table>
+
+<h3>2.4 Product Vision &amp; Scope</h3>
+<table>
+<tr><td class="k">For</td><td>Arabic-speaking individuals and families who lend and borrow money in daily life,</td></tr>
+<tr><td class="k">Who</td><td>need a reliable, private way to remember who owes what, and to be reminded of debts and bills on time,</td></tr>
+<tr><td class="k">The</td><td>Thimmah (ذمّتي) app</td></tr>
+<tr><td class="k">Is</td><td>a mobile personal debt and finance management application,</td></tr>
+<tr><td class="k">That</td><td>documents every debt per person, shows clear balances, and sends smart reminders for debts and bills,</td></tr>
+<tr><td class="k">Unlike</td><td>paper notebooks, chat notes, spreadsheets and generic English-first expense trackers,</td></tr>
+<tr><td class="k">Our product</td><td>is Arabic-first with a native RTL interface, works offline in guest mode, securely syncs to the cloud with per-user data protection, and is designed around the cultural and religious practice of documenting debts.</td></tr></table>
+<p><b>Scope (in):</b> people &amp; debt records, partial repayments, balances, bills &amp; expenses by month, local reminders, guest mode, cloud sync. <b>Out of scope (v1):</b> bank integration, in-app payments, interest/investment features.</p>
+</body></html>
