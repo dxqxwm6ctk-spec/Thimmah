@@ -170,7 +170,7 @@ String premiumFeatureDescription(AppLocalizations l10n, PremiumFeature feature) 
 
 /// الميزات اللي بتنعرض بالـPaywall: المبنية فقط.
 List<PremiumFeature> get advertisablePremiumFeatures =>
-    PremiumFeature.values.where((feature) => feature.available).toList();
+    [PremiumFeature.autoCapture, ...PremiumFeature.values.where((feature) => feature != PremiumFeature.autoCapture)].where((feature) => feature.available).toList();
 
 /// هل يقدر المستخدم يوصل لهالميزة؟
 ///
