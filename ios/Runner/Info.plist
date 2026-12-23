@@ -55,6 +55,8 @@
 	<string>ذمّتي بتحتاج مكتبة الصور حتى تختار صورة فاتورة موجودة، أو تحفظ/تفتح ملف نسخة احتياطية. التطبيق ما بيقرأ صورك.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Thimmah can save a backup file of your records to your photo library if you choose to export it there.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>ذمّتي ما بتستخدم موقعك ولا بتطلب الوصول إله. هذا النص مطلوب بسبب مكتبة خارجية مدمجة بالتطبيق.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>ذمّتي بتحتاج الكاميرا حتى تصوّر فواتيرك.</string>
 	<key>UIBackgroundModes</key>

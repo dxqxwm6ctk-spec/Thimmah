@@ -94,7 +94,8 @@ struct RecordPaymentMessageIntent: AppIntent {
 @available(iOS 16.0, *)
 struct RecordApplePayIntent: AppIntent {
   static var title: LocalizedStringResource = "سجّل عملية Apple Pay"
-  static var description = IntentDescription("يرسل مبلغ وتاجر عملية Apple Pay لذمّتي لتظهر بصندوق «رسائل الدفع».")
+  // آبل بترفض الرفع (ITMS-90626) لو وصف الـIntent فيه كلمة "apple".
+  static var description = IntentDescription("يرسل مبلغ وتاجر عملية الدفع من المحفظة لذمّتي لتظهر بصندوق «رسائل الدفع».")
   static var openAppWhenRun: Bool = false
 
   @Parameter(title: "المبلغ")

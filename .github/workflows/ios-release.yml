@@ -173,7 +173,8 @@ jobs:
           #   NSPhotoLibraryUsageDescription    → file_picker (PHPicker)
           #   NSPhotoLibraryAddUsageDescription → file_picker (حفظ ملف)
           #   NSUserNotificationsUsageDescription → local notifications
-          for KEY in NSPhotoLibraryUsageDescription                      NSPhotoLibraryAddUsageDescription                      NSUserNotificationsUsageDescription; do
+          #   NSLocationWhenInUseUsageDescription → مكتبة خارجية (التطبيق ما بيستعمل الموقع)
+          for KEY in NSPhotoLibraryUsageDescription                      NSPhotoLibraryAddUsageDescription                      NSUserNotificationsUsageDescription                      NSLocationWhenInUseUsageDescription; do
             VALUE="$(/usr/libexec/PlistBuddy -c "Print :$KEY" "$PLIST" 2>/dev/null || true)"
             if [ -z "$VALUE" ]; then
               MISSING+=("$KEY")
@@ -192,6 +193,17 @@ jobs:
             exit 1
           fi
           echo "كل نصوص الأذونات موجودة وكافية."
+
+      # بوابة ٣ب: وصف الـApp Intents — من رفض فعلي من آبل:
+      #   ITMS-90626: App Intent description '...' cannot contain 'apple'
+      - name: بوابة — وصف App Intents بلا كلمة apple
+        run: |
+          set -euo pipefail
+          if grep -rniE 'IntentDescription\(.*apple' ios/Runner --include='*.swift'; then
+            echo "::error::وصف App Intent فيه كلمة apple — آبل بترفض الرفع بـITMS-90626."
+            exit 1
+          fi
+          echo "أوصاف App Intents سليمة."
 
       # بوابة ٤: أيقونات التطبيق.
       # آبل بترفض أي أيقونة فيها قناة شفافية بـITMS-90717، وبترفض البناء
