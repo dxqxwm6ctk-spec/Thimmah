@@ -1476,7 +1476,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get subsUnavailable =>
-      'Subscriptions are not available right now. Check your RevenueCat setup and rebuild the app.';
+      'Subscriptions are not available right now. Check your connection and try again shortly.';
 
   @override
   String get subActivated => 'Your subscription is active — thank you';
@@ -1493,7 +1493,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'We couldn\'t find a previous subscription on this account';
 
   @override
-  String get proTagline => 'Your data saved and synced across all your devices';
+  String get proTagline =>
+      'Money on autopilot: automatic capture, reports and planning ahead';
 
   @override
   String get subscribeNow => 'Subscribe now';
@@ -1534,7 +1535,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get statusCancelled => 'Cancelled';
 
   @override
-  String get renewsOn => 'Renews on';
+  String get renewsOn => 'Current period ends';
 
   @override
   String get yourUsage => 'Your usage';
@@ -5506,4 +5507,289 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scOk => 'OK';
+
+  @override
+  String get pcGuideTitle => 'Set up capture on iPhone';
+
+  @override
+  String get pcGuideOpenShortcuts => 'Open Shortcuts';
+
+  @override
+  String get pcGuideOpenFailed =>
+      'Couldn\'t open Shortcuts. Open it from your Home Screen.';
+
+  @override
+  String get pcGuideFlowMessages => 'Bank messages';
+
+  @override
+  String get pcGuideFlowApplePay => 'Apple Pay';
+
+  @override
+  String pcGuideStepOf(Object current, Object total) {
+    return 'Step $current of $total';
+  }
+
+  @override
+  String get pcGuideBack => 'Back';
+
+  @override
+  String get pcGuideNext => 'Next';
+
+  @override
+  String get pcGuideDone => 'All done';
+
+  @override
+  String get pcGuideCta => 'Step-by-step guide';
+
+  @override
+  String get pcGuideApplePayCta => 'Apple Pay guide';
+
+  @override
+  String get pcGuideApplePayShort =>
+      'Every Apple Pay purchase gets added on its own, with the amount and merchant (iOS 17+).';
+
+  @override
+  String get pcGuideOpenTitle => 'Open the Shortcuts app';
+
+  @override
+  String get pcGuideOpenBody =>
+      'It\'s Apple\'s built-in app. At the bottom, pick the Automation tab. Can\'t find it? It\'s free on the App Store.';
+
+  @override
+  String get pcGuideNewTitle => 'Create a new automation';
+
+  @override
+  String get pcGuideNewBody =>
+      'Tap + at the top, or New Automation if it\'s your first one.';
+
+  @override
+  String get pcGuideMsgTriggerTitle => 'Choose Message';
+
+  @override
+  String get pcGuideMsgTriggerBody =>
+      'Scroll down until you find Message and tap it.';
+
+  @override
+  String get pcGuideMsgContainsTitle => 'Set what the message contains';
+
+  @override
+  String get pcGuideMsgContainsBody =>
+      'Under Message Contains, type a word that shows up in every message from your bank, like \"JOD\". Then tap Next.\nNeed more than one word? Make one automation per word. If one message triggers two automations, Thimmah ignores the duplicate.';
+
+  @override
+  String get pcGuideCopyKeyword => 'Copy a word and paste it there:';
+
+  @override
+  String pcGuideCopied(Object keyword) {
+    return 'Copied \"$keyword\"';
+  }
+
+  @override
+  String get pcGuideRunTitle => 'Make it run on its own';
+
+  @override
+  String get pcGuideRunBody =>
+      'Choose Run Immediately, and turn off Notify When Run if you don\'t want an alert every time. Then tap Next.\nThis needs iOS 17 or later.';
+
+  @override
+  String get pcGuideMsgActionTitle => 'Add “Record payment message”';
+
+  @override
+  String get pcGuideMsgActionBody =>
+      'Choose New Blank Automation → Add Action, search for “Thimmah” and pick “Record payment message”.';
+
+  @override
+  String get pcGuideMsgInputTitle => 'Pass the message text to Thimmah';
+
+  @override
+  String get pcGuideMsgInputBody =>
+      'Tap the blue “Message” word in the action and choose Shortcut Input. Then tap Done at the top.';
+
+  @override
+  String get pcGuideReadyTitle => 'You\'re all set!';
+
+  @override
+  String get pcGuideMsgReadyBody =>
+      'From now on, every bank message with that word lands in Payment messages on its own. You just confirm it when you open Thimmah. Nothing is recorded before you confirm.';
+
+  @override
+  String get pcGuidePayTriggerTitle => 'Choose Transaction';
+
+  @override
+  String get pcGuidePayTriggerBody =>
+      'Scroll down and choose Transaction. It runs every time you pay with Apple Pay from Wallet.';
+
+  @override
+  String get pcGuidePayCardsTitle => 'Pick your cards';
+
+  @override
+  String get pcGuidePayCardsBody =>
+      'Under Card, pick the cards you want to track and leave the rest as Any. Then tap Next.';
+
+  @override
+  String get pcGuidePayActionTitle => 'Add “Record Apple Pay purchase”';
+
+  @override
+  String get pcGuidePayActionBody =>
+      'Choose New Blank Automation → Add Action, search for “Thimmah” and pick “Record Apple Pay purchase”.';
+
+  @override
+  String get pcGuidePayInputTitle => 'Fill in amount and merchant';
+
+  @override
+  String get pcGuidePayInputBody =>
+      'Tap Amount → Shortcut Input → choose Amount. Do the same for Merchant → Merchant. Then tap Done.';
+
+  @override
+  String get pcGuidePayReadyBody =>
+      'From now on, every Apple Pay purchase lands in Payment messages with the amount and merchant. You just confirm it.';
+
+  @override
+  String get proAvailableWith => 'Available with Thimmah Pro';
+
+  @override
+  String get proFeatureOff => 'This feature is currently off';
+
+  @override
+  String get proLearnMore => 'See Thimmah Pro';
+
+  @override
+  String get proWhatYouGet => 'What you get with Pro';
+
+  @override
+  String get proFreeStaysFree =>
+      'Expenses, debts, bills, installments, goals and savings circles stay free. Your data is yours, subscribed or not.';
+
+  @override
+  String get proPerYear => 'per year';
+
+  @override
+  String get proPerMonth => 'per month';
+
+  @override
+  String proMonthlyEquivalent(Object price) {
+    return '$price per month';
+  }
+
+  @override
+  String proSave(Object percent) {
+    return 'Save $percent%';
+  }
+
+  @override
+  String proTrialFree(Object days) {
+    return 'First $days days free';
+  }
+
+  @override
+  String proStartTrial(Object days) {
+    return 'Try $days days free';
+  }
+
+  @override
+  String proTermsTrial(Object days, Object price, Object period) {
+    return 'Free for $days days, then $price $period. Renews automatically unless cancelled at least 24 hours before the period ends. Cancel anytime in your store settings.';
+  }
+
+  @override
+  String proTerms(Object price, Object period) {
+    return '$price $period. Renews automatically unless cancelled at least 24 hours before the period ends. Cancel anytime in your store settings.';
+  }
+
+  @override
+  String get proTermsLink => 'Terms of use';
+
+  @override
+  String get proPrivacyLink => 'Privacy policy';
+
+  @override
+  String get pcPasteFree => 'Paste a bank message (free)';
+
+  @override
+  String get pcEmptyBodyFree =>
+      'Paste any bank message and we\'ll pull out the amount and merchant for you to confirm.';
+
+  @override
+  String get pfCloudSyncTitle => 'Cloud sync';
+
+  @override
+  String get pfCloudSyncDesc =>
+      'Edit on one device and see it on the others right away';
+
+  @override
+  String get pfMultiDeviceTitle => 'Multiple devices';
+
+  @override
+  String get pfMultiDeviceDesc => 'The same data on your phone and tablet';
+
+  @override
+  String get pfAdvancedReportsTitle => 'Advanced reports';
+
+  @override
+  String get pfAdvancedReportsDesc =>
+      'Monthly and yearly reports that show where your money went';
+
+  @override
+  String get pfPdfExportTitle => 'PDF reports';
+
+  @override
+  String get pfPdfExportDesc => 'Export a clean statement, ready to share';
+
+  @override
+  String get pfCsvExportTitle => 'CSV and Excel export';
+
+  @override
+  String get pfCsvExportDesc => 'Open your data in any spreadsheet app';
+
+  @override
+  String get pfAdvancedFiltersTitle => 'Tags and advanced filters';
+
+  @override
+  String get pfAdvancedFiltersDesc =>
+      'Tag your records and search them precisely';
+
+  @override
+  String get pfDebtPlannerTitle => 'Debt payoff plan';
+
+  @override
+  String get pfDebtPlannerDesc =>
+      'Order your payments and see how many months until you\'re debt-free';
+
+  @override
+  String get pfForecastingTitle => 'Cash flow forecast';
+
+  @override
+  String get pfForecastingDesc =>
+      'See your expected balance based on known commitments';
+
+  @override
+  String get pfNetWorthHistoryTitle => 'Net position trend';
+
+  @override
+  String get pfNetWorthHistoryDesc => 'Follow your net position month by month';
+
+  @override
+  String get pfSharedThimmahTitle => 'Shared debts';
+
+  @override
+  String get pfSharedThimmahDesc =>
+      'A debt shared with someone else, updated for both of you';
+
+  @override
+  String get pfReceiptCaptureTitle => 'Receipt scanning';
+
+  @override
+  String get pfReceiptCaptureDesc =>
+      'Snap a receipt and the merchant, amount and date are read for you';
+
+  @override
+  String get pfAutoCaptureTitle => 'Automatic capture';
+
+  @override
+  String get pfAutoCaptureDesc =>
+      'Bank messages and Apple Pay land in Thimmah ready — you just confirm';
+
+  @override
+  String get purchasePending =>
+      'Your payment is waiting for approval. Pro turns on by itself once it goes through.';
 }

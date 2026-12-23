@@ -99,7 +99,6 @@ jobs:
       - name: بناء التطبيق بلا توقيع
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ inputs.google_web_client_id }}
-          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://xfsmleirqyumvritagat.supabase.co' }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM' }}
         run: |
@@ -107,14 +106,6 @@ jobs:
           ARGS=(build ios --release --no-codesign)
           if [ -n "$GOOGLE_WEB_CLIENT_ID" ]; then
             ARGS+=(--dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
-          fi
-          # بلا هالمفتاح `RevenueCatKeys.current` بترجع نصاً فاضياً،
-          # و`configure()` بتطبع «RevenueCat is disabled» وبترجع بصمت —
-          # التطبيق بيشتغل عادي بس الـPaywall ما بينفتح والشراء معدوم.
-          if [ -n "${REVENUECAT_IOS_KEY:-}" ]; then
-            ARGS+=(--dart-define=REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY")
-          else
-            echo "::warning::ما في REVENUECAT_IOS_KEY — الـSDK رح يكون معطّلاً والـPaywall ما بينفتح."
           fi
           # بلا هالمفتاحين `SupabaseConfig.isConfigured` بترجع false،
           # و`initializeSupabase()` بترجع false بصمت — التطبيق بيشتغل
@@ -130,17 +121,16 @@ jobs:
 
       # تذكير صريح بحدود هذا المسار.
       #
-      # حتى مع المفتاح، الشراء الفعلي **ما بيشتغل** على نسخة Sideload
+      # الشراء الفعلي **ما بيشتغل** على نسخة Sideload
       # موقّعة بحساب Apple ID مجاني: ما في إيصال من App Store فـStoreKit
-      # بيرفض المعاملة وRevenueCat ما بيوصله شي. الـPaywall بيبان
-      # والأسعار بتبان — والشراء بيفشل. للشراء الحقيقي: ios-release.yml.
+      # بيرفض المعاملة. للشراء الحقيقي: ios-release.yml.
       - name: تنبيه حدود الشراء بالـSideload
         if: always()
         run: |
           {
             echo "## الاشتراكات بهذه النسخة"
             echo ""
-            echo "- الـPaywall والأسعار: بتبان (لو المفتاح موجود)"
+            echo "- الأسعار والشراء من StoreKit مباشرة، بلا مفاتيح"
             echo "- الشراء الفعلي: **ما بيشتغل** — بدّو توقيع حقيقي وTestFlight"
             echo "- للتجربة الكاملة للدفع: شغّل \`ios-release.yml\`"
           } >> "$GITHUB_STEP_SUMMARY"

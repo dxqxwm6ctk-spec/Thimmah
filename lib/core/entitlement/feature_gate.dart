@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../l10n/app_localizations.dart';
+import '../supabase/supabase_client.dart';
 import '../theme/app_theme.dart';
 import 'entitlement_controller.dart';
 
@@ -22,6 +24,7 @@ enum PremiumFeature {
     title: 'المزامنة السحابية',
     description: 'عدّل من جهاز وشوف التعديل على باقي أجهزتك فوراً',
     icon: Icons.sync_rounded,
+    requiresCloud: true,
   ),
 
   /// الوصول من أكثر من جهاز بنفس الحساب.
@@ -29,6 +32,7 @@ enum PremiumFeature {
     title: 'تعدّد الأجهزة',
     description: 'نفس بياناتك على الجوال والتابلت',
     icon: Icons.devices_rounded,
+    requiresCloud: true,
   ),
 
   /// تقارير شهرية وسنوية مفصّلة.
@@ -87,6 +91,7 @@ enum PremiumFeature {
     title: 'الذمّة المشتركة',
     description: 'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا',
     icon: Icons.group_outlined,
+    requiresCloud: true,
   ),
 
   /// تصوير الفواتير وقراءتها آلياً (OCR) وأرشفتها.
@@ -94,6 +99,14 @@ enum PremiumFeature {
     title: 'مسح الفواتير',
     description: 'صوّر فاتورتك وخلّي التطبيق يقرأ التاجر والمبلغ والتاريخ تلقائياً',
     icon: Icons.document_scanner_outlined,
+  ),
+
+  /// التقاط عمليات الدفع تلقائياً (رسائل البنك، تطبيقات البنوك، Apple Pay).
+  /// لصق الرسالة يدوياً وتأكيد العمليات بيضلوا مجانيين.
+  autoCapture(
+    title: 'الالتقاط التلقائي',
+    description: 'رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد',
+    icon: Icons.auto_awesome_rounded,
   );
 
   const PremiumFeature({
@@ -101,6 +114,7 @@ enum PremiumFeature {
     required this.description,
     required this.icon,
     this.implemented = true,
+    this.requiresCloud = false,
   });
 
   final String title;
@@ -113,11 +127,50 @@ enum PremiumFeature {
   /// موجودة بيخالف شروط المتجرين وبيخلّي المستخدم يدفع لشي ما بيلاقيه —
   /// وهذا سبب رفض شائع بمراجعة آبل.
   final bool implemented;
+
+  /// بتحتاج Supabase شغّال. طول ما [enableSupabase] مطفي، الميزة ما
+  /// بتشتغل عند حدا — فما بتنعلن وما بتنباع.
+  final bool requiresCloud;
+
+  /// مبنية **وشغّالة بهالنسخة**.
+  bool get available => implemented && (!requiresCloud || enableSupabase);
 }
+
+/// عنوان الميزة بلغة الواجهة.
+String premiumFeatureTitle(AppLocalizations l10n, PremiumFeature feature) => switch (feature) {
+  PremiumFeature.cloudSync => l10n.pfCloudSyncTitle,
+  PremiumFeature.multiDevice => l10n.pfMultiDeviceTitle,
+  PremiumFeature.advancedReports => l10n.pfAdvancedReportsTitle,
+  PremiumFeature.pdfExport => l10n.pfPdfExportTitle,
+  PremiumFeature.csvExport => l10n.pfCsvExportTitle,
+  PremiumFeature.advancedFilters => l10n.pfAdvancedFiltersTitle,
+  PremiumFeature.debtPlanner => l10n.pfDebtPlannerTitle,
+  PremiumFeature.forecasting => l10n.pfForecastingTitle,
+  PremiumFeature.netWorthHistory => l10n.pfNetWorthHistoryTitle,
+  PremiumFeature.sharedThimmah => l10n.pfSharedThimmahTitle,
+  PremiumFeature.receiptCapture => l10n.pfReceiptCaptureTitle,
+  PremiumFeature.autoCapture => l10n.pfAutoCaptureTitle,
+};
+
+/// وصف الميزة بلغة الواجهة.
+String premiumFeatureDescription(AppLocalizations l10n, PremiumFeature feature) => switch (feature) {
+  PremiumFeature.cloudSync => l10n.pfCloudSyncDesc,
+  PremiumFeature.multiDevice => l10n.pfMultiDeviceDesc,
+  PremiumFeature.advancedReports => l10n.pfAdvancedReportsDesc,
+  PremiumFeature.pdfExport => l10n.pfPdfExportDesc,
+  PremiumFeature.csvExport => l10n.pfCsvExportDesc,
+  PremiumFeature.advancedFilters => l10n.pfAdvancedFiltersDesc,
+  PremiumFeature.debtPlanner => l10n.pfDebtPlannerDesc,
+  PremiumFeature.forecasting => l10n.pfForecastingDesc,
+  PremiumFeature.netWorthHistory => l10n.pfNetWorthHistoryDesc,
+  PremiumFeature.sharedThimmah => l10n.pfSharedThimmahDesc,
+  PremiumFeature.receiptCapture => l10n.pfReceiptCaptureDesc,
+  PremiumFeature.autoCapture => l10n.pfAutoCaptureDesc,
+};
 
 /// الميزات اللي بتنعرض بالـPaywall: المبنية فقط.
 List<PremiumFeature> get advertisablePremiumFeatures =>
-    PremiumFeature.values.where((feature) => feature.implemented).toList();
+    PremiumFeature.values.where((feature) => feature.available).toList();
 
 /// هل يقدر المستخدم يوصل لهالميزة؟
 ///
@@ -128,7 +181,7 @@ List<PremiumFeature> get advertisablePremiumFeatures =>
 /// الحماية الحقيقية بـSupabase RLS وبالتحقق من الخادم. مستخدم عدّل
 /// التطبيق بيقدر يتجاوز هالفحص، بس ما بيقدر يكتب ولا بايت بالسحابة.
 final featureAccessProvider = Provider.family<bool, PremiumFeature>((ref, feature) {
-  if (!feature.implemented) return false;
+  if (!feature.available) return false;
   return ref.watch(isProProvider);
 });
 
@@ -179,13 +232,15 @@ class LockedFeatureCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brightness = Theme.of(context).brightness;
+    final l10n = AppLocalizations.of(context);
+    final title = premiumFeatureTitle(l10n, feature);
     if (compact) {
       return ListTile(
         leading: Icon(feature.icon, color: AppTheme.brassOn(brightness)),
-        title: Text(feature.title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
-        subtitle: Text('متاحة مع ذمّتي Pro', style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+        title: Text(title, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w600)),
+        subtitle: Text(feature.available ? l10n.proAvailableWith : l10n.proFeatureOff, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
         trailing: Icon(Icons.lock_outline_rounded, size: 20, color: AppTheme.brassOn(brightness)),
-        onTap: () => context.push('/pro'),
+        onTap: feature.available ? () => context.push('/pro') : null,
       );
     }
 
@@ -198,14 +253,14 @@ class LockedFeatureCard extends StatelessWidget {
           Positioned(right: -4, bottom: -2, child: Icon(Icons.lock_rounded, size: 18, color: AppTheme.brassOn(brightness))),
         ]),
         const SizedBox(height: 12),
-        Text(feature.title, textAlign: TextAlign.center, style: AppTheme.sectionStyle),
+        Text(title, textAlign: TextAlign.center, style: AppTheme.sectionStyle),
         const SizedBox(height: 6),
-        Text(feature.description, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
-        const SizedBox(height: 16),
-        FilledButton(
-          onPressed: () => context.push('/pro'),
-          child: const Text('اعرف عن Pro'),
-        ),
+        Text(feature.available ? premiumFeatureDescription(l10n, feature) : l10n.proFeatureOff, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+        // ميزة متوقفة ما بتنباع: بلا زر ترقية.
+        if (feature.available) ...[
+          const SizedBox(height: 16),
+          FilledButton(onPressed: () => context.push('/pro'), child: Text(l10n.proLearnMore)),
+        ],
       ]),
     );
   }

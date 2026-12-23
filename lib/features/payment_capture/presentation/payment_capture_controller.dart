@@ -2,6 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/data/identifiers.dart';
+import '../../../core/entitlement/entitlement_controller.dart';
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/settings/settings_controller.dart';
 import '../../finance/domain/finance_models.dart';
 import '../../finance/presentation/finance_controller.dart';
@@ -20,6 +22,12 @@ class PaymentCaptureState {
       PaymentCaptureState(pending: pending ?? this.pending, access: access ?? this.access, bankApps: bankApps ?? this.bankApps);
 }
 
+/// هل الالتقاط التلقائي مسموح؟ `null` = لسا منقرأ حالة الاشتراك.
+final autoCaptureAllowedProvider = Provider<bool?>((ref) {
+  if (ref.watch(featureAccessProvider(PremiumFeature.autoCapture))) return true;
+  return ref.watch(entitlementProvider.select((state) => state.isLoading)) ? null : false;
+});
+
 final paymentCaptureChannelProvider = Provider<PaymentCaptureChannel>((ref) => PaymentCaptureChannel());
 
 final paymentCaptureControllerProvider = StateNotifierProvider<PaymentCaptureController, PaymentCaptureState>((ref) {
@@ -30,6 +38,7 @@ final paymentCaptureControllerProvider = StateNotifierProvider<PaymentCaptureCon
         ref.read(financeControllerProvider.notifier).addTransaction(amount: amount, type: type, categoryId: categoryId, accountId: accountId, date: date, note: note),
     markBillPaid: (billId) => ref.read(financeControllerProvider.notifier).toggleBillPaid(billId, markPaid: true),
   );
+  ref.listen(autoCaptureAllowedProvider, (_, allowed) => controller.setAutoCapture(allowed), fireImmediately: true);
   return controller;
 });
 
@@ -67,11 +76,30 @@ class PaymentCaptureController extends StateNotifier<PaymentCaptureState> with W
 
   Future<void> refresh() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
+  bool? _autoCapture;
+
+  /// يفعّل/يوقف الالتقاط حسب الاشتراك. `null` (الحالة لسا بتنقرأ) ما
+  /// بيغيّر شي — حتى ما يتوقف الالتقاط عند مشترك دافع كل ما فتح التطبيق.
+  Future<void> setAutoCapture(bool? allowed) async {
+    if (allowed == null || allowed == _autoCapture) return;
+    _autoCapture = allowed;
+    await store.setEnabled(allowed);
+    if (allowed) {
+      // لو في تحديث شغّال من قبل السماح، منستناه وبعدين منسحب الرسائل.
+      await _refreshing;
+      if (mounted) await refresh();
+    }
+  }
+
   Future<void> _refresh() async {
     final access = await channel.access();
-    final messages = await channel.drain();
     if (!mounted) return;
     state = state.copyWith(access: access);
+    // بلا اشتراك ما منسحب ولا منمسح الرسائل المخزّنة بالطرف الأصلي: لو
+    // الحالة رجعت مجاني بالغلط (شبكة)، رسائل المشترك بتضل محفوظة.
+    if (_autoCapture != true) return;
+    final messages = await channel.drain();
+    if (!mounted) return;
     if (messages.isNotEmpty) await ingest(messages);
   }
 

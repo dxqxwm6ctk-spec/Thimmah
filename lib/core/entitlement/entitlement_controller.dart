@@ -1,21 +1,21 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:purchases_flutter/purchases_flutter.dart';
+import 'dart:async';
 
-import '../../features/pro/presentation/paywall_diagnostics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
 import '../auth/auth_controller.dart';
 import 'entitlement_state.dart';
-import 'revenuecat_service.dart';
+import 'pro_plans.dart';
+import 'store_service.dart';
 import 'supabase_entitlement_source.dart';
 
-final revenueCatServiceProvider = Provider<RevenueCatService>((ref) => RevenueCatService());
+final storeServiceProvider = Provider<StoreService>((ref) => StoreService());
 final supabaseEntitlementSourceProvider = Provider<SupabaseEntitlementSource>((ref) => SupabaseEntitlementSource());
 
 /// الحالة اللي تقرأها الواجهة.
 final entitlementProvider =
     StateNotifierProvider<EntitlementController, EntitlementState>((ref) {
   return EntitlementController(
-    ref.watch(revenueCatServiceProvider),
+    ref.watch(storeServiceProvider),
     ref.watch(authControllerProvider),
     ref.watch(supabaseEntitlementSourceProvider),
   );
@@ -24,109 +24,71 @@ final entitlementProvider =
 /// اختصار للفحص السريع بالواجهة.
 final isProProvider = Provider<bool>((ref) => ref.watch(entitlementProvider).isPro);
 
-/// يحدّد حالة Pro من مصدرين، والأولوية للأقوى.
+/// يحدّد حالة Pro: المتجر أولاً، ثم منحة يدوية من الخادم لو موجودة.
 ///
-/// الحالة المحلية مصدر عرض فقط. RevenueCat يبقى مستقلاً عن مخزن بيانات Thimmah.
+/// الاشتراك مربوط بحساب المتجر (Apple ID / Google) مش بحساب ذمّتي، فبيشتغل
+/// بلا تسجيل دخول وبينتقل بين أجهزة نفس الحساب.
 class EntitlementController extends StateNotifier<EntitlementState> {
-  EntitlementController(this._service, this._auth, [EntitlementSource? supabaseSource])
+  EntitlementController(this._store, this._auth, [EntitlementSource? supabaseSource])
     : _supabaseSource = supabaseSource ?? SupabaseEntitlementSource(),
       super(const EntitlementState.unknown()) {
     _initialise();
   }
 
-  final RevenueCatService _service;
+  final StoreService _store;
   final AuthState _auth;
   final EntitlementSource _supabaseSource;
-
-  void Function(CustomerInfo)? _sdkListener;
+  StreamSubscription<void>? _changes;
 
   Future<void> _initialise() async {
-    final uid = _auth.status == AuthStatus.authenticated ? _auth.user?.uid : null;
-
-    await _service.configure(appUserId: uid);
-    if (!mounted) return;
-
-    if (!_service.isConfigured) {
-      // ما انهيّأ الـSDK (مفتاح ناقص أو منصّة غير مدعومة): بيضل
-      // Supabase entitlements آخر مصدر ممكن — بلاه، مجاني بالكامل
-      // بدل ما يعلق بحالة تحميل أبدية.
-      await _refreshFromSupabaseOnly(uid);
-      return;
-    }
-
-    if (uid != null) {
-      await _service.logIn(uid);
-    } else {
-      // تسجيل خروج (أو ضيف بلا حساب) — لازم نفكّ ربط RevenueCat عن آخر
-      // مستخدم، وإلا لو دخل مستخدم تاني على نفس الجهاز بلا تسجيل دخول
-      // فوري، بيضل يشوف CustomerInfo المخزّن مؤقتاً تبع المستخدم
-      // السابق لحد ما يسجّل دخوله هو ويستدعي logIn الخاص فيه.
-      await _service.logOut();
-    }
-
-    _sdkListener = (info) {
-      if (!mounted) return;
-      final fromSdk = entitlementFromCustomerInfo(info);
-      // لو الخادم أكّد Pro، ما بنخفّضها بناءً على الـSDK وحده — ممكن
-      // يكون الـSDK لسا ما تحدّث. أما الترقية فمسموحة فوراً لأن
-      // المستخدم دفع للتو ولازم يشوف النتيجة.
-      state = fromSdk;
-    };
-    _service.addListener(_sdkListener!);
-
-    await refresh();
-
-    // فحص الإعداد بوضع التطوير فقط: بيكشف اختلاف اسم الاستحقاق أو
-    // نقص الـOffering قبل ما نكتشفها بشراء فاشل.
-    if (kDebugMode) await printPaywallDiagnostics();
+    _changes = _store.changes.listen((_) => refresh());
+    await _store.start();
+    if (mounted) await refresh();
   }
 
-  /// إعادة قراءة الحالة من RevenueCat، ثم Supabase `entitlements`
-  /// كمصدر ثانٍ — أيّهما أكّد Pro يفوز (راجع تعليق
-  /// [SupabaseEntitlementSource] لمبرر وجود هالمصدر الثاني).
   Future<void> refresh() async {
-    final info = await _service.getCustomerInfo();
+    final fromStore = await _store.entitlement();
     if (!mounted) return;
-    final fromSdk = entitlementFromCustomerInfo(info);
-    if (fromSdk.isPro) {
-      state = fromSdk;
+    if (fromStore != null && fromStore.isPro) {
+      state = fromStore;
       return;
     }
-    await _refreshFromSupabaseOnly(_auth.status == AuthStatus.authenticated ? _auth.user?.uid : null, fallback: fromSdk);
-  }
-
-  /// يقرأ Supabase `entitlements` فقط ويستعمله لو أكّد Pro، وإلا
-  /// يرجع لـ[fallback] (افتراضياً مجاني).
-  Future<void> _refreshFromSupabaseOnly(String? uid, {EntitlementState fallback = const EntitlementState.free()}) async {
-    if (uid == null) {
-      if (mounted) state = fallback;
-      return;
-    }
-    final fromSupabase = await _supabaseSource.read(uid);
+    final uid = _auth.status == AuthStatus.authenticated ? _auth.user?.uid : null;
+    final granted = uid == null ? null : await _supabaseSource.read(uid);
     if (!mounted) return;
-    state = fromSupabase ?? fallback;
+    if (granted != null) {
+      state = granted;
+    } else if (fromStore == null && state.isPro) {
+      // تعذّرت القراءة: منضل على آخر حالة أكيدة بهالجلسة.
+      return;
+    } else {
+      state = const EntitlementState.free();
+    }
   }
 
-  /// شراء باقة. بيرجّع true لو صار المستخدم Pro.
-  Future<bool> purchase(Package package) async {
-    final info = await _service.purchase(package);
+  /// بيرجّع true لو صار المستخدم Pro، وبيرمي [PurchaseFailure] لو ما تمّ.
+  Future<bool> purchase(ProPlan plan) async {
+    await _store.purchase(plan);
     if (!mounted) return false;
-    state = entitlementFromCustomerInfo(info);
-    return state.isPro;
+    await refresh();
+    return mounted && state.isPro;
   }
 
-  /// استعادة المشتريات.
   Future<bool> restore() async {
-    final info = await _service.restore();
+    await _store.restore();
     if (!mounted) return false;
-    final restored = entitlementFromCustomerInfo(info);
-    state = restored;
-    return restored.isPro;
+    await refresh();
+    return mounted && state.isPro;
+  }
+
+  Future<void> manage() async {
+    await _store.manage();
+    if (mounted) await refresh();
   }
 
   @override
   void dispose() {
-    if (_sdkListener != null) _service.removeListener(_sdkListener!);
+    _changes?.cancel();
     super.dispose();
   }
 }

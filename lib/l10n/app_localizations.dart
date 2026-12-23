@@ -2777,7 +2777,7 @@ abstract class AppLocalizations {
   /// No description provided for @subsUnavailable.
   ///
   /// In ar, this message translates to:
-  /// **'الاشتراكات غير متاحة حالياً. تأكد من إعداد RevenueCat وإعادة بناء التطبيق.'**
+  /// **'الاشتراكات غير متاحة حالياً. تأكد من الإنترنت وجرّب بعد شوي.'**
   String get subsUnavailable;
 
   /// No description provided for @subActivated.
@@ -2807,7 +2807,7 @@ abstract class AppLocalizations {
   /// No description provided for @proTagline.
   ///
   /// In ar, this message translates to:
-  /// **'بياناتك محفوظة ومتزامنة على كل أجهزتك'**
+  /// **'مصاريفك بتتسجّل لحالها، وتقاريرك وخططك جاهزة'**
   String get proTagline;
 
   /// No description provided for @subscribeNow.
@@ -2885,7 +2885,7 @@ abstract class AppLocalizations {
   /// No description provided for @renewsOn.
   ///
   /// In ar, this message translates to:
-  /// **'يتجدد في'**
+  /// **'نهاية الفترة الحالية'**
   String get renewsOn;
 
   /// No description provided for @yourUsage.
@@ -9474,6 +9474,492 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمام'**
   String get scOk;
+
+  /// No description provided for @pcGuideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعداد الالتقاط على iPhone'**
+  String get pcGuideTitle;
+
+  /// No description provided for @pcGuideOpenShortcuts.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح «الاختصارات»'**
+  String get pcGuideOpenShortcuts;
+
+  /// No description provided for @pcGuideOpenFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ما قدرنا نفتح «الاختصارات». افتحه من الشاشة الرئيسية.'**
+  String get pcGuideOpenFailed;
+
+  /// No description provided for @pcGuideFlowMessages.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل البنك'**
+  String get pcGuideFlowMessages;
+
+  /// No description provided for @pcGuideFlowApplePay.
+  ///
+  /// In ar, this message translates to:
+  /// **'Apple Pay'**
+  String get pcGuideFlowApplePay;
+
+  /// No description provided for @pcGuideStepOf.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخطوة {current} من {total}'**
+  String pcGuideStepOf(Object current, Object total);
+
+  /// No description provided for @pcGuideBack.
+  ///
+  /// In ar, this message translates to:
+  /// **'السابق'**
+  String get pcGuideBack;
+
+  /// No description provided for @pcGuideNext.
+  ///
+  /// In ar, this message translates to:
+  /// **'التالي'**
+  String get pcGuideNext;
+
+  /// No description provided for @pcGuideDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام، خلصت'**
+  String get pcGuideDone;
+
+  /// No description provided for @pcGuideCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدليل خطوة بخطوة'**
+  String get pcGuideCta;
+
+  /// No description provided for @pcGuideApplePayCta.
+  ///
+  /// In ar, this message translates to:
+  /// **'دليل Apple Pay'**
+  String get pcGuideApplePayCta;
+
+  /// No description provided for @pcGuideApplePayShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'أي دفعة بـApple Pay بتنضاف لحالها، بالمبلغ واسم التاجر (iOS 17+).'**
+  String get pcGuideApplePayShort;
+
+  /// No description provided for @pcGuideOpenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح تطبيق «الاختصارات»'**
+  String get pcGuideOpenTitle;
+
+  /// No description provided for @pcGuideOpenBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق Apple الموجود أصلاً على جهازك. من تحت اختر تبويب «الأتمتة» (Automation). إذا مش لاقيه، نزّله مجاناً من App Store.'**
+  String get pcGuideOpenBody;
+
+  /// No description provided for @pcGuideNewTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعمل أتمتة جديدة'**
+  String get pcGuideNewTitle;
+
+  /// No description provided for @pcGuideNewBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «+» فوق، أو زر «أتمتة جديدة» (New Automation) إذا كانت أول أتمتة إلك.'**
+  String get pcGuideNewBody;
+
+  /// No description provided for @pcGuideMsgTriggerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «الرسالة»'**
+  String get pcGuideMsgTriggerTitle;
+
+  /// No description provided for @pcGuideMsgTriggerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'انزل بالقائمة لحد ما تلاقي «الرسالة» (Message) واضغط عليها.'**
+  String get pcGuideMsgTriggerBody;
+
+  /// No description provided for @pcGuideMsgContainsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حدّد شو بتحتوي الرسالة'**
+  String get pcGuideMsgContainsTitle;
+
+  /// No description provided for @pcGuideMsgContainsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بـ«تحتوي الرسالة على» (Message Contains) اكتب كلمة بتطلع بكل رسائل بنكك: «JOD» إذا رسائله بالإنجليزي، أو «د.أ» إذا بالعربي. بعدين اضغط «التالي».\nبدك أكثر من كلمة؟ اعمل أتمتة لكل كلمة. لو رسالة وحدة شغّلت أتمتتين، ذمّتي بتتجاهل التكرار.'**
+  String get pcGuideMsgContainsBody;
+
+  /// No description provided for @pcGuideCopyKeyword.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخ كلمة والصقها هناك:'**
+  String get pcGuideCopyKeyword;
+
+  /// No description provided for @pcGuideCopied.
+  ///
+  /// In ar, this message translates to:
+  /// **'انسخت «{keyword}»'**
+  String pcGuideCopied(Object keyword);
+
+  /// No description provided for @pcGuideRunTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خلّيها تشتغل لحالها'**
+  String get pcGuideRunTitle;
+
+  /// No description provided for @pcGuideRunBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «تشغيل فوراً» (Run Immediately)، وطفّي «إشعار عند التشغيل» (Notify When Run) إذا ما بدك إشعار كل مرة. بعدين «التالي».\nهالخيار بيحتاج iOS 17 أو أحدث.'**
+  String get pcGuideRunBody;
+
+  /// No description provided for @pcGuideMsgActionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إجراء «سجّل رسالة دفع»'**
+  String get pcGuideMsgActionTitle;
+
+  /// No description provided for @pcGuideMsgActionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل رسالة دفع».'**
+  String get pcGuideMsgActionBody;
+
+  /// No description provided for @pcGuideMsgInputTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرّر نص الرسالة لذمّتي'**
+  String get pcGuideMsgInputTitle;
+
+  /// No description provided for @pcGuideMsgInputBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط على كلمة «الرسالة» الزرقاء بالإجراء واختر «مُدخل الاختصار» (Shortcut Input). بعدين اضغط «تم» (Done) فوق.'**
+  String get pcGuideMsgInputBody;
+
+  /// No description provided for @pcGuideReadyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز!'**
+  String get pcGuideReadyTitle;
+
+  /// No description provided for @pcGuideMsgReadyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هلق، أي رسالة من البنك فيها الكلمة رح توصل لصندوق «رسائل الدفع» لحالها، وإنت بس بتأكّدها لما تفتح ذمّتي. ما في شي بينسجّل بالمال قبل تأكيدك.'**
+  String get pcGuideMsgReadyBody;
+
+  /// No description provided for @pcGuidePayTriggerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «المعاملة»'**
+  String get pcGuidePayTriggerTitle;
+
+  /// No description provided for @pcGuidePayTriggerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'انزل بالقائمة واختر «المعاملة» (Transaction). بتشتغل كل ما تدفع بـApple Pay من محفظة الآيفون.'**
+  String get pcGuidePayTriggerBody;
+
+  /// No description provided for @pcGuidePayCardsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر بطاقاتك'**
+  String get pcGuidePayCardsTitle;
+
+  /// No description provided for @pcGuidePayCardsBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من «البطاقة» (Card) اختر البطاقات اللي بدك تتبّعها، وخلّي الباقي «أي». بعدين «التالي».'**
+  String get pcGuidePayCardsBody;
+
+  /// No description provided for @pcGuidePayActionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'أضف إجراء «سجّل عملية Apple Pay»'**
+  String get pcGuidePayActionTitle;
+
+  /// No description provided for @pcGuidePayActionBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل عملية Apple Pay».'**
+  String get pcGuidePayActionBody;
+
+  /// No description provided for @pcGuidePayInputTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عبّي المبلغ والتاجر'**
+  String get pcGuidePayInputTitle;
+
+  /// No description provided for @pcGuidePayInputBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط «المبلغ» ← «مُدخل الاختصار» (Shortcut Input) ← واختر «المبلغ» (Amount). وبنفس الطريقة «التاجر» ← «التاجر» (Merchant). بعدين «تم» (Done).'**
+  String get pcGuidePayInputBody;
+
+  /// No description provided for @pcGuidePayReadyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'من هلق، كل دفعة بـApple Pay رح توصل لصندوق «رسائل الدفع» بالمبلغ واسم التاجر، وإنت بس بتأكّدها.'**
+  String get pcGuidePayReadyBody;
+
+  /// No description provided for @proAvailableWith.
+  ///
+  /// In ar, this message translates to:
+  /// **'متاحة مع ذمّتي Pro'**
+  String get proAvailableWith;
+
+  /// No description provided for @proFeatureOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'هالميزة متوقفة حالياً'**
+  String get proFeatureOff;
+
+  /// No description provided for @proLearnMore.
+  ///
+  /// In ar, this message translates to:
+  /// **'اعرف عن Pro'**
+  String get proLearnMore;
+
+  /// No description provided for @proWhatYouGet.
+  ///
+  /// In ar, this message translates to:
+  /// **'شو بيعطيك Pro'**
+  String get proWhatYouGet;
+
+  /// No description provided for @proFreeStaysFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'المصاريف، الديون، الفواتير، الأقساط، الأهداف، والجمعيات بتضل مجانية. وبياناتك إلك، مشترك أو لا.'**
+  String get proFreeStaysFree;
+
+  /// No description provided for @proPerYear.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالسنة'**
+  String get proPerYear;
+
+  /// No description provided for @proPerMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'بالشهر'**
+  String get proPerMonth;
+
+  /// No description provided for @proMonthlyEquivalent.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعني {price} بالشهر'**
+  String proMonthlyEquivalent(Object price);
+
+  /// No description provided for @proSave.
+  ///
+  /// In ar, this message translates to:
+  /// **'وفّر {percent}%'**
+  String proSave(Object percent);
+
+  /// No description provided for @proTrialFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول {days} أيام مجاناً'**
+  String proTrialFree(Object days);
+
+  /// No description provided for @proStartTrial.
+  ///
+  /// In ar, this message translates to:
+  /// **'جرّب {days} أيام مجاناً'**
+  String proStartTrial(Object days);
+
+  /// No description provided for @proTermsTrial.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول {days} أيام مجاناً، بعدها {price} {period}. بيتجدّد تلقائياً إلا لو ألغيت قبل الموعد بـ24 ساعة على الأقل. الإلغاء من إعدادات المتجر بأي وقت.'**
+  String proTermsTrial(Object days, Object price, Object period);
+
+  /// No description provided for @proTerms.
+  ///
+  /// In ar, this message translates to:
+  /// **'{price} {period}. بيتجدّد تلقائياً إلا لو ألغيت قبل الموعد بـ24 ساعة على الأقل. الإلغاء من إعدادات المتجر بأي وقت.'**
+  String proTerms(Object price, Object period);
+
+  /// No description provided for @proTermsLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروط الاستخدام'**
+  String get proTermsLink;
+
+  /// No description provided for @proPrivacyLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get proPrivacyLink;
+
+  /// No description provided for @pcPasteFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق رسالة البنك (مجاناً)'**
+  String get pcPasteFree;
+
+  /// No description provided for @pcEmptyBodyFree.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصق أي رسالة من البنك ومنطلّعلك المبلغ والتاجر لتأكّدها.'**
+  String get pcEmptyBodyFree;
+
+  /// No description provided for @pfCloudSyncTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'المزامنة السحابية'**
+  String get pfCloudSyncTitle;
+
+  /// No description provided for @pfCloudSyncDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّل من جهاز وشوف التعديل على باقي أجهزتك فوراً'**
+  String get pfCloudSyncDesc;
+
+  /// No description provided for @pfMultiDeviceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعدّد الأجهزة'**
+  String get pfMultiDeviceTitle;
+
+  /// No description provided for @pfMultiDeviceDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس بياناتك على الجوال والتابلت'**
+  String get pfMultiDeviceDesc;
+
+  /// No description provided for @pfAdvancedReportsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التقارير المتقدمة'**
+  String get pfAdvancedReportsTitle;
+
+  /// No description provided for @pfAdvancedReportsDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير شهرية وسنوية تبيّن وين راحت مصاريفك'**
+  String get pfAdvancedReportsDesc;
+
+  /// No description provided for @pfPdfExportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تقارير PDF'**
+  String get pfPdfExportTitle;
+
+  /// No description provided for @pfPdfExportDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدّر كشف ذممك بملف مرتب جاهز للمشاركة'**
+  String get pfPdfExportDesc;
+
+  /// No description provided for @pfCsvExportTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير CSV و Excel'**
+  String get pfCsvExportTitle;
+
+  /// No description provided for @pfCsvExportDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتح بياناتك بأي برنامج جداول'**
+  String get pfCsvExportDesc;
+
+  /// No description provided for @pfAdvancedFiltersTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسوم والفلاتر المتقدمة'**
+  String get pfAdvancedFiltersTitle;
+
+  /// No description provided for @pfAdvancedFiltersDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'صنّف ذممك بوسوم وابحث فيها بدقة'**
+  String get pfAdvancedFiltersDesc;
+
+  /// No description provided for @pfDebtPlannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خطة سداد الديون'**
+  String get pfDebtPlannerTitle;
+
+  /// No description provided for @pfDebtPlannerDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'رتّب سداد ديونك واعرف كم شهر يلزمك تتخلّص منها'**
+  String get pfDebtPlannerDesc;
+
+  /// No description provided for @pfForecastingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توقّع التدفق النقدي'**
+  String get pfForecastingTitle;
+
+  /// No description provided for @pfForecastingDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'شوف رصيدك المتوقَّع قدّام بناءً على التزاماتك المعروفة'**
+  String get pfForecastingDesc;
+
+  /// No description provided for @pfNetWorthHistoryTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اتجاه صافي المركز'**
+  String get pfNetWorthHistoryTitle;
+
+  /// No description provided for @pfNetWorthHistoryDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'تابع تطوّر صافي مركزك المالي شهراً بعد شهر'**
+  String get pfNetWorthHistoryDesc;
+
+  /// No description provided for @pfSharedThimmahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الذمّة المشتركة'**
+  String get pfSharedThimmahTitle;
+
+  /// No description provided for @pfSharedThimmahDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا'**
+  String get pfSharedThimmahDesc;
+
+  /// No description provided for @pfReceiptCaptureTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح الفواتير'**
+  String get pfReceiptCaptureTitle;
+
+  /// No description provided for @pfReceiptCaptureDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوّر فاتورتك وخلّي التطبيق يقرأ التاجر والمبلغ والتاريخ تلقائياً'**
+  String get pfReceiptCaptureDesc;
+
+  /// No description provided for @pfAutoCaptureTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الالتقاط التلقائي'**
+  String get pfAutoCaptureTitle;
+
+  /// No description provided for @pfAutoCaptureDesc.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد'**
+  String get pfAutoCaptureDesc;
+
+  /// No description provided for @purchasePending.
+  ///
+  /// In ar, this message translates to:
+  /// **'الدفعة قيد الموافقة. رح يتفعّل اشتراكك لحاله لما تكتمل.'**
+  String get purchasePending;
 }
 
 class _AppLocalizationsDelegate

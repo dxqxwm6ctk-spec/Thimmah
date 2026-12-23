@@ -2,12 +2,16 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:thimmah/l10n/app_localizations.dart';
 import 'package:thimmah/core/entitlement/entitlement_controller.dart';
 import 'package:thimmah/core/entitlement/feature_gate.dart';
 
 Widget _wrap(Widget child, {required bool isPro}) => ProviderScope(
       overrides: [isProProvider.overrideWithValue(isPro)],
       child: MaterialApp.router(
+        locale: const Locale('ar'),
+        supportedLocales: AppLocalizations.supportedLocales,
+        localizationsDelegates: [AppLocalizations.delegate, ...GlobalMaterialLocalizations.delegates],
         routerConfig: GoRouter(routes: [
           GoRoute(path: '/', builder: (context, state) => Scaffold(body: child)),
           GoRoute(path: '/pro', builder: (context, state) => const Scaffold(body: Text('صفحة الاشتراك'))),

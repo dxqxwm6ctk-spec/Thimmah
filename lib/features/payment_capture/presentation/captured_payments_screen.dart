@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/entitlement/feature_gate.dart';
 import '../../../core/errors/user_facing_error.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../shared/widgets/app_page.dart';
@@ -34,6 +36,7 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
     final brightness = Theme.of(context).brightness;
     final capture = ref.watch(paymentCaptureControllerProvider);
     final finance = ref.watch(financeControllerProvider).valueOrNull;
+    final allowed = ref.watch(autoCaptureAllowedProvider);
     return Scaffold(
       backgroundColor: AppTheme.screenBgOn(brightness),
       appBar: AppBar(
@@ -49,10 +52,17 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
           children: [
             if (capture.pending.isEmpty) ...[
-              _CaptureHero(access: capture.access, bankApps: capture.bankApps),
+              _CaptureHero(access: capture.access, bankApps: capture.bankApps, allowed: allowed == true),
               const SizedBox(height: 14),
             ],
-            _SetupCard(access: capture.access, expanded: capture.pending.isEmpty, bankApps: capture.bankApps),
+            if (allowed == true)
+              _SetupCard(access: capture.access, expanded: capture.pending.isEmpty, bankApps: capture.bankApps)
+            else if (allowed == false) ...[
+              const LockedFeatureCard(feature: PremiumFeature.autoCapture),
+              const SizedBox(height: 10),
+              // المجاني: نفس الصندوق والتحليل، بس اللصق يدوي.
+              OutlinedButton.icon(onPressed: () => _pasteMessage(context), icon: const Icon(Icons.content_paste_rounded, size: 18), label: Text(context.l10n.pcPasteFree)),
+            ],
             const SizedBox(height: 18),
             if (capture.pending.isEmpty)
               Padding(
@@ -62,7 +72,7 @@ class _CapturedPaymentsScreenState extends ConsumerState<CapturedPaymentsScreen>
                   const SizedBox(height: 10),
                   Text(context.l10n.pcEmptyTitle, style: AppTheme.sectionStyle),
                   const SizedBox(height: 4),
-                  Text(context.l10n.pcEmptyBody, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
+                  Text(allowed == false ? context.l10n.pcEmptyBodyFree : context.l10n.pcEmptyBody, textAlign: TextAlign.center, style: AppTheme.labelStyle.copyWith(color: AppTheme.textMutedOn(brightness))),
                 ]),
               )
             else ...[
@@ -195,24 +205,32 @@ class _SetupCard extends ConsumerWidget {
           ),
         ];
       case CaptureAccess.shortcuts:
-        if (!expanded) return [Text(context.l10n.pcShortcutsCollapsed, style: muted)];
+        if (!expanded) {
+          return [
+            Text(context.l10n.pcShortcutsCollapsed, style: muted),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                icon: const Icon(Icons.menu_book_rounded, size: 18),
+                label: Text(context.l10n.pcGuideCta),
+                onPressed: () => context.push('/captures/setup-guide'),
+              ),
+            ),
+          ];
+        }
         return [
           Text(context.l10n.pcShortcutsIntro, style: muted),
           const SizedBox(height: 10),
-          for (final (index, step) in [
-            context.l10n.pcShortcutsStep1,
-            context.l10n.pcShortcutsStep2,
-            context.l10n.pcShortcutsStep3,
-            context.l10n.pcShortcutsStep4,
-          ].indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${index + 1}.', style: muted.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(width: 6),
-                Expanded(child: Text(step, style: muted)),
-              ]),
+          // الخطوات صارت بدليل مصوّر بشاشة لحالها — أوضح بكثير من نص.
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              icon: const Icon(Icons.menu_book_rounded, size: 18),
+              label: Text(context.l10n.pcGuideCta),
+              onPressed: () => context.push('/captures/setup-guide'),
             ),
+          ),
+          const SizedBox(height: 10),
           Text(context.l10n.pcShortcutsFooter, style: muted.copyWith(fontSize: 12)),
           const SizedBox(height: 14),
           // أتمتة «المعاملة» (iOS 17+) بتعطي المبلغ والتاجر مباشرة لأي دفعة Apple Pay.
@@ -226,7 +244,16 @@ class _SetupCard extends ConsumerWidget {
                 Expanded(child: Text(context.l10n.pcApplePayTitle, style: AppTheme.bodyStyle.copyWith(fontWeight: FontWeight.w700))),
               ]),
               const SizedBox(height: 6),
-              Text(context.l10n.pcApplePaySteps, style: muted.copyWith(fontSize: 12.5)),
+              Text(context.l10n.pcGuideApplePayShort, style: muted.copyWith(fontSize: 12.5)),
+              const SizedBox(height: 4),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  icon: const Icon(Icons.menu_book_rounded, size: 18),
+                  label: Text(context.l10n.pcGuideApplePayCta),
+                  onPressed: () => context.push('/captures/setup-guide?flow=applePay'),
+                ),
+              ),
             ]),
           ),
         ];
@@ -480,9 +507,10 @@ extension on BuildContext {
 
 /// رأس الشاشة لما الصندوق فاضي: الفكرة بسطر، والمصادر اللي بنلتقط منها.
 class _CaptureHero extends StatelessWidget {
-  const _CaptureHero({required this.access, required this.bankApps});
+  const _CaptureHero({required this.access, required this.bankApps, required this.allowed});
   final CaptureAccess access;
   final bool bankApps;
+  final bool allowed;
 
   @override
   Widget build(BuildContext context) {
@@ -492,9 +520,9 @@ class _CaptureHero extends StatelessWidget {
     final brass = AppTheme.brassOn(brightness);
     final isIos = access == CaptureAccess.shortcuts;
     final sources = <(IconData, String, bool)>[
-      (Icons.sms_outlined, context.l10n.pcSourceSms, access == CaptureAccess.granted || isIos),
-      if (!isIos) (Icons.account_balance_outlined, context.l10n.pcSourceBankApps, access == CaptureAccess.granted && bankApps),
-      if (isIos) (Icons.wallet_rounded, context.l10n.pcSourceApplePay, true),
+      (Icons.sms_outlined, context.l10n.pcSourceSms, allowed && (access == CaptureAccess.granted || isIos)),
+      if (!isIos) (Icons.account_balance_outlined, context.l10n.pcSourceBankApps, allowed && access == CaptureAccess.granted && bankApps),
+      if (isIos) (Icons.wallet_rounded, context.l10n.pcSourceApplePay, allowed),
       (Icons.content_paste_rounded, context.l10n.pcSourcePaste, true),
     ];
     return Container(

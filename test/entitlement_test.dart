@@ -1,14 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thimmah/core/entitlement/entitlement_state.dart';
-import 'package:thimmah/core/entitlement/revenuecat_service.dart';
+import 'package:thimmah/core/entitlement/store_service.dart';
 
 void main() {
   group('الافتراض الآمن', () {
-    test('null customerInfo = مجاني لا Pro', () {
-      expect(entitlementFromCustomerInfo(null).isPro, isFalse);
-      expect(entitlementFromCustomerInfo(null).status, EntitlementStatus.free);
-    });
-
     test('الحالة الابتدائية unknown مش Pro', () {
       const state = EntitlementState.unknown();
       expect(state.isPro, isFalse);
@@ -54,19 +49,32 @@ void main() {
     });
   });
 
-  group('معرّفات', () {
-    test('معرّف الاستحقاق يطابق لوحة RevenueCat', () {
-      // القيمة من لوحة RevenueCat ← Entitlements ← Identifier.
-      // لو ما طابقت، `entitlements.active[...]` بترجع null وكل شراء
-      // ناجح بيضل «مجاني» بلا أي رسالة خطأ.
-      expect(thimmahEntitlementId, 'thimmah_pro');
+  group('App Store مباشرة', () {
+    final later = DateTime(2027, 6).millisecondsSinceEpoch;
+
+    test('بلا معاملات أو منتج غريب = مجاني', () {
+      expect(appleEntitlementFrom(const []).isPro, isFalse);
+      expect(appleEntitlementFrom([(productId: 'something_else', expiresAtMillis: later, json: null)]).isPro, isFalse);
     });
 
-    test('مش معرّف منتج ولا offering', () {
-      // حماية من الخلط الشائع: معرّفات المنتجات إلها شكل ثاني
-      // (`thimmah_monthly_pro`)، وحطّها هون بيكسر الاستحقاق بصمت.
-      expect(thimmahEntitlementId, isNot(contains('monthly')));
-      expect(thimmahEntitlementId, isNot(contains('annual')));
+    test('السنوي بيفتح Pro بتاريخه، وبلا ادّعاء إنه ملغي', () {
+      final state = appleEntitlementFrom([(productId: appleYearlyProductId, expiresAtMillis: later, json: '{"environment":"Sandbox"}')]);
+      expect(state.isPro, isTrue);
+      expect(state.expiresAt, DateTime(2027, 6));
+      expect(state.isSandbox, isTrue);
+      expect(state.isCancelledButActive, isFalse);
+    });
+
+    test('Google بلا تاريخ انتهاء ما بينحسب مدى الحياة', () {
+      const state = EntitlementState(status: EntitlementStatus.pro, productId: googleProductId, willRenew: true);
+      expect(state.isLifetime, isFalse);
+    });
+
+    test('مدة التجربة من Google', () {
+      expect(isoPeriodInDays('P1W'), 7);
+      expect(isoPeriodInDays('P7D'), 7);
+      expect(isoPeriodInDays('P1M'), 30);
+      expect(isoPeriodInDays('x'), isNull);
     });
   });
 
@@ -89,14 +97,9 @@ void main() {
   });
 
   group('تمييز الإلغاء عن الفشل', () {
-    test('الإلغاء معلّم ليتجاهله الواجهة', () {
-      const failure = PurchaseFailure('أُلغيت', cancelled: true);
-      expect(failure.cancelled, isTrue);
-    });
-
-    test('الفشل الحقيقي غير معلّم', () {
-      const failure = PurchaseFailure('تعذّر الاتصال');
-      expect(failure.cancelled, isFalse);
+    test('الإلغاء بس هو اللي بلا رسالة', () {
+      expect(const PurchaseFailure(PurchaseFailureKind.cancelled).cancelled, isTrue);
+      expect(const PurchaseFailure(PurchaseFailureKind.failed).cancelled, isFalse);
     });
   });
 }

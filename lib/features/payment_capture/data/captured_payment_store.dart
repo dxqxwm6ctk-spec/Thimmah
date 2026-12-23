@@ -36,6 +36,9 @@ class CapturedPaymentStore {
 
   /// Android: التقاط إشعارات تطبيقات البنوك والمحافظ كمان (مش بس SMS).
   /// الطرف الأصلي بيقرأ نفس المفتاح من FlutterSharedPreferences.
+  static const enabledKey = 'payment_capture.enabled';
+  Future<void> setEnabled(bool value) => _preferences.setBool(enabledKey, value);
+
   static const bankAppsKey = 'payment_capture.bank_apps';
   bool get bankApps => _preferences.getBool(bankAppsKey) ?? false;
   Future<void> setBankApps(bool value) => _preferences.setBool(bankAppsKey, value);

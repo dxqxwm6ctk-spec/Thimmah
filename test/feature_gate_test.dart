@@ -4,12 +4,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thimmah/core/entitlement/entitlement_controller.dart';
 import 'package:thimmah/core/entitlement/entitlement_state.dart';
 import 'package:thimmah/core/entitlement/feature_gate.dart';
+import 'package:thimmah/core/supabase/supabase_client.dart';
 import 'package:thimmah/core/entitlement/sync_policy.dart';
 import 'package:thimmah/core/settings/settings_controller.dart';
 
 /// بنركّب حالة الاستحقاق بتجاوز `isProProvider` مباشرة.
 ///
-/// بيغنينا عن RevenueCat كلياً: الشراء الحقيقي بيلزمه متجر، والاختبار
+/// بيغنينا عن المتجر كلياً: الشراء الحقيقي بيلزمه متجر، والاختبار
 /// لازم يشتغل بلا شبكة ولا حساب. المفحوص هون **قرار البوابة**، مش الـSDK.
 ProviderContainer _containerFor(EntitlementState entitlement, {SharedPreferences? preferences}) {
   return ProviderContainer(overrides: [
@@ -53,8 +54,14 @@ void main() {
       expect(advertisablePremiumFeatures, isNot(contains(PremiumFeature.advancedFilters)));
     });
 
-    test('الـPaywall بيعرض الذمّة المشتركة الآن إنها مبنية', () {
-      expect(advertisablePremiumFeatures, contains(PremiumFeature.sharedThimmah));
+    test('ميزات السحابة بتنعرض بس لما Supabase يكون شغّال', () {
+      for (final feature in PremiumFeature.values.where((item) => item.requiresCloud)) {
+        expect(advertisablePremiumFeatures.contains(feature), enableSupabase, reason: feature.name);
+      }
+    });
+
+    test('الالتقاط التلقائي ميزة Pro معروضة', () {
+      expect(advertisablePremiumFeatures, contains(PremiumFeature.autoCapture));
     });
   });
 
@@ -97,7 +104,7 @@ void main() {
     });
 
     test('الاشتراك المنتهي بيرجع مجانياً', () {
-      // انتهى ومرّ وقته — RevenueCat بيشيله من `active` فبتصير free.
+      // انتهى ومرّ وقته — المتجر بيشيله من `active` فبتصير free.
       final container = _containerFor(const EntitlementState.free());
       addTearDown(container.dispose);
       expect(container.read(featureAccessProvider(PremiumFeature.advancedReports)), isFalse);

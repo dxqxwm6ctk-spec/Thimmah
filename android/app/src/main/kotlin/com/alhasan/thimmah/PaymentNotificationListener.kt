@@ -29,6 +29,8 @@ class PaymentNotificationListener : NotificationListenerService() {
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val notification = sbn?.notification ?: return
         if (sbn.packageName == packageName) return
+        // ميزة Pro: Dart بيكتب المفتاح حسب الاشتراك. بلاه ما منقرأ ولا إشعار.
+        if (!captureFlag("enabled")) return
         if (notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
         // تطبيقات البنوك والمحافظ: خيار يفعّله المستخدم من شاشة «رسائل الدفع».
         // نفس فلتر looksLikePayment تحت بيحدد شو بينحفظ، فالباقي بيتجاهل.
@@ -46,9 +48,11 @@ class PaymentNotificationListener : NotificationListenerService() {
     }
 
     /** مفتاح shared_preferences تبع Flutter (بادئة «flutter.» بملف FlutterSharedPreferences). */
-    private fun bankAppsEnabled(): Boolean =
+    private fun captureFlag(name: String): Boolean =
         applicationContext.getSharedPreferences("FlutterSharedPreferences", MODE_PRIVATE)
-            .getBoolean("flutter.payment_capture.bank_apps", false)
+            .getBoolean("flutter.payment_capture.$name", false)
+
+    private fun bankAppsEnabled(): Boolean = captureFlag("bank_apps")
 
     private fun isMessagingSource(pkg: String, notification: Notification): Boolean =
         notification.category == Notification.CATEGORY_MESSAGE || MESSAGING_PACKAGES.contains(pkg)

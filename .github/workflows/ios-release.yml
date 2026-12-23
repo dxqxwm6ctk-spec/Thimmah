@@ -54,22 +54,17 @@ jobs:
           APPSTORE_KEY_ID: ${{ secrets.APPSTORE_KEY_ID }}
           APPSTORE_ISSUER_ID: ${{ secrets.APPSTORE_ISSUER_ID }}
           APPSTORE_PRIVATE_KEY: ${{ secrets.APPSTORE_PRIVATE_KEY }}
-          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://xfsmleirqyumvritagat.supabase.co' }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM' }}
           UPLOAD_ENABLED: ${{ inputs.upload }}
         run: |
           set -uo pipefail
           MISSING=()
-          # REVENUECAT_IOS_KEY معه: بلاه بيطلع IPA بينفتح عادي بس بلا
-          # اشتراكات إطلاقاً — عطل صامت ما بينكشف إلا لما تضغط «اشترك»
-          # على الجهاز بعد ما البناء والرفع نجحوا.
-          #
-          # SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY نفس المنطق: بلاهم
+          # SUPABASE_URL/SUPABASE_PUBLISHABLE_KEY: بلاهم
           # `initializeSupabase()` بترجع false بصمت، والتطبيق بيشتغل
           # بالتخزين المحلي للأبد — بيانات المستخدم ما بتتزامن مع حسابه
           # إطلاقاً، وهذا عطل ما بينكشف إلا بعد التوزيع.
-          for NAME in IOS_CERT_P12_BASE64 IOS_CERT_PASSWORD IOS_TEAM_ID IOS_PROFILE_BASE64 REVENUECAT_IOS_KEY SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
+          for NAME in IOS_CERT_P12_BASE64 IOS_CERT_PASSWORD IOS_TEAM_ID IOS_PROFILE_BASE64 SUPABASE_URL SUPABASE_PUBLISHABLE_KEY; do
             [ -z "${!NAME:-}" ] && MISSING+=("$NAME")
           done
           # أسرار الرفع مطلوبة بس لو الرفع مفعّل — بناء للفحص ما بدّو مفتاح API.
@@ -484,7 +479,6 @@ jobs:
       - name: بناء الـIPA الموقّع
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
-          REVENUECAT_IOS_KEY: ${{ secrets.REVENUECAT_IOS_KEY }}
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://xfsmleirqyumvritagat.supabase.co' }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM' }}
           BUILD_NUMBER: ${{ steps.build_number.outputs.number }}
@@ -496,10 +490,7 @@ jobs:
           if [ -n "${GOOGLE_WEB_CLIENT_ID:-}" ]; then
             ARGS+=(--dart-define=GOOGLE_WEB_CLIENT_ID="$GOOGLE_WEB_CLIENT_ID")
           fi
-          # مفتاح RevenueCat بينحقن وقت البناء. غيابه بينكشف بفحص
-          # الأسرار فوق قبل ما نحرق عشر دقائق رانر macOS.
-          ARGS+=(--dart-define=REVENUECAT_IOS_KEY="$REVENUECAT_IOS_KEY")
-          # نفس الشي لمفاتيح Supabase — بلاهم التطبيق الموزَّع بيشتغل
+          # مفاتيح Supabase — بلاهم التطبيق الموزَّع بيشتغل
           # محلياً فقط بلا أي مزامنة، بلا أي رسالة خطأ تنبّه حدا.
           ARGS+=(--dart-define=SUPABASE_URL="$SUPABASE_URL")
           ARGS+=(--dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY")

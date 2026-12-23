@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:thimmah/core/entitlement/entitlement_controller.dart';
 import 'package:thimmah/core/settings/settings_controller.dart';
 import 'package:thimmah/core/theme/app_theme.dart';
 import 'package:thimmah/features/finance/data/local_finance_repository.dart';
@@ -37,6 +38,7 @@ void main() {
       await tester.pumpWidget(ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(preferences),
+          isProProvider.overrideWithValue(true),
           financeRepositoryProvider.overrideWithValue(LocalFinanceRepository(preferences)),
         ],
         child: MaterialApp(

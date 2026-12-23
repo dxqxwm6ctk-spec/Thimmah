@@ -3,11 +3,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../supabase/supabase_client.dart';
 import 'entitlement_state.dart';
 
-/// يقرأ حالة الاستحقاق من مصدر ثانٍ بجانب RevenueCat SDK، لا بديل
+/// يقرأ حالة الاستحقاق من مصدر ثانٍ بجانب المتجر، لا بديل
 /// عنه. موجودة كواجهة منفصلة حتى نقدر نختبر منطق `EntitlementController`
 /// (متى يعتمد على هالمصدر) بلا اتصال Supabase حقيقي.
 ///
-/// **لماذا مصدر ثانٍ لا بديل**: RevenueCat يبقى مصدر الحقيقة لأي
+/// **لماذا مصدر ثانٍ لا بديل**: المتجر يبقى مصدر الحقيقة لأي
 /// اشتراك حقيقي عبر المتجر (تجديد تلقائي، استرجاع، إلغاء). لكن جدول
 /// `entitlements` بـSupabase موجود أصلاً بالمخطّط كقناة كتابة-من-
 /// الخادم-فقط (RLS: قراءة فقط للعميل — `entitlements_read_owner`،
@@ -32,7 +32,7 @@ class SupabaseEntitlementSource implements EntitlementSource {
 
   /// يرجّع حالة Pro من الجدول، أو `null` لو ما في صف أو حصل خطأ —
   /// الغياب هون **ما يعني مجاني**، يعني "هالمصدر ما عنده رأي"، حتى
-  /// `EntitlementController` يعتمد فقط على RevenueCat بهالحالة.
+  /// `EntitlementController` يعتمد فقط على المتجر بهالحالة.
   @override
   Future<EntitlementState?> read(String uid) async {
     if (!isSupabaseReady) return null;
@@ -45,13 +45,13 @@ class SupabaseEntitlementSource implements EntitlementSource {
       final expiresAtRaw = row['expires_at'] as String?;
       final expiresAt = expiresAtRaw == null ? null : DateTime.tryParse(expiresAtRaw);
       // استحقاق يدوي بتاريخ انتهاء ماضٍ ما يُحتسب Pro — نفس منطق
-      // RevenueCat تبع انتهاء الاشتراك.
+      // المتجر تبع انتهاء الاشتراك.
       if (expiresAt != null && expiresAt.isBefore(DateTime.now())) return null;
       return EntitlementState(
         status: EntitlementStatus.pro,
         productId: row['product_id'] as String?,
         expiresAt: expiresAt,
-        willRenew: row['will_renew'] as bool? ?? false,
+        willRenew: expiresAt == null ? null : row['will_renew'] as bool?,
       );
     } on PostgrestException {
       return null;

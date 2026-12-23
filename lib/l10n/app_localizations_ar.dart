@@ -1462,7 +1462,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get subsUnavailable =>
-      'الاشتراكات غير متاحة حالياً. تأكد من إعداد RevenueCat وإعادة بناء التطبيق.';
+      'الاشتراكات غير متاحة حالياً. تأكد من الإنترنت وجرّب بعد شوي.';
 
   @override
   String get subActivated => 'تم تفعيل اشتراكك، شكراً لك';
@@ -1477,7 +1477,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noPriorSub => 'ما لقينا اشتراكاً سابقاً على هذا الحساب';
 
   @override
-  String get proTagline => 'بياناتك محفوظة ومتزامنة على كل أجهزتك';
+  String get proTagline => 'مصاريفك بتتسجّل لحالها، وتقاريرك وخططك جاهزة';
 
   @override
   String get subscribeNow => 'اشترك الآن';
@@ -1517,7 +1517,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get statusCancelled => 'ملغى';
 
   @override
-  String get renewsOn => 'يتجدد في';
+  String get renewsOn => 'نهاية الفترة الحالية';
 
   @override
   String get yourUsage => 'استخدامك';
@@ -5533,4 +5533,289 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scOk => 'تمام';
+
+  @override
+  String get pcGuideTitle => 'إعداد الالتقاط على iPhone';
+
+  @override
+  String get pcGuideOpenShortcuts => 'افتح «الاختصارات»';
+
+  @override
+  String get pcGuideOpenFailed =>
+      'ما قدرنا نفتح «الاختصارات». افتحه من الشاشة الرئيسية.';
+
+  @override
+  String get pcGuideFlowMessages => 'رسائل البنك';
+
+  @override
+  String get pcGuideFlowApplePay => 'Apple Pay';
+
+  @override
+  String pcGuideStepOf(Object current, Object total) {
+    return 'الخطوة $current من $total';
+  }
+
+  @override
+  String get pcGuideBack => 'السابق';
+
+  @override
+  String get pcGuideNext => 'التالي';
+
+  @override
+  String get pcGuideDone => 'تمام، خلصت';
+
+  @override
+  String get pcGuideCta => 'الدليل خطوة بخطوة';
+
+  @override
+  String get pcGuideApplePayCta => 'دليل Apple Pay';
+
+  @override
+  String get pcGuideApplePayShort =>
+      'أي دفعة بـApple Pay بتنضاف لحالها، بالمبلغ واسم التاجر (iOS 17+).';
+
+  @override
+  String get pcGuideOpenTitle => 'افتح تطبيق «الاختصارات»';
+
+  @override
+  String get pcGuideOpenBody =>
+      'تطبيق Apple الموجود أصلاً على جهازك. من تحت اختر تبويب «الأتمتة» (Automation). إذا مش لاقيه، نزّله مجاناً من App Store.';
+
+  @override
+  String get pcGuideNewTitle => 'اعمل أتمتة جديدة';
+
+  @override
+  String get pcGuideNewBody =>
+      'اضغط «+» فوق، أو زر «أتمتة جديدة» (New Automation) إذا كانت أول أتمتة إلك.';
+
+  @override
+  String get pcGuideMsgTriggerTitle => 'اختر «الرسالة»';
+
+  @override
+  String get pcGuideMsgTriggerBody =>
+      'انزل بالقائمة لحد ما تلاقي «الرسالة» (Message) واضغط عليها.';
+
+  @override
+  String get pcGuideMsgContainsTitle => 'حدّد شو بتحتوي الرسالة';
+
+  @override
+  String get pcGuideMsgContainsBody =>
+      'بـ«تحتوي الرسالة على» (Message Contains) اكتب كلمة بتطلع بكل رسائل بنكك: «JOD» إذا رسائله بالإنجليزي، أو «د.أ» إذا بالعربي. بعدين اضغط «التالي».\nبدك أكثر من كلمة؟ اعمل أتمتة لكل كلمة. لو رسالة وحدة شغّلت أتمتتين، ذمّتي بتتجاهل التكرار.';
+
+  @override
+  String get pcGuideCopyKeyword => 'انسخ كلمة والصقها هناك:';
+
+  @override
+  String pcGuideCopied(Object keyword) {
+    return 'انسخت «$keyword»';
+  }
+
+  @override
+  String get pcGuideRunTitle => 'خلّيها تشتغل لحالها';
+
+  @override
+  String get pcGuideRunBody =>
+      'اختر «تشغيل فوراً» (Run Immediately)، وطفّي «إشعار عند التشغيل» (Notify When Run) إذا ما بدك إشعار كل مرة. بعدين «التالي».\nهالخيار بيحتاج iOS 17 أو أحدث.';
+
+  @override
+  String get pcGuideMsgActionTitle => 'أضف إجراء «سجّل رسالة دفع»';
+
+  @override
+  String get pcGuideMsgActionBody =>
+      'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل رسالة دفع».';
+
+  @override
+  String get pcGuideMsgInputTitle => 'مرّر نص الرسالة لذمّتي';
+
+  @override
+  String get pcGuideMsgInputBody =>
+      'اضغط على كلمة «الرسالة» الزرقاء بالإجراء واختر «مُدخل الاختصار» (Shortcut Input). بعدين اضغط «تم» (Done) فوق.';
+
+  @override
+  String get pcGuideReadyTitle => 'جاهز!';
+
+  @override
+  String get pcGuideMsgReadyBody =>
+      'من هلق، أي رسالة من البنك فيها الكلمة رح توصل لصندوق «رسائل الدفع» لحالها، وإنت بس بتأكّدها لما تفتح ذمّتي. ما في شي بينسجّل بالمال قبل تأكيدك.';
+
+  @override
+  String get pcGuidePayTriggerTitle => 'اختر «المعاملة»';
+
+  @override
+  String get pcGuidePayTriggerBody =>
+      'انزل بالقائمة واختر «المعاملة» (Transaction). بتشتغل كل ما تدفع بـApple Pay من محفظة الآيفون.';
+
+  @override
+  String get pcGuidePayCardsTitle => 'اختر بطاقاتك';
+
+  @override
+  String get pcGuidePayCardsBody =>
+      'من «البطاقة» (Card) اختر البطاقات اللي بدك تتبّعها، وخلّي الباقي «أي». بعدين «التالي».';
+
+  @override
+  String get pcGuidePayActionTitle => 'أضف إجراء «سجّل عملية Apple Pay»';
+
+  @override
+  String get pcGuidePayActionBody =>
+      'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل عملية Apple Pay».';
+
+  @override
+  String get pcGuidePayInputTitle => 'عبّي المبلغ والتاجر';
+
+  @override
+  String get pcGuidePayInputBody =>
+      'اضغط «المبلغ» ← «مُدخل الاختصار» (Shortcut Input) ← واختر «المبلغ» (Amount). وبنفس الطريقة «التاجر» ← «التاجر» (Merchant). بعدين «تم» (Done).';
+
+  @override
+  String get pcGuidePayReadyBody =>
+      'من هلق، كل دفعة بـApple Pay رح توصل لصندوق «رسائل الدفع» بالمبلغ واسم التاجر، وإنت بس بتأكّدها.';
+
+  @override
+  String get proAvailableWith => 'متاحة مع ذمّتي Pro';
+
+  @override
+  String get proFeatureOff => 'هالميزة متوقفة حالياً';
+
+  @override
+  String get proLearnMore => 'اعرف عن Pro';
+
+  @override
+  String get proWhatYouGet => 'شو بيعطيك Pro';
+
+  @override
+  String get proFreeStaysFree =>
+      'المصاريف، الديون، الفواتير، الأقساط، الأهداف، والجمعيات بتضل مجانية. وبياناتك إلك، مشترك أو لا.';
+
+  @override
+  String get proPerYear => 'بالسنة';
+
+  @override
+  String get proPerMonth => 'بالشهر';
+
+  @override
+  String proMonthlyEquivalent(Object price) {
+    return 'يعني $price بالشهر';
+  }
+
+  @override
+  String proSave(Object percent) {
+    return 'وفّر $percent%';
+  }
+
+  @override
+  String proTrialFree(Object days) {
+    return 'أول $days أيام مجاناً';
+  }
+
+  @override
+  String proStartTrial(Object days) {
+    return 'جرّب $days أيام مجاناً';
+  }
+
+  @override
+  String proTermsTrial(Object days, Object price, Object period) {
+    return 'أول $days أيام مجاناً، بعدها $price $period. بيتجدّد تلقائياً إلا لو ألغيت قبل الموعد بـ24 ساعة على الأقل. الإلغاء من إعدادات المتجر بأي وقت.';
+  }
+
+  @override
+  String proTerms(Object price, Object period) {
+    return '$price $period. بيتجدّد تلقائياً إلا لو ألغيت قبل الموعد بـ24 ساعة على الأقل. الإلغاء من إعدادات المتجر بأي وقت.';
+  }
+
+  @override
+  String get proTermsLink => 'شروط الاستخدام';
+
+  @override
+  String get proPrivacyLink => 'سياسة الخصوصية';
+
+  @override
+  String get pcPasteFree => 'الصق رسالة البنك (مجاناً)';
+
+  @override
+  String get pcEmptyBodyFree =>
+      'الصق أي رسالة من البنك ومنطلّعلك المبلغ والتاجر لتأكّدها.';
+
+  @override
+  String get pfCloudSyncTitle => 'المزامنة السحابية';
+
+  @override
+  String get pfCloudSyncDesc =>
+      'عدّل من جهاز وشوف التعديل على باقي أجهزتك فوراً';
+
+  @override
+  String get pfMultiDeviceTitle => 'تعدّد الأجهزة';
+
+  @override
+  String get pfMultiDeviceDesc => 'نفس بياناتك على الجوال والتابلت';
+
+  @override
+  String get pfAdvancedReportsTitle => 'التقارير المتقدمة';
+
+  @override
+  String get pfAdvancedReportsDesc =>
+      'تقارير شهرية وسنوية تبيّن وين راحت مصاريفك';
+
+  @override
+  String get pfPdfExportTitle => 'تقارير PDF';
+
+  @override
+  String get pfPdfExportDesc => 'صدّر كشف ذممك بملف مرتب جاهز للمشاركة';
+
+  @override
+  String get pfCsvExportTitle => 'تصدير CSV و Excel';
+
+  @override
+  String get pfCsvExportDesc => 'افتح بياناتك بأي برنامج جداول';
+
+  @override
+  String get pfAdvancedFiltersTitle => 'الوسوم والفلاتر المتقدمة';
+
+  @override
+  String get pfAdvancedFiltersDesc => 'صنّف ذممك بوسوم وابحث فيها بدقة';
+
+  @override
+  String get pfDebtPlannerTitle => 'خطة سداد الديون';
+
+  @override
+  String get pfDebtPlannerDesc =>
+      'رتّب سداد ديونك واعرف كم شهر يلزمك تتخلّص منها';
+
+  @override
+  String get pfForecastingTitle => 'توقّع التدفق النقدي';
+
+  @override
+  String get pfForecastingDesc =>
+      'شوف رصيدك المتوقَّع قدّام بناءً على التزاماتك المعروفة';
+
+  @override
+  String get pfNetWorthHistoryTitle => 'اتجاه صافي المركز';
+
+  @override
+  String get pfNetWorthHistoryDesc =>
+      'تابع تطوّر صافي مركزك المالي شهراً بعد شهر';
+
+  @override
+  String get pfSharedThimmahTitle => 'الذمّة المشتركة';
+
+  @override
+  String get pfSharedThimmahDesc =>
+      'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا';
+
+  @override
+  String get pfReceiptCaptureTitle => 'مسح الفواتير';
+
+  @override
+  String get pfReceiptCaptureDesc =>
+      'صوّر فاتورتك وخلّي التطبيق يقرأ التاجر والمبلغ والتاريخ تلقائياً';
+
+  @override
+  String get pfAutoCaptureTitle => 'الالتقاط التلقائي';
+
+  @override
+  String get pfAutoCaptureDesc =>
+      'رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد';
+
+  @override
+  String get purchasePending =>
+      'الدفعة قيد الموافقة. رح يتفعّل اشتراكك لحاله لما تكتمل.';
 }

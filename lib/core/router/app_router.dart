@@ -27,6 +27,7 @@ import '../../features/finance/presentation/recurring_transactions_screen.dart';
 import '../../features/finance/presentation/templates_screen.dart';
 import '../../features/receipts/presentation/receipt_archive_screen.dart';
 import '../../features/payment_capture/presentation/captured_payments_screen.dart';
+import '../../features/payment_capture/presentation/shortcuts_setup_guide_screen.dart';
 import '../../features/savings_circles/presentation/savings_circle_detail_screen.dart';
 import '../../features/finance/presentation/subscriptions_screen.dart';
 import '../../features/goals/presentation/goal_detail_screen.dart';
@@ -565,6 +566,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/captures',
         builder: (context, state) => const CapturedPaymentsScreen(),
+      ),
+      // دليل إعداد أتمتة «الاختصارات» على iPhone (?flow=applePay لدليل Apple Pay).
+      GoRoute(
+        path: '/captures/setup-guide',
+        builder: (context, state) => ShortcutsSetupGuideScreen(
+          initialFlow: state.uri.queryParameters['flow'] == 'applePay' ? ShortcutsGuideFlow.applePay : ShortcutsGuideFlow.messages,
+        ),
       ),
       GoRoute(
         path: '/pro',

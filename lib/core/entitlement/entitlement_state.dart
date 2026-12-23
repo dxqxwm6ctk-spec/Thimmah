@@ -14,23 +14,12 @@ enum EntitlementStatus {
   unknown,
 }
 
-/// معرّف الاستحقاق كما هو معرّف في لوحة RevenueCat.
-///
-/// لازم يطابق حرفياً الـEntitlement identifier هناك، وإلا بيرجع
-/// `customerInfo.entitlements.active` فاضي ومهما اشترى المستخدم بيضل
-/// مجاني — وهذا عطل صامت بيصعب تشخيصه.
-///
-/// ⚠️ هذا **معرّف الاستحقاق** (Entitlements بللوحة)، مش معرّف المنتج
-/// ولا الـOffering. المنتجات إلها معرّفات ثانية تماماً
-/// (`thimmah_monthly_pro` وغيرها) وما بتنفحص هون أبداً.
-const String thimmahEntitlementId = 'thimmah_pro';
-
 class EntitlementState {
   const EntitlementState({
     required this.status,
     this.productId,
     this.expiresAt,
-    this.willRenew = false,
+    this.willRenew,
     this.isSandbox = false,
     this.error,
   });
@@ -43,11 +32,12 @@ class EntitlementState {
   /// معرّف المنتج المشترَك فيه (monthly / yearly / lifetime).
   final String? productId;
 
-  /// تاريخ الانتهاء — `null` للمنتج مدى الحياة.
+  /// تاريخ الانتهاء — `null` لمدى الحياة، أو لو المتجر ما بيعطيه (Google).
   final DateTime? expiresAt;
 
-  /// هل بيتجدد تلقائياً؟ `false` يعني ألغى التجديد بس لسا فعّال.
-  final bool willRenew;
+  /// هل بيتجدد تلقائياً؟ `false` يعني ألغى التجديد بس لسا فعّال، و`null`
+  /// يعني المتجر ما حكى (StoreKit على الجهاز) — ما منخمّن.
+  final bool? willRenew;
 
   /// اشتراك تجريبي (sandbox) — مفيد لتمييزه أثناء التطوير.
   final bool isSandbox;
@@ -63,11 +53,12 @@ class EntitlementState {
 
   bool get isLoading => status == EntitlementStatus.unknown;
 
-  /// اشتراك مدى الحياة لا ينتهي.
-  bool get isLifetime => status == EntitlementStatus.pro && expiresAt == null;
+  /// اشتراك مدى الحياة: لا انتهاء ولا تجديد. اشتراك Google بلا تاريخ
+  /// بس حالة تجديده معروفة، فما بينحسب مدى الحياة.
+  bool get isLifetime => isPro && expiresAt == null && willRenew == null;
 
   /// فعّال لكن التجديد ملغي — نعرض تنبيهاً لطيفاً لا حجباً.
-  bool get isCancelledButActive => isPro && !willRenew && expiresAt != null;
+  bool get isCancelledButActive => isPro && willRenew == false;
 
   /// كم يوم باقي؟ `null` لمدى الحياة أو للمجاني.
   int? get daysRemaining {
