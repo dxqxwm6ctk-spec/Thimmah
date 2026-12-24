@@ -123,6 +123,8 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
   /// سطح الحبر (hero) بباقي الشاشات.
   Widget _summaryCard(Brightness brightness, AppLocalizations l10n, DebtSummary summary) {
     final net = summary.netBalance;
+    // سطح البطاقة بينعكس مع السطوع، فألوان الأرقام لازم تكون من الوضع المعاكس.
+    final onHero = brightness == Brightness.dark ? Brightness.light : Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(color: AppTheme.heroSurfaceOn(brightness), borderRadius: BorderRadius.circular(AppTheme.radiusHero), boxShadow: AppTheme.cardShadowOn(brightness)),
@@ -132,14 +134,14 @@ class _PeopleScreenState extends ConsumerState<PeopleScreen> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l10n.owedToMeTotal, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
               const SizedBox(height: 6),
-              Text(formatMoney(summary.owedToMe), style: AppTheme.figureStyle.copyWith(color: AppTheme.positiveOn(Brightness.dark), fontSize: 22)),
+              Text(formatMoney(summary.owedToMe), style: AppTheme.figureStyle.copyWith(color: AppTheme.positiveOn(onHero), fontSize: 22)),
             ]),
           ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(l10n.owedByMeTotal, style: AppTheme.labelStyle.copyWith(color: AppTheme.heroMutedOn(brightness))),
               const SizedBox(height: 6),
-              Text(formatMoney(summary.owedByMe), style: AppTheme.figureStyle.copyWith(color: AppTheme.negativeOn(Brightness.dark), fontSize: 22)),
+              Text(formatMoney(summary.owedByMe), style: AppTheme.figureStyle.copyWith(color: AppTheme.negativeOn(onHero), fontSize: 22)),
             ]),
           ),
         ]),

@@ -362,23 +362,23 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
             const SizedBox(height: 14),
           ],
           Row(children: [
-            Expanded(child: _heroStat(l10n.cashBalance, financial.cashBalance, AppTheme.brassOn(brightness), hideAmounts, heroMuted)),
-            Expanded(child: _heroStat(l10n.owedToMeTotal, financial.receivables, AppTheme.positiveOn(brightness), hideAmounts, heroMuted)),
-            Expanded(child: _heroStat(l10n.owedByMeTotal, financial.liabilities, AppTheme.negativeOn(brightness), hideAmounts, heroMuted)),
+            Expanded(child: _heroStat(l10n.cashBalance, financial.cashBalance, AppTheme.brassOn(brightness), hideAmounts, heroOn, heroMuted)),
+            Expanded(child: _heroStat(l10n.owedToMeTotal, financial.receivables, AppTheme.positiveOn(brightness), hideAmounts, heroOn, heroMuted)),
+            Expanded(child: _heroStat(l10n.owedByMeTotal, financial.liabilities, AppTheme.negativeOn(brightness), hideAmounts, heroOn, heroMuted)),
           ]),
         ],
       ]),
     );
   }
 
-  Widget _heroStat(String label, double value, Color dotColor, bool hideAmounts, Color mutedColor) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+  Widget _heroStat(String label, double value, Color dotColor, bool hideAmounts, Color valueColor, Color mutedColor) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
     Row(children: [
       Container(width: 8, height: 8, decoration: BoxDecoration(color: dotColor, borderRadius: BorderRadius.circular(2))),
       const SizedBox(width: 6),
       Expanded(child: Text(label, style: AppTheme.labelStyle.copyWith(fontSize: 11, color: mutedColor), maxLines: 1, overflow: TextOverflow.ellipsis)),
     ]),
     const SizedBox(height: 4),
-    Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.heroOnSurfaceOn(Brightness.dark), fontFeatures: const [FontFeature.tabularFigures()])),
+    Text(formatMoney(value, hide: hideAmounts), style: AppTheme.bodyStyle.copyWith(fontSize: 15, fontWeight: FontWeight.w600, color: valueColor, fontFeatures: const [FontFeature.tabularFigures()])),
   ]);
 }
 
