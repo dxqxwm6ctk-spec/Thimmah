@@ -2765,7 +2765,7 @@ abstract class AppLocalizations {
   /// No description provided for @proTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ذمّتي Pro'**
+  /// **'ذمّة برو'**
   String get proTitle;
 
   /// No description provided for @proBrand.
@@ -9712,7 +9712,7 @@ abstract class AppLocalizations {
   /// No description provided for @proAvailableWith.
   ///
   /// In ar, this message translates to:
-  /// **'متاحة مع ذمّتي Pro'**
+  /// **'متاحة مع ذمّة برو'**
   String get proAvailableWith;
 
   /// No description provided for @proFeatureOff.

@@ -480,7 +480,7 @@
   ,"@receiptsThisMonth": { "placeholders": { "count": {"type": "String"} } }
   ,"noReceiptsYet": "لا توجد فواتير مصوّرة بعد"
   ,"noReceiptsHint": "صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك."
-  ,"proTitle": "ذمّتي Pro"
+  ,"proTitle": "ذمّة برو"
   ,"proBrand": "ذمّة برو"
   ,"subsUnavailable": "الاشتراكات غير متاحة حالياً. تأكد من الإنترنت وجرّب بعد شوي."
   ,"subActivated": "تم تفعيل اشتراكك، شكراً لك"
@@ -1855,7 +1855,7 @@
   ,"pcGuidePayInputTitle": "عبّي المبلغ والتاجر"
   ,"pcGuidePayInputBody": "اضغط «المبلغ» ← «مُدخل الاختصار» (Shortcut Input) ← واختر «المبلغ» (Amount). وبنفس الطريقة «التاجر» ← «التاجر» (Merchant). بعدين «تم» (Done)."
   ,"pcGuidePayReadyBody": "من هلق، كل دفعة بـApple Pay رح توصل لصندوق «رسائل الدفع» بالمبلغ واسم التاجر، وإنت بس بتأكّدها."
-  ,"proAvailableWith": "متاحة مع ذمّتي Pro"
+  ,"proAvailableWith": "متاحة مع ذمّة برو"
   ,"proFeatureOff": "هالميزة متوقفة حالياً"
   ,"proLearnMore": "اعرف عن Pro"
   ,"proWhatYouGet": "شو بيعطيك Pro"

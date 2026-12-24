@@ -1455,7 +1455,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noReceiptsHint => 'صوّر فاتورتك الأولى وخلّي التطبيق يقرأها لك.';
 
   @override
-  String get proTitle => 'ذمّتي Pro';
+  String get proTitle => 'ذمّة برو';
 
   @override
   String get proBrand => 'ذمّة برو';
@@ -5671,7 +5671,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'من هلق، كل دفعة بـApple Pay رح توصل لصندوق «رسائل الدفع» بالمبلغ واسم التاجر، وإنت بس بتأكّدها.';
 
   @override
-  String get proAvailableWith => 'متاحة مع ذمّتي Pro';
+  String get proAvailableWith => 'متاحة مع ذمّة برو';
 
   @override
   String get proFeatureOff => 'هالميزة متوقفة حالياً';
