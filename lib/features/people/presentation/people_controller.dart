@@ -13,7 +13,7 @@ import '../domain/person.dart';
 
 final peopleRepositoryProvider = Provider<PeopleRepository>((ref) {
   final preferences = ref.watch(sharedPreferencesProvider);
-  // Ø§Ù„Ø­ÙØ¸ Ù…Ø­Ù„ÙŠ Ø¨Ø§Ù„ÙƒØ§Ù…Ù„ Ø­Ø§Ù„ÙŠØ§Ù‹ Ø¨Ù†Ø§Ø¡Ù‹ Ø¹Ù„Ù‰ Ø·Ù„Ø¨ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù„Ù…Ù†Ø¹ Ø£Ø®Ø·Ø§Ø¡ ØªØ¹Ø°Ø± Ø§Ù„Ø¥Ø¶Ø§ÙØ©
+  // الحفظ محلي بالكامل حالياً بناءً على طلب المستخدم لمنع أخطاء تعذر الإضافة
   return LocalPeopleRepository(preferences);
 });
 final reminderServiceProvider = Provider<ReminderService>(
@@ -41,20 +41,20 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
   final ReminderService reminderService;
   final AuditRepository? auditRepository;
 
-  /// Ø¹Ø¯Ù‘Ø§Ø¯ ÙŠØªØ²Ø§ÙŠØ¯ Ù…Ø¹ ÙƒÙ„ Ø¹Ù…Ù„ÙŠØ© Ø¨ØªÙƒØªØ¨ `state` â€” Ø§Ù„Ø­Ù…Ø§ÙŠØ© Ù…Ù† Ø³Ø¨Ø§Ù‚ Ø§Ù„ØªØ²Ø§Ù…Ù†
-  /// Ø§Ù„Ù„ÙŠ Ø¯Ø®Ù„ Ù…Ø¹ Ø§Ù„Ù…Ø²Ø§Ù…Ù†Ø© Ø§Ù„Ù„Ø­Ø¸ÙŠØ© (Sprint 8): `load()` Ù…Ù…ÙƒÙ† ÙŠÙ†Ø·Ù„Ù‚ Ù…Ù†
-  /// Ø­Ø¯Ø« Realtime Ø¨Ø§Ù„ØªÙˆØ§Ø²ÙŠ Ù…Ø¹ ÙƒØªØ§Ø¨Ø© Ù…ØªÙØ§Ø¦Ù„Ø© Ù…Ø­Ù„ÙŠØ© Ø¬Ø§Ø±ÙŠØ© (`addPerson`
-  /// Ø¥Ù„Ø®). Ø¨Ù„Ø§ Ù‡Ø§Ù„Ø­Ù…Ø§ÙŠØ©ØŒ Ù„Ùˆ Ø±Ø¬Ø¹Øª `load()` Ø§Ù„Ù‚Ø¯ÙŠÙ…Ø© Ø¨Ø¹Ø¯ Ù…Ø§ Ø§Ù„ÙƒØªØ§Ø¨Ø©
-  /// Ø§Ù„Ù…Ø­Ù„ÙŠØ© Ø§Ù„Ø£Ø­Ø¯Ø« Ø®Ù„Ù‘ØµØªØŒ Ø¨ØªÙƒØªØ¨ ÙÙˆÙ‚Ù‡Ø§ Ø¨Ø¨ÙŠØ§Ù†Ø§Øª Ù‚Ø¯ÙŠÙ…Ø© Ø¨ØµÙ…Øª.
+  /// عدّاد يتزايد مع كل عملية بتكتب `state` — الحماية من سباق التزامن
+  /// اللي دخل مع المزامنة اللحظية (Sprint 8): `load()` ممكن ينطلق من
+  /// حدث Realtime بالتوازي مع كتابة متفائلة محلية جارية (`addPerson`
+  /// إلخ). بلا هالحماية، لو رجعت `load()` القديمة بعد ما الكتابة
+  /// المحلية الأحدث خلّصت، بتكتب فوقها ببيانات قديمة بصمت.
   ///
-  /// ÙƒÙ„ Ø¹Ù…Ù„ÙŠØ© Ø¨ØªØ§Ø®Ø¯ Ø±Ù‚Ù… Ø¬ÙŠÙ„Ù‡Ø§ Ø¹Ù†Ø¯ Ø§Ù„Ø¨Ø¯Ø¡ØŒ ÙˆÙ‚Ø¨Ù„ Ù…Ø§ ØªÙƒØªØ¨ `state` Ø¨ØªØªØ£ÙƒØ¯
-  /// Ø¥Ù†Ù‡Ø§ Ù„Ø³Ø§ Ø£Ø­Ø¯Ø« Ø¹Ù…Ù„ÙŠØ© Ø§Ù†Ø·Ù„Ù‚Øª â€” ØºÙŠØ± Ù‡ÙŠÙƒ Ø¨ØªØªØ¬Ø§Ù‡Ù„ Ù†ØªÙŠØ¬ØªÙ‡Ø§ (Ù…Ø´ Ø®Ø·Ø£ØŒ
-  /// Ø¹Ù…Ù„ÙŠØ© Ø£Ø­Ø¯Ø« ÙØ§Ø²Øª ÙˆÙ‡Ø§Ø¯ Ø§Ù„Ù…ØªÙˆÙ‚Ù‘Ø¹).
+  /// كل عملية بتاخد رقم جيلها عند البدء، وقبل ما تكتب `state` بتتأكد
+  /// إنها لسا أحدث عملية انطلقت — غير هيك بتتجاهل نتيجتها (مش خطأ،
+  /// عملية أحدث فازت وهاد المتوقّع).
   int _generation = 0;
 
-  /// ÙŠØ³Ø¬Ù‘Ù„ ÙØ¹Ù„Ø§Ù‹ Ø¨Ø³Ø¬Ù„ Ø§Ù„ØªØ¯Ù‚ÙŠÙ‚ â€” Ø¨Ù„Ø§ Ù…Ø§ ÙŠÙˆÙ‚Ù Ø§Ù„Ø¹Ù…Ù„ÙŠØ© Ø§Ù„Ø£ØµÙ„ÙŠØ© Ù„Ùˆ ÙØ´Ù„.
-  /// Ø³Ø¬Ù„ Ø§Ù„ØªØ¯Ù‚ÙŠÙ‚ Ù…Ø³Ø§Ø¹Ø¯ Ù„ÙÙ‡Ù… ØªØ§Ø±ÙŠØ® Ø§Ù„ØªØ¹Ø¯ÙŠÙ„Ø§ØªØŒ Ù…Ø´ Ø´Ø±Ø·Ø§Ù‹ Ù„Ù†Ø¬Ø§Ø­ Ø£ÙŠ Ø¹Ù…Ù„ÙŠØ©
-  /// Ù…Ø§Ù„ÙŠØ©Ø› ÙØ´Ù„ Ø´Ø¨ÙƒØ© Ù‡ÙˆÙ† Ù…Ø§ Ù„Ø§Ø²Ù… ÙŠÙ…Ù†Ø¹ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù…Ù† ØªØ³Ø¬ÙŠÙ„ Ø¯ÙŽÙŠÙ†.
+  /// يسجّل فعلاً بسجل التدقيق — بلا ما يوقف العملية الأصلية لو فشل.
+  /// سجل التدقيق مساعد لفهم تاريخ التعديلات، مش شرطاً لنجاح أي عملية
+  /// مالية؛ فشل شبكة هون ما لازم يمنع المستخدم من تسجيل دَين.
   void _recordAudit(AuditAction action, {required String entityType, required String entityId, required AuditEvent event, Map<String, String> args = const {}, Map<String, dynamic>? metadata}) {
     final repository = auditRepository;
     if (repository == null) return;
@@ -75,10 +75,10 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
 
   Future<void> addPerson(String name) async {
     final cleanName = name.trim();
-    if (cleanName.isEmpty) throw const FormatException('Ø§ÙƒØªØ¨ Ø§Ø³Ù… Ø§Ù„Ø´Ø®Øµ');
+    if (cleanName.isEmpty) throw const FormatException('اكتب اسم الشخص');
     final people = _currentPeople();
     if (people.any((person) => person.name == cleanName)) {
-      throw const FormatException('Ù‡Ø°Ø§ Ø§Ù„Ø´Ø®Øµ Ù…ÙˆØ¬ÙˆØ¯ Ù…Ø³Ø¨Ù‚Ø§Ù‹');
+      throw const FormatException('هذا الشخص موجود مسبقاً');
     }
     final person = Person(
       id: newId(),
@@ -96,11 +96,11 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     final ids = <String>{};
     for (final person in people) {
       if (person.id.isEmpty || !ids.add(person.id)) {
-        throw const FormatException('Ù…Ù„Ù Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª ØºÙŠØ± ØµØ§Ù„Ø­');
+        throw const FormatException('ملف البيانات غير صالح');
       }
       for (final transaction in person.transactions) {
         if (transaction.amount <= 0) {
-          throw const FormatException('Ù…Ù„Ù Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª ØºÙŠØ± ØµØ§Ù„Ø­');
+          throw const FormatException('ملف البيانات غير صالح');
         }
       }
     }
@@ -122,11 +122,11 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
 
   Future<void> updatePerson(String id, String name) async {
     final cleanName = name.trim();
-    if (cleanName.isEmpty) throw const FormatException('Ø§ÙƒØªØ¨ Ø§Ø³Ù… Ø§Ù„Ø´Ø®Øµ');
+    if (cleanName.isEmpty) throw const FormatException('اكتب اسم الشخص');
     final updated = _currentPeople();
     final person = _findPerson(updated, id);
     if (updated.any((item) => item.id != id && item.name == cleanName)) {
-      throw const FormatException('Ù‡Ø°Ø§ Ø§Ù„Ø´Ø®Øµ Ù…ÙˆØ¬ÙˆØ¯ Ù…Ø³Ø¨Ù‚Ø§Ù‹');
+      throw const FormatException('هذا الشخص موجود مسبقاً');
     }
     final previousName = person.name;
     person.name = cleanName;
@@ -153,19 +153,19 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     required String personId,
     required double amount,
     required DebtDirection direction,
-    String note = 'Ø¯ÙŠÙ† Ø¬Ø¯ÙŠØ¯',
+    String note = 'دين جديد',
     DateTime? dueDate,
     DateTime? reminderAt,
     bool reminderEnabled = false,
   }) async {
     if (amount <= 0) {
-      throw const FormatException('Ø§Ù„Ù…Ø¨Ù„Øº ÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† Ø£ÙƒØ¨Ø± Ù…Ù† ØµÙØ±');
+      throw const FormatException('المبلغ يجب أن يكون أكبر من صفر');
     }
     final people = _currentPeople();
     final person = _findPerson(people, personId);
     final transaction = DebtTransaction(
       id: newId(),
-      note: note.trim().isEmpty ? 'Ø¯ÙŠÙ† Ø¬Ø¯ÙŠØ¯' : note.trim(),
+      note: note.trim().isEmpty ? 'دين جديد' : note.trim(),
       amount: amount,
       date: DateTime.now(),
       direction: direction,
@@ -180,7 +180,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       () => repository.upsertTransaction(personId, transaction),
     );
     await _syncReminder(transaction);
-    // Ø§Ù„Ø§ØªØ¬Ø§Ù‡ ÙƒØ±Ù…Ø² Ù„Ø§ ÙƒÙ†Øµ Ù…ØªØ±Ø¬Ù… â€” Ø§Ù„ØªØ±Ø¬Ù…Ø© Ø¨ØªØµÙŠØ± ÙˆÙ‚Øª Ø§Ù„Ø¹Ø±Ø¶
+    // الاتجاه كرمز لا كنص مترجم — الترجمة بتصير وقت العرض
     // (`audit_summary.dart`).
     _recordAudit(AuditAction.created, entityType: 'debtTransaction', entityId: transaction.id, event: AuditEvent.debtCreated, args: {'name': person.name, 'direction': direction.name}, metadata: {'amount': amount, 'personId': personId});
   }
@@ -188,22 +188,22 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
   Future<void> addPayment({
     required String personId,
     required double amount,
-    String note = 'Ø¯ÙØ¹Ø©',
+    String note = 'دفعة',
   }) async {
     if (amount <= 0) {
-      throw const FormatException('Ø§Ù„Ù…Ø¨Ù„Øº ÙŠØ¬Ø¨ Ø£Ù† ÙŠÙƒÙˆÙ† Ø£ÙƒØ¨Ø± Ù…Ù† ØµÙØ±');
+      throw const FormatException('المبلغ يجب أن يكون أكبر من صفر');
     }
     final people = _currentPeople();
     final person = _findPerson(people, personId);
     if (amount > person.remainingBalance + 0.01) {
-      throw const FormatException('Ø§Ù„Ù…Ø¨Ù„Øº Ø£ÙƒØ¨Ø± Ù…Ù† Ø§Ù„Ù…ØªØ¨Ù‚ÙŠ');
+      throw const FormatException('المبلغ أكبر من المتبقي');
     }
     final direction = person.balance >= 0
         ? DebtDirection.owedToMe
         : DebtDirection.owedByMe;
     final payment = DebtTransaction(
       id: newId(),
-      note: note.trim().isEmpty ? 'Ø¯ÙØ¹Ø©' : note.trim(),
+      note: note.trim().isEmpty ? 'دفعة' : note.trim(),
       amount: amount,
       date: DateTime.now(),
       direction: direction,
@@ -238,7 +238,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     final index = person.transactions.indexWhere(
       (item) => item.id == transactionId,
     );
-    if (index < 0) throw const FormatException('Ø§Ù„Ø¹Ù…Ù„ÙŠØ© ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯Ø©');
+    if (index < 0) throw const FormatException('العملية غير موجودة');
     final current = person.transactions[index];
     final updated = current.copyWith(
       dueDate: dueDate,
@@ -249,8 +249,8 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
       updatedAt: DateTime.now(),
     );
     person.transactions[index] = updated;
-    // `expectedUpdatedAt` Ù‡Ùˆ Ø´Ø±Ø· Ø§Ù„ØªØ²Ø§Ù…Ù†: Ù„Ùˆ ØªØ¹Ø¯Ù‘Ù„Øª Ø§Ù„Ø¹Ù…Ù„ÙŠØ© Ù…Ù† Ø¬Ù‡Ø§Ø² Ø¢Ø®Ø±
-    // Ø¨Ø¹Ø¯ Ù…Ø§ Ù‚Ø±Ø£Ù†Ø§Ù‡Ø§ØŒ Ø¨ØªØ±ØªÙ…ÙŠ ConcurrentModificationConflict ÙˆÙ…Ø§ Ø¨ØªÙ†ÙƒØªØ¨.
+    // `expectedUpdatedAt` هو شرط التزامن: لو تعدّلت العملية من جهاز آخر
+    // بعد ما قرأناها، بترتمي ConcurrentModificationConflict وما بتنكتب.
     await _mutate(
       people,
       () => repository.upsertTransaction(
@@ -271,7 +271,7 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     }
     await reminderService.schedule(
       id: transaction.id,
-      title: 'Ø°Ù…Ù‘ØªÙŠ',
+      title: 'ذمّتي',
       body: transaction.note,
       at: transaction.reminderAt!,
     );
@@ -287,19 +287,19 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     for (final person in people) {
       if (person.id == id) return person;
     }
-    throw const FormatException('Ø§Ù„Ø´Ø®Øµ ØºÙŠØ± Ù…ÙˆØ¬ÙˆØ¯');
+    throw const FormatException('الشخص غير موجود');
   }
 
-  /// ÙŠÙ†ÙÙ‘Ø° Ø¹Ù…Ù„ÙŠØ© Ù…Ø³ØªÙˆØ¯Ø¹ Ø¯Ù‚ÙŠÙ‚Ø© ÙˆÙŠØ­Ø¯Ù‘Ø« Ø§Ù„Ø­Ø§Ù„Ø©ØŒ ÙˆÙŠØ±Ø¬Ù‘Ø¹ Ø§Ù„Ø­Ø§Ù„Ø© Ø§Ù„Ø³Ø§Ø¨Ù‚Ø© Ù„Ùˆ ÙØ´Ù„Øª.
+  /// ينفّذ عملية مستودع دقيقة ويحدّث الحالة، ويرجّع الحالة السابقة لو فشلت.
   ///
-  /// Ø¨Ø¯ÙŠÙ„ `_save(wholeList)` Ø§Ù„Ù„ÙŠ ÙƒØ§Ù† ÙŠØ¹ÙŠØ¯ ÙƒØªØ§Ø¨Ø© ÙƒÙ„ Ø§Ù„Ø¨ÙŠØ§Ù†Ø§Øª Ø¹Ù†Ø¯ Ø£ÙŠ ØªØ¹Ø¯ÙŠÙ„.
+  /// بديل `_save(wholeList)` اللي كان يعيد كتابة كل البيانات عند أي تعديل.
   Future<void> _mutate(
     List<Person> next,
     Future<void> Function() operation,
   ) async {
     final generation = ++_generation;
     final previous = state;
-    // ØªØ­Ø¯ÙŠØ« Ù…ØªÙØ§Ø¦Ù„ ÙÙˆØ±ÙŠ (Local-first): Ù†Ø­Ø¯Ù‘Ø« Ø§Ù„ÙˆØ§Ø¬Ù‡Ø© ÙÙˆØ±Ø§Ù‹ (0ms) Ù„ÙŠØ±Ø§Ù‡Ø§ Ø§Ù„Ù…Ø³ØªØ®Ø¯Ù… Ù„Ø­Ø¸ÙŠØ§Ù‹
+    // تحديث متفائل فوري (Local-first): نحدّث الواجهة فوراً (0ms) ليراها المستخدم لحظياً
     if (mounted) state = AsyncData(next);
     try {
       await operation();
@@ -311,11 +311,11 @@ class PeopleController extends StateNotifier<AsyncValue<List<Person>>> {
     }
   }
 
-  /// ÙƒØªØ§Ø¨Ø© Ø§Ù„Ù…Ø¬Ù…ÙˆØ¹Ø© ÙƒØ§Ù…Ù„Ø© â€” **Ù„Ø§Ø³ØªØ¹Ø§Ø¯Ø© Ø§Ù„Ù†Ø³Ø®Ø© Ø§Ù„Ø§Ø­ØªÙŠØ§Ø·ÙŠØ© ÙÙ‚Ø·**.
+  /// كتابة المجموعة كاملة — **لاستعادة النسخة الاحتياطية فقط**.
   ///
-  /// Ù…Ù…Ù†ÙˆØ¹ Ø§Ø³ØªØ¹Ù…Ø§Ù„Ù‡Ø§ Ø¨Ø§Ù„ØªØ­Ø±ÙŠØ± Ø§Ù„Ø¹Ø§Ø¯ÙŠ: Ù‡ÙŠ Ø§Ù„Ù„ÙŠ ÙƒØ§Ù†Øª ØªØ¹ÙŠØ¯ ÙƒØªØ§Ø¨Ø© Ø§Ù„Ø´Ø¬Ø±Ø©
-  /// ÙƒÙ„Ù‡Ø§ Ø¹Ù†Ø¯ Ø£ÙŠ ØªØ¹Ø¯ÙŠÙ„ØŒ ÙˆØªÙÙ‚Ø¯ ØªØ¹Ø¯ÙŠÙ„Ø§Øª Ø§Ù„Ø£Ø¬Ù‡Ø²Ø© Ø§Ù„Ø£Ø®Ø±Ù‰. Ù„Ù„ØªØ­Ø±ÙŠØ± Ø§Ø³ØªØ¹Ù…Ù„
-  /// [_mutate] Ù…Ø¹ Ø¹Ù…Ù„ÙŠØ© Ù…Ø³ØªÙˆØ¯Ø¹ Ø¯Ù‚ÙŠÙ‚Ø©.
+  /// ممنوع استعمالها بالتحرير العادي: هي اللي كانت تعيد كتابة الشجرة
+  /// كلها عند أي تعديل، وتفقد تعديلات الأجهزة الأخرى. للتحرير استعمل
+  /// [_mutate] مع عملية مستودع دقيقة.
   Future<void> _save(List<Person> people) async {
     final generation = ++_generation;
     final previous = state;

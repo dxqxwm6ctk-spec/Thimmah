@@ -1,3 +1,4 @@
+import '../../../core/data/legacy_note_repair.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum DebtDirection { owedToMe, owedByMe }
@@ -72,7 +73,7 @@ class DebtTransaction {
 
   factory DebtTransaction.fromJson(Map<String, dynamic> json) => DebtTransaction(
         id: json['id'] as String,
-        note: json['note'] as String? ?? 'دين جديد',
+        note: repairLegacyNote(json['note'] as String? ?? 'دين جديد'),
         amount: (json['amount'] as num).toDouble(),
         date: _readTimestamp(json['date']) ?? DateTime.now(),
         direction: DebtDirection.values.byName(json['direction'] as String),

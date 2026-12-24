@@ -1,3 +1,4 @@
+import '../../../core/data/legacy_note_repair.dart';
 import 'package:material_ui/material_ui.dart';
 
 enum AccountType { cash, bank, wallet, savings, other }
@@ -47,7 +48,7 @@ class FinanceTransaction {
   /// `null` للسجلات القديمة اللي انكتبت قبل هالحقل.
   final DateTime? updatedAt;
   Map<String, dynamic> toJson() => {'id': id, 'amount': amount, 'type': type.name, 'categoryId': categoryId, 'accountId': accountId, 'date': date.toIso8601String(), 'note': note, 'toAccountId': toAccountId, 'personId': personId, 'createdAt': (createdAt ?? date).toIso8601String(), 'updatedAt': updatedAt?.toIso8601String()};
-  factory FinanceTransaction.fromJson(Map<String, dynamic> json) => FinanceTransaction(id: json['id'] as String, amount: (json['amount'] as num).toDouble(), type: FinanceTransactionType.values.byName(json['type'] as String), categoryId: json['categoryId'] as String, accountId: json['accountId'] as String, date: DateTime.parse(json['date'] as String), note: json['note'] as String? ?? '', toAccountId: json['toAccountId'] as String?, personId: json['personId'] as String?, createdAt: json['createdAt'] == null ? null : DateTime.parse(json['createdAt'] as String), updatedAt: json['updatedAt'] == null ? null : DateTime.tryParse(json['updatedAt'] as String));
+  factory FinanceTransaction.fromJson(Map<String, dynamic> json) => FinanceTransaction(id: json['id'] as String, amount: (json['amount'] as num).toDouble(), type: FinanceTransactionType.values.byName(json['type'] as String), categoryId: json['categoryId'] as String, accountId: json['accountId'] as String, date: DateTime.parse(json['date'] as String), note: repairLegacyNote(json['note'] as String? ?? ''), toAccountId: json['toAccountId'] as String?, personId: json['personId'] as String?, createdAt: json['createdAt'] == null ? null : DateTime.parse(json['createdAt'] as String), updatedAt: json['updatedAt'] == null ? null : DateTime.tryParse(json['updatedAt'] as String));
 }
 
 class Bill {
