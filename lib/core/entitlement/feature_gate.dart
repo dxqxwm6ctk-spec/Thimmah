@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../ads/ad_config.dart';
 import '../supabase/supabase_client.dart';
 import '../theme/app_theme.dart';
 import 'entitlement_controller.dart';
@@ -107,6 +108,13 @@ enum PremiumFeature {
     title: 'الالتقاط التلقائي',
     description: 'رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد',
     icon: Icons.auto_awesome_rounded,
+  ),
+
+  /// بتنعرض بس لما النسخة فيها إعلانات فعلاً (راجع `AdConfig`).
+  noAds(
+    title: 'بدون إعلانات',
+    description: 'استعمل ذمّة بلا أي إعلان',
+    icon: Icons.block_rounded,
   );
 
   const PremiumFeature({
@@ -133,7 +141,7 @@ enum PremiumFeature {
   final bool requiresCloud;
 
   /// مبنية **وشغّالة بهالنسخة**.
-  bool get available => implemented && (!requiresCloud || enableSupabase);
+  bool get available => implemented && (!requiresCloud || enableSupabase) && (this != noAds || AdConfig.enabled);
 }
 
 /// عنوان الميزة بلغة الواجهة.
@@ -150,6 +158,7 @@ String premiumFeatureTitle(AppLocalizations l10n, PremiumFeature feature) => swi
   PremiumFeature.sharedThimmah => l10n.pfSharedThimmahTitle,
   PremiumFeature.receiptCapture => l10n.pfReceiptCaptureTitle,
   PremiumFeature.autoCapture => l10n.pfAutoCaptureTitle,
+  PremiumFeature.noAds => l10n.pfNoAdsTitle,
 };
 
 /// وصف الميزة بلغة الواجهة.
@@ -166,6 +175,7 @@ String premiumFeatureDescription(AppLocalizations l10n, PremiumFeature feature) 
   PremiumFeature.sharedThimmah => l10n.pfSharedThimmahDesc,
   PremiumFeature.receiptCapture => l10n.pfReceiptCaptureDesc,
   PremiumFeature.autoCapture => l10n.pfAutoCaptureDesc,
+  PremiumFeature.noAds => l10n.pfNoAdsDesc,
 };
 
 /// الميزات اللي بتنعرض بالـPaywall: المبنية فقط.

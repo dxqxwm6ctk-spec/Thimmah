@@ -7,6 +7,8 @@ import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'app.dart';
+import 'core/ads/ad_config.dart';
+import 'core/ads/ads_service.dart';
 import 'core/auth/auth_controller.dart';
 import 'core/security/app_lock_gate.dart';
 import 'core/security/biometric_lock_service.dart';
@@ -54,6 +56,7 @@ Future<void> main() async {
           reminderServiceProvider.overrideWithValue(reminders),
           pushNotificationServiceProvider.overrideWithValue(pushNotifications),
           biometricLockServiceProvider.overrideWithValue(LocalBiometricLockService()),
+          if (AdConfig.enabled) adsServiceProvider.overrideWithValue(AdsService()),
         ],
         child: const ThimmahApp(),
       ),

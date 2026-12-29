@@ -188,8 +188,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invalidAmount => 'Enter an amount greater than zero';
 
   @override
-  String get amountExceedsRemaining =>
-      'The amount exceeds the remaining balance';
+  String get amountExceedsRemaining => 'The amount exceeds the remaining balance';
 
   @override
   String get missingPerson => 'Person not found';
@@ -366,8 +365,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get actualBalance => 'Actual balance';
 
   @override
-  String get accountAlreadyBalanced =>
-      'The account is already balanced — no reconciliation needed.';
+  String get accountAlreadyBalanced => 'The account is already balanced — no reconciliation needed.';
 
   @override
   String reconcileIncomePreview(Object amount) {
@@ -398,8 +396,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get category => 'Category';
 
   @override
-  String get suggestedCategoryHint =>
-      'Suggested based on previous transactions with the same note';
+  String get suggestedCategoryHint => 'Suggested based on previous transactions with the same note';
 
   @override
   String get transactionSaveFailed => 'Could not save the transaction';
@@ -411,8 +408,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get biometricLockOn => 'Lock the app with fingerprint/Face ID';
 
   @override
-  String get biometricLockUnavailable =>
-      'Lock the app (no biometrics enrolled on this device)';
+  String get biometricLockUnavailable => 'Lock the app (no biometrics enrolled on this device)';
 
   @override
   String get auditHistory => 'Audit history';
@@ -442,8 +438,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteAccountTitle => 'Delete account';
 
   @override
-  String get deleteAccountWarning =>
-      'All your data — people, debts, and related transactions — will be permanently deleted, and you\'ll be logged out.\n\nThis cannot be undone. If you want to keep a copy, export a backup first from Settings → Backup.';
+  String get deleteAccountWarning => 'All your data — people, debts, and related transactions — will be permanently deleted, and you\'ll be logged out.\n\nThis cannot be undone. If you want to keep a copy, export a backup first from Settings → Backup.';
 
   @override
   String get continueAction => 'Continue';
@@ -464,8 +459,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deletingAccount => 'Deleting your account…';
 
   @override
-  String get accountDeleted =>
-      'Your data was deleted and you\'ve been logged out';
+  String get accountDeleted => 'Your data was deleted and you\'ve been logged out';
 
   @override
   String get accountDeleteFailed => 'Could not delete the account, try again';
@@ -581,8 +575,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBudgetsYet => 'No budgets yet';
 
   @override
-  String get addBudgetHint =>
-      'Add a budget for a category to track your monthly spending on it.';
+  String get addBudgetHint => 'Add a budget for a category to track your monthly spending on it.';
 
   @override
   String get addGoal => 'Add goal';
@@ -689,8 +682,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get budgetUpdateFailed => 'Could not update the budget';
 
   @override
-  String get noUpcomingCommitments =>
-      'No upcoming financial commitments right now.';
+  String get noUpcomingCommitments => 'No upcoming financial commitments right now.';
 
   @override
   String get overdueBadge => 'Overdue';
@@ -711,8 +703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestReminderTitle => 'Your data is only saved on this device';
 
   @override
-  String get guestReminderBody =>
-      'Sign in to keep your information and debts safe, and access them from any device.';
+  String get guestReminderBody => 'Sign in to keep your information and debts safe, and access them from any device.';
 
   @override
   String get guestReminderAction => 'Sign in';
@@ -769,8 +760,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileEmailLabel => 'Email';
 
   @override
-  String get profileEmailReadOnlyHint =>
-      'Linked to your sign-in account, cannot be changed here';
+  String get profileEmailReadOnlyHint => 'Linked to your sign-in account, cannot be changed here';
 
   @override
   String get profileSaveAction => 'Save';
@@ -779,12 +769,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileSavedMessage => 'Profile saved';
 
   @override
-  String get profileSaveFailedMessage =>
-      'Could not save profile, please try again';
+  String get profileSaveFailedMessage => 'Could not save profile, please try again';
 
   @override
-  String get profilePhotoUploadFailedMessage =>
-      'Could not upload photo, please try again';
+  String get profilePhotoUploadFailedMessage => 'Could not upload photo, please try again';
 
   @override
   String get profileNameRequiredMessage => 'Name is required';
@@ -811,8 +799,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get switchToIndividualTitle => 'Switch to an individual account';
 
   @override
-  String get switchAccountModeHint =>
-      'Your data in the other mode stays saved — switching deletes nothing.';
+  String get switchAccountModeHint => 'Your data in the other mode stays saved — switching deletes nothing.';
 
   @override
   String get sharedDebtTitle => 'Shared debts';
@@ -824,26 +811,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageLocationTitle => 'Where your data is stored';
 
   @override
-  String get storageLocationHint =>
-      'Choose whether your data syncs with your account and appears on every device you sign in to, or stays local to this device only.';
+  String get storageLocationHint => 'Choose whether your data syncs with your account and appears on every device you sign in to, or stays local to this device only.';
 
   @override
-  String get storageCloudUnavailable =>
-      'Cloud sync is not available in this release yet.';
+  String get storageCloudUnavailable => 'Cloud sync is not available in this release yet.';
 
   @override
   String get storageSyncTitle => 'Sync with my account';
 
   @override
-  String get storageSyncHint =>
-      'Your data is saved to and read from your cloud account — the same on every device.';
+  String get storageSyncHint => 'Your data is saved to and read from your cloud account — the same on every device.';
 
   @override
   String get storageLocalTitle => 'This device only';
 
   @override
-  String get storageLocalHint =>
-      'Your data stays on this device only, even while you are signed in.';
+  String get storageLocalHint => 'Your data stays on this device only, even while you are signed in.';
 
   @override
   String get storageSyncing => 'Syncing…';
@@ -880,19 +863,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addFirstPerson => 'Add your first person';
 
   @override
-  String get addFirstPersonHint =>
-      'Record a loan or a debt between you and someone.';
+  String get addFirstPersonHint => 'Record a loan or a debt between you and someone.';
 
   @override
   String get addAccountHint => 'Cash or bank, to track income and expenses.';
 
   @override
-  String get amountsHiddenHint =>
-      'Amounts are hidden — tap the eye to show them.';
+  String get amountsHiddenHint => 'Amounts are hidden — tap the eye to show them.';
 
   @override
-  String get netPositionFirstRunHint =>
-      'This number fills in as soon as you add your first person or account.';
+  String get netPositionFirstRunHint => 'This number fills in as soon as you add your first person or account.';
 
   @override
   String auditPersonCreated(String name) {
@@ -1018,8 +998,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get initialsHint => 'First two letters of the name';
 
   @override
-  String get auditHistoryEmpty =>
-      'No audit entries yet — every change to your data will show up here.';
+  String get auditHistoryEmpty => 'No audit entries yet — every change to your data will show up here.';
 
   @override
   String get today => 'Today';
@@ -1152,29 +1131,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbPlansTitle => 'Plans';
 
   @override
-  String get onbPlansBody =>
-      'Bills, subscriptions, budgets and goals — all scheduled.';
+  String get onbPlansBody => 'Bills, subscriptions, budgets and goals — all scheduled.';
 
   @override
   String get onbHeadline2 => 'Debts between people\ndeserve their own ledger.';
 
   @override
-  String get onbBody2 =>
-      'A loan to a friend, a share of rent, money from family — each is recorded under the person, not as a passing expense.';
+  String get onbBody2 => 'A loan to a friend, a share of rent, money from family — each is recorded under the person, not as a passing expense.';
 
   @override
   String get onbRemindersTitle => 'Reminders';
 
   @override
-  String get onbRemindersBody =>
-      'Reminders before the due date, for you and for them.';
+  String get onbRemindersBody => 'Reminders before the due date, for you and for them.';
 
   @override
   String get onbFullLogTitle => 'Full history';
 
   @override
-  String get onbFullLogBody =>
-      'Every payment is recorded, right through to full settlement.';
+  String get onbFullLogBody => 'Every payment is recorded, right through to full settlement.';
 
   @override
   String get onbSampleName1 => 'Rami Miqdadi';
@@ -1192,15 +1167,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbHeadline3 => 'Your data\nstays with you.';
 
   @override
-  String get onbBody3 =>
-      'Thimmah works fully without an account. Signing in is optional, and its only benefit is syncing across your devices.';
+  String get onbBody3 => 'Thimmah works fully without an account. Signing in is optional, and its only benefit is syncing across your devices.';
 
   @override
   String get onbPrivacy1 => 'Everything is saved on your device first.';
 
   @override
-  String get onbPrivacy2 =>
-      'Biometric lock, and instant hiding of every amount.';
+  String get onbPrivacy2 => 'Biometric lock, and instant hiding of every amount.';
 
   @override
   String get onbPrivacy3 => 'Export a full copy at any time.';
@@ -1230,8 +1203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbIndividualTitle => 'Individual account';
 
   @override
-  String get onbIndividualBody =>
-      'To track your expenses, and debts between you and people you know — a loan, a share of rent.';
+  String get onbIndividualBody => 'To track your expenses, and debts between you and people you know — a loan, a share of rent.';
 
   @override
   String get onbTagPeople => 'People';
@@ -1246,8 +1218,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbBusinessTitle => 'Business account';
 
   @override
-  String get onbBusinessBody =>
-      'To manage customer and supplier balances, tax invoices, and your team.';
+  String get onbBusinessBody => 'To manage customer and supplier balances, tax invoices, and your team.';
 
   @override
   String get onbTagCustomers => 'Customers & suppliers';
@@ -1299,8 +1270,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get upcomingBillsTitle => 'You have upcoming bills';
 
   @override
-  String get upcomingBillsBody =>
-      'Review your commitments before they are due.';
+  String get upcomingBillsBody => 'Review your commitments before they are due.';
 
   @override
   String monthlySubsTitle(String amount) {
@@ -1311,8 +1281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get monthlySubsBody => 'Keep an eye on recurring commitments.';
 
   @override
-  String get insightsEmptyHint =>
-      'Add income or an expense to start seeing useful insights.';
+  String get insightsEmptyHint => 'Add income or an expense to start seeing useful insights.';
 
   @override
   String get financialHealth => 'Financial health';
@@ -1324,15 +1293,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get healthNeedsAttention => 'Needs attention';
 
   @override
-  String get healthDisclaimer =>
-      'An approximate indicator based on your income, expenses, upcoming commitments, debt position, and how closely you follow your budgets and goals — not an objective assessment of your finances.';
+  String get healthDisclaimer => 'An approximate indicator based on your income, expenses, upcoming commitments, debt position, and how closely you follow your budgets and goals — not an objective assessment of your finances.';
 
   @override
   String get sharedDebts => 'Shared debts';
 
   @override
-  String get sharedDebtNeedsAuth =>
-      'Shared debts require signing in with cloud sync enabled.';
+  String get sharedDebtNeedsAuth => 'Shared debts require signing in with cloud sync enabled.';
 
   @override
   String get incomingInvites => 'Incoming invites';
@@ -1341,8 +1308,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get yourSharedDebts => 'Your shared debts';
 
   @override
-  String get noSharedDebtsYet =>
-      'No shared debts yet. Share a debt from any person\'s details in your ledger.';
+  String get noSharedDebtsYet => 'No shared debts yet. Share a debt from any person\'s details in your ledger.';
 
   @override
   String get shareDebtInvite => 'Debt sharing invite';
@@ -1353,8 +1319,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sharedDebtScopeNote =>
-      'Only this debt and its payment history will be shared — the rest of your financial data stays private.';
+  String get sharedDebtScopeNote => 'Only this debt and its payment history will be shared — the rest of your financial data stays private.';
 
   @override
   String get decline => 'Decline';
@@ -1363,8 +1328,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accept => 'Accept';
 
   @override
-  String get acceptInviteFailed =>
-      'Could not accept the invite, please try again';
+  String get acceptInviteFailed => 'Could not accept the invite, please try again';
 
   @override
   String get awaitingInviteAcceptance => 'Awaiting invite acceptance';
@@ -1378,8 +1342,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifications => 'Notifications';
 
   @override
-  String get noNotificationsYet =>
-      'No notifications yet. Any shared-debt invite you receive or respond to will show up here.';
+  String get noNotificationsYet => 'No notifications yet. Any shared-debt invite you receive or respond to will show up here.';
 
   @override
   String notifInviteReceived(String suffix) {
@@ -1409,8 +1372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithoutAccount => 'Continue without an account';
 
   @override
-  String get guestDataNote =>
-      'Your data stays on this device only until you sign in';
+  String get guestDataNote => 'Your data stays on this device only until you sign in';
 
   @override
   String get companyProfile => 'Business profile';
@@ -1433,8 +1395,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get invoiceNumbering => 'Invoice numbering & template';
 
   @override
-  String get switchModeKeepsData =>
-      'Your business data stays saved — you can switch back any time without losing anything.';
+  String get switchModeKeepsData => 'Your business data stays saved — you can switch back any time without losing anything.';
 
   @override
   String get switchAction => 'Switch';
@@ -1465,8 +1426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReceiptsYet => 'No captured receipts yet';
 
   @override
-  String get noReceiptsHint =>
-      'Capture your first receipt and let the app read it for you.';
+  String get noReceiptsHint => 'Capture your first receipt and let the app read it for you.';
 
   @override
   String get proTitle => 'Thimmah Pro';
@@ -1475,26 +1435,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proBrand => 'Thimmah Pro';
 
   @override
-  String get subsUnavailable =>
-      'Subscriptions are not available right now. Check your connection and try again shortly.';
+  String get subsUnavailable => 'Subscriptions are not available right now. Check your connection and try again shortly.';
 
   @override
   String get subActivated => 'Your subscription is active — thank you';
 
   @override
-  String get purchaseFailed =>
-      'Could not complete the purchase, please try again';
+  String get purchaseFailed => 'Could not complete the purchase, please try again';
 
   @override
   String get subRestored => 'Your subscription was restored';
 
   @override
-  String get noPriorSub =>
-      'We couldn\'t find a previous subscription on this account';
+  String get noPriorSub => 'We couldn\'t find a previous subscription on this account';
 
   @override
-  String get proTagline =>
-      'Money on autopilot: automatic capture, reports and planning ahead';
+  String get proTagline => 'Money on autopilot: automatic capture, reports and planning ahead';
 
   @override
   String get subscribeNow => 'Subscribe now';
@@ -1503,15 +1459,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get restorePurchases => 'Restore purchases';
 
   @override
-  String get renewalCancelled =>
-      'Renewal cancelled. Your subscription stays active until the end of the period, and your data stays saved afterwards.';
+  String get renewalCancelled => 'Renewal cancelled. Your subscription stays active until the end of the period, and your data stays saved afterwards.';
 
   @override
   String get manageSubscription => 'Manage subscription';
 
   @override
-  String get manageSubHint =>
-      'Including changing your plan, cancelling, and contacting support';
+  String get manageSubHint => 'Including changing your plan, cancelling, and contacting support';
 
   @override
   String get planLifetime => 'Lifetime';
@@ -1656,15 +1610,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get latestInvoices => 'Latest invoices';
 
   @override
-  String get noInvoicesHint =>
-      'No invoices yet — create your first one with the button below.';
+  String get noInvoicesHint => 'No invoices yet — create your first one with the button below.';
 
   @override
   String get companyNetPosition => 'Business net position';
 
   @override
-  String get companyNetHint =>
-      'Cash, plus customer balances, minus supplier balances.';
+  String get companyNetHint => 'Cash, plus customer balances, minus supplier balances.';
 
   @override
   String overdueInvoicesValue(String count, String amount) {
@@ -1708,8 +1660,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get typeIncomeExpense => 'Income & expense';
 
   @override
-  String get noTemplatesYet =>
-      'No templates yet — add one for a recurring transaction to create it in a single tap.';
+  String get noTemplatesYet => 'No templates yet — add one for a recurring transaction to create it in a single tap.';
 
   @override
   String get deleteTemplate => 'Delete template';
@@ -1730,8 +1681,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forecastFailed => 'Could not build the forecast';
 
   @override
-  String get forecastDisclaimer =>
-      'This is an estimate only, based on your current balance and known commitments (unpaid bills, active subscriptions, recurring transactions). It excludes any unexpected income or expense, and is not a guarantee of what will actually happen.';
+  String get forecastDisclaimer => 'This is an estimate only, based on your current balance and known commitments (unpaid bills, active subscriptions, recurring transactions). It excludes any unexpected income or expense, and is not a guarantee of what will actually happen.';
 
   @override
   String get days30 => '30 days';
@@ -1928,8 +1878,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentEmptyTitle => 'Add your first rent';
 
   @override
-  String get rentEmptyBody =>
-      'We work out the monthly payments and remind you before each one.';
+  String get rentEmptyBody => 'We work out the monthly payments and remind you before each one.';
 
   @override
   String get rentAdd => 'Add rent';
@@ -1941,15 +1890,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentLandlordQuestion => 'Landlord?';
 
   @override
-  String get rentLandlordPitch =>
-      'Track your properties, who paid and who is late. Payments go into Money as income.';
+  String get rentLandlordPitch => 'Track your properties, who paid and who is late. Payments go into Money as income.';
 
   @override
   String get rentTenantQuestion => 'Tenant?';
 
   @override
-  String get rentTenantPitch =>
-      'Never miss a due date and keep a receipt for every month. Payments go in as expenses.';
+  String get rentTenantPitch => 'Never miss a due date and keep a receipt for every month. Payments go in as expenses.';
 
   @override
   String get rentThisMonthLandlord => 'Rent this month';
@@ -2154,8 +2101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rentScheduleVariableHint =>
-      ' You can adjust the amount when recording each payment.';
+  String get rentScheduleVariableHint => ' You can adjust the amount when recording each payment.';
 
   @override
   String get rentPhoneContacts => 'Phone contacts';
@@ -2200,8 +2146,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentDeleteContract => 'Delete contract';
 
   @override
-  String get rentEndedSettled =>
-      'The contract ended and the deposit was settled.';
+  String get rentEndedSettled => 'The contract ended and the deposit was settled.';
 
   @override
   String get rentEndedNote => 'This contract has ended.';
@@ -2289,8 +2234,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentAwaitingAcceptance => 'Waiting for the invite to be accepted';
 
   @override
-  String get rentSendNewInviteHint =>
-      'Send a new invite so the tenant can link the contract.';
+  String get rentSendNewInviteHint => 'Send a new invite so the tenant can link the contract.';
 
   @override
   String rentInviteCodeLabel(String code) {
@@ -2337,8 +2281,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rentReviewDeductions =>
-      'Review the deductions, then approve or object';
+  String get rentReviewDeductions => 'Review the deductions, then approve or object';
 
   @override
   String get rentYou => 'You';
@@ -2454,8 +2397,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentDeleteTitle => 'Delete this contract?';
 
   @override
-  String get rentDeleteBody =>
-      'Recorded payments stay in Money; only the contract and its schedule are deleted.';
+  String get rentDeleteBody => 'Recorded payments stay in Money; only the contract and its schedule are deleted.';
 
   @override
   String get rentDelete => 'Delete';
@@ -2663,8 +2605,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentReceiptNotFound => 'Receipt not found';
 
   @override
-  String get rentAwaitingLandlordConfirmation =>
-      'Waiting for the landlord to confirm';
+  String get rentAwaitingLandlordConfirmation => 'Waiting for the landlord to confirm';
 
   @override
   String get rentPaidDone => 'Payment recorded';
@@ -2738,8 +2679,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentWhenLate => 'When late';
 
   @override
-  String get rentLateSchedule =>
-      'A day after the due date, then every 3 days until it is paid.';
+  String get rentLateSchedule => 'A day after the due date, then every 3 days until it is paid.';
 
   @override
   String get rentBeforeExpiry => 'Before the contract ends';
@@ -2786,15 +2726,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentNet => 'Net rent';
 
   @override
-  String get rentInviteNeedsLogin =>
-      'Sign in and turn on cloud sync to accept a rent invite.';
+  String get rentInviteNeedsLogin => 'Sign in and turn on cloud sync to accept a rent invite.';
 
   @override
   String get rentEnterInviteCode => 'Enter the invite code';
 
   @override
-  String get rentInviteCodeHint =>
-      'Your landlord sends it by message or WhatsApp — 6 letters and numbers.';
+  String get rentInviteCodeHint => 'Your landlord sends it by message or WhatsApp — 6 letters and numbers.';
 
   @override
   String get rentViewInvite => 'View invite';
@@ -2860,8 +2798,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentSendToLandlord => 'Send to landlord';
 
   @override
-  String get rentReturnedForCorrection =>
-      'Sent back to the landlord to correct';
+  String get rentReturnedForCorrection => 'Sent back to the landlord to correct';
 
   @override
   String rentTag(String month) {
@@ -2924,8 +2861,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentDecline => 'Decline';
 
   @override
-  String get rentPostponeAcceptNote =>
-      'Accepting moves the due date and reminders automatically.';
+  String get rentPostponeAcceptNote => 'Accepting moves the due date and reminders automatically.';
 
   @override
   String rentRenewalLine(String amount) {
@@ -3003,8 +2939,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rentNothingToPostpone =>
-      'There are no unpaid payments to postpone.';
+  String get rentNothingToPostpone => 'There are no unpaid payments to postpone.';
 
   @override
   String get rentPaymentField => 'Payment';
@@ -3022,8 +2957,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentDescription => 'Description';
 
   @override
-  String get rentHintMaintenance =>
-      'e.g. Water has been leaking under the kitchen sink for two days.';
+  String get rentHintMaintenance => 'e.g. Water has been leaking under the kitchen sink for two days.';
 
   @override
   String get rentHintPostpone => 'e.g. My salary is late this month.';
@@ -3103,8 +3037,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rentRenewalAcceptedNote =>
-      'Renewal accepted — the new payments were created for both sides.';
+  String get rentRenewalAcceptedNote => 'Renewal accepted — the new payments were created for both sides.';
 
   @override
   String get rentOfferClosed => 'This offer is closed.';
@@ -3146,8 +3079,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentMessageToTenant => 'Message to the tenant';
 
   @override
-  String get rentRenewalNoteHint =>
-      'e.g. A small increase due to higher service fees.';
+  String get rentRenewalNoteHint => 'e.g. A small increase due to higher service fees.';
 
   @override
   String get rentSendOffer => 'Send offer';
@@ -3184,8 +3116,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentDeductions => 'Deductions';
 
   @override
-  String get rentNoDeductions =>
-      'No deductions — the full deposit is returned.';
+  String get rentNoDeductions => 'No deductions — the full deposit is returned.';
 
   @override
   String get rentDeductionsTotal => 'Total deductions';
@@ -3204,16 +3135,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rentSettlementDone =>
-      'Settled — the contract is closed for both sides.';
+  String get rentSettlementDone => 'Settled — the contract is closed for both sides.';
 
   @override
-  String get rentSettlementTenantNote =>
-      'Once you approve, the amount is recorded as your income and the contract closes for both sides.';
+  String get rentSettlementTenantNote => 'Once you approve, the amount is recorded as your income and the contract closes for both sides.';
 
   @override
-  String get rentSettlementLandlordNote =>
-      'Each deduction needs evidence or a contract clause. Once the tenant approves, the contract closes for both sides.';
+  String get rentSettlementLandlordNote => 'Each deduction needs evidence or a contract clause. Once the tenant approves, the contract closes for both sides.';
 
   @override
   String get rentSendSettlement => 'Send settlement to the tenant';
@@ -3242,8 +3170,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentEvidence => 'Evidence';
 
   @override
-  String get rentEvidenceHint =>
-      'Technician\'s invoice / clause 7 of the contract';
+  String get rentEvidenceHint => 'Technician\'s invoice / clause 7 of the contract';
 
   @override
   String get rentAddAction => 'Add';
@@ -3252,8 +3179,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentEnterItemAndAmount => 'Enter the item and amount';
 
   @override
-  String get rentDeductionNeedsEvidence =>
-      'Each deduction needs evidence or a contract clause';
+  String get rentDeductionNeedsEvidence => 'Each deduction needs evidence or a contract clause';
 
   @override
   String get rentSendObjection => 'Send objection';
@@ -3323,8 +3249,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rentCanSendRequests => 'Can send requests';
 
   @override
-  String get rentAutoSendReceipt =>
-      'Send the receipt automatically after confirming';
+  String get rentAutoSendReceipt => 'Send the receipt automatically after confirming';
 
   @override
   String get rentStopSharing => 'Stop sharing';
@@ -3338,8 +3263,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rentUnlinkNote =>
-      'Your copy of the contract and receipts stays with you.';
+  String get rentUnlinkNote => 'Your copy of the contract and receipts stays with you.';
 
   @override
   String get rentStopSharingTitle => 'Stop sharing?';
@@ -3427,8 +3351,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceDeleteExpenseTitle => 'Delete this expense?';
 
   @override
-  String get spaceDeleteExpenseBody =>
-      'Its Money transaction will be deleted too, if one was recorded.';
+  String get spaceDeleteExpenseBody => 'Its Money transaction will be deleted too, if one was recorded.';
 
   @override
   String get spaceEditTitle => 'Edit space';
@@ -3500,8 +3423,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceGuestSuffix => 'guest';
 
   @override
-  String get spaceEnterAmountHint =>
-      'Enter the amount to see the effect on Money and balances.';
+  String get spaceEnterAmountHint => 'Enter the amount to see the effect on Money and balances.';
 
   @override
   String spaceWillRecordGift(String amount) {
@@ -3514,11 +3436,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String spaceWillRecordExpenseAndCredit(
-    String paid,
-    String credit,
-    num count,
-  ) {
+  String spaceWillRecordExpenseAndCredit(String paid, String credit, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3544,15 +3462,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceAdd => 'Add';
 
   @override
-  String get spaceNoRecurringBillsYet =>
-      'No recurring bills yet — internet, electricity, rent...';
+  String get spaceNoRecurringBillsYet => 'No recurring bills yet — internet, electricity, rent...';
 
   @override
   String get spaceThisMonth => 'This month';
 
   @override
-  String get spaceWhoPaidWhatNote =>
-      'What each person paid toward shared expenses';
+  String get spaceWhoPaidWhatNote => 'What each person paid toward shared expenses';
 
   @override
   String spaceFairnessTurnNote(String most, String least) {
@@ -3646,15 +3562,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceModeSplitTitle => 'Everyone pays, then we settle';
 
   @override
-  String get spaceModeSplitBody =>
-      'Whoever pays is recorded, and a balance tracks who\'s owed and who owes.';
+  String get spaceModeSplitBody => 'Whoever pays is recorded, and a balance tracks who\'s owed and who owes.';
 
   @override
   String get spaceModePotTitle => 'Shared pot';
 
   @override
-  String get spaceModePotBody =>
-      'Everyone contributes to one balance, and expenses are drawn from it.';
+  String get spaceModePotBody => 'Everyone contributes to one balance, and expenses are drawn from it.';
 
   @override
   String get spaceWhoIsWithYou => 'Who\'s with you?';
@@ -3672,8 +3586,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceNoPeopleYet => 'No one in your People list yet';
 
   @override
-  String get spaceGuestInfoNote =>
-      'A guest is included in the split right away. They\'ll get a link, and once they sign up their share moves to their own account.';
+  String get spaceGuestInfoNote => 'A guest is included in the split right away. They\'ll get a link, and once they sign up their share moves to their own account.';
 
   @override
   String get spaceGuestNameTitle => 'Guest name';
@@ -3761,16 +3674,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceNoActivityYet => 'No activity yet.';
 
   @override
-  String get spaceReminderSentToAll =>
-      'A reminder was sent to everyone who owes';
+  String get spaceReminderSentToAll => 'A reminder was sent to everyone who owes';
 
   @override
-  String get spaceSignInToAcceptInvite =>
-      'Sign in and enable cloud sync to accept a space invite.';
+  String get spaceSignInToAcceptInvite => 'Sign in and enable cloud sync to accept a space invite.';
 
   @override
-  String get spaceInviteCodeHint =>
-      'The code comes from one of the members — 6 letters and numbers.';
+  String get spaceInviteCodeHint => 'The code comes from one of the members — 6 letters and numbers.';
 
   @override
   String get spacePreviewInvite => 'Preview invite';
@@ -3782,8 +3692,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceInvitesYou => 'invites you';
 
   @override
-  String get spaceInvitePrivacyNote =>
-      'Your expenses in this space go into your own accounts. No one sees your accounts or your other spaces.';
+  String get spaceInvitePrivacyNote => 'Your expenses in this space go into your own accounts. No one sees your accounts or your other spaces.';
 
   @override
   String get spaceAcceptAndJoin => 'Accept and join';
@@ -3909,12 +3818,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceConfirmSplit => 'Confirm split';
 
   @override
-  String get spacePhotographReceiptHint =>
-      'Photograph the receipt or pick it from your gallery';
+  String get spacePhotographReceiptHint => 'Photograph the receipt or pick it from your gallery';
 
   @override
-  String get spaceOnDeviceOcrNote =>
-      'Items are read automatically on your device — the photo never leaves it.';
+  String get spaceOnDeviceOcrNote => 'Items are read automatically on your device — the photo never leaves it.';
 
   @override
   String get spaceCamera => 'Camera';
@@ -3943,8 +3850,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceEveryoneTag => 'Everyone';
 
   @override
-  String get spaceReceiptReadFailed =>
-      'Couldn\'t read the receipt — enter the items manually';
+  String get spaceReceiptReadFailed => 'Couldn\'t read the receipt — enter the items manually';
 
   @override
   String get spaceNewItem => 'New item';
@@ -4004,12 +3910,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceDeleteSpaceQuestion => 'Delete the space?';
 
   @override
-  String get spaceLeaveSpaceNote =>
-      'Your record of it stays as is, and the others keep their copy.';
+  String get spaceLeaveSpaceNote => 'Your record of it stays as is, and the others keep their copy.';
 
   @override
-  String get spaceDeleteSpaceNote =>
-      'The expenses recorded in Money stay as they are.';
+  String get spaceDeleteSpaceNote => 'The expenses recorded in Money stay as they are.';
 
   @override
   String get spaceLeaveShort => 'Leave';
@@ -4031,8 +3935,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spaceAllSettledNote =>
-      'All balances are even — no transfers needed.';
+  String get spaceAllSettledNote => 'All balances are even — no transfers needed.';
 
   @override
   String spaceTransfersInsteadOf(num count, num theoretical) {
@@ -4046,8 +3949,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spaceSimplifiedDebtsNote =>
-      'We simplified the balances between members';
+  String get spaceSimplifiedDebtsNote => 'We simplified the balances between members';
 
   @override
   String spaceRecordReceivedFrom(String name) {
@@ -4055,8 +3957,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spaceSettlementRecordsIncomeNote =>
-      'Settling records income in your account and closes the balance for both sides.';
+  String get spaceSettlementRecordsIncomeNote => 'Settling records income in your account and closes the balance for both sides.';
 
   @override
   String get spaceMethodTransfer => 'Transfer';
@@ -4093,8 +3994,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get spaceLocalMembersGuestNote =>
-      'Local members (without a real account) stay as guests — the real members can invite them later with the same space code.';
+  String get spaceLocalMembersGuestNote => 'Local members (without a real account) stay as guests — the real members can invite them later with the same space code.';
 
   @override
   String get spaceCodeCreatedOnSend => 'The code is created when you send';
@@ -4207,8 +4107,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get spaceStartFirstSpace => 'Start your first shared space';
 
   @override
-  String get spaceEmptyStateBody =>
-      'A trip, a shared flat, or a family — every expense is split the moment it\'s added, and settling up takes the fewest transfers.';
+  String get spaceEmptyStateBody => 'A trip, a shared flat, or a family — every expense is split the moment it\'s added, and settling up takes the fewest transfers.';
 
   @override
   String get spaceHaveInviteCodeQuestion => 'Have an invite code?';
@@ -4286,8 +4185,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recordFirstDebt => 'Record your first debt';
 
   @override
-  String get recordFirstDebtHint =>
-      'Add a person you gave or took money from, and Thimmah keeps the account and reminds both sides.';
+  String get recordFirstDebtHint => 'Add a person you gave or took money from, and Thimmah keeps the account and reminds both sides.';
 
   @override
   String get addPersonAction => 'Add person';
@@ -4405,8 +4303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noBillsYet => 'No bills yet';
 
   @override
-  String get noBillsYetHint =>
-      'Add your monthly bills, and Thimmah reminds you before they\'re due and logs them as expenses once paid.';
+  String get noBillsYetHint => 'Add your monthly bills, and Thimmah reminds you before they\'re due and logs them as expenses once paid.';
 
   @override
   String get startWithOneOfThese => 'Start with one of these';
@@ -4550,8 +4447,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addBillOrRentStep => 'Add a bill or rent';
 
   @override
-  String get addBillOrRentStepHint =>
-      'And Thimmah reminds you before the due date';
+  String get addBillOrRentStepHint => 'And Thimmah reminds you before the due date';
 
   @override
   String get startAction => 'Start';
@@ -4578,8 +4474,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcEmptyTitle => 'No new transactions';
 
   @override
-  String get pcEmptyBody =>
-      'When a payment message arrives from your bank, it will show up here for you to confirm.';
+  String get pcEmptyBody => 'When a payment message arrives from your bank, it will show up here for you to confirm.';
 
   @override
   String pcPendingCount(Object count) {
@@ -4599,8 +4494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcAnalyze => 'Analyze';
 
   @override
-  String get pcNoPaymentFound =>
-      'We couldn\'t find a clear payment in this message';
+  String get pcNoPaymentFound => 'We couldn\'t find a clear payment in this message';
 
   @override
   String get pcAlreadyAdded => 'This message was already added';
@@ -4621,50 +4515,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcStatusUnsupported => 'Automatic capture isn\'t available here';
 
   @override
-  String get pcPrivacy =>
-      'Messages are read on your device only and never uploaded to any server.';
+  String get pcPrivacy => 'Messages are read on your device only and never uploaded to any server.';
 
   @override
-  String get pcGrantedBody =>
-      'Every bank payment message that reaches your phone will show up here, with a notification to confirm it.';
+  String get pcGrantedBody => 'Every bank payment message that reaches your phone will show up here, with a notification to confirm it.';
 
   @override
-  String get pcNotGrantedBody =>
-      'Allow Thimmah to read your messaging app notifications so bank messages are captured as soon as they arrive. Only messages with an amount and payment words are read; nothing else is stored.';
+  String get pcNotGrantedBody => 'Allow Thimmah to read your messaging app notifications so bank messages are captured as soon as they arrive. Only messages with an amount and payment words are read; nothing else is stored.';
 
   @override
   String get pcEnableInSettings => 'Enable in Settings';
 
   @override
-  String get pcShortcutsCollapsed =>
-      'A Shortcuts automation sends your bank messages to Thimmah automatically.';
+  String get pcShortcutsCollapsed => 'A Shortcuts automation sends your bank messages to Thimmah automatically.';
 
   @override
-  String get pcShortcutsIntro =>
-      'iPhone doesn\'t let apps read messages, but the Shortcuts app can send them to Thimmah automatically (one-time setup):';
+  String get pcShortcutsIntro => 'iPhone doesn\'t let apps read messages, but the Shortcuts app can send them to Thimmah automatically (one-time setup):';
 
   @override
-  String get pcShortcutsStep1 =>
-      'Open the Shortcuts app → Automation → New Automation.';
+  String get pcShortcutsStep1 => 'Open the Shortcuts app → Automation → New Automation.';
 
   @override
-  String get pcShortcutsStep2 =>
-      'Choose \"Message\", and under \"Message Contains\" type a word your bank always uses (e.g. \"debited\" or \"purchase\"), or pick the sender.';
+  String get pcShortcutsStep2 => 'Choose \"Message\", and under \"Message Contains\" type a word your bank always uses (e.g. \"debited\" or \"purchase\"), or pick the sender.';
 
   @override
   String get pcShortcutsStep3 => 'Choose \"Run Immediately\".';
 
   @override
-  String get pcShortcutsStep4 =>
-      'Add the Thimmah action \"Record payment message\" and set \"Message\" to \"Shortcut Input\".';
+  String get pcShortcutsStep4 => 'Add the Thimmah action \"Record payment message\" and set \"Message\" to \"Shortcut Input\".';
 
   @override
-  String get pcShortcutsFooter =>
-      'Repeat for each word or bank you want. Running without confirmation needs iOS 17 or later.';
+  String get pcShortcutsFooter => 'Repeat for each word or bank you want. Running without confirmation needs iOS 17 or later.';
 
   @override
-  String get pcUnsupportedBody =>
-      'Automatic capture works on Android and iPhone (iOS 16+). You can paste a bank message manually with the button above.';
+  String get pcUnsupportedBody => 'Automatic capture works on Android and iPhone (iOS 16+). You can paste a bank message manually with the button above.';
 
   @override
   String pcMatchesBill(Object name) {
@@ -4731,8 +4615,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scEmptyTitle => 'Organize your savings circle';
 
   @override
-  String get scEmptyBody =>
-      'Add the members and payout order, and track who paid each round. We\'ll remind you of your payment dates and payout day, and everything shows on the calendar.';
+  String get scEmptyBody => 'Add the members and payout order, and track who paid each round. We\'ll remind you of your payment dates and payout day, and everything shows on the calendar.';
 
   @override
   String get scCreateCircle => 'Create a circle';
@@ -4779,15 +4662,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scJoinTitle => 'Join a circle';
 
   @override
-  String get scJoinNeedsLogin =>
-      'Shared circles are tied to your account: once signed in, you pick your name from the members and see your turn and payments on your phone.';
+  String get scJoinNeedsLogin => 'Shared circles are tied to your account: once signed in, you pick your name from the members and see your turn and payments on your phone.';
 
   @override
   String get scSignIn => 'Sign in';
 
   @override
-  String get scJoinPrompt =>
-      'Enter the invite code the circle organizer sent you.';
+  String get scJoinPrompt => 'Enter the invite code the circle organizer sent you.';
 
   @override
   String scOrganizerSuffix(Object name) {
@@ -4861,8 +4742,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scReorderHint => 'Drag ⠿ to reorder · tap a member to rename';
 
   @override
-  String get scReorderWarning =>
-      'Note: reordering after payments are recorded changes who owns each round.';
+  String get scReorderWarning => 'Note: reordering after payments are recorded changes who owns each round.';
 
   @override
   String get scThisIsMe => 'This is me';
@@ -4940,30 +4820,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scDelete => 'Delete';
 
   @override
-  String get scSharedOrganizer =>
-      'Shared circle — you\'re the organizer. Members see updates on their devices.';
+  String get scSharedOrganizer => 'Shared circle — you\'re the organizer. Members see updates on their devices.';
 
   @override
-  String get scSharedRemoved =>
-      'Shared circle — your spot was removed. You can leave it.';
+  String get scSharedRemoved => 'Shared circle — your spot was removed. You can leave it.';
 
   @override
-  String get scSharedMember =>
-      'Shared circle — you can mark your own payment; everything else is up to the organizer.';
+  String get scSharedMember => 'Shared circle — you can mark your own payment; everything else is up to the organizer.';
 
   @override
   String get scShareTitle => 'Share the circle with members';
 
   @override
-  String get scShareNeedsLogin =>
-      'To let every member see the circle and their payments on their own phone, sign in first. Meanwhile you can share a text summary.';
+  String get scShareNeedsLogin => 'To let every member see the circle and their payments on their own phone, sign in first. Meanwhile you can share a text summary.';
 
   @override
   String get scLater => 'Later';
 
   @override
-  String get scInviteHowTo =>
-      'Each member opens Thimmah → Savings circles → \"Join with code\" and picks their name from the list.';
+  String get scInviteHowTo => 'Each member opens Thimmah → Savings circles → \"Join with code\" and picks their name from the list.';
 
   @override
   String get scRetry => 'Try again';
@@ -5050,12 +4925,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scRemindToPay => 'Payment reminder';
 
   @override
-  String scReminderMessage(
-    Object name,
-    Object circle,
-    Object round,
-    Object amount,
-  ) {
+  String scReminderMessage(Object name, Object circle, Object round, Object amount) {
     return 'Hi $name, a reminder about your \"$circle\" circle payment (round $round): $amount';
   }
 
@@ -5115,8 +4985,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get scReminderMyPayoutBody =>
-      'Today it\'s your turn to receive the payout 🎉';
+  String get scReminderMyPayoutBody => 'Today it\'s your turn to receive the payout 🎉';
 
   @override
   String scReminderPayoutBody(Object name) {
@@ -5169,8 +5038,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get subsEmptyTitle => 'No subscriptions';
 
   @override
-  String get subsEmptyBody =>
-      'Add Netflix, Spotify, the gym… and we\'ll remind you before each renewal.';
+  String get subsEmptyBody => 'Add Netflix, Spotify, the gym… and we\'ll remind you before each renewal.';
 
   @override
   String get subsNameHint => 'e.g. Netflix';
@@ -5247,8 +5115,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get instEmptyTitle => 'All your installments in one place';
 
   @override
-  String get instEmptyBody =>
-      'Phone on installments, Tabby, Tamara, a loan… add them and we\'ll remind you before each payment and track what\'s left.';
+  String get instEmptyBody => 'Phone on installments, Tabby, Tamara, a loan… add them and we\'ll remind you before each payment and track what\'s left.';
 
   @override
   String get instNotFound => 'Installment not found';
@@ -5391,8 +5258,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalContributions => 'Contributions';
 
   @override
-  String get goalNoContributions =>
-      'Money you add to this goal will show up here.';
+  String get goalNoContributions => 'Money you add to this goal will show up here.';
 
   @override
   String goalAddTitle(Object name) {
@@ -5435,8 +5301,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalsEmptyTitle => 'Start with a goal';
 
   @override
-  String get goalsEmptyBody =>
-      'A car, a trip, an emergency fund… set the amount and date and we\'ll tell you how much to put aside each month.';
+  String get goalsEmptyBody => 'A car, a trip, an emergency fund… set the amount and date and we\'ll tell you how much to put aside each month.';
 
   @override
   String goalsRowProgress(Object saved, Object target) {
@@ -5461,8 +5326,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcHeroLine2 => 'Recorded automatically.';
 
   @override
-  String get pcHeroBody =>
-      'A bank message or a phone payment? It lands here ready — you just confirm.';
+  String get pcHeroBody => 'A bank message or a phone payment? It lands here ready — you just confirm.';
 
   @override
   String get pcSourceSms => 'Bank SMS';
@@ -5480,15 +5344,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcBankAppsToggle => 'Bank & wallet app notifications';
 
   @override
-  String get pcBankAppsHint =>
-      'Also capture notifications from your bank or wallet app, not just SMS. Only notifications with an amount and payment words are kept.';
+  String get pcBankAppsHint => 'Also capture notifications from your bank or wallet app, not just SMS. Only notifications with an amount and payment words are kept.';
 
   @override
   String get pcApplePayTitle => 'Apple Pay purchases automatically';
 
   @override
-  String get pcApplePaySteps =>
-      'In Shortcuts → New Automation → \"Transaction\" (iOS 17+), pick your cards → \"Run Immediately\", then add \"Record Apple Pay purchase\" with Amount = \"Amount\" and Merchant = \"Merchant\".';
+  String get pcApplePaySteps => 'In Shortcuts → New Automation → \"Transaction\" (iOS 17+), pick your cards → \"Run Immediately\", then add \"Record Apple Pay purchase\" with Amount = \"Amount\" and Merchant = \"Merchant\".';
 
   @override
   String spentToday(Object amount) {
@@ -5502,8 +5364,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get scCloudOffTitle => 'Sharing is off for now';
 
   @override
-  String get scCloudOffBody =>
-      'Shared circles need cloud sync, which is turned off in this version. You can still run your circle on this phone and share its summary by message.';
+  String get scCloudOffBody => 'Shared circles need cloud sync, which is turned off in this version. You can still run your circle on this phone and share its summary by message.';
 
   @override
   String get scOk => 'OK';
@@ -5515,8 +5376,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcGuideOpenShortcuts => 'Open Shortcuts';
 
   @override
-  String get pcGuideOpenFailed =>
-      'Couldn\'t open Shortcuts. Open it from your Home Screen.';
+  String get pcGuideOpenFailed => 'Couldn\'t open Shortcuts. Open it from your Home Screen.';
 
   @override
   String get pcGuideFlowMessages => 'Bank messages';
@@ -5545,36 +5405,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcGuideApplePayCta => 'Apple Pay guide';
 
   @override
-  String get pcGuideApplePayShort =>
-      'Every Apple Pay purchase gets added on its own, with the amount and merchant (iOS 17+).';
+  String get pcGuideApplePayShort => 'Every Apple Pay purchase gets added on its own, with the amount and merchant (iOS 17+).';
 
   @override
   String get pcGuideOpenTitle => 'Open the Shortcuts app';
 
   @override
-  String get pcGuideOpenBody =>
-      'It\'s Apple\'s built-in app. At the bottom, pick the Automation tab. Can\'t find it? It\'s free on the App Store.';
+  String get pcGuideOpenBody => 'It\'s Apple\'s built-in app. At the bottom, pick the Automation tab. Can\'t find it? It\'s free on the App Store.';
 
   @override
   String get pcGuideNewTitle => 'Create a new automation';
 
   @override
-  String get pcGuideNewBody =>
-      'Tap + at the top, or New Automation if it\'s your first one.';
+  String get pcGuideNewBody => 'Tap + at the top, or New Automation if it\'s your first one.';
 
   @override
   String get pcGuideMsgTriggerTitle => 'Choose Message';
 
   @override
-  String get pcGuideMsgTriggerBody =>
-      'Scroll down until you find Message and tap it.';
+  String get pcGuideMsgTriggerBody => 'Scroll down until you find Message and tap it.';
 
   @override
   String get pcGuideMsgContainsTitle => 'Set what the message contains';
 
   @override
-  String get pcGuideMsgContainsBody =>
-      'Under Message Contains, type a word that shows up in every message from your bank, like \"JOD\". Then tap Next.\nNeed more than one word? Make one automation per word. If one message triggers two automations, Thimmah ignores the duplicate.';
+  String get pcGuideMsgContainsBody => 'Under Message Contains, type a word that shows up in every message from your bank, like \"JOD\". Then tap Next.\nNeed more than one word? Make one automation per word. If one message triggers two automations, Thimmah ignores the duplicate.';
 
   @override
   String get pcGuideCopyKeyword => 'Copy a word and paste it there:';
@@ -5588,61 +5443,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcGuideRunTitle => 'Make it run on its own';
 
   @override
-  String get pcGuideRunBody =>
-      'Choose Run Immediately, and turn off Notify When Run if you don\'t want an alert every time. Then tap Next.\nThis needs iOS 17 or later.';
+  String get pcGuideRunBody => 'Choose Run Immediately, and turn off Notify When Run if you don\'t want an alert every time. Then tap Next.\nThis needs iOS 17 or later.';
 
   @override
   String get pcGuideMsgActionTitle => 'Add “Record payment message”';
 
   @override
-  String get pcGuideMsgActionBody =>
-      'Choose New Blank Automation → Add Action, search for “Thimmah” and pick “Record payment message”.';
+  String get pcGuideMsgActionBody => 'Choose New Blank Automation → Add Action, search for “Thimmah” and pick “Record payment message”.';
 
   @override
   String get pcGuideMsgInputTitle => 'Pass the message text to Thimmah';
 
   @override
-  String get pcGuideMsgInputBody =>
-      'Tap the blue “Message” word in the action and choose Shortcut Input. Then tap Done at the top.';
+  String get pcGuideMsgInputBody => 'Tap the blue “Message” word in the action and choose Shortcut Input. Then tap Done at the top.';
 
   @override
   String get pcGuideReadyTitle => 'You\'re all set!';
 
   @override
-  String get pcGuideMsgReadyBody =>
-      'From now on, every bank message with that word lands in Payment messages on its own. You just confirm it when you open Thimmah. Nothing is recorded before you confirm.';
+  String get pcGuideMsgReadyBody => 'From now on, every bank message with that word lands in Payment messages on its own. You just confirm it when you open Thimmah. Nothing is recorded before you confirm.';
 
   @override
   String get pcGuidePayTriggerTitle => 'Choose Transaction';
 
   @override
-  String get pcGuidePayTriggerBody =>
-      'Scroll down and choose Transaction. It runs every time you pay with Apple Pay from Wallet.';
+  String get pcGuidePayTriggerBody => 'Scroll down and choose Transaction. It runs every time you pay with Apple Pay from Wallet.';
 
   @override
   String get pcGuidePayCardsTitle => 'Pick your cards';
 
   @override
-  String get pcGuidePayCardsBody =>
-      'Under Card, pick the cards you want to track and leave the rest as Any. Then tap Next.';
+  String get pcGuidePayCardsBody => 'Under Card, pick the cards you want to track and leave the rest as Any. Then tap Next.';
 
   @override
   String get pcGuidePayActionTitle => 'Add “Record Apple Pay purchase”';
 
   @override
-  String get pcGuidePayActionBody =>
-      'Choose New Blank Automation → Add Action, search for “Thimmah” and pick “Record Apple Pay purchase”.';
+  String get pcGuidePayActionBody => 'Choose New Blank Automation → Add Action, search for “Thimmah” and pick “Record Apple Pay purchase”.';
 
   @override
   String get pcGuidePayInputTitle => 'Fill in amount and merchant';
 
   @override
-  String get pcGuidePayInputBody =>
-      'Tap Amount → Shortcut Input → choose Amount. Do the same for Merchant → Merchant. Then tap Done.';
+  String get pcGuidePayInputBody => 'Tap Amount → Shortcut Input → choose Amount. Do the same for Merchant → Merchant. Then tap Done.';
 
   @override
-  String get pcGuidePayReadyBody =>
-      'From now on, every Apple Pay purchase lands in Payment messages with the amount and merchant. You just confirm it.';
+  String get pcGuidePayReadyBody => 'From now on, every Apple Pay purchase lands in Payment messages with the amount and merchant. You just confirm it.';
 
   @override
   String get proAvailableWith => 'Available with Thimmah Pro';
@@ -5657,8 +5503,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proWhatYouGet => 'What you get with Pro';
 
   @override
-  String get proFreeStaysFree =>
-      'Expenses, debts, bills, installments, goals and savings circles stay free. Your data is yours, subscribed or not.';
+  String get proFreeStaysFree => 'Expenses, debts, bills, installments, goals and savings circles stay free. Your data is yours, subscribed or not.';
 
   @override
   String get proPerYear => 'per year';
@@ -5706,15 +5551,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pcPasteFree => 'Paste a bank message (free)';
 
   @override
-  String get pcEmptyBodyFree =>
-      'Paste any bank message and we\'ll pull out the amount and merchant for you to confirm.';
+  String get pcEmptyBodyFree => 'Paste any bank message and we\'ll pull out the amount and merchant for you to confirm.';
 
   @override
   String get pfCloudSyncTitle => 'Cloud sync';
 
   @override
-  String get pfCloudSyncDesc =>
-      'Edit on one device and see it on the others right away';
+  String get pfCloudSyncDesc => 'Edit on one device and see it on the others right away';
 
   @override
   String get pfMultiDeviceTitle => 'Multiple devices';
@@ -5726,8 +5569,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfAdvancedReportsTitle => 'Advanced reports';
 
   @override
-  String get pfAdvancedReportsDesc =>
-      'Monthly and yearly reports that show where your money went';
+  String get pfAdvancedReportsDesc => 'Monthly and yearly reports that show where your money went';
 
   @override
   String get pfPdfExportTitle => 'PDF reports';
@@ -5745,22 +5587,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfAdvancedFiltersTitle => 'Tags and advanced filters';
 
   @override
-  String get pfAdvancedFiltersDesc =>
-      'Tag your records and search them precisely';
+  String get pfAdvancedFiltersDesc => 'Tag your records and search them precisely';
 
   @override
   String get pfDebtPlannerTitle => 'Debt payoff plan';
 
   @override
-  String get pfDebtPlannerDesc =>
-      'Order your payments and see how many months until you\'re debt-free';
+  String get pfDebtPlannerDesc => 'Order your payments and see how many months until you\'re debt-free';
 
   @override
   String get pfForecastingTitle => 'Cash flow forecast';
 
   @override
-  String get pfForecastingDesc =>
-      'See your expected balance based on known commitments';
+  String get pfForecastingDesc => 'See your expected balance based on known commitments';
 
   @override
   String get pfNetWorthHistoryTitle => 'Net position trend';
@@ -5772,24 +5611,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pfSharedThimmahTitle => 'Shared debts';
 
   @override
-  String get pfSharedThimmahDesc =>
-      'A debt shared with someone else, updated for both of you';
+  String get pfSharedThimmahDesc => 'A debt shared with someone else, updated for both of you';
 
   @override
   String get pfReceiptCaptureTitle => 'Receipt scanning';
 
   @override
-  String get pfReceiptCaptureDesc =>
-      'Snap a receipt and the merchant, amount and date are read for you';
+  String get pfReceiptCaptureDesc => 'Snap a receipt and the merchant, amount and date are read for you';
 
   @override
   String get pfAutoCaptureTitle => 'Automatic capture';
 
   @override
-  String get pfAutoCaptureDesc =>
-      'Bank messages and Apple Pay land in Thimmah ready — you just confirm';
+  String get pfAutoCaptureDesc => 'Bank messages and Apple Pay land in Thimmah ready — you just confirm';
 
   @override
-  String get purchasePending =>
-      'Your payment is waiting for approval. Pro turns on by itself once it goes through.';
+  String get purchasePending => 'Your payment is waiting for approval. Pro turns on by itself once it goes through.';
+
+  @override
+  String get pfNoAdsTitle => 'No ads';
+
+  @override
+  String get pfNoAdsDesc => 'Use Thimmah without any ads';
+
+  @override
+  String get adPrivacyOptions => 'Ad privacy options';
 }

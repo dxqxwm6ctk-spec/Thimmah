@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../ads/app_banner_ad.dart';
 import '../theme/app_theme.dart';
 import '../../features/auth/presentation/auth_screen.dart';
 import '../../features/onboarding/presentation/onboarding_screen.dart';
@@ -612,6 +613,10 @@ class AppScaffold extends ConsumerWidget {
   /// بالتطبيق: زرّين متلاصقين بأسفل شاشة الأشخاص).
   static const _fabPaths = {'/home', '/business/customers'};
 
+  /// شاشات القوائم بس. الرئيسية والإعدادات بلا إعلانات، وكذلك أي شاشة
+  /// إدخال أو تفاصيل.
+  static const _adPaths = {'/people', '/money', '/plans'};
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -665,11 +670,14 @@ class AppScaffold extends ConsumerWidget {
       body: SafeArea(child: child),
       floatingActionButton: fab,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: safeIndex,
-        onDestinationSelected: (index) => context.go(paths[index]),
-        destinations: destinations,
-      ),
+      bottomNavigationBar: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (_adPaths.contains(location)) const AppBannerAd(),
+        NavigationBar(
+          selectedIndex: safeIndex,
+          onDestinationSelected: (index) => context.go(paths[index]),
+          destinations: destinations,
+        ),
+      ]),
     );
   }
 

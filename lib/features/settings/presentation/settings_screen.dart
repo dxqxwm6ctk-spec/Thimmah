@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../../core/ads/ads_service.dart';
 import '../../../core/app_info.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/auth/account_deletion_service.dart';
@@ -36,6 +37,7 @@ class SettingsScreen extends ConsumerWidget {
     final accountMode = ref.watch(accountModeProvider);
     final isBusiness = accountMode == AccountMode.business;
     final company = ref.watch(companyControllerProvider).valueOrNull;
+    final ads = ref.watch(adsServiceProvider);
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 100),
       children: [
@@ -182,6 +184,14 @@ class SettingsScreen extends ConsumerWidget {
           child: Column(children: [
             _setting(brightness, Icons.help_outline_rounded, l10n.helpAndSupportSetting, '', onTap: () => _openExternal(context, supportHelpUrl)),
             _setting(brightness, Icons.shield_outlined, l10n.privacyAndTermsSetting, '', onTap: () => _openExternal(context, supportPrivacyUrl)),
+            // لازم بس وين القانون بيفرضه (الاتحاد الأوروبي مثلاً).
+            if (ads != null)
+              ValueListenableBuilder(
+                valueListenable: ads.privacyOptionsRequired,
+                builder: (context, required, _) => required
+                    ? _setting(brightness, Icons.ads_click_rounded, l10n.adPrivacyOptions, '', onTap: ads.showPrivacyOptions)
+                    : const SizedBox.shrink(),
+              ),
           ]),
         ),
         const SizedBox(height: 16),

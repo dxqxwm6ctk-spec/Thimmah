@@ -44,6 +44,11 @@
                 <data android:scheme="thimmah" android:host="app" />
             </intent-filter>
         </activity>
+        <!-- معرّف تطبيق AdMob. هاد معرّف جوجل التجريبي — بيتبدّل مع
+             androidBannerUnitId بـlib/core/ads/ad_config.dart. -->
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

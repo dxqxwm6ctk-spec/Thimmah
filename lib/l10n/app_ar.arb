@@ -1903,4 +1903,7 @@
   ,"pfAutoCaptureTitle": "الالتقاط التلقائي"
   ,"pfAutoCaptureDesc": "رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد"
   ,"purchasePending": "الدفعة قيد الموافقة. رح يتفعّل اشتراكك لحاله لما تكتمل."
+  ,"pfNoAdsTitle": "بدون إعلانات"
+  ,"pfNoAdsDesc": "استعمل ذمّة بلا أي إعلان"
+  ,"adPrivacyOptions": "خيارات خصوصية الإعلانات"
 }

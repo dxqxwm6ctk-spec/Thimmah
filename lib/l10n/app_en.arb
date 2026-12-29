@@ -1749,4 +1749,7 @@
   ,"pfAutoCaptureTitle": "Automatic capture"
   ,"pfAutoCaptureDesc": "Bank messages and Apple Pay land in Thimmah ready — you just confirm"
   ,"purchasePending": "Your payment is waiting for approval. Pro turns on by itself once it goes through."
+  ,"pfNoAdsTitle": "No ads"
+  ,"pfNoAdsDesc": "Use Thimmah without any ads"
+  ,"adPrivacyOptions": "Ad privacy options"
 }

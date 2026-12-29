@@ -12,7 +12,7 @@ const appDeveloperName = 'Alhasan Farag';
 /// مكتوب يدوياً عن قصد بدل قراءته بـ`package_info_plus`: إضافة حزمة
 /// كاملة (وقناة منصّة) لعرض سطر واحد نصّي مبالغة، والقيمة بتتغير مرة
 /// كل إصدار مع تعديل `pubspec.yaml` نفسه.
-const appVersionLabel = '1.0.1';
+const appVersionLabel = '1.0.9';
 
 /// روابط موقع الدعم الثابت (`support-site/`) — نفس القيمة المضبوطة
 /// بـ`support-site/site-config.js`. مصدر واحد حتى ما تتفرّق الروابط

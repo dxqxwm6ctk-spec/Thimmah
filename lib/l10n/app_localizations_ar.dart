@@ -396,8 +396,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get category => 'التصنيف';
 
   @override
-  String get suggestedCategoryHint =>
-      'مقترح بناءً على عمليات سابقة بنفس الملاحظة';
+  String get suggestedCategoryHint => 'مقترح بناءً على عمليات سابقة بنفس الملاحظة';
 
   @override
   String get transactionSaveFailed => 'تعذر حفظ العملية';
@@ -409,8 +408,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get biometricLockOn => 'قفل التطبيق ببصمة/وجه';
 
   @override
-  String get biometricLockUnavailable =>
-      'قفل التطبيق (لا يوجد بصمة مسجَّلة على الجهاز)';
+  String get biometricLockUnavailable => 'قفل التطبيق (لا يوجد بصمة مسجَّلة على الجهاز)';
 
   @override
   String get auditHistory => 'سجل التدقيق';
@@ -440,8 +438,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get deleteAccountTitle => 'حذف الحساب';
 
   @override
-  String get deleteAccountWarning =>
-      'رح تنحذف كل بياناتك والأشخاص والديون والمعاملات المرتبطة فيها نهائياً، وبعدها رح يتم تسجيل خروجك.\n\nما في طريقة تستعيدهم بعدها. لو بدك تحتفظ بنسخة، أطلع نسخة احتياطية أول من الإعدادات ← النسخ الاحتياطي.';
+  String get deleteAccountWarning => 'رح تنحذف كل بياناتك والأشخاص والديون والمعاملات المرتبطة فيها نهائياً، وبعدها رح يتم تسجيل خروجك.\n\nما في طريقة تستعيدهم بعدها. لو بدك تحتفظ بنسخة، أطلع نسخة احتياطية أول من الإعدادات ← النسخ الاحتياطي.';
 
   @override
   String get continueAction => 'متابعة';
@@ -706,8 +703,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guestReminderTitle => 'بياناتك محفوظة على هذا الجهاز فقط';
 
   @override
-  String get guestReminderBody =>
-      'سجّل دخولك لحفظ معلوماتك وديونك بأمان، والوصول إلها من أي جهاز.';
+  String get guestReminderBody => 'سجّل دخولك لحفظ معلوماتك وديونك بأمان، والوصول إلها من أي جهاز.';
 
   @override
   String get guestReminderAction => 'تسجيل الدخول';
@@ -764,8 +760,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileEmailLabel => 'البريد الإلكتروني';
 
   @override
-  String get profileEmailReadOnlyHint =>
-      'مرتبط بحساب الدخول، لا يمكن تغييره هنا';
+  String get profileEmailReadOnlyHint => 'مرتبط بحساب الدخول، لا يمكن تغييره هنا';
 
   @override
   String get profileSaveAction => 'حفظ';
@@ -774,12 +769,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileSavedMessage => 'تم حفظ الملف الشخصي';
 
   @override
-  String get profileSaveFailedMessage =>
-      'تعذّر حفظ الملف الشخصي، حاول مرة أخرى';
+  String get profileSaveFailedMessage => 'تعذّر حفظ الملف الشخصي، حاول مرة أخرى';
 
   @override
-  String get profilePhotoUploadFailedMessage =>
-      'تعذّر رفع الصورة، حاول مرة أخرى';
+  String get profilePhotoUploadFailedMessage => 'تعذّر رفع الصورة، حاول مرة أخرى';
 
   @override
   String get profileNameRequiredMessage => 'الاسم مطلوب';
@@ -806,8 +799,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get switchToIndividualTitle => 'التحويل إلى حساب فردي';
 
   @override
-  String get switchAccountModeHint =>
-      'بياناتك بالوضع الآخر تبقى محفوظة — التبديل لا يحذف شيئاً.';
+  String get switchAccountModeHint => 'بياناتك بالوضع الآخر تبقى محفوظة — التبديل لا يحذف شيئاً.';
 
   @override
   String get sharedDebtTitle => 'الذمّة المشتركة';
@@ -819,26 +811,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storageLocationTitle => 'مكان حفظ بياناتك';
 
   @override
-  String get storageLocationHint =>
-      'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.';
+  String get storageLocationHint => 'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.';
 
   @override
-  String get storageCloudUnavailable =>
-      'المزامنة السحابية غير متاحة حالياً على هذا الإصدار.';
+  String get storageCloudUnavailable => 'المزامنة السحابية غير متاحة حالياً على هذا الإصدار.';
 
   @override
   String get storageSyncTitle => 'مزامنة مع حسابي';
 
   @override
-  String get storageSyncHint =>
-      'بياناتك تُحفظ وتُقرأ من حسابك السحابي — نفسها على أي جهاز.';
+  String get storageSyncHint => 'بياناتك تُحفظ وتُقرأ من حسابك السحابي — نفسها على أي جهاز.';
 
   @override
   String get storageLocalTitle => 'محلي فقط على هذا الجهاز';
 
   @override
-  String get storageLocalHint =>
-      'بياناتك تبقى على هذا الجهاز بس، حتى لو حسابك مسجّل دخوله.';
+  String get storageLocalHint => 'بياناتك تبقى على هذا الجهاز بس، حتى لو حسابك مسجّل دخوله.';
 
   @override
   String get storageSyncing => 'جاري المزامنة...';
@@ -884,8 +872,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get amountsHiddenHint => 'المبالغ مخفيّة — اضغط العين لإظهارها.';
 
   @override
-  String get netPositionFirstRunHint =>
-      'سيمتلئ هذا الرقم بمجرد أن تضيف أول شخص أو أول حساب.';
+  String get netPositionFirstRunHint => 'سيمتلئ هذا الرقم بمجرد أن تضيف أول شخص أو أول حساب.';
 
   @override
   String auditPersonCreated(String name) {
@@ -1011,8 +998,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get initialsHint => 'الحرفان الأولان من الاسم';
 
   @override
-  String get auditHistoryEmpty =>
-      'لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.';
+  String get auditHistoryEmpty => 'لا يوجد سجل تدقيق بعد — بيظهر هون كل تعديل على بياناتك.';
 
   @override
   String get today => 'اليوم';
@@ -1145,15 +1131,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbPlansTitle => 'الخطط';
 
   @override
-  String get onbPlansBody =>
-      'فواتير، اشتراكات، ميزانيات، وأهداف — كلها مجدولة.';
+  String get onbPlansBody => 'فواتير، اشتراكات، ميزانيات، وأهداف — كلها مجدولة.';
 
   @override
   String get onbHeadline2 => 'الديون بين الناس\nلها دفتر خاص.';
 
   @override
-  String get onbBody2 =>
-      'سلفة لصديق، حصّة إيجار، قرض من الأهل — كلها تُسجَّل باسم الشخص، لا كمصروف عابر.';
+  String get onbBody2 => 'سلفة لصديق، حصّة إيجار، قرض من الأهل — كلها تُسجَّل باسم الشخص، لا كمصروف عابر.';
 
   @override
   String get onbRemindersTitle => 'تذكيرات';
@@ -1183,8 +1167,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbHeadline3 => 'بياناتك\nتبقى عندك.';
 
   @override
-  String get onbBody3 =>
-      'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وفائدته الوحيدة هي المزامنة بين أجهزتك.';
+  String get onbBody3 => 'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وفائدته الوحيدة هي المزامنة بين أجهزتك.';
 
   @override
   String get onbPrivacy1 => 'كل شيء محفوظ على الجهاز أولاً.';
@@ -1220,8 +1203,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbIndividualTitle => 'حساب فردي';
 
   @override
-  String get onbIndividualBody =>
-      'لتتبّع مصاريفك، والديون بينك وبين من تعرف — سلفة، حصّة إيجار، قرض.';
+  String get onbIndividualBody => 'لتتبّع مصاريفك، والديون بينك وبين من تعرف — سلفة، حصّة إيجار، قرض.';
 
   @override
   String get onbTagPeople => 'الناس';
@@ -1236,8 +1218,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbBusinessTitle => 'حساب منشأة';
 
   @override
-  String get onbBusinessBody =>
-      'لإدارة ذمم العملاء والموردين، والفواتير الضريبية، وفريق العمل.';
+  String get onbBusinessBody => 'لإدارة ذمم العملاء والموردين، والفواتير الضريبية، وفريق العمل.';
 
   @override
   String get onbTagCustomers => 'العملاء والموردون';
@@ -1312,15 +1293,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get healthNeedsAttention => 'تحتاج انتباهاً';
 
   @override
-  String get healthDisclaimer =>
-      'مؤشر تقريبي مبني على دخلك ومصروفاتك والتزاماتك القادمة ووضع ديونك والتزامك بميزانياتك وأهدافك — وليس تقييماً موضوعياً لوضعك المالي.';
+  String get healthDisclaimer => 'مؤشر تقريبي مبني على دخلك ومصروفاتك والتزاماتك القادمة ووضع ديونك والتزامك بميزانياتك وأهدافك — وليس تقييماً موضوعياً لوضعك المالي.';
 
   @override
   String get sharedDebts => 'الدَّيون المشتركة';
 
   @override
-  String get sharedDebtNeedsAuth =>
-      'الدَّين المشترك يحتاج تسجيل دخول ومزامنة سحابية فعّالة.';
+  String get sharedDebtNeedsAuth => 'الدَّين المشترك يحتاج تسجيل دخول ومزامنة سحابية فعّالة.';
 
   @override
   String get incomingInvites => 'دعوات واردة';
@@ -1329,8 +1308,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get yourSharedDebts => 'دَيونك المشتركة';
 
   @override
-  String get noSharedDebtsYet =>
-      'ما في دَيون مشتركة بعد. شارك دَيناً من تفاصيل أي شخص بقائمة ذمّتك.';
+  String get noSharedDebtsYet => 'ما في دَيون مشتركة بعد. شارك دَيناً من تفاصيل أي شخص بقائمة ذمّتك.';
 
   @override
   String get shareDebtInvite => 'دعوة لمشاركة دَين';
@@ -1341,8 +1319,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get sharedDebtScopeNote =>
-      'رح تُشارَك بس بيانات هذا الدَّين وسجل دفعاته — باقي بياناتك المالية تضل خاصة.';
+  String get sharedDebtScopeNote => 'رح تُشارَك بس بيانات هذا الدَّين وسجل دفعاته — باقي بياناتك المالية تضل خاصة.';
 
   @override
   String get decline => 'رفض';
@@ -1365,8 +1342,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifications => 'الإشعارات';
 
   @override
-  String get noNotificationsYet =>
-      'ما في إشعارات بعد. أي دعوة دَين مشترك بتوصلك أو بترد عليها بتظهر هون.';
+  String get noNotificationsYet => 'ما في إشعارات بعد. أي دعوة دَين مشترك بتوصلك أو بترد عليها بتظهر هون.';
 
   @override
   String notifInviteReceived(String suffix) {
@@ -1396,8 +1372,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWithoutAccount => 'المتابعة بدون حساب';
 
   @override
-  String get guestDataNote =>
-      'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك';
+  String get guestDataNote => 'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك';
 
   @override
   String get companyProfile => 'بيانات المنشأة';
@@ -1420,8 +1395,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get invoiceNumbering => 'ترقيم الفواتير وقالبها';
 
   @override
-  String get switchModeKeepsData =>
-      'تبقى بيانات المنشأة محفوظة — يمكنك التحويل مرة أخرى في أي وقت بلا فقدان أي شيء.';
+  String get switchModeKeepsData => 'تبقى بيانات المنشأة محفوظة — يمكنك التحويل مرة أخرى في أي وقت بلا فقدان أي شيء.';
 
   @override
   String get switchAction => 'تحويل';
@@ -1461,8 +1435,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proBrand => 'ذمّة برو';
 
   @override
-  String get subsUnavailable =>
-      'الاشتراكات غير متاحة حالياً. تأكد من الإنترنت وجرّب بعد شوي.';
+  String get subsUnavailable => 'الاشتراكات غير متاحة حالياً. تأكد من الإنترنت وجرّب بعد شوي.';
 
   @override
   String get subActivated => 'تم تفعيل اشتراكك، شكراً لك';
@@ -1486,8 +1459,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get restorePurchases => 'استعادة المشتريات';
 
   @override
-  String get renewalCancelled =>
-      'ألغيت التجديد. اشتراكك بيضل شغّال لنهاية المدة، وبياناتك بتضل محفوظة بعدها.';
+  String get renewalCancelled => 'ألغيت التجديد. اشتراكك بيضل شغّال لنهاية المدة، وبياناتك بتضل محفوظة بعدها.';
 
   @override
   String get manageSubscription => 'إدارة الاشتراك';
@@ -1638,8 +1610,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get latestInvoices => 'آخر الفواتير';
 
   @override
-  String get noInvoicesHint =>
-      'لا توجد فواتير بعد — أنشئ أول فاتورة من الزر أدناه.';
+  String get noInvoicesHint => 'لا توجد فواتير بعد — أنشئ أول فاتورة من الزر أدناه.';
 
   @override
   String get companyNetPosition => 'صافي مركز المنشأة';
@@ -1689,8 +1660,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get typeIncomeExpense => 'دخل ومصروف';
 
   @override
-  String get noTemplatesYet =>
-      'لا توجد قوالب بعد — أضف قالباً لعملية متكررة لإنشائها بضغطة واحدة.';
+  String get noTemplatesYet => 'لا توجد قوالب بعد — أضف قالباً لعملية متكررة لإنشائها بضغطة واحدة.';
 
   @override
   String get deleteTemplate => 'حذف القالب';
@@ -1711,8 +1681,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forecastFailed => 'تعذر بناء التوقّع';
 
   @override
-  String get forecastDisclaimer =>
-      'هذا توقّع تقديري فقط، مبني على رصيدك الحالي والتزاماتك المعروفة (فواتير غير مدفوعة، اشتراكات نشطة، عمليات متكررة). لا يشمل أي دخل أو مصروف غير متوقَّع، وليس ضماناً لما سيحصل فعلاً.';
+  String get forecastDisclaimer => 'هذا توقّع تقديري فقط، مبني على رصيدك الحالي والتزاماتك المعروفة (فواتير غير مدفوعة، اشتراكات نشطة، عمليات متكررة). لا يشمل أي دخل أو مصروف غير متوقَّع، وليس ضماناً لما سيحصل فعلاً.';
 
   @override
   String get days30 => '30 يوم';
@@ -1921,8 +1890,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentEmptyTitle => 'ابدأ بإضافة أول إيجار لك';
 
   @override
-  String get rentEmptyBody =>
-      'نحسب الدفعات الشهرية تلقائياً، ونذكّرك قبل كل موعد.';
+  String get rentEmptyBody => 'نحسب الدفعات الشهرية تلقائياً، ونذكّرك قبل كل موعد.';
 
   @override
   String get rentAdd => 'إضافة إيجار';
@@ -1934,15 +1902,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentLandlordQuestion => 'مؤجّر؟';
 
   @override
-  String get rentLandlordPitch =>
-      'تتبّع عقاراتك ومن دفع ومن تأخّر. الدفعات تدخل «المال» كدخل.';
+  String get rentLandlordPitch => 'تتبّع عقاراتك ومن دفع ومن تأخّر. الدفعات تدخل «المال» كدخل.';
 
   @override
   String get rentTenantQuestion => 'مستأجر؟';
 
   @override
-  String get rentTenantPitch =>
-      'لا تفوّت موعداً، واحتفظ بإيصال لكل شهر. الدفعات تدخل كمصروف.';
+  String get rentTenantPitch => 'لا تفوّت موعداً، واحتفظ بإيصال لكل شهر. الدفعات تدخل كمصروف.';
 
   @override
   String get rentThisMonthLandlord => 'إيجارات هذا الشهر';
@@ -2147,8 +2113,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rentScheduleVariableHint =>
-      ' يمكنك تعديل المبلغ عند تسجيل كل دفعة.';
+  String get rentScheduleVariableHint => ' يمكنك تعديل المبلغ عند تسجيل كل دفعة.';
 
   @override
   String get rentPhoneContacts => 'جهات اتصال الهاتف';
@@ -2444,8 +2409,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentDeleteTitle => 'حذف العقد؟';
 
   @override
-  String get rentDeleteBody =>
-      'تبقى الدفعات المسجّلة في «المال» كما هي، ويُحذف العقد وجدوله فقط.';
+  String get rentDeleteBody => 'تبقى الدفعات المسجّلة في «المال» كما هي، ويُحذف العقد وجدوله فقط.';
 
   @override
   String get rentDelete => 'حذف';
@@ -2733,8 +2697,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentWhenLate => 'عند التأخّر';
 
   @override
-  String get rentLateSchedule =>
-      'بعد يوم من الموعد، ثم كل 3 أيام حتى يُسجَّل الدفع.';
+  String get rentLateSchedule => 'بعد يوم من الموعد، ثم كل 3 أيام حتى يُسجَّل الدفع.';
 
   @override
   String get rentBeforeExpiry => 'قبل انتهاء العقد';
@@ -2781,15 +2744,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentNet => 'صافي الإيجارات';
 
   @override
-  String get rentInviteNeedsLogin =>
-      'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة إيجار.';
+  String get rentInviteNeedsLogin => 'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة إيجار.';
 
   @override
   String get rentEnterInviteCode => 'أدخل رمز الدعوة';
 
   @override
-  String get rentInviteCodeHint =>
-      'الرمز يصلك من المؤجّر عبر رسالة أو واتساب — 6 أحرف وأرقام.';
+  String get rentInviteCodeHint => 'الرمز يصلك من المؤجّر عبر رسالة أو واتساب — 6 أحرف وأرقام.';
 
   @override
   String get rentViewInvite => 'عرض الدعوة';
@@ -2920,8 +2881,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentDecline => 'رفض';
 
   @override
-  String get rentPostponeAcceptNote =>
-      'عند القبول يتغيّر موعد الاستحقاق والتذكيرات تلقائياً.';
+  String get rentPostponeAcceptNote => 'عند القبول يتغيّر موعد الاستحقاق والتذكيرات تلقائياً.';
 
   @override
   String rentRenewalLine(String amount) {
@@ -3017,8 +2977,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentDescription => 'الوصف';
 
   @override
-  String get rentHintMaintenance =>
-      'مثال: تسريب ماء تحت مغسلة المطبخ منذ يومين.';
+  String get rentHintMaintenance => 'مثال: تسريب ماء تحت مغسلة المطبخ منذ يومين.';
 
   @override
   String get rentHintPostpone => 'مثال: الراتب يتأخّر هذا الشهر.';
@@ -3098,8 +3057,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rentRenewalAcceptedNote =>
-      'قُبل التجديد وأُنشئت الدفعات الجديدة للطرفين.';
+  String get rentRenewalAcceptedNote => 'قُبل التجديد وأُنشئت الدفعات الجديدة للطرفين.';
 
   @override
   String get rentOfferClosed => 'أُغلق هذا الاقتراح.';
@@ -3141,8 +3099,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentMessageToTenant => 'رسالة للمستأجر';
 
   @override
-  String get rentRenewalNoteHint =>
-      'مثال: زيادة بسيطة بسبب ارتفاع رسوم الخدمات.';
+  String get rentRenewalNoteHint => 'مثال: زيادة بسيطة بسبب ارتفاع رسوم الخدمات.';
 
   @override
   String get rentSendOffer => 'إرسال الاقتراح';
@@ -3201,12 +3158,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentSettlementDone => 'تمّت التسوية وأُغلق العقد عند الطرفين.';
 
   @override
-  String get rentSettlementTenantNote =>
-      'بعد الموافقة يُسجَّل المبلغ كدخل عندك، ويُغلق العقد عند الطرفين.';
+  String get rentSettlementTenantNote => 'بعد الموافقة يُسجَّل المبلغ كدخل عندك، ويُغلق العقد عند الطرفين.';
 
   @override
-  String get rentSettlementLandlordNote =>
-      'كل خصم يحتاج دليلاً أو بنداً في العقد. بعد موافقة المستأجر يُغلق العقد عند الطرفين.';
+  String get rentSettlementLandlordNote => 'كل خصم يحتاج دليلاً أو بنداً في العقد. بعد موافقة المستأجر يُغلق العقد عند الطرفين.';
 
   @override
   String get rentSendSettlement => 'إرسال التسوية للمستأجر';
@@ -3244,8 +3199,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rentEnterItemAndAmount => 'اكتب البند والمبلغ';
 
   @override
-  String get rentDeductionNeedsEvidence =>
-      'كل خصم يحتاج دليلاً أو بنداً في العقد';
+  String get rentDeductionNeedsEvidence => 'كل خصم يحتاج دليلاً أو بنداً في العقد';
 
   @override
   String get rentSendObjection => 'إرسال الاعتراض';
@@ -3420,8 +3374,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceDeleteExpenseTitle => 'حذف المصروف؟';
 
   @override
-  String get spaceDeleteExpenseBody =>
-      'تُحذف حركته من «المال» أيضاً لو كانت مسجَّلة.';
+  String get spaceDeleteExpenseBody => 'تُحذف حركته من «المال» أيضاً لو كانت مسجَّلة.';
 
   @override
   String get spaceEditTitle => 'تعديل المساحة';
@@ -3496,8 +3449,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceGuestSuffix => 'ضيف';
 
   @override
-  String get spaceEnterAmountHint =>
-      'أدخل المبلغ لمعرفة الأثر على «المال» والذمم.';
+  String get spaceEnterAmountHint => 'أدخل المبلغ لمعرفة الأثر على «المال» والذمم.';
 
   @override
   String spaceWillRecordGift(String amount) {
@@ -3510,11 +3462,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String spaceWillRecordExpenseAndCredit(
-    String paid,
-    String credit,
-    num count,
-  ) {
+  String spaceWillRecordExpenseAndCredit(String paid, String credit, num count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
@@ -3540,8 +3488,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceAdd => 'إضافة';
 
   @override
-  String get spaceNoRecurringBillsYet =>
-      'لا فواتير متكرّرة بعد — إنترنت، كهرباء، إيجار...';
+  String get spaceNoRecurringBillsYet => 'لا فواتير متكرّرة بعد — إنترنت، كهرباء، إيجار...';
 
   @override
   String get spaceThisMonth => 'هذا الشهر';
@@ -3650,8 +3597,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceModePotTitle => 'صندوق مشترك';
 
   @override
-  String get spaceModePotBody =>
-      'الكل يساهم في رصيد واحد، والمصاريف تُسحب منه.';
+  String get spaceModePotBody => 'الكل يساهم في رصيد واحد، والمصاريف تُسحب منه.';
 
   @override
   String get spaceWhoIsWithYou => 'مَن معك؟';
@@ -3669,8 +3615,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceNoPeopleYet => 'لا يوجد أشخاص بقائمة «الناس» بعد';
 
   @override
-  String get spaceGuestInfoNote =>
-      'الضيف يُحسب في التقسيم من الآن. يصله رابط، وعندما يسجّل تنتقل حصّته إلى حسابه.';
+  String get spaceGuestInfoNote => 'الضيف يُحسب في التقسيم من الآن. يصله رابط، وعندما يسجّل تنتقل حصّته إلى حسابه.';
 
   @override
   String get spaceGuestNameTitle => 'اسم الضيف';
@@ -3761,12 +3706,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceReminderSentToAll => 'أُرسل تذكير لكل من عليه ذمّة';
 
   @override
-  String get spaceSignInToAcceptInvite =>
-      'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة مساحة.';
+  String get spaceSignInToAcceptInvite => 'سجّل الدخول وفعّل المزامنة السحابية لقبول دعوة مساحة.';
 
   @override
-  String get spaceInviteCodeHint =>
-      'الرمز يصلك من أحد الأعضاء — 6 أحرف وأرقام.';
+  String get spaceInviteCodeHint => 'الرمز يصلك من أحد الأعضاء — 6 أحرف وأرقام.';
 
   @override
   String get spacePreviewInvite => 'عرض الدعوة';
@@ -3778,8 +3721,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceInvitesYou => 'يدعوك';
 
   @override
-  String get spaceInvitePrivacyNote =>
-      'مصاريفك بهالمساحة تدخل حساباتك عندك. لا يرى أحد حساباتك ولا مساحاتك الأخرى.';
+  String get spaceInvitePrivacyNote => 'مصاريفك بهالمساحة تدخل حساباتك عندك. لا يرى أحد حساباتك ولا مساحاتك الأخرى.';
 
   @override
   String get spaceAcceptAndJoin => 'قبول والانضمام';
@@ -3914,8 +3856,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spacePhotographReceiptHint => 'صوّر الفاتورة أو اخترها من المعرض';
 
   @override
-  String get spaceOnDeviceOcrNote =>
-      'نقرأ البنود تلقائياً على جهازك — الصورة ما تغادره.';
+  String get spaceOnDeviceOcrNote => 'نقرأ البنود تلقائياً على جهازك — الصورة ما تغادره.';
 
   @override
   String get spaceCamera => 'كاميرا';
@@ -3947,8 +3888,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceEveryoneTag => 'الكل';
 
   @override
-  String get spaceReceiptReadFailed =>
-      'تعذّرت قراءة الفاتورة — أدخل البنود يدوياً';
+  String get spaceReceiptReadFailed => 'تعذّرت قراءة الفاتورة — أدخل البنود يدوياً';
 
   @override
   String get spaceNewItem => 'بند جديد';
@@ -4011,12 +3951,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceDeleteSpaceQuestion => 'حذف المساحة؟';
 
   @override
-  String get spaceLeaveSpaceNote =>
-      'يبقى سجلّك بها كما هو، ويحتفظ الباقون بنسختهم.';
+  String get spaceLeaveSpaceNote => 'يبقى سجلّك بها كما هو، ويحتفظ الباقون بنسختهم.';
 
   @override
-  String get spaceDeleteSpaceNote =>
-      'تبقى المصاريف المسجَّلة في «المال» كما هي.';
+  String get spaceDeleteSpaceNote => 'تبقى المصاريف المسجَّلة في «المال» كما هي.';
 
   @override
   String get spaceLeaveShort => 'مغادرة';
@@ -4064,8 +4002,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get spaceSettlementRecordsIncomeNote =>
-      'التسوية تُسجَّل دخلاً في حسابك وتُغلق الذمّة عند الطرفين.';
+  String get spaceSettlementRecordsIncomeNote => 'التسوية تُسجَّل دخلاً في حسابك وتُغلق الذمّة عند الطرفين.';
 
   @override
   String get spaceMethodTransfer => 'تحويل';
@@ -4103,8 +4040,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get spaceLocalMembersGuestNote =>
-      'الأعضاء المحليون (بدون حساب فعلي) يبقون كضيوف — يدعوهم الأعضاء الحقيقيون لاحقاً بنفس رمز المساحة.';
+  String get spaceLocalMembersGuestNote => 'الأعضاء المحليون (بدون حساب فعلي) يبقون كضيوف — يدعوهم الأعضاء الحقيقيون لاحقاً بنفس رمز المساحة.';
 
   @override
   String get spaceCodeCreatedOnSend => 'يُنشأ الرمز عند الإرسال';
@@ -4223,8 +4159,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get spaceStartFirstSpace => 'ابدأ أول مساحة مشتركة';
 
   @override
-  String get spaceEmptyStateBody =>
-      'رحلة، سكن مشترك، أو عائلة — كل مصروف يُقسَّم لحظة إضافته، والتسوية تصير بأقل عدد تحويلات.';
+  String get spaceEmptyStateBody => 'رحلة، سكن مشترك، أو عائلة — كل مصروف يُقسَّم لحظة إضافته، والتسوية تصير بأقل عدد تحويلات.';
 
   @override
   String get spaceHaveInviteCodeQuestion => 'لديك رمز دعوة؟';
@@ -4305,8 +4240,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recordFirstDebt => 'سجّل أول ذمّة';
 
   @override
-  String get recordFirstDebtHint =>
-      'أضف شخص أعطيته أو أخذت منه مصاري، وذمّة بتحفظ الحساب وبتذكّر الطرفين.';
+  String get recordFirstDebtHint => 'أضف شخص أعطيته أو أخذت منه مصاري، وذمّة بتحفظ الحساب وبتذكّر الطرفين.';
 
   @override
   String get addPersonAction => 'إضافة شخص';
@@ -4436,8 +4370,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noBillsYet => 'ما في فواتير لسا';
 
   @override
-  String get noBillsYetHint =>
-      'أضف فواتيرك الشهرية، وذمّة بتذكّرك قبل موعدها وبتسجّلها بمصاريفك لما تدفعها.';
+  String get noBillsYetHint => 'أضف فواتيرك الشهرية، وذمّة بتذكّرك قبل موعدها وبتسجّلها بمصاريفك لما تدفعها.';
 
   @override
   String get startWithOneOfThese => 'ابدأ بواحدة من هدول';
@@ -4608,8 +4541,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcEmptyTitle => 'ما في عمليات جديدة';
 
   @override
-  String get pcEmptyBody =>
-      'لما توصلك رسالة دفع من البنك رح تظهر هون لتأكّدها.';
+  String get pcEmptyBody => 'لما توصلك رسالة دفع من البنك رح تظهر هون لتأكّدها.';
 
   @override
   String pcPendingCount(Object count) {
@@ -4653,46 +4585,37 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcPrivacy => 'الرسائل تُقرأ على جهازك فقط ولا تُرفع لأي خادم.';
 
   @override
-  String get pcGrantedBody =>
-      'أي رسالة دفع من البنك بتوصل لهاتفك رح تظهر هون، ومعها إشعار لتأكيدها.';
+  String get pcGrantedBody => 'أي رسالة دفع من البنك بتوصل لهاتفك رح تظهر هون، ومعها إشعار لتأكيدها.';
 
   @override
-  String get pcNotGrantedBody =>
-      'اسمح لذمّتي بقراءة إشعارات تطبيق الرسائل حتى نلتقط رسائل البنك أول ما توصل. منقرأ بس الرسائل اللي فيها مبلغ وكلمات دفع، والباقي ما بينحفظ.';
+  String get pcNotGrantedBody => 'اسمح لذمّتي بقراءة إشعارات تطبيق الرسائل حتى نلتقط رسائل البنك أول ما توصل. منقرأ بس الرسائل اللي فيها مبلغ وكلمات دفع، والباقي ما بينحفظ.';
 
   @override
   String get pcEnableInSettings => 'فعّل من الإعدادات';
 
   @override
-  String get pcShortcutsCollapsed =>
-      'أتمتة الاختصارات بتبعتلنا رسائل البنك تلقائياً.';
+  String get pcShortcutsCollapsed => 'أتمتة الاختصارات بتبعتلنا رسائل البنك تلقائياً.';
 
   @override
-  String get pcShortcutsIntro =>
-      'iPhone ما بيسمح للتطبيقات تقرأ الرسائل، بس فيك تخلّي تطبيق «الاختصارات» يبعتها لذمّتي تلقائياً (مرة وحدة بس):';
+  String get pcShortcutsIntro => 'iPhone ما بيسمح للتطبيقات تقرأ الرسائل، بس فيك تخلّي تطبيق «الاختصارات» يبعتها لذمّتي تلقائياً (مرة وحدة بس):';
 
   @override
-  String get pcShortcutsStep1 =>
-      'افتح تطبيق «الاختصارات» ← «الأتمتة» ← «أتمتة جديدة».';
+  String get pcShortcutsStep1 => 'افتح تطبيق «الاختصارات» ← «الأتمتة» ← «أتمتة جديدة».';
 
   @override
-  String get pcShortcutsStep2 =>
-      'اختر «رسالة»، وبخانة «تحتوي على» اكتب كلمة بتتكرر برسائل البنك (مثلاً: خصم أو شراء)، أو اختر المرسل.';
+  String get pcShortcutsStep2 => 'اختر «رسالة»، وبخانة «تحتوي على» اكتب كلمة بتتكرر برسائل البنك (مثلاً: خصم أو شراء)، أو اختر المرسل.';
 
   @override
   String get pcShortcutsStep3 => 'اختر «تشغيل فوراً».';
 
   @override
-  String get pcShortcutsStep4 =>
-      'أضف إجراء «سجّل رسالة دفع» من ذمّتي، وخلّي «الرسالة» = «مدخل الاختصار».';
+  String get pcShortcutsStep4 => 'أضف إجراء «سجّل رسالة دفع» من ذمّتي، وخلّي «الرسالة» = «مدخل الاختصار».';
 
   @override
-  String get pcShortcutsFooter =>
-      'كرّر الأتمتة لكل كلمة أو بنك بدك ياه. يحتاج iOS 17 أو أحدث للتشغيل بلا تأكيد.';
+  String get pcShortcutsFooter => 'كرّر الأتمتة لكل كلمة أو بنك بدك ياه. يحتاج iOS 17 أو أحدث للتشغيل بلا تأكيد.';
 
   @override
-  String get pcUnsupportedBody =>
-      'الالتقاط التلقائي متاح على Android وiPhone (iOS 16+). فيك تلصق نص رسالة البنك يدوياً من الزر فوق.';
+  String get pcUnsupportedBody => 'الالتقاط التلقائي متاح على Android وiPhone (iOS 16+). فيك تلصق نص رسالة البنك يدوياً من الزر فوق.';
 
   @override
   String pcMatchesBill(Object name) {
@@ -4759,8 +4682,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scEmptyTitle => 'نظّم جمعيتك';
 
   @override
-  String get scEmptyBody =>
-      'سجّل الأعضاء وترتيب القبض، وتابع مين دفع بكل دور. منذكّرك بموعد دفعتك ويوم قبضك، وبتظهر كلها بالتقويم.';
+  String get scEmptyBody => 'سجّل الأعضاء وترتيب القبض، وتابع مين دفع بكل دور. منذكّرك بموعد دفعتك ويوم قبضك، وبتظهر كلها بالتقويم.';
 
   @override
   String get scCreateCircle => 'أنشئ جمعية';
@@ -4807,8 +4729,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scJoinTitle => 'انضم لجمعية';
 
   @override
-  String get scJoinNeedsLogin =>
-      'الجمعية المشتركة مربوطة بحسابك: بعد الدخول بتختار اسمك من الأعضاء وبتشوف دورك ودفعاتك على جهازك.';
+  String get scJoinNeedsLogin => 'الجمعية المشتركة مربوطة بحسابك: بعد الدخول بتختار اسمك من الأعضاء وبتشوف دورك ودفعاتك على جهازك.';
 
   @override
   String get scSignIn => 'تسجيل الدخول';
@@ -4885,12 +4806,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scDraw => 'قرعة';
 
   @override
-  String get scReorderHint =>
-      'اسحب ⠿ لتغيير الترتيب · اضغط على العضو لتعديل اسمه';
+  String get scReorderHint => 'اسحب ⠿ لتغيير الترتيب · اضغط على العضو لتعديل اسمه';
 
   @override
-  String get scReorderWarning =>
-      'تنبيه: تغيير الترتيب بعد تسجيل دفعات بيغيّر مين صاحب كل دور.';
+  String get scReorderWarning => 'تنبيه: تغيير الترتيب بعد تسجيل دفعات بيغيّر مين صاحب كل دور.';
 
   @override
   String get scThisIsMe => 'هذا أنا';
@@ -4968,30 +4887,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scDelete => 'حذف';
 
   @override
-  String get scSharedOrganizer =>
-      'جمعية مشتركة — إنت المنظّم. الأعضاء بيشوفوا التحديثات على أجهزتهم.';
+  String get scSharedOrganizer => 'جمعية مشتركة — إنت المنظّم. الأعضاء بيشوفوا التحديثات على أجهزتهم.';
 
   @override
-  String get scSharedRemoved =>
-      'جمعية مشتركة — خانتك انشالت من الجمعية، فيك تغادرها.';
+  String get scSharedRemoved => 'جمعية مشتركة — خانتك انشالت من الجمعية، فيك تغادرها.';
 
   @override
-  String get scSharedMember =>
-      'جمعية مشتركة — بتقدر تعلّم دفعتك إنت، والباقي عند المنظّم.';
+  String get scSharedMember => 'جمعية مشتركة — بتقدر تعلّم دفعتك إنت، والباقي عند المنظّم.';
 
   @override
   String get scShareTitle => 'شارك الجمعية مع الأعضاء';
 
   @override
-  String get scShareNeedsLogin =>
-      'حتى يشوف كل عضو الجمعية ودفعاته على جهازه، لازم تسجّل دخولك أول. لحد هداك فيك تشارك ملخّصاً نصّياً.';
+  String get scShareNeedsLogin => 'حتى يشوف كل عضو الجمعية ودفعاته على جهازه، لازم تسجّل دخولك أول. لحد هداك فيك تشارك ملخّصاً نصّياً.';
 
   @override
   String get scLater => 'لاحقاً';
 
   @override
-  String get scInviteHowTo =>
-      'كل عضو بيفتح ذمّتي ← الجمعيات ← «انضم برمز»، وبيختار اسمه من القائمة.';
+  String get scInviteHowTo => 'كل عضو بيفتح ذمّتي ← الجمعيات ← «انضم برمز»، وبيختار اسمه من القائمة.';
 
   @override
   String get scRetry => 'إعادة المحاولة';
@@ -5078,12 +4992,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scRemindToPay => 'تذكير بالدفع';
 
   @override
-  String scReminderMessage(
-    Object name,
-    Object circle,
-    Object round,
-    Object amount,
-  ) {
+  String scReminderMessage(Object name, Object circle, Object round, Object amount) {
     return 'مرحبا $name، تذكير بدفعة جمعية «$circle» (الدور $round): $amount';
   }
 
@@ -5196,8 +5105,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get subsEmptyTitle => 'ما في اشتراكات';
 
   @override
-  String get subsEmptyBody =>
-      'أضف نتفلكس، سبوتيفاي، النادي… ومنذكّرك قبل كل تجديد.';
+  String get subsEmptyBody => 'أضف نتفلكس، سبوتيفاي، النادي… ومنذكّرك قبل كل تجديد.';
 
   @override
   String get subsNameHint => 'مثلاً: Netflix';
@@ -5274,8 +5182,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get instEmptyTitle => 'كل أقساطك بمكان واحد';
 
   @override
-  String get instEmptyBody =>
-      'جهاز بالتقسيط، تابي، تمارا، قرض… سجّلهم ومنذكّرك قبل كل دفعة ومنحسبلك قديش باقي.';
+  String get instEmptyBody => 'جهاز بالتقسيط، تابي، تمارا، قرض… سجّلهم ومنذكّرك قبل كل دفعة ومنحسبلك قديش باقي.';
 
   @override
   String get instNotFound => 'القسط غير موجود';
@@ -5461,8 +5368,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get goalsEmptyTitle => 'ابدأ بهدف';
 
   @override
-  String get goalsEmptyBody =>
-      'سيارة، سفر، صندوق طوارئ… حدّد المبلغ والموعد ومنقلّك قديش لازم تحط كل شهر.';
+  String get goalsEmptyBody => 'سيارة، سفر، صندوق طوارئ… حدّد المبلغ والموعد ومنقلّك قديش لازم تحط كل شهر.';
 
   @override
   String goalsRowProgress(Object saved, Object target) {
@@ -5487,8 +5393,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcHeroLine2 => 'تتسجّل تلقائياً.';
 
   @override
-  String get pcHeroBody =>
-      'رسالة من البنك أو دفعة بالموبايل؟ بتوصلك هون جاهزة، وإنت بس بتأكّد.';
+  String get pcHeroBody => 'رسالة من البنك أو دفعة بالموبايل؟ بتوصلك هون جاهزة، وإنت بس بتأكّد.';
 
   @override
   String get pcSourceSms => 'رسائل البنك';
@@ -5506,15 +5411,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcBankAppsToggle => 'إشعارات تطبيقات البنوك والمحافظ';
 
   @override
-  String get pcBankAppsHint =>
-      'كمان التقط إشعارات تطبيق البنك أو المحفظة (مش بس الرسائل). منحفظ بس الإشعارات اللي فيها مبلغ وكلمات دفع.';
+  String get pcBankAppsHint => 'كمان التقط إشعارات تطبيق البنك أو المحفظة (مش بس الرسائل). منحفظ بس الإشعارات اللي فيها مبلغ وكلمات دفع.';
 
   @override
   String get pcApplePayTitle => 'عمليات Apple Pay تلقائياً';
 
   @override
-  String get pcApplePaySteps =>
-      'بالاختصارات ← أتمتة جديدة ← «المعاملة» (iOS 17+)، اختر بطاقاتك ← «تشغيل فوراً»، وأضف إجراء «سجّل عملية Apple Pay» وخلّي المبلغ = «المبلغ» والتاجر = «التاجر».';
+  String get pcApplePaySteps => 'بالاختصارات ← أتمتة جديدة ← «المعاملة» (iOS 17+)، اختر بطاقاتك ← «تشغيل فوراً»، وأضف إجراء «سجّل عملية Apple Pay» وخلّي المبلغ = «المبلغ» والتاجر = «التاجر».';
 
   @override
   String spentToday(Object amount) {
@@ -5528,8 +5431,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get scCloudOffTitle => 'المشاركة متوقفة حالياً';
 
   @override
-  String get scCloudOffBody =>
-      'الجمعيات المشتركة بتحتاج المزامنة السحابية، وهي متوقفة بهالنسخة. فيك تنظّم جمعيتك على جهازك وتشارك ملخّصها بالرسائل.';
+  String get scCloudOffBody => 'الجمعيات المشتركة بتحتاج المزامنة السحابية، وهي متوقفة بهالنسخة. فيك تنظّم جمعيتك على جهازك وتشارك ملخّصها بالرسائل.';
 
   @override
   String get scOk => 'تمام';
@@ -5541,8 +5443,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcGuideOpenShortcuts => 'افتح «الاختصارات»';
 
   @override
-  String get pcGuideOpenFailed =>
-      'ما قدرنا نفتح «الاختصارات». افتحه من الشاشة الرئيسية.';
+  String get pcGuideOpenFailed => 'ما قدرنا نفتح «الاختصارات». افتحه من الشاشة الرئيسية.';
 
   @override
   String get pcGuideFlowMessages => 'رسائل البنك';
@@ -5571,36 +5472,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcGuideApplePayCta => 'دليل Apple Pay';
 
   @override
-  String get pcGuideApplePayShort =>
-      'أي دفعة بـApple Pay بتنضاف لحالها، بالمبلغ واسم التاجر (iOS 17+).';
+  String get pcGuideApplePayShort => 'أي دفعة بـApple Pay بتنضاف لحالها، بالمبلغ واسم التاجر (iOS 17+).';
 
   @override
   String get pcGuideOpenTitle => 'افتح تطبيق «الاختصارات»';
 
   @override
-  String get pcGuideOpenBody =>
-      'تطبيق Apple الموجود أصلاً على جهازك. من تحت اختر تبويب «الأتمتة» (Automation). إذا مش لاقيه، نزّله مجاناً من App Store.';
+  String get pcGuideOpenBody => 'تطبيق Apple الموجود أصلاً على جهازك. من تحت اختر تبويب «الأتمتة» (Automation). إذا مش لاقيه، نزّله مجاناً من App Store.';
 
   @override
   String get pcGuideNewTitle => 'اعمل أتمتة جديدة';
 
   @override
-  String get pcGuideNewBody =>
-      'اضغط «+» فوق، أو زر «أتمتة جديدة» (New Automation) إذا كانت أول أتمتة إلك.';
+  String get pcGuideNewBody => 'اضغط «+» فوق، أو زر «أتمتة جديدة» (New Automation) إذا كانت أول أتمتة إلك.';
 
   @override
   String get pcGuideMsgTriggerTitle => 'اختر «الرسالة»';
 
   @override
-  String get pcGuideMsgTriggerBody =>
-      'انزل بالقائمة لحد ما تلاقي «الرسالة» (Message) واضغط عليها.';
+  String get pcGuideMsgTriggerBody => 'انزل بالقائمة لحد ما تلاقي «الرسالة» (Message) واضغط عليها.';
 
   @override
   String get pcGuideMsgContainsTitle => 'حدّد شو بتحتوي الرسالة';
 
   @override
-  String get pcGuideMsgContainsBody =>
-      'بـ«تحتوي الرسالة على» (Message Contains) اكتب كلمة بتطلع بكل رسائل بنكك: «JOD» إذا رسائله بالإنجليزي، أو «د.أ» إذا بالعربي. بعدين اضغط «التالي».\nبدك أكثر من كلمة؟ اعمل أتمتة لكل كلمة. لو رسالة وحدة شغّلت أتمتتين، ذمّتي بتتجاهل التكرار.';
+  String get pcGuideMsgContainsBody => 'بـ«تحتوي الرسالة على» (Message Contains) اكتب كلمة بتطلع بكل رسائل بنكك: «JOD» إذا رسائله بالإنجليزي، أو «د.أ» إذا بالعربي. بعدين اضغط «التالي».\nبدك أكثر من كلمة؟ اعمل أتمتة لكل كلمة. لو رسالة وحدة شغّلت أتمتتين، ذمّتي بتتجاهل التكرار.';
 
   @override
   String get pcGuideCopyKeyword => 'انسخ كلمة والصقها هناك:';
@@ -5614,61 +5510,52 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcGuideRunTitle => 'خلّيها تشتغل لحالها';
 
   @override
-  String get pcGuideRunBody =>
-      'اختر «تشغيل فوراً» (Run Immediately)، وطفّي «إشعار عند التشغيل» (Notify When Run) إذا ما بدك إشعار كل مرة. بعدين «التالي».\nهالخيار بيحتاج iOS 17 أو أحدث.';
+  String get pcGuideRunBody => 'اختر «تشغيل فوراً» (Run Immediately)، وطفّي «إشعار عند التشغيل» (Notify When Run) إذا ما بدك إشعار كل مرة. بعدين «التالي».\nهالخيار بيحتاج iOS 17 أو أحدث.';
 
   @override
   String get pcGuideMsgActionTitle => 'أضف إجراء «سجّل رسالة دفع»';
 
   @override
-  String get pcGuideMsgActionBody =>
-      'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل رسالة دفع».';
+  String get pcGuideMsgActionBody => 'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل رسالة دفع».';
 
   @override
   String get pcGuideMsgInputTitle => 'مرّر نص الرسالة لذمّتي';
 
   @override
-  String get pcGuideMsgInputBody =>
-      'اضغط على كلمة «الرسالة» الزرقاء بالإجراء واختر «مُدخل الاختصار» (Shortcut Input). بعدين اضغط «تم» (Done) فوق.';
+  String get pcGuideMsgInputBody => 'اضغط على كلمة «الرسالة» الزرقاء بالإجراء واختر «مُدخل الاختصار» (Shortcut Input). بعدين اضغط «تم» (Done) فوق.';
 
   @override
   String get pcGuideReadyTitle => 'جاهز!';
 
   @override
-  String get pcGuideMsgReadyBody =>
-      'من هلق، أي رسالة من البنك فيها الكلمة رح توصل لصندوق «رسائل الدفع» لحالها، وإنت بس بتأكّدها لما تفتح ذمّتي. ما في شي بينسجّل بالمال قبل تأكيدك.';
+  String get pcGuideMsgReadyBody => 'من هلق، أي رسالة من البنك فيها الكلمة رح توصل لصندوق «رسائل الدفع» لحالها، وإنت بس بتأكّدها لما تفتح ذمّتي. ما في شي بينسجّل بالمال قبل تأكيدك.';
 
   @override
   String get pcGuidePayTriggerTitle => 'اختر «المعاملة»';
 
   @override
-  String get pcGuidePayTriggerBody =>
-      'انزل بالقائمة واختر «المعاملة» (Transaction). بتشتغل كل ما تدفع بـApple Pay من محفظة الآيفون.';
+  String get pcGuidePayTriggerBody => 'انزل بالقائمة واختر «المعاملة» (Transaction). بتشتغل كل ما تدفع بـApple Pay من محفظة الآيفون.';
 
   @override
   String get pcGuidePayCardsTitle => 'اختر بطاقاتك';
 
   @override
-  String get pcGuidePayCardsBody =>
-      'من «البطاقة» (Card) اختر البطاقات اللي بدك تتبّعها، وخلّي الباقي «أي». بعدين «التالي».';
+  String get pcGuidePayCardsBody => 'من «البطاقة» (Card) اختر البطاقات اللي بدك تتبّعها، وخلّي الباقي «أي». بعدين «التالي».';
 
   @override
   String get pcGuidePayActionTitle => 'أضف إجراء «سجّل عملية Apple Pay»';
 
   @override
-  String get pcGuidePayActionBody =>
-      'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل عملية Apple Pay».';
+  String get pcGuidePayActionBody => 'اختر «أتمتة فارغة جديدة» (New Blank Automation) ← «إضافة إجراء» (Add Action)، ابحث عن «Thimmah» واختر «سجّل عملية Apple Pay».';
 
   @override
   String get pcGuidePayInputTitle => 'عبّي المبلغ والتاجر';
 
   @override
-  String get pcGuidePayInputBody =>
-      'اضغط «المبلغ» ← «مُدخل الاختصار» (Shortcut Input) ← واختر «المبلغ» (Amount). وبنفس الطريقة «التاجر» ← «التاجر» (Merchant). بعدين «تم» (Done).';
+  String get pcGuidePayInputBody => 'اضغط «المبلغ» ← «مُدخل الاختصار» (Shortcut Input) ← واختر «المبلغ» (Amount). وبنفس الطريقة «التاجر» ← «التاجر» (Merchant). بعدين «تم» (Done).';
 
   @override
-  String get pcGuidePayReadyBody =>
-      'من هلق، كل دفعة بـApple Pay رح توصل لصندوق «رسائل الدفع» بالمبلغ واسم التاجر، وإنت بس بتأكّدها.';
+  String get pcGuidePayReadyBody => 'من هلق، كل دفعة بـApple Pay رح توصل لصندوق «رسائل الدفع» بالمبلغ واسم التاجر، وإنت بس بتأكّدها.';
 
   @override
   String get proAvailableWith => 'متاحة مع ذمّة برو';
@@ -5683,8 +5570,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proWhatYouGet => 'شو بيعطيك Pro';
 
   @override
-  String get proFreeStaysFree =>
-      'المصاريف، الديون، الفواتير، الأقساط، الأهداف، والجمعيات بتضل مجانية. وبياناتك إلك، مشترك أو لا.';
+  String get proFreeStaysFree => 'المصاريف، الديون، الفواتير، الأقساط، الأهداف، والجمعيات بتضل مجانية. وبياناتك إلك، مشترك أو لا.';
 
   @override
   String get proPerYear => 'بالسنة';
@@ -5732,15 +5618,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pcPasteFree => 'الصق رسالة البنك (مجاناً)';
 
   @override
-  String get pcEmptyBodyFree =>
-      'الصق أي رسالة من البنك ومنطلّعلك المبلغ والتاجر لتأكّدها.';
+  String get pcEmptyBodyFree => 'الصق أي رسالة من البنك ومنطلّعلك المبلغ والتاجر لتأكّدها.';
 
   @override
   String get pfCloudSyncTitle => 'المزامنة السحابية';
 
   @override
-  String get pfCloudSyncDesc =>
-      'عدّل من جهاز وشوف التعديل على باقي أجهزتك فوراً';
+  String get pfCloudSyncDesc => 'عدّل من جهاز وشوف التعديل على باقي أجهزتك فوراً';
 
   @override
   String get pfMultiDeviceTitle => 'تعدّد الأجهزة';
@@ -5752,8 +5636,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pfAdvancedReportsTitle => 'التقارير المتقدمة';
 
   @override
-  String get pfAdvancedReportsDesc =>
-      'تقارير شهرية وسنوية تبيّن وين راحت مصاريفك';
+  String get pfAdvancedReportsDesc => 'تقارير شهرية وسنوية تبيّن وين راحت مصاريفك';
 
   @override
   String get pfPdfExportTitle => 'تقارير PDF';
@@ -5777,45 +5660,47 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pfDebtPlannerTitle => 'خطة سداد الديون';
 
   @override
-  String get pfDebtPlannerDesc =>
-      'رتّب سداد ديونك واعرف كم شهر يلزمك تتخلّص منها';
+  String get pfDebtPlannerDesc => 'رتّب سداد ديونك واعرف كم شهر يلزمك تتخلّص منها';
 
   @override
   String get pfForecastingTitle => 'توقّع التدفق النقدي';
 
   @override
-  String get pfForecastingDesc =>
-      'شوف رصيدك المتوقَّع قدّام بناءً على التزاماتك المعروفة';
+  String get pfForecastingDesc => 'شوف رصيدك المتوقَّع قدّام بناءً على التزاماتك المعروفة';
 
   @override
   String get pfNetWorthHistoryTitle => 'اتجاه صافي المركز';
 
   @override
-  String get pfNetWorthHistoryDesc =>
-      'تابع تطوّر صافي مركزك المالي شهراً بعد شهر';
+  String get pfNetWorthHistoryDesc => 'تابع تطوّر صافي مركزك المالي شهراً بعد شهر';
 
   @override
   String get pfSharedThimmahTitle => 'الذمّة المشتركة';
 
   @override
-  String get pfSharedThimmahDesc =>
-      'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا';
+  String get pfSharedThimmahDesc => 'دَين مشترك بينك وبين شخص ثاني، بتشوفوا تعديلاته سوا';
 
   @override
   String get pfReceiptCaptureTitle => 'مسح الفواتير';
 
   @override
-  String get pfReceiptCaptureDesc =>
-      'صوّر فاتورتك وخلّي التطبيق يقرأ التاجر والمبلغ والتاريخ تلقائياً';
+  String get pfReceiptCaptureDesc => 'صوّر فاتورتك وخلّي التطبيق يقرأ التاجر والمبلغ والتاريخ تلقائياً';
 
   @override
   String get pfAutoCaptureTitle => 'الالتقاط التلقائي';
 
   @override
-  String get pfAutoCaptureDesc =>
-      'رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد';
+  String get pfAutoCaptureDesc => 'رسائل البنك وApple Pay بتوصل لذمّتي جاهزة، وإنت بس بتأكّد';
 
   @override
-  String get purchasePending =>
-      'الدفعة قيد الموافقة. رح يتفعّل اشتراكك لحاله لما تكتمل.';
+  String get purchasePending => 'الدفعة قيد الموافقة. رح يتفعّل اشتراكك لحاله لما تكتمل.';
+
+  @override
+  String get pfNoAdsTitle => 'بدون إعلانات';
+
+  @override
+  String get pfNoAdsDesc => 'استعمل ذمّة بلا أي إعلان';
+
+  @override
+  String get adPrivacyOptions => 'خيارات خصوصية الإعلانات';
 }
