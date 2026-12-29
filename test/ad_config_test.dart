@@ -40,6 +40,8 @@ void main() {
     expect(AdsService.request.extras, isNull);
   });
 
+  test('وضع الفحص مطفي إلا لو انطلب بالبناء', () => expect(AdConfig.testAds, isFalse));
+
   // التطبيق بينهار عند التشغيل بلا معرّف تطبيق صالح، ووحدة حقيقية تحت
   // معرّف تجريبي (أو العكس) ما بتعرض شي وبلا أي خطأ واضح.
   for (final (name, path, pattern, unitId) in [

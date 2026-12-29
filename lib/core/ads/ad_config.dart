@@ -19,6 +19,11 @@ class AdConfig {
   static const _iosTestBanner = 'ca-app-pub-3940256099942544/2435281174';
   static const _androidTestBanner = 'ca-app-pub-3940256099942544/9214589741';
 
+  /// نسخة فحص على TestFlight: إعلانات جوجل التجريبية جوّا بناء إصدار، مع
+  /// سبب الفشل مكتوب على الشاشة. بتنشغّل بس من خيار `test_ads` بالـworkflow —
+  /// **ممنوع تنرفع للنشر**.
+  static const testAds = bool.fromEnvironment('ADS_TEST');
+
   /// وحدة البانر لهالمنصّة، أو `null` لو ما في إعلانات عليها.
   static String? get bannerUnitId {
     if (kIsWeb) return null;
@@ -27,7 +32,7 @@ class AdConfig {
       TargetPlatform.android => (androidBannerUnitId, _androidTestBanner),
       _ => ('', ''),
     };
-    final id = kReleaseMode ? real : test;
+    final id = kReleaseMode && !testAds ? real : test;
     return id.isEmpty ? null : id;
   }
 

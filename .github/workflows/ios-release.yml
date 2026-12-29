@@ -18,6 +18,11 @@ on:
         required: false
         type: boolean
         default: true
+      test_ads:
+        description: "نسخة فحص بإعلانات جوجل التجريبية — مش للنشر"
+        required: false
+        type: boolean
+        default: false
       build_number:
         description: "رقم البناء (فاضي = يتولّد من التاريخ والوقت)"
         required: false
@@ -494,6 +499,7 @@ jobs:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL || 'https://xfsmleirqyumvritagat.supabase.co' }}
           SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY || 'sb_publishable_uhYMH7BgHmS4QC4cSccf7Q_73-Q63VM' }}
           BUILD_NUMBER: ${{ steps.build_number.outputs.number }}
+          TEST_ADS: ${{ inputs.test_ads }}
         run: |
           set -euo pipefail
           # القيم بتنمرّر عبر env لا داخل نص الأمر — قيمة فيها محارف shell
@@ -506,6 +512,10 @@ jobs:
           # محلياً فقط بلا أي مزامنة، بلا أي رسالة خطأ تنبّه حدا.
           ARGS+=(--dart-define=SUPABASE_URL="$SUPABASE_URL")
           ARGS+=(--dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY")
+          if [ "$TEST_ADS" = "true" ]; then
+            echo "::warning::نسخة فحص بإعلانات تجريبية — لا تربطها بنسخة للنشر."
+            ARGS+=(--dart-define=ADS_TEST=true)
+          fi
           flutter "${ARGS[@]}"
 
       # الرفع كـartifact فوراً بعد البناء — قبل أي فحص ممكن يفشل.
