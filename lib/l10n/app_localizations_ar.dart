@@ -426,7 +426,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get login => 'تسجيل الدخول';
 
   @override
-  String get loginHint => 'احفظ بياناتك على حسابك';
+  String get loginHint => 'تسجيل الدخول اختياري، وبياناتك تبقى على هذا الجهاز';
 
   @override
   String get deleteAccountPermanently => 'حذف الحساب نهائياً';
@@ -703,7 +703,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get guestReminderTitle => 'بياناتك محفوظة على هذا الجهاز فقط';
 
   @override
-  String get guestReminderBody => 'سجّل دخولك لحفظ معلوماتك وديونك بأمان، والوصول إلها من أي جهاز.';
+  String get guestReminderBody => 'معلوماتك وديونك محفوظة على هذا الجهاز فقط، وتسجيل الدخول لا ينقلها إلى جهاز آخر.';
 
   @override
   String get guestReminderAction => 'تسجيل الدخول';
@@ -811,7 +811,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get storageLocationTitle => 'مكان حفظ بياناتك';
 
   @override
-  String get storageLocationHint => 'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.';
+  String get storageLocationHint => 'بياناتك محفوظة على هذا الجهاز.';
 
   @override
   String get storageCloudUnavailable => 'المزامنة السحابية غير متاحة حالياً على هذا الإصدار.';
@@ -1167,7 +1167,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onbHeadline3 => 'بياناتك\nتبقى عندك.';
 
   @override
-  String get onbBody3 => 'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وفائدته الوحيدة هي المزامنة بين أجهزتك.';
+  String get onbBody3 => 'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وبياناتك تبقى محفوظة على هذا الجهاز فقط.';
 
   @override
   String get onbPrivacy1 => 'كل شيء محفوظ على الجهاز أولاً.';
@@ -1372,7 +1372,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueWithoutAccount => 'المتابعة بدون حساب';
 
   @override
-  String get guestDataNote => 'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك';
+  String get guestDataNote => 'بياناتك تبقى محفوظة على هذا الجهاز فقط، حتى لو سجّلت دخولك';
 
   @override
   String get companyProfile => 'بيانات المنشأة';

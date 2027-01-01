@@ -908,7 +908,7 @@ abstract class AppLocalizations {
   /// No description provided for @loginHint.
   ///
   /// In ar, this message translates to:
-  /// **'احفظ بياناتك على حسابك'**
+  /// **'تسجيل الدخول اختياري، وبياناتك تبقى على هذا الجهاز'**
   String get loginHint;
 
   /// No description provided for @deleteAccountPermanently.
@@ -1418,7 +1418,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestReminderBody.
   ///
   /// In ar, this message translates to:
-  /// **'سجّل دخولك لحفظ معلوماتك وديونك بأمان، والوصول إلها من أي جهاز.'**
+  /// **'معلوماتك وديونك محفوظة على هذا الجهاز فقط، وتسجيل الدخول لا ينقلها إلى جهاز آخر.'**
   String get guestReminderBody;
 
   /// No description provided for @guestReminderAction.
@@ -1634,7 +1634,7 @@ abstract class AppLocalizations {
   /// No description provided for @storageLocationHint.
   ///
   /// In ar, this message translates to:
-  /// **'اختر إذا بدك بياناتك تتزامن مع حسابك وتظهر على أي جهاز تسجّل دخولك فيه، أو تبقى محلية على هذا الجهاز بس.'**
+  /// **'بياناتك محفوظة على هذا الجهاز.'**
   String get storageLocationHint;
 
   /// No description provided for @storageCloudUnavailable.
@@ -2282,7 +2282,7 @@ abstract class AppLocalizations {
   /// No description provided for @onbBody3.
   ///
   /// In ar, this message translates to:
-  /// **'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وفائدته الوحيدة هي المزامنة بين أجهزتك.'**
+  /// **'ذمّة تعمل كاملة بدون حساب. تسجيل الدخول اختياري، وبياناتك تبقى محفوظة على هذا الجهاز فقط.'**
   String get onbBody3;
 
   /// No description provided for @onbPrivacy1.
@@ -2660,7 +2660,7 @@ abstract class AppLocalizations {
   /// No description provided for @guestDataNote.
   ///
   /// In ar, this message translates to:
-  /// **'بياناتك تبقى محفوظة على هذا الجهاز فقط إلى أن تسجّل دخولك'**
+  /// **'بياناتك تبقى محفوظة على هذا الجهاز فقط، حتى لو سجّلت دخولك'**
   String get guestDataNote;
 
   /// No description provided for @companyProfile.

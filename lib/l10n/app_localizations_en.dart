@@ -426,7 +426,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get login => 'Log in';
 
   @override
-  String get loginHint => 'Save your data to your account';
+  String get loginHint => 'Signing in is optional. Your data stays on this device';
 
   @override
   String get deleteAccountPermanently => 'Delete account permanently';
@@ -703,7 +703,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get guestReminderTitle => 'Your data is only saved on this device';
 
   @override
-  String get guestReminderBody => 'Sign in to keep your information and debts safe, and access them from any device.';
+  String get guestReminderBody => 'Your information and debts are saved on this device only. Signing in does not move them to another device.';
 
   @override
   String get guestReminderAction => 'Sign in';
@@ -811,7 +811,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get storageLocationTitle => 'Where your data is stored';
 
   @override
-  String get storageLocationHint => 'Choose whether your data syncs with your account and appears on every device you sign in to, or stays local to this device only.';
+  String get storageLocationHint => 'Your data is saved on this device.';
 
   @override
   String get storageCloudUnavailable => 'Cloud sync is not available in this release yet.';
@@ -1167,7 +1167,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onbHeadline3 => 'Your data\nstays with you.';
 
   @override
-  String get onbBody3 => 'Thimmah works fully without an account. Signing in is optional, and its only benefit is syncing across your devices.';
+  String get onbBody3 => 'Thimmah works fully without an account. Signing in is optional, and your data stays on this device only.';
 
   @override
   String get onbPrivacy1 => 'Everything is saved on your device first.';
@@ -1372,7 +1372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueWithoutAccount => 'Continue without an account';
 
   @override
-  String get guestDataNote => 'Your data stays on this device only until you sign in';
+  String get guestDataNote => 'Your data stays on this device only, even if you sign in';
 
   @override
   String get companyProfile => 'Business profile';
